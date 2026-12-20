@@ -319,7 +319,7 @@ fn m21_the_living_documents_re_agree() {
         assert!(readme.contains(fragment), "the README names {fragment}");
     }
     assert!(
-        readme.contains("| `progress` |"),
+        readme.contains("| `progress` "),
         "the README's example table carries the demonstration"
     );
 

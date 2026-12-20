@@ -267,7 +267,7 @@ fn m54_the_living_documents_re_agree() {
         assert!(readme.contains(fragment), "the README names {fragment}");
     }
     assert!(
-        readme.contains("| `step_pages` |"),
+        readme.contains("| `step_pages` "),
         "the README's example table carries the demonstration"
     );
 

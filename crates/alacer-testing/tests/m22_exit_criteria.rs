@@ -461,7 +461,7 @@ fn m22_the_living_documents_re_agree() {
         assert!(readme.contains(fragment), "the README names {fragment}");
     }
     assert!(
-        readme.contains("| `disabled` |"),
+        readme.contains("| `disabled` "),
         "the README's example table carries the demonstration"
     );
 

@@ -262,7 +262,7 @@ fn m23_the_living_documents_re_agree() {
         assert!(readme.contains(fragment), "the README names {fragment}");
     }
     assert!(
-        readme.contains("| `frame_ledger` |"),
+        readme.contains("| `frame_ledger` "),
         "the README's example table carries the demonstration"
     );
 

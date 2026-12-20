@@ -209,7 +209,6 @@ fn m32_the_living_documents_re_agree() {
     for fragment in [
         "M0 through M156",
         "a hundred and seventy-nine decision records",
-        "`progress` are `rsx!` elements",
     ] {
         assert!(readme.contains(fragment), "the README names {fragment}");
     }

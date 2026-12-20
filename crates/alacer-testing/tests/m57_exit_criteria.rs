@@ -213,7 +213,7 @@ fn m57_the_living_documents_re_agree() {
         assert!(readme.contains(fragment), "the README names {fragment}");
     }
     assert!(
-        readme.contains("| `route_drops` |"),
+        readme.contains("| `route_drops` "),
         "the README's example table carries the demonstration"
     );
 

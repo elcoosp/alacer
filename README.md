@@ -192,11 +192,26 @@ Run any of the 144 with `cargo run -p alacer --example <name>`. Start here:
 | `text_input`                                         | the full editing canon: selection, words, clipboard, undo/redo, IME, secure mode   |
 | `scrolling_list`                                     | clipped viewport, translation-only scrolling (try `ALACER_SOFTWARE=1`)             |
 | `input_storm`                                        | frame-batched input: at most one routed pointer event per frame                    |
-| `focus_traversal` / `focus_trap` / `focus_direction` | the walk: Tab, the modal's scope, geometry-read arrows                             |
+| `focus_traversal`                                   | the Tab walk across the widget order                                                       |
+| `focus_trap`                                        | a modal's focus scope: the walk cannot leave it                                            |
+| `focus_direction`                                   | geometry-read arrow navigation                                                            |
 | `shortcut_map`                                       | window shortcuts that rebind live, wherever focus sits                             |
 | `theme_swap` / `follow_os`                           | runtime palette swaps; a composer that follows dark mode, motion, contrast, accent |
 | `hot_reload`                                         | live code swap, state survives (build with `--features hot-reload`)                |
 | `inspector_demo`                                     | the counter with the Causality inspector at `127.0.0.1:9217`                       |
+| `slider`                                             | the value tier: a draggable read/write control                                      |
+| `progress`                                           | the reported value as a read-only word                                              |
+| `disabled`                                           | the availability tier as a consumer's vocabulary                                    |
+| `frame_ledger`                                       | the frame's public counters, read after a settle                                    |
+| `a11y_echo`                                          | the adapter's echo riding the causal log                                            |
+| `at_text_writes`                                     | AT-initiated text writes through the door                                           |
+| `app_text_writes`                                    | app-initiated text writes through the same door                                     |
+| `route_drops`                                        | dropped input routes, each a named species                                          |
+| `scroll_trail`                                       | the scroll's story on the causal log                                                |
+| `scroll_units`                                       | the AT's scroll units, named                                                        |
+| `wheel_lines`                                        | the wheel's coalesced runs and their line count                                     |
+| `step_pages`                                         | the value tier's steps and page moves                                               |
+| `content_clamp`                                      | clipped content and the clamp's story                                               |
 
 Every example, with the contract it exercises: [docs/examples.md](docs/examples.md).
 

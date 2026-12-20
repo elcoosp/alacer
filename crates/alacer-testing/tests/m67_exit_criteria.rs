@@ -210,7 +210,7 @@ fn m67_the_living_documents_re_agree() {
         assert!(readme.contains(fragment), "the README names {fragment}");
     }
     assert!(
-        readme.contains("| `a11y_echo` |"),
+        readme.contains("| `a11y_echo` "),
         "the README's example table carries the demonstration"
     );
 

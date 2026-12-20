@@ -357,7 +357,7 @@ fn m24_the_living_documents_re_agree() {
         assert!(readme.contains(fragment), "the README names {fragment}");
     }
     assert!(
-        readme.contains("| `focus_traversal` |"),
+        readme.contains("| `focus_traversal` "),
         "the README's example table carries the demonstration"
     );
 

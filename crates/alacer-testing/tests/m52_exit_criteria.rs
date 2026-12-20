@@ -293,7 +293,7 @@ fn m52_the_living_documents_re_agree() {
         assert!(readme.contains(fragment), "the README names {fragment}");
     }
     assert!(
-        readme.contains("| `scroll_units` |"),
+        readme.contains("| `scroll_units` "),
         "the README's example table carries the demonstration"
     );
 

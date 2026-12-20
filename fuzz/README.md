@@ -20,19 +20,24 @@ fuzz/
 
 ## The rsx_reconcile target
 
-`rsx_reconcile` fuzzes the real `rsx!` reconcile path: the input bytes
-decode into a churn script of keyed view frames, each frame patches the
-retained tree through `alacer_view::ViewRoot::update`, and the target
-fails when
+`rsx_reconcile` fuzzes the real `rsx!` reconcile path (M160, hardened by
+M174): the input bytes decode into a bounded churn script of randomly
+nested keyed view frames, each accepted frame patches the retained tree
+through `alacer_view::ViewRoot::update`, and the target fails when
 
 - the patched tree's a11y snapshot diverges from a fresh mount of the same
-  view (structure, order, identity, props and the words they carry), or
+  view (structure, order, identity, props and the words they carry),
+- the keyed sibling order differs, or
 - the keyed ops fail to transform the old key list into the new one
-  (`apply(old, reconcile(old, new)) == new`).
+  (`apply(old, reconcile(old, new)) == new`), at every nested list.
+
+A frame whose sibling list repeats a key is the keyed contract's documented
+refusal: `reconcile_checked` names it, the oracle records it, and it never
+reaches the debug assertion or a patch.
 
 The shared decoder and oracle live in
 `alacer-testing::rsx_seed` (`crates/alacer-testing/src/rsx_seed.rs`), so
-the fuzz target and the M160 exit-criteria suite drive exactly the same
+the fuzz target and the exit-criteria suites drive exactly the same
 invariant.
 
 ## Run it locally
@@ -65,12 +70,14 @@ the `ARX1` magic plus six rotated words. One seed per snapshot keeps the
 linkage checkable, and the M160 suite asserts both the naming and the
 bytes.
 
-The payload decodes to a churn program: an opening keyed child list, then
-four-byte steps (insert, remove, move, replace the element, rewrite the
-text, rotate), each step a frame, capped at ten frames and twelve children.
-Every child is keyed and unique within its sibling list, so the retained
-tree always takes the keyed LIS path; nested `row` children exercise the
-nested keyed path too.
+The payload decodes to a bounded churn program: an opening list of
+recursively nested keyed elements (up to four levels, 24 nodes and twelve
+children per list), then four-byte steps (insert, remove, move, replace the
+element, rewrite the text, rotate, duplicate a key, swap two elements) that
+may target any nested list, each step a frame, capped at ten frames. Keys
+are dense and unique per sibling list except when a step deliberately
+duplicates one: that frame is refused by name. Nested keyed children
+inside keyed children make the recursive LIS path the common case.
 
 libFuzzer appends its discoveries to `corpus/rsx_reconcile/` while it
 runs. Remove the hash-named files before committing so the corpus stays

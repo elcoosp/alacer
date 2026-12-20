@@ -5,6 +5,11 @@
 //! point per axis, in device pixels). Every such conversion in the workspace
 //! goes through these saturating helpers, each with a `#[expect]` + reason —
 //! there are no other casts and no `allow` attributes anywhere.
+//!
+//! Every float helper is **total** over the whole `f32` domain (M169,
+//! ADR-0173): NaN rounds to no number and clamps to the low wall (`0`), an
+//! infinity saturates to the target's own bound (`u32::MAX`, `i32::MAX`,
+//! `usize::MAX`), and a finite in-range value is the ordinary rounding.
 
 /// Rounds and saturatingly casts to `u8` (coverage/color quantization).
 #[must_use]
@@ -215,5 +220,23 @@ mod tests {
         assert_eq!(usize_to_u32(usize::MAX), u32::MAX);
         assert_eq!(usize_to_f32(1024), 1024.0);
         assert_eq!(i32_to_f32(-7), -7.0);
+    }
+
+    /// M169 (ADR-0173): the float helpers are total over NaN, infinities
+    /// and negative zero, and every finite in-range value is untouched.
+    #[test]
+    fn float_helpers_are_total_on_non_finite_inputs() {
+        assert_eq!(super::f32_to_u8(f32::NAN), 0);
+        assert_eq!(super::f32_to_u8(f32::INFINITY), u8::MAX);
+        assert_eq!(super::f32_to_u32(f32::NAN), 0);
+        assert_eq!(super::f32_to_u32(f32::INFINITY), u32::MAX);
+        assert_eq!(super::f32_to_i32(f32::NAN), 0);
+        assert_eq!(super::f32_to_i32(f32::INFINITY), i32::MAX);
+        assert_eq!(super::f32_to_i32(f32::NEG_INFINITY), i32::MIN);
+        assert_eq!(super::f32_to_usize(f32::NAN), 0);
+        assert_eq!(super::f32_to_usize(-0.0), 0);
+        assert_eq!(super::f32_to_usize(f32::INFINITY), usize::MAX);
+        assert!(super::f64_to_f32(f64::NAN).is_nan());
+        assert_eq!(super::f64_to_f32(2.5), 2.5);
     }
 }

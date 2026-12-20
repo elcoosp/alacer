@@ -75,7 +75,8 @@ pub trait LayoutEngine {
     /// # Errors
     ///
     /// Returns [`LayoutError`] when the persistent tree cannot absorb a
-    /// structural or style change.
+    /// structural or style change, or when `viewport` names no finite,
+    /// non-negative area (M169, ADR-0173).
     fn sync_and_layout(
         &mut self,
         arena: &mut Arena,
@@ -566,6 +567,11 @@ impl TreeSnapshot {
     /// a refusal (the word ask's empty answer, at the region tier).
     #[must_use]
     pub fn hit_region(&self, rect: Rect) -> Vec<&TreeNode> {
+        // The malformed ask answers the empty walk explicitly (M169,
+        // ADR-0173): no intersection against a non-finite rect is honest.
+        if !crate::geom::rect_is_finite(rect) {
+            return Vec::new();
+        }
         self.nodes
             .iter()
             .filter(|node| {
@@ -2344,7 +2350,7 @@ impl PassPipeline {
         child_abs: crate::geom::Rect,
         container_abs: crate::geom::Rect,
     ) -> Option<crate::widget::BringIntoViewAsk> {
-        let offsets = self.arena.widget(container).scroll_offset();
+        let offsets = crate::geom::sanitize_vector(self.arena.widget(container).scroll_offset());
         let current_y = offsets.y;
         let current_x = offsets.x;
         let content_top = child_abs.origin.y - container_abs.origin.y;
@@ -2642,6 +2648,11 @@ impl PassPipeline {
     /// whole cost is the note's one branch.
     #[must_use]
     pub fn cursor_at(&self, point: crate::geom::Point) -> crate::cursor::CursorStyle {
+        // A point that names no finite coordinate hovers nothing (M169,
+        // ADR-0173): the default cursor, no trail fact (nothing resolved).
+        if !point.x.is_finite() || !point.y.is_finite() {
+            return crate::cursor::CursorStyle::Default;
+        }
         let mut deepest: Option<NodeId> = None;
         self.arena.for_each_pre_order(&mut |id, slot| {
             let contains = slot.bounds.is_some_and(|b| b.contains(point));
@@ -2696,6 +2707,12 @@ impl PassPipeline {
         let Some(position) = event.position() else {
             return (EventResponse::Ignored, None);
         };
+        // A pointer that names no finite coordinate touches nothing (M169,
+        // ADR-0173) — the same rule `hit_at` answers `Malformed` by, stated
+        // here so the containment walk never runs on NaN comparisons.
+        if !position.x.is_finite() || !position.y.is_finite() {
+            return (EventResponse::Ignored, None);
+        }
         let mut chain = Vec::new();
         self.arena.for_each_pre_order(&mut |id, slot| {
             let contains = slot.bounds.is_some_and(|b| b.contains(position));
@@ -3745,12 +3762,35 @@ impl PassPipeline {
     ///
     /// # Errors
     ///
-    /// Propagates [`LayoutError`] from the layout pass.
+    /// Refuses a viewport that names no finite, non-negative area (M169,
+    /// ADR-0173): the frame is not run and the tree is untouched. Otherwise
+    /// propagates [`LayoutError`] from the layout pass.
     #[expect(
         clippy::too_many_lines,
         reason = "the ten-pass tick is one readable frame-by-frame narrative; splitting it would hide the pass ordering the contract is about"
     )]
     pub fn tick(&mut self, viewport: Size) -> Result<FrameReport, LayoutError> {
+        // The frame's geometry door (M169, ADR-0173): a viewport is a frame
+        // size, and one that names no finite, non-negative area is refused
+        // before any pass runs. A NaN or infinity would ride Taffy's
+        // arithmetic into every published bound (observed: an infinite
+        // viewport wrote `Rect(inf × 300)` into the tree), so the refusal is
+        // the honest answer a `Result` door can give, the same shape the
+        // no-root wiring bug below answers by.
+        if !crate::geom::size_is_finite(viewport) || viewport.width < 0.0 || viewport.height < 0.0 {
+            crate::frame_refusal::note_frame_refusal(crate::inspect::FrameRefusalRecord {
+                species: crate::inspect::FrameRefusalSpecies::LayoutRefused,
+                node: None,
+            });
+            return Err(LayoutError {
+                message: format!(
+                    "viewport must be a finite non-negative size, got \
+                     {} × {}",
+                    viewport.width, viewport.height
+                ),
+                node: None,
+            });
+        }
         let total_start = self.timings.then(|| self.read_clock_nanos());
         // The degradation ladder's start read (§14.4): the frame's own
         // elapsed time, read at every decision point against the
@@ -4613,7 +4653,12 @@ impl PassPipeline {
             .scrollables()
             .filter_map(|id| {
                 let slot = self.arena.widget(id);
-                let offset = slot.scroll_offset();
+                // The widget's own scroll offset is an ask, and an ask that
+                // names no finite offset is refused to zero (M169,
+                // ADR-0173): a NaN delta would translate every descendant
+                // bound into NaN, corrupting the tree the compose pass is
+                // only supposed to move.
+                let offset = crate::geom::sanitize_vector(slot.scroll_offset());
                 let last = self
                     .scroll_offsets
                     .get(&id)
@@ -4951,12 +4996,18 @@ impl PassPipeline {
                 enabled: slot.widget().enabled(),
                 description: slot.widget().description().map(str::to_owned),
                 placeholder: slot.widget().placeholder().map(str::to_owned),
-                value_range: slot.widget().value_range(),
-                numeric_value: slot.widget().numeric_value(),
+                value_range: slot
+                    .widget()
+                    .value_range()
+                    .map(crate::widget::ValueRange::sanitized),
+                numeric_value: slot.widget().numeric_value().filter(|v| v.is_finite()),
                 secure_entry,
                 secure_revealed,
                 scroll_orientation: slot.widget().scroll_orientation(),
-                scroll_position: slot.widget().scroll_position(),
+                scroll_position: slot
+                    .widget()
+                    .scroll_position()
+                    .map(crate::widget::ScrollPosition::sanitized),
                 read_only: slot.widget().read_only(),
                 required: slot.widget().required(),
                 invalid: slot.widget().invalid(),

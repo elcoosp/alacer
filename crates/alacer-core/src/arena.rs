@@ -726,7 +726,20 @@ impl Arena {
 
     /// Writes composed bounds without touching any mask: the layout engine owns
     /// geometry (§7.2 pass 6).
+    ///
+    /// A rect naming no finite, non-negative area is refused (M169,
+    /// ADR-0173): the node keeps its last honest bounds (or its honest
+    /// absence), because a NaN or negative box would corrupt every hit
+    /// test, damage merge, and a11y bounds read that touches it. Refusal,
+    /// not clamping: the caller is the layout engine, and a non-finite
+    /// layout is its bug to fix, not a number to launder here.
     pub fn update_bounds(&mut self, node: NodeId, bounds: crate::geom::Rect) {
+        if !crate::geom::rect_is_finite(bounds)
+            || bounds.size.width < 0.0
+            || bounds.size.height < 0.0
+        {
+            return;
+        }
         match &mut self.storage {
             Storage::Safe(store) => {
                 if let Some(idx) = store.index.get(&node).copied() {
@@ -1131,6 +1144,28 @@ mod tests {
             Change::empty(),
             "geometry writes never dirty"
         );
+    }
+
+    /// M169 (ADR-0173): a non-finite or negative box is refused; the last
+    /// honest bounds survive.
+    #[test]
+    fn update_bounds_refuses_non_finite_and_negative_boxes() {
+        let mut arena = Arena::new();
+        let root = arena.set_root(Box::new(Probe::named("root")));
+        let honest = Rect::new(crate::geom::Point::zero(), Size::new(100.0, 40.0));
+        arena.update_bounds(root, honest);
+        for bad in [
+            Rect::new(crate::geom::Point::new(f32::NAN, 0.0), Size::new(1.0, 1.0)),
+            Rect::new(crate::geom::Point::zero(), Size::new(f32::INFINITY, 1.0)),
+            Rect::new(crate::geom::Point::zero(), Size::new(-1.0, 1.0)),
+        ] {
+            arena.update_bounds(root, bad);
+            assert_eq!(
+                arena.bounds(root),
+                Some(honest),
+                "{bad:?} must not overwrite honest geometry"
+            );
+        }
     }
 
     #[test]

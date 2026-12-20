@@ -284,7 +284,10 @@ impl LayoutHost {
                     let node_taffy = self.nodes.get(&node).copied().expect("region root mapped");
                     let cached_size = {
                         let layout = self.tree.layout(node_taffy).expect("region root layout");
-                        Size::new(layout.size.width, layout.size.height)
+                        alacer_core::geom::sanitize_size(Size::new(
+                            layout.size.width,
+                            layout.size.height,
+                        ))
                     };
                     // Parent-relative location from the publish cache — taffy
                     // zeroes a compute root's location, so its own layout
@@ -293,7 +296,10 @@ impl LayoutHost {
                     self.compute_from(node_taffy, definite_available(cached_size))?;
                     let new_size = {
                         let layout = self.tree.layout(node_taffy).expect("layout");
-                        Size::new(layout.size.width, layout.size.height)
+                        alacer_core::geom::sanitize_size(Size::new(
+                            layout.size.width,
+                            layout.size.height,
+                        ))
                     };
                     if new_size == cached_size {
                         let parent_abs = arena
@@ -377,12 +383,18 @@ impl LayoutHost {
                     return taffy::LayoutOutput::HIDDEN;
                 };
                 let known = input.known_dimensions;
+                // Every extent leaving this closure is sanitized (M169,
+                // ADR-0173): a measured size that names no finite,
+                // non-negative area is no area, and a known dimension Taffy
+                // derived from a malformed style saturates rather than riding
+                // NaN into the layout store.
+                let extent = alacer_core::geom::sanitize_extent;
                 let Some(spec) = cell.get() else {
                     // No measure request: the node is content-less, but a
                     // stretched or fixed known dimension still applies.
                     return taffy::LayoutOutput::from_outer_size(taffy::Size {
-                        width: known.width.unwrap_or(0.0),
-                        height: known.height.unwrap_or(0.0),
+                        width: extent(known.width.unwrap_or(0.0)),
+                        height: extent(known.height.unwrap_or(0.0)),
                     });
                 };
                 // A definite known width is the wrap width for text. The
@@ -390,29 +402,33 @@ impl LayoutHost {
                 // feedback lesson): sub-pixel container jitter must never
                 // flip a line break, so the width floors to whole device
                 // pixels before it reaches the measurer or the cache key.
+                // A width that names no finite number is unbounded, the
+                // honest absence, never a NaN key.
                 let max_width = known
                     .width
                     .or_else(|| definite_width(input.available_space.width))
-                    .map(f32::floor);
+                    .filter(|width| width.is_finite())
+                    .map(|width| width.max(0.0).floor());
                 calls += 1;
-                match spec {
+                match spec.sanitized() {
                     MeasureSpec::Fixed(size) => taffy::LayoutOutput::from_outer_size(taffy::Size {
-                        width: known.width.unwrap_or(size.width),
-                        height: known.height.unwrap_or(size.height),
+                        width: extent(known.width.unwrap_or(size.width)),
+                        height: extent(known.height.unwrap_or(size.height)),
                     }),
                     MeasureSpec::Text(text) => {
                         let key = MeasureKey::from_spec(&text, max_width, text_scale);
                         if let Some(size) = cache.get(&key) {
                             return taffy::LayoutOutput::from_outer_size(taffy::Size {
-                                width: known.width.unwrap_or(size.width),
-                                height: known.height.unwrap_or(size.height),
+                                width: extent(known.width.unwrap_or(size.width)),
+                                height: extent(known.height.unwrap_or(size.height)),
                             });
                         }
-                        let size = measurer.measure(&text, max_width);
+                        let size =
+                            alacer_core::geom::sanitize_size(measurer.measure(&text, max_width));
                         cache.put(key, size);
                         taffy::LayoutOutput::from_outer_size(taffy::Size {
-                            width: known.width.unwrap_or(size.width),
-                            height: known.height.unwrap_or(size.height),
+                            width: extent(known.width.unwrap_or(size.width)),
+                            height: extent(known.height.unwrap_or(size.height)),
                         })
                     }
                 }
@@ -486,8 +502,10 @@ fn layout_dirty_nodes(dirty: &FxHashMap<NodeId, Change>) -> Vec<NodeId> {
 }
 
 /// Definite available space for one size — a candidate is computed against
-/// its cached box.
+/// its cached box. The size is sanitized first (M169, ADR-0173): a cached
+/// box that overflowed to an infinity saturates, never poisoning Taffy.
 fn definite_available(size: Size) -> taffy::Size<taffy::AvailableSpace> {
+    let size = alacer_core::geom::sanitize_size(size);
     taffy::Size {
         width: taffy::AvailableSpace::Definite(size.width),
         height: taffy::AvailableSpace::Definite(size.height),
@@ -512,8 +530,16 @@ fn publish(host: &mut LayoutHost, arena: &mut Arena, node: NodeId, origin: Point
     let Ok(layout) = host.tree.layout(taffy_id) else {
         return;
     };
-    let abs = Point::new(origin.x + layout.location.x, origin.y + layout.location.y);
-    let size = Size::new(layout.size.width, layout.size.height);
+    // The publish door sanitizes what it writes (M169, ADR-0173): Taffy's
+    // arithmetic on extreme-but-finite styles can still overflow to an
+    // infinity, and the arena must never carry a bound no consumer can
+    // compare. Saturation keeps the tree finite; the arena's own
+    // `update_bounds` refuses anything that slipped past this.
+    let abs = alacer_core::geom::sanitize_point(Point::new(
+        origin.x + layout.location.x,
+        origin.y + layout.location.y,
+    ));
+    let size = alacer_core::geom::sanitize_size(Size::new(layout.size.width, layout.size.height));
     arena.update_bounds(node, Rect::new(abs, size));
     for child in arena.children(node).to_vec() {
         let Some(child_taffy) = host.nodes.get(&child).copied() else {
@@ -526,7 +552,10 @@ fn publish(host: &mut LayoutHost, arena: &mut Arena, node: NodeId, origin: Point
         // location, so the engine keeps the publish-derived record.
         host.loc_cache.insert(
             child,
-            Point::new(child_layout.location.x, child_layout.location.y),
+            alacer_core::geom::sanitize_point(Point::new(
+                child_layout.location.x,
+                child_layout.location.y,
+            )),
         );
         publish(host, arena, child, abs);
     }
@@ -540,6 +569,23 @@ impl LayoutEngine for LayoutHost {
         dirty: &FxHashMap<NodeId, Change>,
         viewport: Size,
     ) -> Result<(), LayoutError> {
+        // The geometry door's guard (M169, ADR-0173): the pipeline refuses a
+        // viewport that names no finite, non-negative area before it reaches
+        // this seam, and the engine refuses it again when called directly.
+        // A NaN or infinity would ride Taffy's arithmetic into every
+        // published bound; the refusal is the engine's own `LayoutError`.
+        if !alacer_core::geom::size_is_finite(viewport)
+            || viewport.width < 0.0
+            || viewport.height < 0.0
+        {
+            return Err(LayoutError {
+                message: format!(
+                    "viewport must be a finite non-negative size, got {} × {}",
+                    viewport.width, viewport.height
+                ),
+                node: None,
+            });
+        }
         // Structural frames sync the persistent tree with the arena's shape;
         // style-churn frames cannot create, remove, or reorder nodes, so the
         // whole sync (three O(n) walks) is skippable (ADR-0008 item 3).

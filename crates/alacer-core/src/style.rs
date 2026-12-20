@@ -139,6 +139,24 @@ pub enum MeasureSpec {
     Text(TextSpec),
 }
 
+impl MeasureSpec {
+    /// The spec with every non-finite geometry number refused (M169,
+    /// ADR-0173): a fixed size sanitizes through
+    /// [`crate::geom::sanitize_size`] (finite, non-negative), and a text
+    /// spec's font size clamps to a finite non-negative extent (`0` names
+    /// no size, the measurer's own floor). The text itself is untouched.
+    #[must_use]
+    pub fn sanitized(self) -> Self {
+        match self {
+            Self::Fixed(size) => Self::Fixed(crate::geom::sanitize_size(size)),
+            Self::Text(mut spec) => {
+                spec.font_size = crate::geom::sanitize_extent(spec.font_size);
+                Self::Text(spec)
+            }
+        }
+    }
+}
+
 /// The parameters a text measurement needs.
 #[derive(Debug, Clone, PartialEq)]
 pub struct TextSpec {

@@ -729,6 +729,24 @@ pub struct ScrollAxisPosition {
     pub max: f32,
 }
 
+impl ScrollAxisPosition {
+    /// The axis with every non-finite number refused (M169, ADR-0173):
+    /// an offset or wall that names no number becomes `0`, and a negative
+    /// wall clamps to `0` (a span is never negative). Finite values pass
+    /// through exactly as given.
+    #[must_use]
+    pub fn sanitized(self) -> Self {
+        Self {
+            offset: if self.offset.is_finite() {
+                self.offset
+            } else {
+                0.0
+            },
+            max: crate::geom::sanitize_extent(self.max),
+        }
+    }
+}
+
 /// The scroll container's resolved position and extent (M101,
 /// ADR-0105): the fact the doors resolve and the AT reads as "scrolled
 /// 200 of 0..600" — AccessKit's `ScrollY` / `ScrollYMin` / `ScrollYMax`
@@ -749,6 +767,19 @@ pub struct ScrollPosition {
     /// The horizontal axis's fact (M89, ADR-0093's other axis) —
     /// `None` when the x span is empty or undeclared.
     pub horizontal: Option<ScrollAxisPosition>,
+}
+
+impl ScrollPosition {
+    /// The position with every axis sanitized (M169, ADR-0173): each
+    /// carried [`ScrollAxisPosition`] goes through its own guard, the
+    /// absent axis staying the honest absence.
+    #[must_use]
+    pub fn sanitized(self) -> Self {
+        Self {
+            vertical: self.vertical.map(ScrollAxisPosition::sanitized),
+            horizontal: self.horizontal.map(ScrollAxisPosition::sanitized),
+        }
+    }
 }
 
 /// A range of text, expressed in the contract's unit — **UTF-16 code
@@ -1005,6 +1036,21 @@ impl ValueRange {
     pub const fn with_step(mut self, step: f64) -> Self {
         self.step = Some(step);
         self
+    }
+
+    /// The range with every non-finite number refused (M169, ADR-0173):
+    /// a wall that names no number becomes `0`, and a step that names no
+    /// positive number becomes the honest absence (`None`) rather than a
+    /// NaN riding the AT's `aria-valuestep`. Finite values are returned
+    /// exactly as given (a crossed range stays crossed: sanitizing never
+    /// reorders the caller's walls).
+    #[must_use]
+    pub fn sanitized(self) -> Self {
+        Self {
+            min: if self.min.is_finite() { self.min } else { 0.0 },
+            max: if self.max.is_finite() { self.max } else { 0.0 },
+            step: self.step.filter(|step| step.is_finite() && *step > 0.0),
+        }
     }
 }
 

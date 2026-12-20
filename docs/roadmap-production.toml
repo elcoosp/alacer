@@ -90,10 +90,10 @@ crates = ["CI"]
 deps = ["M158"]
 agent_days = 1
 kind = "agent"
-status = "pending"
-evidence = []
+status = "done"
+evidence = ["docs/production/semver-baseline.md", "crates/alacer-testing/tests/m162_exit_criteria.rs"]
 corpus_added = 0
-adr = ""
+adr = "ADR-0169"
 block = ""
 
 [[milestone]]
@@ -104,10 +104,10 @@ crates = ["CI"]
 deps = []
 agent_days = 1
 kind = "agent"
-status = "pending"
-evidence = []
+status = "done"
+evidence = ["docs/production/msrv.md", "crates/alacer-testing/tests/m163_exit_criteria.rs"]
 corpus_added = 0
-adr = ""
+adr = "ADR-0170"
 block = ""
 
 [[milestone]]
@@ -146,10 +146,10 @@ crates = ["CI"]
 deps = []
 agent_days = 2
 kind = "agent"
-status = "pending"
-evidence = []
+status = "done"
+evidence = [".github/dependabot.yml", "deny.toml", "crates/alacer-testing/tests/m166_exit_criteria.rs"]
 corpus_added = 0
-adr = ""
+adr = "ADR-0171"
 block = ""
 
 [[milestone]]

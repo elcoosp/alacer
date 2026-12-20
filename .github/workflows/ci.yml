@@ -289,3 +289,54 @@ jobs:
         run: python3 scripts/check_ratchet.py
       - name: Ratchet tamper suite
         run: python3 -m unittest scripts.test_check_ratchet
+
+  audit:
+    name: advisories (G19, M166)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Install Rust (rust-toolchain.toml)
+        run: rustup show active-toolchain
+      - name: cargo-audit
+        run: |
+          cargo install cargo-audit --locked
+          cargo audit
+      - name: cargo-deny advisories
+        run: |
+          cargo install cargo-deny --locked
+          cargo deny check advisories
+
+  msrv:
+    name: MSRV 1.99 (G16, M163)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/linux-deps
+      - name: Install Rust 1.99
+        run: rustup toolchain install 1.99 --profile minimal
+      - uses: Swatinem/rust-cache@v2
+      - name: The workspace checks on the declared MSRV
+        run: cargo +1.99 check --workspace --all-features
+
+  semver:
+    name: semver (G15 advisory, M162)
+    runs-on: ubuntu-latest
+    # Advisory until M190: the report is a signal, not a gate yet.
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: ./.github/actions/linux-deps
+      - name: Install Rust (rust-toolchain.toml)
+        run: rustup show active-toolchain
+      - uses: Swatinem/rust-cache@v2
+      - name: cargo-semver-checks against the last tag
+        run: |
+          cargo install cargo-semver-checks --locked
+          cargo semver-checks --baseline-rev "$(git describe --tags --abbrev=0)" --workspace

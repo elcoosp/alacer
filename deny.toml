@@ -40,3 +40,16 @@ unknown-registry = "deny"
 unknown-git = "deny"
 allow-registry = ["https://github.com/rust-lang/crates.io-index"]
 allow-git = []
+
+[advisories]
+# G19 (M166): vulnerabilities fail the gate; yanked crates and unmaintained
+# transitive dependencies are surfaced as warnings with their dependency
+# path, never silenced here. A yanked crate is updated away in the same
+# commit when a non-yanked version resolves (the M166 lockfile refresh did
+# exactly that for serde, serde_core, serde_derive, pin-project-lite and
+# owned_ttf_parser); an unmaintained one is an upstream-first problem
+# (A5): file it upstream, and record the reachability argument in the ADR
+# before ever adding an ignore entry with its reason.
+version = 2
+yanked = "warn"
+

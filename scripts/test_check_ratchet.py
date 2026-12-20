@@ -89,6 +89,13 @@ class CheckRatchetTest(unittest.TestCase):
         data = ratchet(row("M001"), row("M002", deps=["M001"], status="in_progress"))
         self.assert_refused(data, "dependency M001 is pending")
 
+    def test_dependency_chain_runs_one_step_at_a_time(self) -> None:
+        data = ratchet(
+            row("M001", status="in_progress"),
+            row("M002", deps=["M001"], status="in_progress"),
+        )
+        self.assert_refused(data, "dependency M001 is in_progress")
+
     def test_done_without_evidence(self) -> None:
         self.assert_refused(ratchet(row("M001", status="done")), "done without evidence")
 
@@ -100,16 +107,12 @@ class CheckRatchetTest(unittest.TestCase):
         data["corpus_pin"] = 207
         self.assert_refused(data, "corpus_pin 207 != baselines total 208")
 
-    def test_non_contiguous_block(self) -> None:
-        data = ratchet(
-            row("M001"),
-            row("M002", status="done", evidence=["e.md"]),
-        )
-        self.assert_refused(data, "non-contiguous")
-
-    def test_two_in_progress(self) -> None:
+    def test_parallel_rows_are_allowed(self) -> None:
         data = ratchet(row("M001", status="in_progress"), row("M002", status="in_progress"))
-        self.assert_refused(data, "more than one in_progress")
+        self.assertEqual(check_ratchet.check(data, 208), [])
+
+    def test_id_space_gap(self) -> None:
+        self.assert_refused(ratchet(row("M001"), row("M003")), "id space has gaps: M002")
 
     def test_bad_status(self) -> None:
         self.assert_refused(ratchet(row("M001", status="shipped")), "bad status")

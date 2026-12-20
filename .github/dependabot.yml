@@ -1,0 +1,20 @@
+# Dependency automation (M166): weekly, grouped, one PR per ecosystem.
+# Grouping keeps the review queue honest: a week of patch/minor bumps is one
+# diff to audit instead of twenty, and a failing group names the culprit.
+version: 2
+updates:
+  - package-ecosystem: cargo
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      cargo:
+        patterns: ["*"]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]

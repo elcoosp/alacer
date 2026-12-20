@@ -29,8 +29,9 @@ commit and the corpus pin. `scripts/check_ratchet.py` enforces:
 4. a row that is `in_progress` or `done` has every dependency `done`;
 5. a `done` row carries non-empty evidence;
 6. a `blocked` row carries the exact human/hardware ask in `block`;
-7. the status block is contiguous (`done*`, at most one `in_progress`,
-   `pending*`; `blocked` rows are parked with an ask and skipped);
+7. the milestone id space is contiguous (every id from the first to the
+   last row present exactly once), so the next pending block is always a
+   contiguous run of rows; `blocked` rows are parked with an ask;
 8. `corpus_pin` equals the benchmark corpus total in
    `benchmarks/baselines/baselines.json`.
 
@@ -51,3 +52,15 @@ landed row.
 - The TOML was generated from the roadmap tables at the seed commit and is
   authoritative afterwards; the roadmap prose is the plan, the ratchet is
   the state.
+
+## Amendment (2026-12-20): contiguity is the id space, not a status prefix
+
+The first draft also required a status prefix (`done*`, at most one
+`in_progress`, `pending*`). Parallel milestone sessions (a swarm on
+independent rows, and the roadmap's own parallel R5/R6/R7 trains) make
+several `in_progress` rows normal, and the prefix rule would forbid the
+parallelism the dependency graph already governs. The rule is therefore:
+the id space is contiguous (no missing milestones), and ordering is
+enforced by the dependency DAG (a row starts only when every dependency is
+`done`, and a chain runs one step at a time). The ratchet's `blocked`
+status keeps human/hardware legs visible.

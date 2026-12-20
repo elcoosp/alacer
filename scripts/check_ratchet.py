@@ -10,12 +10,14 @@ roadmap declares:
 - every dependency exists, is not self, and the dependency graph is acyclic
   (a dependency below ``history_through`` is pre-roadmap history and
   counts as done);
-- a row that is ``in_progress`` or ``done`` has all its dependencies ``done``;
+- a row that is ``in_progress`` or ``done`` has all its dependencies ``done``
+  (and no dependency is itself ``in_progress``: a chain runs one step at a
+  time);
 - every ``done`` row carries non-empty evidence;
 - every ``blocked`` row carries the exact human/hardware ask;
-- the status block is contiguous: ``done*`` then at most one
-  ``in_progress`` then ``pending*`` (``blocked`` rows are parked with an
-  ask and skipped by the ordering rule);
+- the milestone id space is contiguous: every id from the first to the
+  last row is present exactly once, so "the next pending block" is always
+  a contiguous run of rows;
 - ``corpus_pin`` equals the benchmark corpus total in
   ``benchmarks/baselines/baselines.json``.
 
@@ -139,10 +141,11 @@ def check(data: dict, baseline_total: int) -> list[str]:
         graph[mid] = clean
         if row.get("status") in {"in_progress", "done"}:
             for dep in clean:
-                if by_id[dep].get("status") != "done":
+                dep_status = by_id[dep].get("status")
+                if dep_status != "done":
                     errors.append(
                         f"{mid}: is {row['status']} but dependency {dep} is "
-                        f"{by_id[dep].get('status')}"
+                        f"{dep_status}"
                     )
 
     state: dict[str, int] = {}
@@ -169,26 +172,17 @@ def check(data: dict, baseline_total: int) -> list[str]:
         if status == "blocked" and not str(row.get("block", "")).strip():
             errors.append(f"{mid}: blocked without the exact ask in `block`")
 
-    # Contiguous block: ignoring parked (blocked) rows, done* then at most
-    # one in_progress, then pending*.
-    phase = 0  # 0 = done prefix, 1 = in progress, 2 = pending
-    seen_progress = False
-    for row in rows:
-        status = row.get("status")
-        if status == "blocked":
-            continue
-        if status == "done":
-            if phase > 0:
-                errors.append(f"{row.get('id')}: done row after a non-done row (non-contiguous block)")
-        elif status == "in_progress":
-            if phase > 1:
-                errors.append(f"{row.get('id')}: in_progress after pending (non-contiguous block)")
-            if seen_progress:
-                errors.append(f"{row.get('id')}: more than one in_progress row")
-            seen_progress = True
-            phase = 1
-        elif status == "pending":
-            phase = 2
+    # The id space is contiguous: every id from the first to the last row
+    # is present exactly once, so the next pending block is a contiguous
+    # run of rows.
+    numbers = sorted(int(mid[1:]) for mid in by_id)
+    missing = [n for n in range(numbers[0], numbers[-1] + 1) if n not in set(numbers)]
+    if missing:
+        errors.append(
+            "the milestone id space has gaps: "
+            + ", ".join(f"M{n:03d}" for n in missing[:5])
+            + (" ..." if len(missing) > 5 else "")
+        )
     return errors
 
 

@@ -1,5 +1,8 @@
 [workspace]
 resolver = "3"
+# The cargo-fuzz crate is its own workspace (it builds on nightly with
+# sanitizer flags); it is excluded here so the stable workspace never sees it.
+exclude = ["fuzz"]
 members = [
     "crates/alacer",
     "crates/alacer-core",

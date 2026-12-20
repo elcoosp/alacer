@@ -18,6 +18,7 @@ pub mod alloc;
 pub mod fuzz_scene;
 pub mod hot_patch;
 pub mod recording;
+pub mod rsx_seed;
 
 pub use fuzz_scene::{FUZZ_VIEWPORT, FuzzGlyphs, Lcg, SceneGenerator};
 pub use hot_patch::{HotPatchDriver, PatchTrigger};

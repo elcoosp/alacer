@@ -1,0 +1,24 @@
+[package]
+name = "alacer-fuzz"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+alacer-testing = { path = "../crates/alacer-testing" }
+
+[[bin]]
+name = "rsx_reconcile"
+path = "fuzz_targets/rsx_reconcile.rs"
+test = false
+doc = false
+bench = false
+
+# The fuzz crate is its own workspace: it is deliberately not a member of the
+# Alacer workspace (the root manifest excludes it), so `cargo fuzz` can build
+# it on nightly with its own lockfile and sanitizer flags.
+[workspace]

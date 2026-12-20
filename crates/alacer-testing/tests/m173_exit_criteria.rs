@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M173 exit criteria (§0, ADR-0177): the `inspect_wire` fuzz target and the
 //! inspector protocol's malformed-input discipline.
 //!

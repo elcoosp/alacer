@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "viewport": [320.0, 240.0],
+  "created_unix": 0,
+  "steps": [
+    { "kind": "wheel", "position": [40.0, 60.0], "delta": [0.0, -30.0] },
+    { "kind": "click", "position": [12.0, 12.0] }
+  ]
+}

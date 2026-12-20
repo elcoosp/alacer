@@ -23,6 +23,7 @@
 //! - the allocation ledger (§A7, M84, ADR-0088): the heap budget's
 //!   checker the warm-frame zero-allocation contract is enforced with.
 
+pub mod alc_replay;
 pub mod alloc;
 pub mod edit_canon;
 pub mod fuzz_scene;
@@ -34,7 +35,8 @@ pub mod rsx_seed;
 pub use fuzz_scene::{FUZZ_VIEWPORT, FuzzGlyphs, Lcg, SceneGenerator};
 pub use hot_patch::{HotPatchDriver, PatchTrigger};
 pub use recording::{
-    RECORDING_SCHEMA, Recording, Session, Step, key_from_name, key_name, role_from_name,
+    RECORDING_SCHEMA, Recording, RecordingRefusal, Session, Step, key_from_name, key_name,
+    role_from_name,
 };
 // The harness renders pixmaps; consumers of `pixels()`/`snapshot()` name the
 // type through here so a test never depends on the rasterizer directly.

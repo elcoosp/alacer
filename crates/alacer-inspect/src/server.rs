@@ -336,8 +336,8 @@ fn run_session(
         send_events(stream, events, &serialize_error)?;
         // Non-blocking read of whatever the client sent (controls, pings).
         match client_frames.poll(reader)? {
-            ClientFrame::None => {}
-            ClientFrame::Text(text) => {
+            None | Some(ClientFrame::Ignored) => {}
+            Some(ClientFrame::Text(text)) => {
                 match serde_json::from_str::<ClientMessage>(&text) {
                     // One control, answered beside the loop (the
                     // dispatch arm lifted into its own fn — the loop's
@@ -379,17 +379,17 @@ fn run_session(
                 }
                 had_work = true;
             }
-            ClientFrame::Ping(payload) => {
+            Some(ClientFrame::Ping(payload)) => {
                 send_frame(stream, 0xA, &payload)?;
                 had_work = true;
             }
-            ClientFrame::Pong => break,
+            Some(ClientFrame::Pong) => break,
             // RFC 6455 §5.5.1: echo the close reason back, then end. The
             // echo's own failure is named, never swallowed: the socket
             // that died mid-session is the dead panel's one clue (the
             // malformed frame's rule at the write tier — the operator
             // debugging a silent client has something to read).
-            ClientFrame::Close(payload) => {
+            Some(ClientFrame::Close(payload)) => {
                 if let Err(error) = send_frame(stream, 0x8, &payload) {
                     tracing::debug!(
                         target: "alacer::inspect",
@@ -762,12 +762,26 @@ fn answer_find_ask(
 }
 
 /// What the client sent, one frame at a time.
-enum ClientFrame {
-    None,
+///
+/// The WebSocket frame layer's public decode vocabulary (M173): the
+/// `inspect_wire` fuzz target and the M173 exit-criteria suite drive
+/// [`parse_client_frame`] with arbitrary bytes and assert every outcome is
+/// one of these variants or a named refusal.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum ClientFrame {
+    /// A data frame's payload (text, or binary read as text), decoded as
+    /// UTF-8; a payload that is not UTF-8 is a named refusal.
     Text(String),
+    /// A ping control frame carrying its payload (the session echoes it
+    /// back as a pong).
     Ping(Vec<u8>),
+    /// A pong control frame (an unsolicited one ends the session).
     Pong,
+    /// A close control frame carrying its reason (the session echoes it).
     Close(Vec<u8>),
+    /// A well-formed frame of an opcode the session does not answer
+    /// (continuations and reserved opcodes): consumed, no action.
+    Ignored,
 }
 
 /// The largest client payload this server buffers, in bytes. Controls and
@@ -776,7 +790,16 @@ enum ClientFrame {
 /// trusted the client-declared length and `vec![0_u8; length]`-allocated
 /// it, so one 14-byte header declaring a 64-bit length aborted the whole
 /// process (an allocation failure aborts; it is not a catchable error).
-const MAX_CLIENT_PAYLOAD: usize = 16 * 1024 * 1024;
+pub const MAX_CLIENT_PAYLOAD: usize = 16 * 1024 * 1024;
+
+/// The largest WebSocket frame header a client frame carries: two bytes,
+/// an eight-byte extended length, and the four-byte mask.
+const MAX_FRAME_HEADER: usize = 14;
+
+/// The most bytes one in-flight client frame occupies: the payload cap plus
+/// the largest header. The client frame buffer never grows past this, so a
+/// parser fed arbitrary bytes allocates a bounded amount.
+pub const MAX_CLIENT_FRAME: usize = MAX_CLIENT_PAYLOAD + MAX_FRAME_HEADER;
 
 /// The largest request-head line this server parses, in bytes — a head
 /// without a newline inside the cap is a protocol violation, never
@@ -802,10 +825,10 @@ impl ClientFrameReader {
 
     /// Polls for one complete frame without blocking: drains what the
     /// socket offers into the buffer, then parses a frame from the front
-    /// when one is complete. Returns [`ClientFrame::None`] while the
+    /// when one is complete. Returns `None` while the
     /// frame is still partial — the bytes stay buffered for the next
     /// poll, never re-read, never lost.
-    fn poll(&mut self, reader: &mut BufReader<TcpStream>) -> std::io::Result<ClientFrame> {
+    fn poll(&mut self, reader: &mut BufReader<TcpStream>) -> std::io::Result<Option<ClientFrame>> {
         reader.get_mut().set_nonblocking(true)?;
         let ended = self.fill(reader);
         reader.get_mut().set_nonblocking(false)?;
@@ -815,17 +838,14 @@ impl ClientFrameReader {
             // frame under EOF is a stream that ended mid-frame — a
             // protocol violation, not a goodbye.
             if self.buffer.is_empty() {
-                return Ok(ClientFrame::Close(Vec::new()));
+                return Ok(Some(ClientFrame::Close(Vec::new())));
             }
             return Err(std::io::Error::new(
                 std::io::ErrorKind::UnexpectedEof,
                 "the client stream ended mid-frame",
             ));
         }
-        match self.parse()? {
-            Some(frame) => Ok(frame),
-            None => Ok(ClientFrame::None),
-        }
+        self.parse()
     }
 
     /// Drains everything the socket has already received into the buffer;
@@ -836,17 +856,7 @@ impl ClientFrameReader {
         loop {
             match reader.read(&mut chunk) {
                 Ok(0) => return Ok(true),
-                Ok(n) => {
-                    self.buffer.extend_from_slice(&chunk[..n]);
-                    if self.buffer.len() > MAX_CLIENT_PAYLOAD + 14 {
-                        return Err(std::io::Error::new(
-                            std::io::ErrorKind::InvalidData,
-                            format!(
-                                "the client streamed past the {MAX_CLIENT_PAYLOAD}-byte cap before a frame completed: protocol violation"
-                            ),
-                        ));
-                    }
-                }
+                Ok(n) => feed_client_bytes(&mut self.buffer, &chunk[..n])?,
                 Err(error) if error.kind() == std::io::ErrorKind::WouldBlock => return Ok(false),
                 Err(error) => return Err(error),
             }
@@ -857,79 +867,126 @@ impl ClientFrameReader {
     /// the frame is still partial. The declared length is checked against
     /// the cap before anything allocates.
     fn parse(&mut self) -> std::io::Result<Option<ClientFrame>> {
-        if self.buffer.len() < 2 {
-            return Ok(None);
-        }
-        let opcode = self.buffer[0] & 0x0F;
-        let masked = self.buffer[1] & 0x80 != 0;
-        let mut length = u64::from(self.buffer[1] & 0x7F);
-        let mut head = 2_usize;
-        if length == 126 {
-            if self.buffer.len() < head + 2 {
-                return Ok(None);
-            }
-            length = u64::from(u16::from_be_bytes([self.buffer[2], self.buffer[3]]));
-            head += 2;
-        } else if length == 127 {
-            if self.buffer.len() < head + 8 {
-                return Ok(None);
-            }
-            let mut extended = [0_u8; 8];
-            extended.copy_from_slice(&self.buffer[head..head + 8]);
-            length = u64::from_be_bytes(extended);
-            head += 8;
-        }
-        let mask: Option<[u8; 4]> = if masked {
-            if self.buffer.len() < head + 4 {
-                return Ok(None);
-            }
-            let bytes = [
-                self.buffer[head],
-                self.buffer[head + 1],
-                self.buffer[head + 2],
-                self.buffer[head + 3],
-            ];
-            head += 4;
-            Some(bytes)
-        } else {
-            None
-        };
-        // A declared length above the cap is a protocol violation,
-        // refused honestly BEFORE any allocation — never munged into a
-        // smaller read and called a frame (the "named refusals, never
-        // silent drops" rule).
-        if length > MAX_CLIENT_PAYLOAD as u64 {
-            return Err(std::io::Error::new(
-                std::io::ErrorKind::InvalidData,
-                format!(
-                    "the client frame declares {length} bytes, above the {MAX_CLIENT_PAYLOAD}-byte payload cap: a length the server will never buffer is a protocol violation"
-                ),
-            ));
-        }
-        let Ok(length) = usize::try_from(length) else {
-            return Err(std::io::Error::new(
-                std::io::ErrorKind::InvalidData,
-                "the declared length does not fit this platform's usize: protocol violation",
-            ));
-        };
-        if self.buffer.len() < head + length {
-            return Ok(None);
-        }
-        let mut payload = self.buffer[head..head + length].to_vec();
-        if let Some(mask) = mask {
-            for (index, byte) in payload.iter_mut().enumerate() {
-                *byte ^= mask[index % 4];
-            }
-        }
-        self.buffer.drain(..head + length);
-        Ok(Some(match opcode {
-            0x1 | 0x2 => ClientFrame::Text(String::from_utf8_lossy(&payload).into_owned()),
-            0x8 => ClientFrame::Close(payload),
-            0x9 => ClientFrame::Ping(payload),
-            0xA => ClientFrame::Pong,
-            _ => ClientFrame::None,
-        }))
+        parse_client_frame(&mut self.buffer)
     }
+}
+
+/// Appends `bytes` to a client frame buffer, enforcing the payload cap
+/// before anything allocates.
+///
+/// The buffer holds at most one in-flight frame: [`MAX_CLIENT_FRAME`]
+/// bytes. A feed that would
+/// grow it past that bound is refused with an
+/// [`std::io::ErrorKind::InvalidData`] error naming the cap, and the buffer
+/// is left unchanged.
+///
+/// # Errors
+///
+/// Returns an `InvalidData` error when the buffer would outgrow the cap.
+pub fn feed_client_bytes(buffer: &mut Vec<u8>, bytes: &[u8]) -> std::io::Result<()> {
+    if buffer.len().saturating_add(bytes.len()) > MAX_CLIENT_FRAME {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidData,
+            format!(
+                "the client streamed past the {MAX_CLIENT_PAYLOAD}-byte cap before a frame completed: protocol violation"
+            ),
+        ));
+    }
+    buffer.extend_from_slice(bytes);
+    Ok(())
+}
+
+/// Parses one complete client frame from the front of `buffer`.
+///
+/// The declared length is checked against [`MAX_CLIENT_PAYLOAD`] before
+/// anything allocates: a length the server would never buffer is a named
+/// [`std::io::ErrorKind::InvalidData`] refusal, never a giant allocation.
+/// A frame whose bytes have not all arrived answers `Ok(None)` and leaves
+/// the buffer untouched (the caller feeds more and retries); a complete
+/// frame is drained from the buffer.
+///
+/// # Errors
+///
+/// Returns an `InvalidData` error when the declared payload length is above
+/// the cap or does not fit `usize`, and when a data frame's payload is not
+/// valid UTF-8.
+pub fn parse_client_frame(buffer: &mut Vec<u8>) -> std::io::Result<Option<ClientFrame>> {
+    if buffer.len() < 2 {
+        return Ok(None);
+    }
+    let opcode = buffer[0] & 0x0F;
+    let masked = buffer[1] & 0x80 != 0;
+    let mut length = u64::from(buffer[1] & 0x7F);
+    let mut head = 2_usize;
+    if length == 126 {
+        if buffer.len() < head + 2 {
+            return Ok(None);
+        }
+        length = u64::from(u16::from_be_bytes([buffer[2], buffer[3]]));
+        head += 2;
+    } else if length == 127 {
+        if buffer.len() < head + 8 {
+            return Ok(None);
+        }
+        let mut extended = [0_u8; 8];
+        extended.copy_from_slice(&buffer[head..head + 8]);
+        length = u64::from_be_bytes(extended);
+        head += 8;
+    }
+    let mask: Option<[u8; 4]> = if masked {
+        if buffer.len() < head + 4 {
+            return Ok(None);
+        }
+        let bytes = [
+            buffer[head],
+            buffer[head + 1],
+            buffer[head + 2],
+            buffer[head + 3],
+        ];
+        head += 4;
+        Some(bytes)
+    } else {
+        None
+    };
+    // A declared length above the cap is a protocol violation, refused
+    // honestly BEFORE any allocation — never munged into a smaller read
+    // and called a frame (the "named refusals, never silent drops" rule).
+    if length > MAX_CLIENT_PAYLOAD as u64 {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidData,
+            format!(
+                "the client frame declares {length} bytes, above the {MAX_CLIENT_PAYLOAD}-byte payload cap: a length the server will never buffer is a protocol violation"
+            ),
+        ));
+    }
+    let Ok(length) = usize::try_from(length) else {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidData,
+            "the declared length does not fit this platform's usize: protocol violation",
+        ));
+    };
+    if buffer.len() < head + length {
+        return Ok(None);
+    }
+    let mut payload = buffer[head..head + length].to_vec();
+    if let Some(mask) = mask {
+        for (index, byte) in payload.iter_mut().enumerate() {
+            *byte ^= mask[index % 4];
+        }
+    }
+    buffer.drain(..head + length);
+    Ok(Some(match opcode {
+        0x1 | 0x2 => ClientFrame::Text(String::from_utf8(payload).map_err(|error| {
+            std::io::Error::new(
+                std::io::ErrorKind::InvalidData,
+                format!("the client data frame is not valid UTF-8: {error}"),
+            )
+        })?),
+        0x8 => ClientFrame::Close(payload),
+        0x9 => ClientFrame::Ping(payload),
+        0xA => ClientFrame::Pong,
+        _ => ClientFrame::Ignored,
+    }))
 }
 
 /// Sends one server frame (FIN + opcode; servers never mask, RFC 6455 §5.1).

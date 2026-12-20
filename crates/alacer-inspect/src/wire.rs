@@ -56,7 +56,12 @@ pub struct Hello {
 
 /// The client's control messages (all optional; the server streams
 /// regardless).
-#[derive(Debug, Clone, Deserialize, PartialEq)]
+///
+/// Deserialization is the wire's parse door (unknown kinds, unknown tier
+/// names, wrong field shapes are named `serde` refusals); serialization is
+/// the round-trip oracle (M173): a control that parsed re-encodes to a
+/// document that parses back to an equal value.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum ClientMessage {
     /// Clear the server-side history (the client keeps its own buffer).
@@ -288,7 +293,12 @@ impl ClientMessage {
     /// malformed control frame the docs pin: the session reports and
     /// closes. Every other kind parses whole — `Ok` is the only passing
     /// answer.
-    pub(crate) fn finite_asks(&self) -> Result<(), &'static str> {
+    ///
+    /// # Errors
+    ///
+    /// Returns the named violation when a parsed ask's coordinates are not
+    /// finite (the `f64`→`f32` cast can smuggle infinity through serde).
+    pub fn finite_asks(&self) -> Result<(), &'static str> {
         match self {
             Self::HitAsk { point } if point.iter().any(|value| !value.is_finite()) => {
                 Err("the hit_ask's point carries a non-finite coordinate")

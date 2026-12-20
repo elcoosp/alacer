@@ -1562,6 +1562,13 @@ malformed text frame is treated as `bye`.
 
 ## Ordering, bounds, and overhead
 
+- One client frame is capped: a declared payload length above 16 MiB
+  (`alacer_inspect::server::MAX_CLIENT_PAYLOAD`) is a protocol violation
+  refused before any allocation, and the reader's buffer never holds more
+  than `MAX_CLIENT_FRAME` (the cap plus a 14-byte header). An incomplete
+  frame stays buffered; a complete one is drained. A data frame whose
+  payload is not UTF-8 is refused, and a frame of an opcode the session
+  does not answer is consumed and ignored.
 - Events are delivered in record order; the broadcast queue between the
   observer thread and the session is bounded at 4 096 events and drops the
   oldest (a slow client never back-pressures the app). A `subscribe` ask

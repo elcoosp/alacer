@@ -31,6 +31,7 @@ pub mod hot_patch;
 pub mod inspect_wire;
 pub mod recording;
 pub mod rsx_seed;
+pub mod soak;
 
 pub use fuzz_scene::{FUZZ_VIEWPORT, FuzzGlyphs, Lcg, SceneGenerator};
 pub use hot_patch::{HotPatchDriver, PatchTrigger};

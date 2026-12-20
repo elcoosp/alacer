@@ -124,13 +124,21 @@ struct PendingMutation {
 }
 
 /// The safe backing storage (§7.1): one slot vector in insertion order
-/// (removed slots linger as tombstones) plus an id→index map — O(1)
-/// lookup, O(1) children read, tombstone reclamation deferred forever.
+/// plus an id→index map — O(1) lookup, O(1) children read. Removed slots
+/// linger as tombstones until [`Arena::reclaim_tombstones`] drops them
+/// once they outnumber the live ones (M175: the soak's mount/unmount
+/// churn proved the unbounded vector a leak).
 #[derive(Default)]
 struct SafeArena {
     slots: Vec<Slot>,
     index: FxHashMap<NodeId, usize>,
 }
+
+/// Tombstones a safe arena tolerates before reclaiming: at least this
+/// many, and never more than the live set itself. The bound keeps the
+/// slot vector at `live + max(live, 64)` entries, so a churn-heavy session
+/// pays an amortized O(1) reclaim per removal instead of growing forever.
+const TOMBSTONE_SLACK: usize = 64;
 
 /// The fast backing storage (§7.1, ADR-9): Masonry's upstream
 /// `tree_arena` — the O(1) hash-map arena whose `unsafe` interior stays
@@ -435,6 +443,7 @@ impl Arena {
                 let parent_slot = Self::safe_slot_mut(store, parent);
                 parent_slot.children.retain(|c| *c != node);
                 parent_slot.mask |= Change::STRUCTURE.propagated_to_ancestors();
+                Self::reclaim_tombstones(store);
             }
             #[cfg(feature = "fast-arena")]
             Storage::Fast(fast) => {
@@ -593,6 +602,28 @@ impl Arena {
     fn safe_slot_mut(store: &mut SafeArena, node: NodeId) -> &mut Slot {
         let idx = Self::safe_live_index(store, node);
         &mut store.slots[idx]
+    }
+
+    /// Drops tombstoned slots once they outnumber the live set (M175).
+    ///
+    /// A removed slot keeps its widget box and children vector until it is
+    /// dropped, and the safe storage never reused its vector position, so a
+    /// long mount/unmount session grew without bound while [`Self::len`]
+    /// stayed flat. Reclaiming is order-preserving (the live slots keep
+    /// their relative order, which the mask drain's ascending-id contract
+    /// rides) and amortized O(1): a reclaim runs only after enough
+    /// removals to have paid for the copy.
+    fn reclaim_tombstones(store: &mut SafeArena) {
+        let live = store.index.len();
+        if store.slots.len() <= live.saturating_add(live.max(TOMBSTONE_SLACK)) {
+            return;
+        }
+        let SafeArena { slots, index } = store;
+        slots.retain(|slot| index.contains_key(&slot.id));
+        index.clear();
+        for (position, slot) in slots.iter().enumerate() {
+            index.insert(slot.id, position);
+        }
     }
 
     /// Shared borrow of a live node's widget.
@@ -839,7 +870,7 @@ impl Arena {
         }
     }
 
-    /// Number of live slots (including any removed-but-uncompacted).
+    /// Number of live nodes.
     #[must_use]
     pub fn len(&self) -> usize {
         match &self.storage {
@@ -857,6 +888,23 @@ impl Arena {
     #[must_use]
     pub fn is_empty(&self) -> bool {
         self.len() == 0
+    }
+
+    /// Slots the backing storage reserves, tombstones included.
+    ///
+    /// The safe storage's vector keeps its removed slots until
+    /// [`Self::remove_subtree`]'s reclaim runs, so `capacity` can exceed
+    /// [`Self::len`] by at most `max(live, 64)`; the fast storage drops a
+    /// removed slot outright and answers its live count. A soak reads this
+    /// beside `len` to prove mount/unmount churn returns to a steady
+    /// footprint instead of growing the vector forever (M175).
+    #[must_use]
+    pub fn capacity(&self) -> usize {
+        match &self.storage {
+            Storage::Safe(store) => store.slots.len(),
+            #[cfg(feature = "fast-arena")]
+            Storage::Fast(fast) => fast.pre_order_ids(self.root).len(),
+        }
     }
 }
 
@@ -1100,6 +1148,25 @@ mod tests {
         assert_eq!(arena.children(root), &[]);
         assert_eq!(arena.len(), 1);
         let _ = a1; // subtree ids are no longer live
+    }
+
+    /// M175: a removed slot keeps its widget until it is reclaimed, so a
+    /// long mount/unmount session must not grow the backing vector forever.
+    #[test]
+    fn remove_subtree_reclaims_tombstones() {
+        let mut arena = Arena::new();
+        let root = arena.set_root(Box::new(Probe::named("root")));
+        let steady = arena.capacity();
+        for _ in 0..1_000 {
+            let child = arena.add_child(root, Box::new(Probe::named("child")));
+            arena.remove_subtree(child);
+        }
+        assert_eq!(arena.len(), 1, "one live root");
+        assert!(
+            arena.capacity() <= steady + 64,
+            "tombstones were reclaimed: reserved {} for one live node",
+            arena.capacity()
+        );
     }
 
     #[test]

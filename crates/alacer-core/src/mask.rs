@@ -130,5 +130,16 @@ mod tests {
         assert!(Change::STRUCTURE.forces_layout());
         assert!(Change::A11Y.forces_a11y());
         assert!(Change::STRUCTURE.forces_a11y());
+        // The predicates are exact, not merely inclusive: a flag outside the
+        // predicate's set must answer false, or every node would relayout and
+        // re-announce on every paint.
+        assert!(!Change::PAINT.forces_layout());
+        assert!(!Change::A11Y.forces_layout());
+        assert!(!Change::FOCUS.forces_layout());
+        assert!(!Change::PAINT.forces_a11y());
+        assert!(!Change::LAYOUT.forces_a11y());
+        assert!(!Change::FOCUS.forces_a11y());
+        assert!(!Change::empty().forces_layout());
+        assert!(!Change::empty().forces_a11y());
     }
 }

@@ -624,6 +624,20 @@ mod tests {
     }
 
     #[test]
+    fn render_binding_set_overwrites_the_slot() {
+        let binding = RenderBinding::new(String::from("before"));
+        binding.set(String::from("after"));
+        assert_eq!(binding.with(Clone::clone), "after");
+        let clone = binding.clone();
+        clone.set(String::from("shared"));
+        assert_eq!(
+            binding.with(Clone::clone),
+            "shared",
+            "clones share one slot"
+        );
+    }
+
+    #[test]
     fn memo_tracks_its_sources() {
         let _guard = super::batch_test_lock();
         let flux = Flux::new();
@@ -664,5 +678,127 @@ mod tests {
         let pending = flux.take_pending_masks();
         assert_eq!(pending.len(), 1, "all reruns merge into one node entry");
         assert_eq!(pending.get(&node), Some(&Change::PAINT));
+    }
+
+    #[test]
+    fn causal_capture_toggles_and_records_nothing_while_off() {
+        let _guard = super::batch_test_lock();
+        let mut flux = Flux::new();
+        let node = crate::arena::NodeId::INVALID;
+        let signal = flux.signal(0i32);
+        flux.bind(signal, node, |_: &i32| Change::PAINT);
+
+        assert!(!flux.causal_capture_enabled(), "off by default");
+        assert!(flux.edge_table().is_empty(), "no edge while capture is off");
+        assert!(
+            flux.take_edge_activations().is_empty(),
+            "the initial effect run records nothing while capture is off"
+        );
+        let drained = flux.take_signal_writes();
+        assert_eq!(drained.len(), 0, "no write recorded while capture is off");
+
+        flux.set_causal_capture(true);
+        assert!(flux.causal_capture_enabled(), "the switch reaches the flag");
+        signal.set(1);
+        assert_eq!(
+            flux.take_edge_activations().len(),
+            1,
+            "the write after enabling is recorded"
+        );
+
+        flux.set_causal_capture(false);
+        assert!(!flux.causal_capture_enabled());
+        signal.set(2);
+        assert!(
+            flux.take_edge_activations().is_empty(),
+            "disabling stops recording"
+        );
+    }
+
+    #[test]
+    fn edge_table_lists_registered_bindings_in_id_order() {
+        let _guard = super::batch_test_lock();
+        let mut flux = Flux::new();
+        flux.set_causal_capture(true);
+        let first_node = crate::arena::NodeId::allocate();
+        let second_node = crate::arena::NodeId::allocate();
+        let first_signal = flux.signal(1i32);
+        let second_signal = flux.signal(2i32);
+        flux.bind(first_signal, first_node, |_: &i32| Change::PAINT);
+        flux.bind(second_signal, second_node, |_: &i32| Change::A11Y);
+
+        let edges = flux.edge_table();
+        assert_eq!(
+            edges,
+            vec![
+                (1, super::signal_key_of(&first_signal), first_node),
+                (2, super::signal_key_of(&second_signal), second_node),
+            ],
+            "bindings are monotonic from 1 and the table is id-sorted"
+        );
+    }
+
+    #[test]
+    fn writer_records_provenance_tagged_writes_in_sequence() {
+        let _guard = super::batch_test_lock();
+        let flux = Flux::new();
+        flux.set_causal_capture(true);
+        let signal = flux.signal(0i32);
+        let writer = flux.writer();
+
+        writer.write(&signal, 1, "first");
+        flux.write(&signal, 2, "second");
+        assert_eq!(signal.get(), 2, "the write still writes");
+
+        let recorded = flux.take_signal_writes();
+        assert_eq!(recorded.len(), 2);
+        assert_eq!(recorded[0].sequence, 1, "sequences count from one");
+        assert_eq!(recorded[0].origin, "first");
+        assert_eq!(recorded[1].sequence, 2, "and never reset between writes");
+        assert_eq!(recorded[1].origin, "second");
+        assert!(
+            flux.take_signal_writes().is_empty(),
+            "the drain empties the ring"
+        );
+    }
+
+    #[test]
+    fn the_causal_rings_evict_the_oldest_at_capacity() {
+        const OVERFLOW: usize = 3;
+        let _guard = super::batch_test_lock();
+        let mut flux = Flux::new();
+        flux.set_causal_capture(true);
+        let node = crate::arena::NodeId::INVALID;
+        let signal = flux.signal(0i32);
+        flux.bind(signal, node, |_: &i32| Change::PAINT);
+
+        for i in 1..=super::ACTIVATION_RING_CAP + OVERFLOW {
+            signal.set(i32::try_from(i).expect("ring cap fits i32"));
+        }
+        assert_eq!(
+            flux.take_edge_activations().len(),
+            super::ACTIVATION_RING_CAP,
+            "the activation ring is bounded, oldest dropped first"
+        );
+
+        let writer = flux.writer();
+        for i in 0..super::WRITE_RING_CAP + OVERFLOW {
+            writer.write(
+                &signal,
+                i32::try_from(i).expect("ring cap fits i32"),
+                "ring",
+            );
+        }
+        let recorded = flux.take_signal_writes();
+        assert_eq!(
+            recorded.len(),
+            super::WRITE_RING_CAP,
+            "the write ring is bounded too"
+        );
+        assert_eq!(
+            usize::try_from(recorded.last().expect("non-empty").sequence).expect("countable"),
+            super::WRITE_RING_CAP + OVERFLOW,
+            "the newest write survives and the sequence keeps counting"
+        );
     }
 }

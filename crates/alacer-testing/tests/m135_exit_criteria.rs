@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M135 exit-criteria integration tests (§7.2 pass 9, ADR-0139): the
 //! tree tier — the hierarchical collection the AT walks by disclosure
 //! and depth, said by the tree. Through M134 the snapshot said the

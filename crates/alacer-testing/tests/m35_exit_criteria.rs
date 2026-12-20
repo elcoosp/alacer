@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M35 exit-criteria integration tests (§13.3, ADR-0041): the app's
 //! shortcuts ride the dispatch contract. The keyboard's other half ships —
 //! a window-level [`KeymapSeam`] the assembly site installs (the

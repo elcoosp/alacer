@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M63 exit-criteria integration tests (§13.3, ADR-0069): the trail's
 //! provided reader joins the seam. A consumer prices the *collector* —
 //! every m-suite gate and every trail example hand-rolls the same

@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! The image widget's raster tier (the capability the image tier grew):
 //! the pixels builders, the writes reporting the move (the M21 idle-frame
 //! property at the raster tier), the paint pass recording the scene

@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! The `subsecond` wiring, pinned headlessly (ADR-7, §13.2, ADR-0010):
 //!
 //! - under the `hot-reload` feature: `subsecond::call` around a generation

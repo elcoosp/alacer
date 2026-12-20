@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M134 exit-criteria integration tests (§7.2 pass 9, ADR-0138): the
 //! dialog tier — the window the modal vocabulary speaks as "this is a
 //! dialog", said by the tree. Through M133 the snapshot said the meter

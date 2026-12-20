@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M103 exit-criteria integration tests (§7.2 pass 1, ADR-0107): the
 //! time seam — the one external effect with no seam, cashed.
 //!

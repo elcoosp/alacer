@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M122 exit-criteria integration tests (§10.3, ADR-0126): the multiline
 //! tier — the field's line capacity, said by the tree. Through M121 the
 //! snapshot said what an empty field *hints* (ADR-0100), the form's ask

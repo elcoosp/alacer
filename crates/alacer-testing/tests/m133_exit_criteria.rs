@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M133 exit-criteria integration tests (§7.2 pass 9, ADR-0137): the
 //! meter tier — the gauge whose reading is a measurement, said by the
 //! tree. Through M132 the snapshot said the search-field tier

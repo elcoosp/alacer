@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M100 exit-criteria integration tests (§10.3, ADR-0104): the secure
 //! tier. Since M4 (ADR-7) a field can declare its own secret entry —
 //! `TextInput::secure()` naming the IME contract's `ImePurpose::Secure`,

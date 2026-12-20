@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M114 exit-criteria integration tests (§10.3, ADR-0118): the current
 //! tier — the set's current item, said by the tree. Through M113 the
 //! snapshot said where a member sits in its grid (the M6 table slot),

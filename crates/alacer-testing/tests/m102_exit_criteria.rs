@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M102 exit-criteria integration tests (§10.3, ADR-0106): the reveal
 //! tier — ADR-0104's first pre-registered re-open rule cashed. Since
 //! M100 a secured field's tree answer is AccessKit's `PasswordInput`

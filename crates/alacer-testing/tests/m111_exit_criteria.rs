@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M111 exit-criteria integration tests (§10.3, ADR-0115): the
 //! auto-complete tier — the field's suggestion contract, said by the
 //! tree. Through M110 the snapshot said where a member sits (the M6

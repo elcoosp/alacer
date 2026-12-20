@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M59 exit-criteria integration tests (§13.3, ADR-0065): the IME's
 //! boundary drops join the route-drop vocabulary. ADR-0063's first
 //! kill rule cashes — a consumer prices the platform's other silences

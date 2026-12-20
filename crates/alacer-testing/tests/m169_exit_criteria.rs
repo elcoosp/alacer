@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M169 exit-criteria integration tests (§7, ADR-0173): geometry guards.
 //!
 //! Every public geometry door is fed arbitrary `f32` bit patterns — NaN,

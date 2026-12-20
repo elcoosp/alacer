@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M36 exit-criteria integration tests (§13.3, ADR-0042): the keymap
 //! rides the causal log. The M35 seam answered the funnel's consult
 //! with a bare `bool` — a fired shortcut left no trace a trail reader

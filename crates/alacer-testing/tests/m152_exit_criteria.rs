@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M152 exit-criteria integration tests (§11.1, ADR-0156): the pointer
 //! cursor seam — the widget tier declares a hover shape, the pipeline
 //! resolves the deepest accepting hit's answer, and the platform applies

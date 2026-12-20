@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M64 exit-criteria integration tests (§13.3, ADR-0070): the observer's
 //! tee joins the seam. A consumer prices the *second door* — the
 //! pipeline's observer slot is single (`PassPipeline::set_observer`),

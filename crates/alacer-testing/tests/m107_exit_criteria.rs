@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M107 exit-criteria integration tests (§10.3, ADR-0111): the
 //! invalid tier — the declared word behind the form's rejection.
 //! Since M95 (ADR-0099) the tree says what a control *does* (the

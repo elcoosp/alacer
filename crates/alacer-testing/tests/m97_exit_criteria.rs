@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M97 exit-criteria integration tests (§8, ADR-0101): the range tier.
 //! Every value-tier write since M20 has funneled through a range the
 //! widget declares at construction — `Slider::new(name, min, max)` and

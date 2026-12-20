@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M118 exit-criteria integration tests (§10.3, ADR-0122): the
 //! routing-outcome doors — the harness's keyboard and IME doors answer
 //! what the pipeline answered, as data. Through M117 the harness's

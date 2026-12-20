@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! The `rsx!` compile-fail corpus (M164, G17): one UI case per distinct
 //! error class the macro emits, each with its reviewed `.stderr`.
 //!

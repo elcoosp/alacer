@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M95 exit-criteria integration tests (§8, ADR-0099): the description
 //! tier. The a11y tree has always carried the name and the value — the
 //! two answers a screen reader speaks first — and never the *description*:

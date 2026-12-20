@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M130 exit-criteria integration tests (§10.3, ADR-0134): the switch
 //! tier — the instant on/off control, said by the tree. Through M129 the
 //! snapshot said the tool strip (ADR-0133), the bounded number field

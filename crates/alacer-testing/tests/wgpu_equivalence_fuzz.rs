@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! The cross-backend equivalence fuzz (§9.3, Q8): randomized scenes,
 //! rendered by **both** backends, must agree pixel-for-pixel.
 //!

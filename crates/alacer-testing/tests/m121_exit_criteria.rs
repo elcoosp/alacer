@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M121 exit-criteria integration tests (§10.3, ADR-0125): the shortcut
 //! tier — the chord the keymap rides, said by the tree. Through M120 the
 //! snapshot said the declared live region (ADR-0124), the collection's

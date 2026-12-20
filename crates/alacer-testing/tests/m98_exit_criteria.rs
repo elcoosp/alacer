@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M98 exit-criteria integration tests (§8, ADR-0102): the orientation tier.
 //! Since M89 (ADR-0093) a scroll container declares its axes at
 //! construction — `List::new(height)` names the y axis its only story,

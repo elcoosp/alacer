@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M30 exit-criteria integration tests (§13.3, ADR-0036): the causal trail
 //! names the rider. The rule ADR-0035 pre-registered ships — "a consumer
 //! needs the rides distinguished in the causal log → grow `FocusRecord`

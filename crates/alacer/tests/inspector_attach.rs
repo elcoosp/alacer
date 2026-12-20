@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! The inspector's assembly seam (M83): one `attach_inspector` call wires
 //! the causal recorder into the observer slot and serves the devtools
 //! protocol on a real socket — the wiring `inspector_demo` used to spell

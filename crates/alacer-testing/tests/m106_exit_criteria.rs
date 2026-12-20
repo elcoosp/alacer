@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M106 exit-criteria integration tests (§10.3, ADR-0110): the
 //! required tier — the declared word behind the form contract. Since
 //! M95 (ADR-0099) the tree says what a control *does* (the

@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M120 exit-criteria integration tests (§10.3, ADR-0124): the live
 //! tier — the declared live region, said by the tree. Through M119 the
 //! snapshot said the member's place and the collection's size (the set

@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! The hot-reload demo's headless proof, run as a test: the §13.2 contract
 //! — a patch swaps code, never state — executed by the example itself in
 //! its `--headless` mode, no window, no patcher, the assert-and-exit shape

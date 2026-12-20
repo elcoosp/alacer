@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M62 exit-criteria integration tests (§13.3, ADR-0068): the typing
 //! door's refusals join the causal log. ADR-0064's second kill rule
 //! cashes — a consumer prices the *closed field's wall* on the log: the

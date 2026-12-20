@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M92 exit-criteria integration tests (§11.1, ADR-0096): the `#[derive(Widget)]`
 //! form — architecture §19 Q5's own words pre-registered the cut: "Required
 //! a11y methods won't poison ergonomics … answered by the shipped shape:

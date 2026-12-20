@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M143 exit-criteria integration tests (§11.1, ADR-0147): the landmark
 //! tier — the page-structure words the AT walks a document by, said by
 //! the tree. Through M138 the snapshot said the image tier (ADR-0142),

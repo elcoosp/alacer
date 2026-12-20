@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M116 exit-criteria integration tests (§10.3, ADR-0120): the
 //! role-description tier — the role a custom control is *read as*, said
 //! by the tree. Through M115 the snapshot said what a control *does*

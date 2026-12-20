@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M161 exit-criteria integration tests (§7, ADR-0166): property tests.
 //!
 //! The hand-picked case proves a fact once; a property proves it for every

@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M93 exit-criteria integration tests (§8, ADR-0097): the layout seam's
 //! call ledger — the recording engine beside the production one. The
 //! seam's own probe has carried one number since M1 (`measure_calls`,

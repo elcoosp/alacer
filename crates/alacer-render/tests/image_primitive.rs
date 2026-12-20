@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! The raster image primitive's renderer contract (the raster tier, §9.1's
 //! journal vocabulary growth): pixel-exact software rendering of a known
 //! bitmap, clip + partial-repaint equivalence (Q8), damage extents, honest

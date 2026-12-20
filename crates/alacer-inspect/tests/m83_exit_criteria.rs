@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M83 exit-criteria integration tests (§13.3, ADR-0010): the inspector
 //! at the assembly site.
 //!

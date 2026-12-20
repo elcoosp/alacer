@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M105 exit-criteria integration tests (§10.3, ADR-0109): the
 //! read-only tier — the declared word behind the wall every editing
 //! door already priced. Since M22 (ADR-0028) a field can be *held down*

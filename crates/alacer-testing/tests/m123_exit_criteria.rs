@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M123 exit-criteria integration tests (§10.3, ADR-0127): the language
 //! tier — the language the text is written in, said by the tree. Through
 //! M122 the snapshot said what a control *does* (the description,

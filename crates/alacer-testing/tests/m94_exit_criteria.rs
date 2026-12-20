@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M94 exit-criteria integration tests (§8, ADR-0098): the checkbox grows
 //! the mixed state. The vocabulary has carried the state since M6 —
 //! [`alacer_core::widget::ToggleState::Mixed`] mapped onto AccessKit's

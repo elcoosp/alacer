@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M37 exit-criteria integration tests (§13.3, ADR-0043): the binding
 //! names itself in the record. The M36 consult's record carried the
 //! chord beside the species — and the chord is the fired binding's

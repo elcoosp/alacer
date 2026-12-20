@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! The image role's `TreeUpdate` contract, headless: a picture in the tree
 //! reaches AccessKit as the `Image` role with its name attached, and the
 //! M95 alt-text tier's description rides beside it (the honest absence

@@ -16,3 +16,5 @@ M165 done 149f3e1 corpus=208 adr=ADR-0168 note="budgets.json: 8 rows measured on
 M178 done c587874 corpus=208 adr=ADR-0174 note="per-crate coverage floors (line metric) from the M159 baseline with 2-point headroom; check_coverage_floor.py --update refuses to lower; G13 blocking CI"
 M160 done 06318e6 corpus=208 adr=ADR-0165 note="cargo-fuzz rsx_reconcile target, 37 blessed seeds, patch==rebuild oracle; 60s smoke run completed without a crash"
 M249 done 63eca64 corpus=208 adr=ADR-0175 note="per-OS snapshot tolerance (Linux 2%, foreign 10%, env override) + 512KiB blessed-PNG cap; m1_31_input_storm (13.82%) recorded as an M217 residual"
+M167 done 7541f21 corpus=208 adr=ADR-0172 note="panic policy: clippy unwrap/expect/panic denied in lib code with reasoned seam expects; 4 panics removed, budget 90->86 (85 after the poison-lock resolution); G18 checker + 14 tamper tests"
+M169 done 5421c19 corpus=208 adr=ADR-0173 note="non-finite geometry guards at every public door (refuse or clamp, table in ADR-0173); 11 proptest properties; fixed infinite-viewport tree corruption and non-finite damage"

@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M129 exit-criteria integration tests (§10.3, ADR-0133): the toolbar
 //! tier — the named strip a set of tools reads as, said by the tree.
 //! Through M128 the snapshot said the bounded number field the AT

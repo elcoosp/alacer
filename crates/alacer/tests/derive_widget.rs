@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! The `Widget` derive against the real headless pipeline (§11.1, the
 //! `#[derive(Widget)]` option architecture §19 Q5 named, ADR-0096): the
 //! a11y contract's required pair — the semantic role, the accessible

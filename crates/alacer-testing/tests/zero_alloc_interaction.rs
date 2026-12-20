@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! The interaction half of the allocation budget (§A7, M84): the warm
 //! frame's zero-heap contract, priced on the path a user actually drives —
 //! a keystroke into a focused field — not only the idle tick.

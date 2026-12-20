@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! The canvas against the real headless pipeline (M82): the custom-paint
 //! capability end-to-end — `rsx!` mounts a `canvas`, the app's paint closure
 //! records primitives through the paint seam, the software renderer

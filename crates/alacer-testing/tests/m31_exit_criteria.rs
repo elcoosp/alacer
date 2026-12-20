@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M31 exit-criteria integration tests (§13.3, ADR-0037): the journal
 //! rides the causal log. The hook the journal's own docs named — the
 //! depth "the inspector may someday surface" — ships: every

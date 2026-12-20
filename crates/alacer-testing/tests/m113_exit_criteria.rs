@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M113 exit-criteria integration tests (§10.3, ADR-0117): the level
 //! tier — the nested member's depth, said by the tree. Through M112 the
 //! snapshot said where a member sits in its grid (the M6 table slot),

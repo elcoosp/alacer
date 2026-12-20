@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M131 exit-criteria integration tests (§10.3, ADR-0135): the
 //! tab-panel tier — the named pane the selected page reveals, said by
 //! the tree. Through M130 the snapshot said the instant on/off control

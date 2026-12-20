@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M38 exit-criteria integration tests (§10.3, ADR-0044): the primary
 //! chord. The exact `Modifiers` shape a [`Chord`] names could not
 //! express the app's most common intent — "the platform's primary

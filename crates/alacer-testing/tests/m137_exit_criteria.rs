@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M137 exit-criteria integration tests (§11.1, ADR-0141): the menu
 //! tier — the named strip of menus, the summoned list, and the command
 //! entries, said by the tree. Through M136 the snapshot said the tooltip

@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M132 exit-criteria integration tests (§10.3, ADR-0136): the
 //! search-field tier — the field whose purpose is search, said by the
 //! tree. Through M131 the snapshot said the tab-panel tier (ADR-0135),

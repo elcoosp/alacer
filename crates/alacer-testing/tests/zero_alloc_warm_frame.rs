@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! The warm-frame allocation budget (§A7, M84, ADR-0088), priced on the
 //! path this suite is named for: the frame a user's keystroke warms.
 //!

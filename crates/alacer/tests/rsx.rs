@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! The `rsx!` macro against the real headless pipeline (§13.1): mounts,
 //! clicks, keyed `for` loops, dynamic text, `if`/`else` swaps — every
 //! assertion drives the a11y tree, the only official query API (ADR-10).

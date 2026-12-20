@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M159 exit-criteria integration tests (§5, G13, ADR-0164): the coverage
 //! baseline. The roadmap's G13 gate starts as a recorded baseline and only
 //! later becomes a floor (M178 ratchets it up); this suite proves the

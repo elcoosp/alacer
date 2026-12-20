@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M178 exit-criteria integration tests (§11.5, ADR-0174): the coverage
 //! ratchet (G13, blocking).
 //!

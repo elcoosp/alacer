@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M87 exit-criteria integration tests (§A7, ADR-0091): the input-frame
 //! allocation budget — the budget at the tier the warm tick does not
 //! cover. ADR-0088's own pre-registered re-open rule cashed: "a

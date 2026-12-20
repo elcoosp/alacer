@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M0 exit-criteria integration tests (§18): counter + scrolling list render;
 //! masks flow end-to-end; the ADR-6 scheduling contract holds.
 //!

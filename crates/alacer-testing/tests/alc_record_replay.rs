@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! The `.alc` record/replay round-trip (§13.4, ADR-0012): user interactions
 //! recorded to `.alc` files and replayed in `cargo test` — bug reports that
 //! are also regression tests.

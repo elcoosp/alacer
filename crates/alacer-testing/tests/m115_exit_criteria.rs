@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M115 exit-criteria integration tests (§10.3, ADR-0119): the
 //! has-popup tier — the opener's target, said by the tree. Through
 //! M114 the snapshot said what a control *does* (the description,

@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! The compose tier's opacity contract, at the record + render seam
 //! (§14.2's W3 mechanism): a quad faded through the compose pass blends
 //! against its background at the fade's own strength, a faded glyph fades

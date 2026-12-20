@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M164 exit-criteria integration tests (G17, ADR-0167): the `rsx!`
 //! compile-fail UI corpus.
 //!

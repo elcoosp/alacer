@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M108 exit-criteria integration tests (§10.3, ADR-0112): the
 //! selected tier — the collection's pick, said by the tree. Through
 //! M107 the snapshot said where a member sits (the M6 table slot), the

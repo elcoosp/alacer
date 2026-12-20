@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M144 exit-criteria integration tests (§11.1, ADR-0148): the landmark
 //! tier's remaining words — the ARIA facts ADR-0147 pre-registered as
 //! constructors beside the four the M143 cut shipped. Through M143 the

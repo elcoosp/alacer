@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M99 exit-criteria integration tests (§10.3, ADR-0103): the numeric
 //! tier. Since M97 (ADR-0101) the a11y tree carries the span every
 //! value-tier write funnels through — the walls beside the step — while

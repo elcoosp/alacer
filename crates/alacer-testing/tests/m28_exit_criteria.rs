@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M28 exit-criteria integration tests (§13.3, ADR-0034): the focus walk
 //! joins the causal log. ADR-0033's pre-registered re-open rule ships —
 //! "a consumer needs to observe the walk's refusals as *streamed events*

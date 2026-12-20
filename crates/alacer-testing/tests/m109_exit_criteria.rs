@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M109 exit-criteria integration tests (§10.3, ADR-0113): the
 //! multiselectable tier — the collection's capacity, said by the tree.
 //! Through M108 the snapshot said which member the collection picked

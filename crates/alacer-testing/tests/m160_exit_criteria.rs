@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M160 exit criteria (§0, ADR-0165): the `cargo-fuzz` scaffold and its
 //! `rsx_reconcile` target.
 //!

@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M96 exit-criteria integration tests (§8, ADR-0100): the placeholder
 //! tier. The field has painted its hint since M6 — the grey sentence an
 //! empty input shows — and the a11y tree could never say it: the AT read

@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M136 exit-criteria integration tests (§11.1, ADR-0140): the tooltip
 //! tier — the hover-help bubble the pointer pair summons, said by the
 //! tree. Through M135 the snapshot said the tree tier (ADR-0139), the

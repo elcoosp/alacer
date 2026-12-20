@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M128 exit-criteria integration tests (§10.3, ADR-0132): the
 //! spin-button tier — the bounded number field the AT walks by arrows,
 //! said by the tree. Through M127 the snapshot said the page selector

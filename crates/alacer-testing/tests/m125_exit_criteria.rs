@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M125 exit-criteria integration tests (§10.3, ADR-0129): the link
 //! tier — the hyperlink control and its activation verb, said by the
 //! tree. Through M124 the snapshot said the one-of-N control and the

@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M127 exit-criteria integration tests (§10.3, ADR-0131): the tab
 //! tier — the page selector and the named strip it reads as, said by
 //! the tree. Through M126 the snapshot said the section title the

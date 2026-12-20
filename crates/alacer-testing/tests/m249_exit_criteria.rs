@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M249 exit-criteria integration tests (§11.5, ADR-0175): per-OS snapshot
 //! tolerances and the blessed-corpus size cap.
 //!

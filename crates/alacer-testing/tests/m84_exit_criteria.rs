@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M84 exit-criteria integration tests (§A7, ADR-0088): the allocation
 //! ledger — the heap budget's checker, the instrument architecture A7's
 //! consequence has always named ("the warm paint path for a static UI

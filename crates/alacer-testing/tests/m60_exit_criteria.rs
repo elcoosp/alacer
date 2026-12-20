@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M60 exit-criteria integration tests (§13.3, ADR-0066): the clipboard
 //! chords' field changes join the key-edit vocabulary. ADR-0064's third
 //! kill rule cashes — a consumer prices the chords' edits *at the field*

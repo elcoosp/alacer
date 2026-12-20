@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M138 exit-criteria integration tests (§11.1, ADR-0142): the image
 //! tier — the named picture the AT announces as a picture, said by the
 //! tree. Through M137 the snapshot said the menu tier (ADR-0141), the

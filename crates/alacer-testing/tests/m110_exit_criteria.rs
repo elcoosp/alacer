@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M110 exit-criteria integration tests (§10.3, ADR-0114): the
 //! expanded tier — the collection member's disclosure, said by the
 //! tree. Through M109 the snapshot said which member the collection

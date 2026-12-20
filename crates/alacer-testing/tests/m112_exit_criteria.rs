@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M112 exit-criteria integration tests (§10.3, ADR-0116): the sort
 //! direction tier — the sorted column's order, said by the tree.
 //! Through M111 the snapshot said where a member sits (the M6 table

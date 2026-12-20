@@ -160,10 +160,10 @@ crates = ["all"]
 deps = ["M158"]
 agent_days = 5
 kind = "agent"
-status = "pending"
-evidence = []
+status = "done"
+evidence = ["benchmarks/panic-budget.json", "scripts/check_panic_budget.py", "crates/alacer-testing/tests/m167_exit_criteria.rs"]
 corpus_added = 0
-adr = ""
+adr = "ADR-0172"
 block = ""
 
 [[milestone]]
@@ -188,10 +188,10 @@ crates = ["core/layout"]
 deps = ["M161"]
 agent_days = 3
 kind = "agent"
-status = "pending"
-evidence = []
+status = "done"
+evidence = ["crates/alacer-testing/tests/m169_exit_criteria.rs", "crates/alacer-core/src/geom.rs"]
 corpus_added = 0
-adr = ""
+adr = "ADR-0173"
 block = ""
 
 [[milestone]]

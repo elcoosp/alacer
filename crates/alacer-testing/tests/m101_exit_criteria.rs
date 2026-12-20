@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M101 exit-criteria integration tests (§8.2 item 4, ADR-0105): the
 //! scroll position tier. Since M50 (ADR-0056) the scroll doors resolve
 //! offsets and clamp them against declared spans, and since M89

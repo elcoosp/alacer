@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M126 exit-criteria integration tests (§10.3, ADR-0130): the heading
 //! tier — the section title the document outline walks, said by the
 //! tree. Through M125 the snapshot said the hyperlink and its open

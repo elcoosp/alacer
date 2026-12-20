@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M119 exit-criteria integration tests (§10.3, ADR-0123): the set
 //! tier — the member's place and the collection's size, said by the
 //! tree. Through M118 the snapshot said what a control is read as (the

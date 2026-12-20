@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M117 exit-criteria integration tests (§10.3, ADR-0121): the busy
 //! tier — the subtree's updating fact, said by the tree. Through M116
 //! the snapshot said what a control is read as (the role-description

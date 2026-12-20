@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! The Q8 partial-repaint equivalence contract, proven end-to-end through
 //! the real pipeline (M1).
 //!

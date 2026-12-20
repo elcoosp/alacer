@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M61 exit-criteria integration tests (§13.3, ADR-0067): the field's
 //! composing state joins the causal log. ADR-0064's first kill rule
 //! cashes — a consumer prices the *preedit's own trail*, the

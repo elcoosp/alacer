@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M165 exit-criteria integration tests (§13.5, ADR-0168): budget truth.
 //!
 //! §13.5 publishes the budgets a user feels before the first pixel: cold

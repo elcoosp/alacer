@@ -79,7 +79,7 @@ Measured on a declared rig (2-core Linux x86_64, rustc 1.99.1), published in [`b
 > [!IMPORTANT]
 > Comparison rows measure Alacer's _incremental relayout_ against each framework's _full frame/pass_ — every row in [`results.json`](benchmarks/comparisons/results.json) carries its scope. The losses are published too: Masonry wins the text-jitter workload, and both competitors beat Alacer's full software-raster animation frame on this GPU-less rig.
 
-All **208 criterion cases** are published baselines with budget contracts: the CI perf-contracts job fails on a same-host regression or an uncontracted bench. See the [performance dashboard](benchmarks/dashboard/index.html) and [`contracts.json`](benchmarks/contracts.json).
+All 208 criterion cases are published baselines with budget contracts: the CI perf-contracts job fails on a same-host regression or an uncontracted bench. See the [performance dashboard](benchmarks/dashboard/index.html) and [`contracts.json`](benchmarks/contracts.json).
 
 ## How it works
 
@@ -212,7 +212,7 @@ No mock event loop, no mock renderer: the harness runs the production pipeline. 
 ## Status
 
 > [!NOTE]
-> Alacer is **pre-1.0 (0.17.0)**: milestones M0–M156 of the architecture roadmap have landed, but the API still moves between minor versions. MSRV **1.99**, edition **2024**.
+> Alacer is **pre-1.0 (0.17.0)**: M0 through M156 of the architecture roadmap have landed, but the API still moves between minor versions. MSRV **1.99**, edition **2024**.
 
 | Platform            | CI coverage                                                                                                                                                                                       |
 | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

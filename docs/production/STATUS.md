@@ -15,4 +15,4 @@ M164 done 4c1c4f3 corpus=208 adr=ADR-0167 note="17 rsx! compile-fail UI cases wi
 M165 done 149f3e1 corpus=208 adr=ADR-0168 note="budgets.json: 8 rows measured on Apple M4 (cold build 113s, incremental 21.6s, binary 10.29MB, idle RSS 40.5MB, startup 37ms) or labelled; check_budgets.py + 21 tamper tests"
 M178 done c587874 corpus=208 adr=ADR-0174 note="per-crate coverage floors (line metric) from the M159 baseline with 2-point headroom; check_coverage_floor.py --update refuses to lower; G13 blocking CI"
 M160 done 06318e6 corpus=208 adr=ADR-0165 note="cargo-fuzz rsx_reconcile target, 37 blessed seeds, patch==rebuild oracle; 60s smoke run completed without a crash"
-M249 done pending-sha corpus=208 adr=ADR-0175 note="per-OS snapshot tolerance (Linux 2%, foreign 10%, env override) + 512KiB blessed-PNG cap; m1_31_input_storm (13.82%) recorded as an M217 residual"
+M249 done 63eca64 corpus=208 adr=ADR-0175 note="per-OS snapshot tolerance (Linux 2%, foreign 10%, env override) + 512KiB blessed-PNG cap; m1_31_input_storm (13.82%) recorded as an M217 residual"

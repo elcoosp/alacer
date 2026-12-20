@@ -1,0 +1,5 @@
+error: rsx! takes exactly one root element; help: wrap siblings in a container (column or row)
+ --> tests/ui/rsx_multiple_roots.rs:7:9
+  |
+7 |         label { text: "b" }
+  |         ^^^^^

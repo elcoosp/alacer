@@ -1,0 +1,5 @@
+error: expected `in`
+ --> tests/ui/rsx_for_missing_in.rs:7:22
+  |
+7 |             for item label { text: "x" }
+  |                      ^^^^^

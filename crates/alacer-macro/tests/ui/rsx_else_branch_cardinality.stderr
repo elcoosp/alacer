@@ -1,0 +1,5 @@
+error: an `else` branch must contain exactly one element, found 0; help: a body holds one element like `label { ... }` — wrap siblings in a container (column or row)
+ --> tests/ui/rsx_else_branch_cardinality.rs:9:13
+  |
+9 |             }
+  |             ^

@@ -1,0 +1,5 @@
+error: `count +` inside a text literal is not an expression: unexpected end of input, expected an expression
+ --> tests/ui/rsx_text_interpolation_not_expression.rs:6:26
+  |
+6 |     let _ = rsx!(label { "clicked {count +} times" });
+  |                          ^^^^^^^^^^^^^^^^^^^^^^^^^

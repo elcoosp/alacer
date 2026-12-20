@@ -1,0 +1,12 @@
+error: unexpected end of input, expected an expression
+ --> tests/ui/rsx_for_missing_iterable.rs:5:13
+  |
+5 |       let _ = rsx! {
+  |  _____________^
+6 | |         column {
+7 | |             for item in { label { text: "x" } }
+8 | |         }
+9 | |     };
+  | |_____^
+  |
+  = note: this error originates in the macro `rsx` (in Nightly builds, run with -Z macro-backtrace for more info)

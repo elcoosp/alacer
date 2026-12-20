@@ -1,0 +1,5 @@
+error: `if` in rsx! needs an `else` branch (conditional absence lands with scoped re-renders); write both outcomes explicitly
+ --> tests/ui/rsx_if_missing_else.rs:8:47
+  |
+8 |             if show { label { text: "shown" } }
+  |                                               ^

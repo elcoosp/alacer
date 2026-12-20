@@ -1,0 +1,5 @@
+error: unterminated `{` in a text literal; write `{{` for a literal brace, or close the interpolation before the literal ends
+ --> tests/ui/rsx_text_unterminated_interpolation.rs:6:26
+  |
+6 |     let _ = rsx!(label { "clicked {count times" });
+  |                          ^^^^^^^^^^^^^^^^^^^^^^

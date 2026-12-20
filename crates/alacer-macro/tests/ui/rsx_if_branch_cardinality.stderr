@@ -1,0 +1,5 @@
+error: an `if` branch must contain exactly one element, found 2; help: a body holds one element like `label { ... }` — wrap siblings in a container (column or row)
+  --> tests/ui/rsx_if_branch_cardinality.rs:11:13
+   |
+11 |             } else {
+   |             ^

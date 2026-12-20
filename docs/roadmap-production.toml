@@ -356,10 +356,10 @@ crates = ["all"]
 deps = ["M162"]
 agent_days = 3
 kind = "agent"
-status = "pending"
-evidence = []
+status = "done"
+evidence = ["docs/production/api-surface.md", "crates/alacer-testing/tests/m181_exit_criteria.rs"]
 corpus_added = 0
-adr = ""
+adr = "ADR-0186"
 block = ""
 
 [[milestone]]

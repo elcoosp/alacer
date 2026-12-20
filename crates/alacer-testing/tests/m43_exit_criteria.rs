@@ -379,11 +379,11 @@ fn m43_the_living_documents_re_agree_at_m43() {
     // rule counting them as the minor's two entries).
     assert!(
         readme.contains("M0 through M156")
-            && readme.contains("a hundred and seventy-nine decision records"),
+            && readme.contains("a hundred and eighty-two decision records"),
         "the README's status block and count re-agree at M43"
     );
     assert!(
-        architecture.contains("a hundred and seventy-nine decision records"),
+        architecture.contains("a hundred and eighty-two decision records"),
         "the architecture register re-agrees at 64 decision records"
     );
     // The protocol document carries the target field (the wire's

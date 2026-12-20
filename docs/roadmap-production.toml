@@ -174,10 +174,10 @@ crates = ["core/platform"]
 deps = ["M167"]
 agent_days = 3
 kind = "agent"
-status = "pending"
-evidence = []
+status = "done"
+evidence = ["docs/production/errors.md", "crates/alacer-core/src/error.rs", "crates/alacer-testing/tests/m168_exit_criteria.rs"]
 corpus_added = 0
-adr = ""
+adr = "ADR-0179"
 block = ""
 
 [[milestone]]
@@ -328,10 +328,10 @@ crates = ["testing"]
 deps = ["M160"]
 agent_days = 3
 kind = "agent"
-status = "pending"
-evidence = []
+status = "done"
+evidence = ["crates/alacer-testing/tests/m179_exit_criteria.rs", "fuzz/fuzz_targets/alc_replay.rs", "docs/production/bug-report-as-test.md"]
 corpus_added = 0
-adr = ""
+adr = "ADR-0180"
 block = ""
 
 [[milestone]]
@@ -342,10 +342,10 @@ crates = ["core/platform/inspect"]
 deps = ["M167"]
 agent_days = 3
 kind = "agent"
-status = "pending"
-evidence = []
+status = "done"
+evidence = ["docs/production/threading.md", "crates/alacer-testing/tests/m180_exit_criteria.rs"]
 corpus_added = 0
-adr = ""
+adr = "ADR-0181"
 block = ""
 
 [[milestone]]

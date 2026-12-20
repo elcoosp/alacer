@@ -205,7 +205,7 @@ fn m67_the_living_documents_re_agree() {
     let readme = read_workspace_file("README.md");
     for fragment in [
         "M0 through M156",
-        "a hundred and seventy-nine decision records",
+        "a hundred and eighty-two decision records",
     ] {
         assert!(readme.contains(fragment), "the README names {fragment}");
     }
@@ -219,7 +219,7 @@ fn m67_the_living_documents_re_agree() {
     let architecture = read_workspace_file("docs/architecture.md");
     for fragment in [
         "ADR-0073",
-        "a hundred and seventy-nine decision records",
+        "a hundred and eighty-two decision records",
         "the adapter's full-tree echo joins the causal log",
     ] {
         assert!(

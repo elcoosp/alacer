@@ -11,7 +11,7 @@
 //! session exactly. A recording that cannot survive save → load → replay
 //! is not a bug report; it is prose.
 
-use alacer_core::flux::RenderBinding;
+use alacer_core::flux::{RenderBinding, batch_test_lock};
 use alacer_core::widget::Role;
 use alacer_testing::Recording;
 use alacer_testing::Session;
@@ -83,6 +83,7 @@ fn assert_counter_state(harness: &TestHarness, text: &str, clicks: usize) {
 
 #[test]
 fn a_recorded_session_round_trips_through_an_alc_string_and_replays() {
+    let _batch = batch_test_lock();
     // (1) Mount: the focused field, the button, the bound label.
     let mut harness = TestHarness::new(VIEWPORT.0, VIEWPORT.1);
     let _field = mount_counter_app(&mut harness);
@@ -132,6 +133,7 @@ fn a_recorded_session_round_trips_through_an_alc_string_and_replays() {
 
 #[test]
 fn a_recorded_session_survives_the_alc_file_round_trip() {
+    let _batch = batch_test_lock();
     // The product sentence (§13.4): the recording is *saved as a file* and
     // loaded back anywhere. Same trio, same session, one temp `.alc` file.
     let mut harness = TestHarness::new(VIEWPORT.0, VIEWPORT.1);
@@ -157,6 +159,7 @@ fn a_recorded_session_survives_the_alc_file_round_trip() {
 
 #[test]
 fn a_replayed_recording_against_a_drifted_ui_fails_loudly() {
+    let _batch = batch_test_lock();
     // The regression-test sentence, other half: a recording that no longer
     // describes reality *fails*, it does not silently pass. The replay
     // harness renames the button — the recorded press has no target — and

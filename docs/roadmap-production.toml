@@ -1,0 +1,2323 @@
+# Alacer production roadmap ratchet (M158, G12).
+#
+# The single source of session state: `scripts/check_ratchet.py`
+# validates the schema, the dependency DAG, the contiguous-block
+# rule, the evidence of every done row and the corpus pin.
+# Generated from docs/roadmap-production.md at the M158 seed;
+# afterwards this file is authoritative.
+schema = 1
+base_commit = "489aafb"
+# M0–M156 landed before this roadmap (docs/roadmap-production.md §2):
+# a dependency below this id is history and counts as done.
+history_through = "M156"
+corpus_pin = 208
+
+[[milestone]]
+id = "M157"
+release = "R0"
+title = "Claims register"
+crates = ["scripts/docs"]
+deps = []
+agent_days = 2
+kind = "agent"
+status = "done"
+evidence = ["docs/production/CLAIMS.md", "scripts/check_claims.py"]
+corpus_added = 0
+adr = "ADR-0162"
+block = ""
+
+[[milestone]]
+id = "M158"
+release = "R0"
+title = "Ratchet"
+crates = ["scripts/docs"]
+deps = ["M157"]
+agent_days = 2
+kind = "agent"
+status = "done"
+evidence = ["docs/roadmap-production.toml", "scripts/check_ratchet.py", "scripts/test_check_ratchet.py"]
+corpus_added = 0
+adr = "ADR-0163"
+block = ""
+
+[[milestone]]
+id = "M159"
+release = "R0"
+title = "Coverage"
+crates = ["CI/testing"]
+deps = ["M158"]
+agent_days = 2
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M160"
+release = "R0"
+title = "cargo-fuzz scaffold"
+crates = ["fuzz/view"]
+deps = ["M158"]
+agent_days = 3
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M161"
+release = "R0"
+title = "proptest dev-dep; properties"
+crates = ["core/view"]
+deps = ["M158"]
+agent_days = 2
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M162"
+release = "R0"
+title = "cargo-semver-checks` CI job vs last tag (advisory), baseline report artifact (G15)"
+crates = ["CI"]
+deps = ["M158"]
+agent_days = 1
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M163"
+release = "R0"
+title = "MSRV job on 1.99 (`cargo check --workspace --all-features`) + `docs/production/msrv.md`..."
+crates = ["CI"]
+deps = []
+agent_days = 1
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M164"
+release = "R0"
+title = "trybuild scaffold"
+crates = ["macro"]
+deps = []
+agent_days = 2
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M165"
+release = "R0"
+title = "Budget truth"
+crates = ["scripts/bench"]
+deps = ["M157"]
+agent_days = 3
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M166"
+release = "R0"
+title = "cargo-audit` + cargo-deny advisories CI (G19)"
+crates = ["CI"]
+deps = []
+agent_days = 2
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M167"
+release = "R1"
+title = "Panic-freedom audit"
+crates = ["all"]
+deps = ["M158"]
+agent_days = 5
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M168"
+release = "R1"
+title = "Error taxonomy"
+crates = ["core/platform"]
+deps = ["M167"]
+agent_days = 3
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M169"
+release = "R1"
+title = "Geometry guards"
+crates = ["core/layout"]
+deps = ["M161"]
+agent_days = 3
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M170"
+release = "R1"
+title = "Fuzz target `incremental_layout"
+crates = ["fuzz/layout"]
+deps = ["M160"]
+agent_days = 3
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M171"
+release = "R1"
+title = "Fuzz target `journal_equivalence"
+crates = ["fuzz/render"]
+deps = ["M160"]
+agent_days = 3
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M172"
+release = "R1"
+title = "Fuzz target `edit_canon"
+crates = ["fuzz/widgets"]
+deps = ["M160"]
+agent_days = 4
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M173"
+release = "R1"
+title = "Fuzz target `inspect_wire"
+crates = ["fuzz/inspect"]
+deps = ["M160"]
+agent_days = 2
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M174"
+release = "R1"
+title = "Fuzz target `rsx_reconcile` hardened"
+crates = ["fuzz/view"]
+deps = ["M160"]
+agent_days = 3
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M175"
+release = "R1"
+title = "Soak & leak"
+crates = ["testing/core"]
+deps = ["M167"]
+agent_days = 4
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M176"
+release = "R1"
+title = "Event monkey"
+crates = ["testing"]
+deps = ["M169"]
+agent_days = 4
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M177"
+release = "R1"
+title = "Mutation sampling"
+crates = ["CI/core/view"]
+deps = ["M159"]
+agent_days = 3
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M178"
+release = "R1"
+title = "Coverage ratchet"
+crates = ["CI/scripts"]
+deps = ["M159"]
+agent_days = 2
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M179"
+release = "R1"
+title = "Record/replay hardening"
+crates = ["testing"]
+deps = ["M160"]
+agent_days = 3
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M180"
+release = "R1"
+title = "Threading audit"
+crates = ["core/platform/inspect"]
+deps = ["M167"]
+agent_days = 3
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M181"
+release = "R2"
+title = "Public-surface audit"
+crates = ["all"]
+deps = ["M162"]
+agent_days = 3
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M182"
+release = "R2"
+title = "#[non_exhaustive]` on growable public enums/structs"
+crates = ["core/platform"]
+deps = ["M181"]
+agent_days = 3
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M183"
+release = "R2"
+title = "Prelude curation"
+crates = ["alacer"]
+deps = ["M181"]
+agent_days = 2
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M184"
+release = "R2"
+title = "Feature unification"
+crates = ["CI/platform"]
+deps = ["M181"]
+agent_days = 3
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M185"
+release = "R2"
+title = "Window/app config API"
+crates = ["alacer/platform"]
+deps = ["M181"]
+agent_days = 4
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M186"
+release = "R2"
+title = "Platform seam trait"
+crates = ["platform"]
+deps = ["M185"]
+agent_days = 4
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M187"
+release = "R2"
+title = "Theme/style freeze"
+crates = ["widgets/core"]
+deps = ["M181"]
+agent_days = 3
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M188"
+release = "R2"
+title = "Widget trait freeze"
+crates = ["core/widgets/macro"]
+deps = ["M181"]
+agent_days = 3
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M189"
+release = "R2"
+title = "rsx! grammar freeze"
+crates = ["macro"]
+deps = ["M164"]
+agent_days = 4
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M190"
+release = "R2"
+title = "Semver contract"
+crates = ["CI/docs"]
+deps = ["M182"]
+agent_days = 2
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M191"
+release = "R2"
+title = "Docs pass"
+crates = ["all"]
+deps = ["M183"]
+agent_days = 3
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M192"
+release = "R2"
+title = "API review board"
+crates = ["docs"]
+deps = ["M181", "M182", "M183", "M184", "M185", "M186", "M187", "M188", "M189", "M190", "M191"]
+agent_days = 1
+kind = "human"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M193"
+release = "R3"
+title = "Name reservation + metadata"
+crates = ["manifests"]
+deps = ["M190"]
+agent_days = 2
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M194"
+release = "R3"
+title = "Publish pipeline"
+crates = ["CI"]
+deps = ["M193"]
+agent_days = 3
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M195"
+release = "R3"
+title = "First cut 0.21.0"
+crates = ["CI"]
+deps = ["M194"]
+agent_days = 2
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M196"
+release = "R3"
+title = "docs.rs green"
+crates = ["docs"]
+deps = ["M195"]
+agent_days = 2
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M197"
+release = "R3"
+title = "SBOM + provenance"
+crates = ["CI"]
+deps = ["M194"]
+agent_days = 3
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M198"
+release = "R3"
+title = "cargo-vet"
+crates = ["CI"]
+deps = ["M166"]
+agent_days = 4
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M199"
+release = "R3"
+title = "SECURITY.md"
+crates = ["docs"]
+deps = []
+agent_days = 1
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M200"
+release = "R3"
+title = "Inspector security"
+crates = ["inspect"]
+deps = ["M168"]
+agent_days = 3
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M201"
+release = "R3"
+title = "Reproducible builds"
+crates = ["CI/scripts"]
+deps = ["M194"]
+agent_days = 3
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M202"
+release = "R3"
+title = "License/attribution audit"
+crates = ["scripts/docs"]
+deps = ["M166"]
+agent_days = 2
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M203"
+release = "R3"
+title = "Registry rendering"
+crates = ["docs"]
+deps = ["M196"]
+agent_days = 1
+kind = "human"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M204"
+release = "R3"
+title = "Release runbook"
+crates = ["docs"]
+deps = ["M195"]
+agent_days = 2
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M205"
+release = "R4"
+title = "DPI/scale factor"
+crates = ["platform/core"]
+deps = ["M186"]
+agent_days = 5
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M206"
+release = "R4"
+title = "Fractional scaling & pixel snapping"
+crates = ["platform/render"]
+deps = ["M205"]
+agent_days = 3
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M207"
+release = "R4"
+title = "Wayland depth"
+crates = ["platform"]
+deps = ["M205"]
+agent_days = 4
+kind = "human"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M208"
+release = "R4"
+title = "X11 depth + clipboard"
+crates = ["platform"]
+deps = ["M205"]
+agent_days = 3
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M209"
+release = "R4"
+title = "Linux IME live"
+crates = ["platform/widgets"]
+deps = ["M247"]
+agent_days = 4
+kind = "human"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M210"
+release = "R4"
+title = "Device loss & recovery"
+crates = ["platform"]
+deps = ["M186"]
+agent_days = 4
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M211"
+release = "R4"
+title = "Real-GPU CI lane"
+crates = ["CI/platform"]
+deps = ["M210"]
+agent_days = 5
+kind = "hardware"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M212"
+release = "R4"
+title = "wgpu partial present"
+crates = ["platform/render"]
+deps = ["M211"]
+agent_days = 4
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M213"
+release = "R4"
+title = "Multi-window"
+crates = ["platform/alacer"]
+deps = ["M186"]
+agent_days = 6
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M214"
+release = "R4"
+title = "Window lifecycle"
+crates = ["platform"]
+deps = ["M213"]
+agent_days = 3
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M215"
+release = "R4"
+title = "Monitor hotplug"
+crates = ["platform"]
+deps = ["M205"]
+agent_days = 3
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M216"
+release = "R4"
+title = "Linux packaging"
+crates = ["scripts/docs"]
+deps = ["M221"]
+agent_days = 3
+kind = "human"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M217"
+release = "R5"
+title = "macOS CI upgrade"
+crates = ["CI"]
+deps = ["M178"]
+agent_days = 3
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M218"
+release = "R5"
+title = "macOS IME live"
+crates = ["platform/widgets"]
+deps = ["M247"]
+agent_days = 3
+kind = "human"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M219"
+release = "R5"
+title = "VoiceOver live matrix"
+crates = ["a11y/platform"]
+deps = ["M283"]
+agent_days = 4
+kind = "human"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M220"
+release = "R5"
+title = "macOS native menus"
+crates = ["platform/widgets"]
+deps = ["M186"]
+agent_days = 4
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M221"
+release = "R5"
+title = "macOS dialogs & tray"
+crates = ["platform"]
+deps = ["M186"]
+agent_days = 3
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M222"
+release = "R5"
+title = "macOS clipboard formats"
+crates = ["platform"]
+deps = ["M208"]
+agent_days = 2
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M223"
+release = "R5"
+title = "macOS window chrome"
+crates = ["platform"]
+deps = ["M214"]
+agent_days = 3
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M224"
+release = "R5"
+title = "App bundle & signing"
+crates = ["scripts/docs"]
+deps = ["M220"]
+agent_days = 4
+kind = "human"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M225"
+release = "R5"
+title = "Apple Silicon rig"
+crates = ["bench"]
+deps = ["M165"]
+agent_days = 3
+kind = "hardware"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M226"
+release = "R5"
+title = "macOS a11y depth"
+crates = ["a11y/platform"]
+deps = ["M219"]
+agent_days = 4
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M227"
+release = "R5"
+title = "macOS App Nap/suspend"
+crates = ["platform"]
+deps = ["M214"]
+agent_days = 2
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M228"
+release = "R6"
+title = "Windows CI upgrade"
+crates = ["CI"]
+deps = ["M178"]
+agent_days = 3
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M229"
+release = "R6"
+title = "Windows IME live"
+crates = ["platform/widgets"]
+deps = ["M247"]
+agent_days = 4
+kind = "human"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M230"
+release = "R6"
+title = "NVDA live matrix"
+crates = ["a11y/platform"]
+deps = ["M283"]
+agent_days = 4
+kind = "human"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M231"
+release = "R6"
+title = "Windows native menus"
+crates = ["platform/widgets"]
+deps = ["M220"]
+agent_days = 3
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M232"
+release = "R6"
+title = "Windows dialogs & tray"
+crates = ["platform"]
+deps = ["M221"]
+agent_days = 3
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M233"
+release = "R6"
+title = "Windows clipboard formats"
+crates = ["platform"]
+deps = ["M222"]
+agent_days = 2
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M234"
+release = "R6"
+title = "Windows DPI awareness"
+crates = ["platform"]
+deps = ["M205"]
+agent_days = 3
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M235"
+release = "R6"
+title = "Windows window chrome"
+crates = ["platform"]
+deps = ["M214"]
+agent_days = 2
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M236"
+release = "R6"
+title = "Windows packaging"
+crates = ["scripts/docs"]
+deps = ["M231"]
+agent_days = 3
+kind = "human"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M237"
+release = "R6"
+title = "Windows perf rig"
+crates = ["bench"]
+deps = ["M165"]
+agent_days = 3
+kind = "hardware"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M238"
+release = "R6"
+title = "Windows GPU lane"
+crates = ["CI/platform"]
+deps = ["M211"]
+agent_days = 4
+kind = "hardware"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M239"
+release = "R7"
+title = "Bidi/RTL"
+crates = ["text/widgets"]
+deps = ["M172"]
+agent_days = 5
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M240"
+release = "R7"
+title = "RTL layout mirroring"
+crates = ["layout/core"]
+deps = ["M239"]
+agent_days = 4
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M241"
+release = "R7"
+title = "Font fallback chains"
+crates = ["text"]
+deps = ["M239"]
+agent_days = 4
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M242"
+release = "R7"
+title = "Custom font loading"
+crates = ["text"]
+deps = ["M241"]
+agent_days = 3
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M243"
+release = "R7"
+title = "Color emoji & complex scripts"
+crates = ["text/render"]
+deps = ["M241"]
+agent_days = 4
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M244"
+release = "R7"
+title = "UAX #14 line breaking"
+crates = ["text"]
+deps = ["M239"]
+agent_days = 3
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M245"
+release = "R7"
+title = "Localization seam"
+crates = ["core/text"]
+deps = ["M188"]
+agent_days = 4
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M246"
+release = "R7"
+title = "Locale-aware numerics/dates"
+crates = ["widgets/text"]
+deps = ["M245"]
+agent_days = 3
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M247"
+release = "R7"
+title = "IME candidate positioning"
+crates = ["platform/widgets"]
+deps = ["M205"]
+agent_days = 3
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M248"
+release = "R7"
+title = "i18n text perf"
+crates = ["text/bench"]
+deps = ["M241"]
+agent_days = 3
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M249"
+release = "R7"
+title = "Per-OS snapshot tolerances"
+crates = ["testing"]
+deps = ["M159"]
+agent_days = 3
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M250"
+release = "R7"
+title = "a11y language tier"
+crates = ["a11y/core"]
+deps = ["M245"]
+agent_days = 2
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M251"
+release = "R8"
+title = "Animation timeline"
+crates = ["core/widgets"]
+deps = ["M188"]
+agent_days = 5
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M252"
+release = "R8"
+title = "Frame pacing & W4"
+crates = ["platform/bench"]
+deps = ["M211"]
+agent_days = 4
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M253"
+release = "R8"
+title = "Glyph atlas eviction (GPU)"
+crates = ["platform/text"]
+deps = ["M212"]
+agent_days = 3
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M254"
+release = "R8"
+title = "Damage at scale"
+crates = ["render/platform"]
+deps = ["M206", "M213"]
+agent_days = 3
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M255"
+release = "R8"
+title = "100k-node stress"
+crates = ["core/layout/bench"]
+deps = ["M175"]
+agent_days = 4
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M256"
+release = "R8"
+title = "Startup-to-first-frame"
+crates = ["platform/bench"]
+deps = ["M165"]
+agent_days = 3
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M257"
+release = "R8"
+title = "Build/binary budgets"
+crates = ["CI/scripts"]
+deps = ["M165"]
+agent_days = 3
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M258"
+release = "R8"
+title = "Idle RSS ceiling"
+crates = ["core/bench"]
+deps = ["M175"]
+agent_days = 3
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M259"
+release = "R8"
+title = "Competitor refresh"
+crates = ["bench/scripts"]
+deps = ["M225", "M237"]
+agent_days = 5
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M260"
+release = "R8"
+title = "GPU W3 truth"
+crates = ["bench/platform"]
+deps = ["M212"]
+agent_days = 3
+kind = "hardware"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M261"
+release = "R8"
+title = "Alloc ledger expansion"
+crates = ["core/testing"]
+deps = ["M251", "M213"]
+agent_days = 3
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M262"
+release = "R8"
+title = "Tracing/profiler polish"
+crates = ["core/inspect"]
+deps = ["M180"]
+agent_days = 3
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M263"
+release = "R8"
+title = "Dashboard v2"
+crates = ["scripts/bench"]
+deps = ["M225", "M237", "M211"]
+agent_days = 3
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M264"
+release = "R9"
+title = "Virtualized list/table"
+crates = ["widgets"]
+deps = ["M255"]
+agent_days = 6
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M265"
+release = "R9"
+title = "Context menus"
+crates = ["widgets/platform"]
+deps = ["M220"]
+agent_days = 4
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M266"
+release = "R9"
+title = "ComboBox/Select + AutoComplete popup"
+crates = ["widgets"]
+deps = ["M188"]
+agent_days = 5
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M267"
+release = "R9"
+title = "SVG icons & formats"
+crates = ["widgets/render"]
+deps = ["M188"]
+agent_days = 4
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M268"
+release = "R9"
+title = "SplitPane"
+crates = ["widgets"]
+deps = ["M188"]
+agent_days = 3
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M269"
+release = "R9"
+title = "Toast/Notification + Spinner/busy"
+crates = ["widgets"]
+deps = ["M287"]
+agent_days = 3
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M270"
+release = "R9"
+title = "Form primitives"
+crates = ["widgets"]
+deps = ["M188"]
+agent_days = 3
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M271"
+release = "R9"
+title = "Disclosure/Accordion + Tabs polish"
+crates = ["widgets"]
+deps = ["M251"]
+agent_days = 2
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M272"
+release = "R9"
+title = "Async bridge"
+crates = ["core/alacer"]
+deps = ["M188"]
+agent_days = 5
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M273"
+release = "R9"
+title = "Error boundaries"
+crates = ["view/core"]
+deps = ["M168"]
+agent_days = 3
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M274"
+release = "R9"
+title = "Hot-reload DX"
+crates = ["scripts/docs"]
+deps = ["M189"]
+agent_days = 4
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M275"
+release = "R9"
+title = "Project templates"
+crates = ["scripts"]
+deps = ["M274"]
+agent_days = 3
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M276"
+release = "R9"
+title = "Inspector panel v2"
+crates = ["inspect"]
+deps = ["M262"]
+agent_days = 5
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M277"
+release = "R9"
+title = "Theme tokens export + contrast checker"
+crates = ["widgets/core"]
+deps = ["M280"]
+agent_days = 3
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M278"
+release = "R9"
+title = "Shortcut discoverability"
+crates = ["widgets"]
+deps = ["M220"]
+agent_days = 2
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M279"
+release = "R9"
+title = "Widget gap review"
+crates = ["docs"]
+deps = ["M264", "M265", "M266", "M267", "M268", "M269", "M270", "M271", "M272", "M273", "M274", "M275", "M276", "M277", "M278"]
+agent_days = 1
+kind = "human"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M280"
+release = "R10"
+title = "WCAG 2.2 AA mapping"
+crates = ["widgets/core"]
+deps = ["M188"]
+agent_days = 4
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M281"
+release = "R10"
+title = "EN 301 549 / Section 508 statement + app-author accessibility-statement template"
+crates = ["docs"]
+deps = ["M280"]
+agent_days = 2
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M282"
+release = "R10"
+title = "Orca live matrix (Linux)"
+crates = ["a11y/platform"]
+deps = ["M283"]
+agent_days = 4
+kind = "human"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M283"
+release = "R10"
+title = "Live-AT regression suites"
+crates = ["testing/a11y"]
+deps = ["M156"]
+agent_days = 4
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M284"
+release = "R10"
+title = "Focus-visible & hit-target audit"
+crates = ["widgets"]
+deps = ["M280"]
+agent_days = 3
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M285"
+release = "R10"
+title = "Reduced-motion/transparency/contrast conformance"
+crates = ["widgets/core"]
+deps = ["M251"]
+agent_days = 2
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M286"
+release = "R10"
+title = "Keyboard-only audit"
+crates = ["testing/widgets"]
+deps = ["M176"]
+agent_days = 3
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M287"
+release = "R10"
+title = "Announcement quality"
+crates = ["core/a11y"]
+deps = ["M283"]
+agent_days = 3
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M288"
+release = "R10"
+title = "AccessKit treadmill"
+crates = ["a11y/platform"]
+deps = ["M219", "M230", "M282"]
+agent_days = 3
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M289"
+release = "R10"
+title = "a11y guide + app-author checklist"
+crates = ["docs"]
+deps = ["M280"]
+agent_days = 2
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M290"
+release = "R11"
+title = "Book split"
+crates = ["docs"]
+deps = ["M191"]
+agent_days = 5
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M291"
+release = "R11"
+title = "Tutorial series"
+crates = ["docs/examples"]
+deps = ["M290"]
+agent_days = 5
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M292"
+release = "R11"
+title = "Per-widget API docs"
+crates = ["widgets/docs"]
+deps = ["M191"]
+agent_days = 4
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M293"
+release = "R11"
+title = "Concept guide"
+crates = ["docs"]
+deps = ["M290"]
+agent_days = 3
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M294"
+release = "R11"
+title = "Cookbook"
+crates = ["docs/examples"]
+deps = ["M272", "M221"]
+agent_days = 5
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M295"
+release = "R11"
+title = "Migration refresh"
+crates = ["docs"]
+deps = ["M190"]
+agent_days = 3
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M296"
+release = "R11"
+title = "Demo assets"
+crates = ["docs/CI"]
+deps = ["M203"]
+agent_days = 3
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M297"
+release = "R11"
+title = "Example app `notes"
+crates = ["examples"]
+deps = ["M213", "M272", "M220"]
+agent_days = 6
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M298"
+release = "R11"
+title = "Example app `sysmon"
+crates = ["examples"]
+deps = ["M264", "M221"]
+agent_days = 5
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M299"
+release = "R11"
+title = "FAQ & troubleshooting"
+crates = ["docs"]
+deps = ["M210", "M247"]
+agent_days = 2
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M300"
+release = "R11"
+title = "Hosted docs"
+crates = ["CI/docs"]
+deps = ["M290"]
+agent_days = 3
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M301"
+release = "R11"
+title = "Launch page"
+crates = ["docs"]
+deps = ["M296"]
+agent_days = 2
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M302"
+release = "R12"
+title = "1.0 kill-criteria evaluation"
+crates = ["bench/docs"]
+deps = ["M259", "M260"]
+agent_days = 2
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M303"
+release = "R12"
+title = "API freeze"
+crates = ["CI"]
+deps = ["M192", "M302"]
+agent_days = 2
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M304"
+release = "R12"
+title = "RC1 (0.30.0-rc.1)"
+crates = ["CI"]
+deps = ["M303"]
+agent_days = 2
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M305"
+release = "R12"
+title = "Beta program"
+crates = ["docs"]
+deps = ["M304"]
+agent_days = 5
+kind = "human"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M306"
+release = "R12"
+title = "RC2 & burn-down"
+crates = ["all"]
+deps = ["M305"]
+agent_days = 4
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M307"
+release = "R12"
+title = "Security review"
+crates = ["inspect/CI"]
+deps = ["M200", "M198"]
+agent_days = 2
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M308"
+release = "R12"
+title = "Performance certification"
+crates = ["bench"]
+deps = ["M257", "M258", "M260"]
+agent_days = 2
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M309"
+release = "R12"
+title = "Accessibility certification"
+crates = ["a11y/docs"]
+deps = ["M219", "M230", "M282"]
+agent_days = 2
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M310"
+release = "R12"
+title = "1.0.0 cut"
+crates = ["CI"]
+deps = ["M306", "M307", "M308", "M309"]
+agent_days = 2
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M311"
+release = "R12"
+title = "Triage SLA"
+crates = ["docs"]
+deps = ["M310"]
+agent_days = 2
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M312"
+release = "R12"
+title = "Governance"
+crates = ["docs"]
+deps = ["M310"]
+agent_days = 2
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M313"
+release = "R12"
+title = "1.0 retrospective + roadmap v2"
+crates = ["docs"]
+deps = ["M310"]
+agent_days = 1
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M314"
+release = "R13"
+title = "Dependency treadmill"
+crates = ["all"]
+deps = ["M310"]
+agent_days = 2
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M315"
+release = "R13"
+title = "LTS & branch policy"
+crates = ["docs"]
+deps = ["M310"]
+agent_days = 2
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M316"
+release = "R13"
+title = "Wasm/web spike (§15 I8 stretch)"
+crates = ["platform"]
+deps = ["M310"]
+agent_days = 8
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M317"
+release = "R13"
+title = "Mobile spike (stretch)"
+crates = ["platform"]
+deps = ["M310"]
+agent_days = 10
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M318"
+release = "R13"
+title = "Parallel layout/paint revisit (§15 pre-1.0 non-goal)"
+crates = ["core/layout"]
+deps = ["M310"]
+agent_days = 8
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M319"
+release = "R13"
+title = "Ecosystem adapters"
+crates = ["platform/render"]
+deps = ["M310"]
+agent_days = 5
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M320"
+release = "R13"
+title = "Plugin/extension API"
+crates = ["core/docs"]
+deps = ["M310"]
+agent_days = 4
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""
+
+[[milestone]]
+id = "M321"
+release = "R13"
+title = "Annual re-certification"
+crates = ["a11y/bench"]
+deps = ["M310"]
+agent_days = 4
+kind = "agent"
+status = "pending"
+evidence = []
+corpus_added = 0
+adr = ""
+block = ""

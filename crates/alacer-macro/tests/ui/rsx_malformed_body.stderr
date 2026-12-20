@@ -1,0 +1,5 @@
+error: rsx! expected an element (`column { ... }`), `for`, `if`, a text literal, or a `name : value` prop, found 42
+ --> tests/ui/rsx_malformed_body.rs:5:30
+  |
+5 |     let _ = rsx!(column { 42 });
+  |                              ^

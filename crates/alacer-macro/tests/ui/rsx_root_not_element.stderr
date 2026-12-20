@@ -1,0 +1,7 @@
+error: rsx! expects one root element, found 42; a root is an element like `column { ... }`
+ --> tests/ui/rsx_root_not_element.rs:5:13
+  |
+5 |     let _ = rsx!(42);
+  |             ^^^^^^^^
+  |
+  = note: this error originates in the macro `rsx` (in Nightly builds, run with -Z macro-backtrace for more info)

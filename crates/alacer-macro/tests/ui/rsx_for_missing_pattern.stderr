@@ -1,0 +1,5 @@
+error: expected one of: identifier, `::`, `<`, `_`, literal, `const`, `ref`, `mut`, `&`, parentheses, square brackets, `..`, `const`
+ --> tests/ui/rsx_for_missing_pattern.rs:8:17
+  |
+8 |             for in items { label { text: "x" } }
+  |                 ^^

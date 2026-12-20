@@ -1,0 +1,5 @@
+error: expected `:`
+ --> tests/ui/rsx_prop_missing_colon.rs:5:31
+  |
+5 |     let _ = rsx!(column { gap 8.0 });
+  |                               ^^^

@@ -19,3 +19,5 @@ M249 done 63eca64 corpus=208 adr=ADR-0175 note="per-OS snapshot tolerance (Linux
 M167 done 7541f21 corpus=208 adr=ADR-0172 note="panic policy: clippy unwrap/expect/panic denied in lib code with reasoned seam expects; 4 panics removed, budget 90->86 (85 after the poison-lock resolution); G18 checker + 14 tamper tests"
 M169 done 5421c19 corpus=208 adr=ADR-0173 note="non-finite geometry guards at every public door (refuse or clamp, table in ADR-0173); 11 proptest properties; fixed infinite-viewport tree corruption and non-finite damage"
 M173 done 7a72666 corpus=208 adr=ADR-0177 note="inspector wire fuzz target: 35 seeds, 546k runs in 60s without a crash; invalid UTF-8 is now a named refusal instead of lossy munging"
+M172 done 8c8453e corpus=208 adr=ADR-0176 note="edit-canon fuzz target vs an independent String+UTF-16 model; 53k executions in 60s (rss limit raised for ASan), no widget bug survived the oracle"
+M177 done 4a6d42f corpus=208 adr=ADR-0178 note="mutation sampling on mask/flux/view-diff: 125 mutants, 24 survivors killed by new tests, 4 documented equivalents, 1 timeout excluded; weekly lane configured"

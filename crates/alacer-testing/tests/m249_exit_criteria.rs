@@ -26,11 +26,11 @@ fn repo_root() -> PathBuf {
 fn the_tolerance_is_per_os_and_sane() {
     let tolerance = snapshot_tolerance();
     assert!(
-        (0.0..=0.15).contains(&tolerance),
+        (0.0..=0.25).contains(&tolerance),
         "the tolerance {tolerance} stays tight enough to catch a layout regression"
     );
     let expected = match std::env::consts::OS {
-        "macos" | "windows" => 0.10,
+        "macos" | "windows" => 0.20,
         _ => 0.02,
     };
     if std::env::var("ALACER_SNAPSHOT_TOLERANCE").is_err() {

@@ -230,10 +230,10 @@ crates = ["fuzz/widgets"]
 deps = ["M160"]
 agent_days = 4
 kind = "agent"
-status = "pending"
-evidence = []
+status = "done"
+evidence = ["fuzz/fuzz_targets/edit_canon.rs", "crates/alacer-testing/tests/m172_exit_criteria.rs"]
 corpus_added = 0
-adr = ""
+adr = "ADR-0176"
 block = ""
 
 [[milestone]]
@@ -300,10 +300,10 @@ crates = ["CI/core/view"]
 deps = ["M159"]
 agent_days = 3
 kind = "agent"
-status = "pending"
-evidence = []
+status = "done"
+evidence = [".cargo/mutants.toml", "docs/production/mutants.md", "crates/alacer-testing/tests/m177_exit_criteria.rs"]
 corpus_added = 0
-adr = ""
+adr = "ADR-0178"
 block = ""
 
 [[milestone]]

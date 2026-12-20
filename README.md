@@ -147,7 +147,7 @@ cargo run -p alacer --example inspector_demo   # serves at 127.0.0.1:9217
 
 The `rsx!` DSL compiles element trees into retained widgets — elements, props, interpolated text, `key:`, `for`, `if`/`else`. From [`counter_view.rs`](crates/alacer/examples/counter_view.rs) (abridged):
 
-```rust
+```rust,ignore
 fn counter_view(
     count: alacer_core::FluxRwSignal<i32>,
     binding: &RenderBinding<String>,
@@ -172,7 +172,7 @@ fn counter_view(
 
 Reactive text lands through `RenderBinding`s; the full wiring — `pipeline_default()`, `mount_view()`, `run_window()` — is in the example, and [`counter.rs`](crates/alacer/examples/counter.rs) assembles the same app without the DSL. Custom widgets declare their semantics at the type:
 
-```rust
+```rust,ignore
 #[derive(Widget)]
 #[widget(role = "button", label = "Save")]
 struct SaveButton;

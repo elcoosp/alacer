@@ -1,0 +1,120 @@
+{
+  "schema": 1,
+  "description": "The §13.5 budget ledger (G23, M165): one row per budget architecture §13.5 publishes (cold build, incremental rebuild, stripped binary size, idle RSS, the example gallery anchors) plus startup-to-first-frame and W4, which G23 names. Each row is either measured (value + host fingerprint + the command that produced it) or honestly labelled unmeasured with the reason. Absolute numbers are host-scoped: the §13.5 targets are the declared benchmark rig's (benchmarks/rig.json), and a row measured on another host is that host's evidence, never the rig's numbers. `hard` rows are compared against their target only on the declared rig (scripts/check_budgets.py --strict-host); `anchor` rows are approximate or not-yet-declared §13.5 numbers and are reported, never failed.",
+  "generated_at": "2026-12-20T14:32:36Z",
+  "host": {
+    "os": "Darwin 25.6.0",
+    "arch": "arm64",
+    "cpu_model": "arm",
+    "cpu_count": "10",
+    "machine": "Apple M4 (macOS 26.6.2, 32 GiB)",
+    "fingerprint": "7318e385163e60b2",
+    "declared_rig": "benchmarks/rig.json declares ee37c3efc5995352 (Linux x86_64, 2-core Xeon); this host is not it"
+  },
+  "budgets": [
+    {
+      "id": "cold_build_counter",
+      "target": 60,
+      "unit": "s",
+      "value": 113,
+      "host": "7318e385163e60b2",
+      "command": "rm -rf $TMPDIR/alacer-m165/cold-target && CARGO_TARGET_DIR=$TMPDIR/alacer-m165/cold-target cargo build --release -p alacer --example counter",
+      "status": "measured",
+      "enforcement": "hard",
+      "cite": "architecture §13.5 (cold build, counter example < 60 s on the reference rig)",
+      "reason": null,
+      "detail": "Wall clock around the command with a fresh target dir (whole dependency graph, thin LTO, codegen-units 1, strip = symbols). 113 s here, 53 s over the rig's target. Host-scoped: this is an Apple M4 number, not the declared rig's."
+    },
+    {
+      "id": "incremental_rebuild",
+      "target": 1,
+      "unit": "s",
+      "value": 21.57,
+      "host": "7318e385163e60b2",
+      "command": "printf '\\n// probe\\n' >> crates/alacer-widgets/src/label.rs && /usr/bin/time -p env CARGO_TARGET_DIR=$TMPDIR/alacer-m165/cold-target cargo build --release -p alacer --example counter",
+      "status": "measured",
+      "enforcement": "hard",
+      "cite": "architecture §13.5 (incremental rebuild < 1 s; the Dioxus <500 ms claim is UNVERIFIED, we commit to the weaker number)",
+      "reason": null,
+      "detail": "Three content-change runs on a leaf widget source: 19.71 s, 33.32 s, 21.57 s (value = median). Thin-LTO relink dominates: editing only the example file also cost 22.03 s. 21.6x over the rig's target. Host-scoped: Apple M4."
+    },
+    {
+      "id": "stripped_binary_size",
+      "target": 10,
+      "unit": "MB",
+      "value": 10.29,
+      "host": "7318e385163e60b2",
+      "command": "strip $TMPDIR/alacer-m165/cold-target/release/examples/counter && stat -f %z $TMPDIR/alacer-m165/cold-target/release/examples/counter",
+      "status": "measured",
+      "enforcement": "hard",
+      "cite": "architecture §13.5 (binary size, stripped < 10 MB)",
+      "reason": null,
+      "detail": "10,293,272 bytes after strip. MB read decimal (10^6) as §13.5 writes it: 10.29 MB, 2.9% over. Read binary: 9.82 MiB, under. The release profile already sets strip = \"symbols\", so this strip is a no-op on top of it. Host-scoped: Apple M4 aarch64 Mach-O."
+    },
+    {
+      "id": "idle_rss",
+      "target": 40,
+      "unit": "MB",
+      "value": 40.52,
+      "host": "7318e385163e60b2",
+      "command": "ALACER_BUDGET_IDLE_MS=4000 $TMPDIR/alacer-m165/cold-target/release/examples/budget_probe & for i in $(seq 6); do ps -o rss= -p $pid; sleep 0.3; done  # 5 runs, 30 samples",
+      "status": "measured",
+      "enforcement": "hard",
+      "cite": "architecture §13.5 / §14.3 (idle RSS < 40 MB with evicting caches)",
+      "reason": null,
+      "detail": "Median of 30 samples across 5 runs: 39,568 KiB (macOS ps reports KiB) = 38.64 MiB = 40.52 MB decimal. §13.5's `40 MB` read decimal: 1.3% over; read binary: 3.4% under. Headless software-raster probe (budget_probe example), no window or GPU context. Host-scoped: Apple M4."
+    },
+    {
+      "id": "startup_to_first_frame",
+      "target": null,
+      "unit": "ms",
+      "value": 37.22,
+      "host": "7318e385163e60b2",
+      "command": "ALACER_BUDGET_IDLE_MS=4000 $TMPDIR/alacer-m165/cold-target/release/examples/budget_probe  # reads the startup_ms line",
+      "status": "measured",
+      "enforcement": "anchor",
+      "cite": "architecture §13.5 heading zero-to-first-pixel; no number is declared yet, M256 owns the startup corpus and budget",
+      "reason": null,
+      "detail": "Five runs: 37.2, 42.6, 38.7, 31.2, 30.3 ms (value = median). In-process: Instant at main() entry to the first idle frame after mounting and settling a counter-shaped UI on the headless harness; excludes exec/dyld. No §13.5 target exists yet, so this row is evidence, not a gate."
+    },
+    {
+      "id": "example_gallery_counter_loc",
+      "target": 30,
+      "unit": "lines",
+      "value": 43,
+      "host": "7318e385163e60b2",
+      "command": "grep -vE '^\\s*($|//)' crates/alacer/examples/counter.rs | wc -l",
+      "status": "measured",
+      "enforcement": "anchor",
+      "cite": "architecture §13.5 (example gallery: counter ~ 30 LOC; Dioxus 21, Freya 48, Floem 80)",
+      "reason": null,
+      "detail": "43 non-blank, non-comment lines of 57 total. §13.5 writes ~30, an approximate anchor: 43 is over it, between Freya (48) and the anchor. Informational; the examples work is M290-M301."
+    },
+    {
+      "id": "example_gallery_todo_loc",
+      "target": 70,
+      "unit": "lines",
+      "value": 243,
+      "host": "7318e385163e60b2",
+      "command": "grep -vE '^\\s*($|//)' crates/alacer/examples/todo.rs | wc -l",
+      "status": "measured",
+      "enforcement": "anchor",
+      "cite": "architecture §13.5 (example gallery: todo ~ 70 LOC; Xilem todo 169)",
+      "reason": null,
+      "detail": "243 non-blank, non-comment lines of 298 total, over the ~70 anchor and over Xilem's 169. The todo example is a rich demo, not the gallery's minimal one. Informational; the examples work is M290-M301."
+    },
+    {
+      "id": "w4_input_to_paint_p99",
+      "target": 16.67,
+      "unit": "ms",
+      "value": null,
+      "host": "7318e385163e60b2",
+      "command": null,
+      "status": "unmeasured",
+      "enforcement": "hard",
+      "cite": "architecture §14.2 W4 (input-to-paint latency, p99 <= 2 frames @ 120 Hz = 16.67 ms); G23 names W4 beside the §13.5 budgets",
+      "reason": "benchmarks/contracts.json carries no w4 case and the bench corpus has no input-to-paint latency workload (the frames are CPU phase times, not a present-to-vsync measurement); M252 owns the W4 budget.",
+      "detail": null
+    }
+  ]
+}

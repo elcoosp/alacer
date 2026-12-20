@@ -340,3 +340,30 @@ jobs:
         run: |
           cargo install cargo-semver-checks --locked
           cargo semver-checks --baseline-rev "$(git describe --tags --abbrev=0)" --workspace
+
+  coverage:
+    name: coverage (G13, M159/M178)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/linux-deps
+      - name: Install Rust (rust-toolchain.toml)
+        run: rustup show active-toolchain
+      - name: llvm-tools (cargo-llvm-cov's instrumentation)
+        run: rustup component add llvm-tools-preview
+      - name: cargo-llvm-cov
+        run: cargo install cargo-llvm-cov --locked
+      - uses: Swatinem/rust-cache@v2
+      - name: Measure (headless, software backend)
+        run: cargo llvm-cov --workspace --all-features --json --output-path target/coverage/coverage.json
+      - name: Enforce the per-crate floors (G13)
+        run: python3 scripts/check_coverage_floor.py --coverage target/coverage/coverage.json
+      - name: Unit-test the floor checker
+        run: python3 -m unittest scripts.test_check_coverage_floor
+      - name: Upload coverage.json
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-json
+          path: target/coverage/coverage.json

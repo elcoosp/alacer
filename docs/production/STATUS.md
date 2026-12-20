@@ -12,3 +12,4 @@ M158 done 384c22f corpus=208 adr=ADR-0163 note="ratchet: all 165 roadmap rows se
 M161 done 7dcf034 corpus=208 adr=ADR-0166 note="proptest: mask algebra + keyed-diff LIS minimality; a real LIS reconstruction bug on repeated values found and fixed"
 M159 done 266227a corpus=208 adr=ADR-0164 note="coverage baseline committed (workspace 87.83% lines, host recorded) + G13 CI job; no floor until M178"
 M164 done 4c1c4f3 corpus=208 adr=ADR-0167 note="17 rsx! compile-fail UI cases with reviewed .stderr + trybuild harness (G17)"
+M165 done 149f3e1 corpus=208 adr=ADR-0168 note="budgets.json: 8 rows measured on Apple M4 (cold build 113s, incremental 21.6s, binary 10.29MB, idle RSS 40.5MB, startup 37ms) or labelled; check_budgets.py + 21 tamper tests"

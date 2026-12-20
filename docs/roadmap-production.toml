@@ -132,10 +132,10 @@ crates = ["scripts/bench"]
 deps = ["M157"]
 agent_days = 3
 kind = "agent"
-status = "pending"
-evidence = []
+status = "done"
+evidence = ["benchmarks/budgets.json", "scripts/check_budgets.py", "crates/alacer-testing/tests/m165_exit_criteria.rs"]
 corpus_added = 0
-adr = ""
+adr = "ADR-0168"
 block = ""
 
 [[milestone]]
@@ -314,10 +314,10 @@ crates = ["CI/scripts"]
 deps = ["M159"]
 agent_days = 2
 kind = "agent"
-status = "pending"
-evidence = []
+status = "done"
+evidence = ["benchmarks/coverage-floors.json", "scripts/check_coverage_floor.py", "crates/alacer-testing/tests/m178_exit_criteria.rs"]
 corpus_added = 0
-adr = ""
+adr = "ADR-0174"
 block = ""
 
 [[milestone]]

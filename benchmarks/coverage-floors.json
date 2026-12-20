@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "description": "Per-crate line-coverage floors (G13, M178). Ratchet up only: a floor never decreases. Seeded from the M159 baseline with two points of noise headroom; a crate that improves raises its floor in the same PR (scripts/check_coverage_floor.py --update refuses to lower one).",
+  "metric": "lines",
+  "baseline": "docs/production/coverage.md (M159, aarch64-apple-darwin, cargo-llvm-cov 0.9.4, rustc 1.99.1)",
+  "headroom_points": 2,
+  "floors": {
+    "alacer": 77,
+    "alacer-a11y": 97,
+    "alacer-core": 93,
+    "alacer-inspect": 87,
+    "alacer-layout": 93,
+    "alacer-macro": 85,
+    "alacer-platform": 32,
+    "alacer-render": 94,
+    "alacer-testing": 91,
+    "alacer-text": 96,
+    "alacer-view": 90,
+    "alacer-widgets": 87
+  }
+}

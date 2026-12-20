@@ -17,6 +17,7 @@
 pub mod alloc;
 pub mod fuzz_scene;
 pub mod hot_patch;
+pub mod inspect_wire;
 pub mod recording;
 pub mod rsx_seed;
 

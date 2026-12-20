@@ -8,11 +8,13 @@ workspace stays on stable.
 ```
 fuzz/
   Cargo.toml
-  fuzz_targets/rsx_reconcile.rs   the target
+  fuzz_targets/rsx_reconcile.rs   the M160 target
   corpus/rsx_reconcile/          one seed per blessed M1 scenario
+  fuzz_targets/inspect_wire.rs   the M173 target
+  corpus/inspect_wire/           documented protocol examples, valid and malformed
 ```
 
-## The target
+## The rsx_reconcile target
 
 `rsx_reconcile` fuzzes the real `rsx!` reconcile path: the input bytes
 decode into a churn script of keyed view frames, each frame patches the
@@ -70,8 +72,35 @@ libFuzzer appends its discoveries to `corpus/rsx_reconcile/` while it
 runs. Remove the hash-named files before committing so the corpus stays
 the 37 named seeds.
 
+## The inspect_wire target (M173)
+
+`inspect_wire` fuzzes the inspector's client-facing parsers: the
+WebSocket frame reader and the JSON control parse. The input decodes as
+one seed (`alacer_testing::inspect_wire`): `AIW1`, one mode byte (0 = a
+JSON control payload, 1 = a raw WebSocket stream), then the payload. A
+raw stream is fed through `alacer_inspect::server::feed_client_bytes`
+and decoded with `parse_client_frame`; each text frame's payload is
+parsed as `alacer_inspect::wire::ClientMessage`. The target asserts the
+roadmap row's invariants on every input:
+
+- no panic;
+- no unbounded allocation: the frame buffer never past
+  `MAX_CLIENT_FRAME`, a declared length above `MAX_CLIENT_PAYLOAD` is
+  refused before any payload vector exists;
+- every malformed input is a named refusal (`InvalidData` with a reason,
+  a `serde` error, or the non-finite-ask violation);
+- a valid control re-encodes and parses back to an equal value.
+
+The corpus is built from the documented protocol examples in
+`docs/inspector-protocol.md`: every client control, masked text/ping/close
+frames carrying them, and the malformed cases the rules name (unknown
+kind, unknown tier, `null` and non-finite coordinates, negative cursor,
+overflowing node id, wrong arity, truncated JSON, truncated frame,
+oversized length prefix, invalid UTF-8, empty text, unknown opcode, two
+frames in one stream).
+
 ## CI
 
-The G14 job installs cargo-fuzz, runs the target for 60 seconds, and fails
-on a crash. The job snippet is carried by ADR-0165 and the M160 report;
-`.github/workflows/ci.yml` is wired when the gate lands.
+The G14 job installs cargo-fuzz, runs each target for 60 seconds, and fails
+on a crash. The job snippet is carried by ADR-0165 (and ADR-0177 for
+`inspect_wire`); `.github/workflows/ci.yml` is wired when the gate lands.

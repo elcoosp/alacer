@@ -55,6 +55,17 @@ fn cmd() -> Modifiers {
     }
 }
 
+/// The event the platform sends for "primary": Command on Apple
+/// platforms, Control elsewhere (the same shape the resolution test above
+/// builds).
+fn primary_modifiers() -> Modifiers {
+    if cfg!(target_os = "macos") {
+        cmd()
+    } else {
+        ctrl()
+    }
+}
+
 /// The keymap-trail collector the tests install as the pipeline's
 /// observer (the m33 helper's shape).
 #[derive(Default)]
@@ -217,7 +228,7 @@ fn m38_the_settings_story_rebinds_the_primary_chord_in_place() {
     mount_app(&mut harness, &observer);
     let response = harness
         .pipeline_mut()
-        .dispatch_key(&pressed(Key::Char('s'), ctrl()));
+        .dispatch_key(&pressed(Key::Char('s'), primary_modifiers()));
     assert!(matches!(response, alacer_core::EventResponse::Handled));
     harness.settle();
     let records = trail(&observer).key_records();
@@ -272,7 +283,7 @@ fn m38_with_no_observer_the_funnel_answers_byte_for_byte() {
 
     let response = harness
         .pipeline_mut()
-        .dispatch_key(&pressed(Key::Char('s'), ctrl()));
+        .dispatch_key(&pressed(Key::Char('s'), primary_modifiers()));
     assert!(matches!(response, alacer_core::EventResponse::Handled));
     assert_eq!(fired.get(), 1, "the binding ran with no observer riding");
 }

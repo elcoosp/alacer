@@ -253,12 +253,12 @@ fn m18_the_last_string_leaves_grow_their_chains() {
     // the dead convenience APIs are gone from the facade and the view.
     let platform = read_workspace_file("crates/alacer-platform/src/lib.rs");
     assert!(
-        platform.contains("Softbuffer(::softbuffer::SoftBufferError)"),
+        platform.contains("Softbuffer(#[source] ::softbuffer::SoftBufferError)"),
         "the softbuffer variant carries the structured present-path error"
     );
     let backend = read_workspace_file("crates/alacer-platform/src/wgpu_backend.rs");
     assert!(
-        backend.contains("SurfaceCreation(wgpu::CreateSurfaceError)"),
+        backend.contains("SurfaceCreation(#[source] wgpu::CreateSurfaceError)"),
         "the surface-creation variant carries the structured wgpu error"
     );
     let hot = read_workspace_file("crates/alacer/src/hot.rs");

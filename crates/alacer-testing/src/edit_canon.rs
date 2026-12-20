@@ -4,7 +4,7 @@
 //! The fuzz target in `fuzz/fuzz_targets/edit_canon.rs` and the M172
 //! exit-criteria suite share this module, so a byte string means exactly
 //! one thing in both places: a sequence of editing operations driven
-//! against a real [`TextInput`](alacer_widgets::TextInput) through the
+//! against a real [`TextInput`] through the
 //! headless harness, checked after every step against an independent
 //! reference model.
 //!

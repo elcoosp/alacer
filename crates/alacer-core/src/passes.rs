@@ -1169,26 +1169,30 @@ pub struct FocusLanding {
 /// answer just stops making the caller guess which refusal it was. The
 /// per-species help stays on the `alacer::focus` target as plain
 /// diagnostic text (ADR-0029's rule).
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, thiserror::Error)]
 pub enum FocusRefusal {
     /// No candidate the availability tier still answers for (M22): an
     /// empty arena, every control unavailable, or a trap (the scoped
     /// door) holding nothing available.
+    #[error("no focus candidate was available")]
     NoCandidates,
     /// The scoped door named a dead scope: the subtree the walk was to
     /// bound to is gone (M25's refusal, now named).
+    #[error("the focus scope {scope} is dead")]
     DeadScope {
         /// The scope node the caller passed.
         scope: NodeId,
     },
     /// The focused node carries no geometry yet — a directional move
     /// before the first layout wrote the bounds it reads (ADR-0032).
+    #[error("node {node} has no geometry yet")]
     NoGeometry {
         /// The node the walk tried to read geometry from.
         node: NodeId,
     },
     /// Nothing lies in the requested direction: no candidate fully
     /// beyond the focused node's edge, and space never wraps (ADR-0032).
+    #[error("nothing lies {direction:?} of node {node}")]
     NothingInDirection {
         /// The node the walk searched from.
         node: NodeId,
@@ -1198,6 +1202,7 @@ pub enum FocusRefusal {
     /// The walk resolved to the node already holding focus — the
     /// single-candidate stall: the only candidate's next stop is itself,
     /// the walk refuses rather than munge (the M11 rule).
+    #[error("node {node} already holds focus")]
     AlreadyFocused {
         /// The node holding focus.
         node: NodeId,
@@ -1269,24 +1274,28 @@ impl FocusMoveOutcome {
 /// tier never answered (the ADR-0046 rule the scroll tier rides: a
 /// question outside the tier is not a tier fact, so these refuse as
 /// data on this door's typed answer alone and stream no record).
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, thiserror::Error)]
 pub enum ScrollIntoViewRefusal {
     /// The aimed id is not a live node — the sentinel, a stale handle,
     /// an id the tree never allocated. The honest absence: no geometry
     /// exists to read, no container to ask.
+    #[error("the aimed node is not live")]
     UnknownNode,
     /// The node is live but the bounds ledger holds no answer for it
     /// yet — mounted this batch, the layout pass has not run. The door
     /// never guesses geometry the ledger has not written.
+    #[error("the node is not laid out yet")]
     NotLaidOut,
     /// No scroll container sits above the aimed node — the ask lands
     /// nowhere because nothing here scrolls. The nearest-ancestor walk
     /// answered honestly before any container was guessed.
+    #[error("no scrollable ancestor sits above the node")]
     NoScrollableAncestor,
     /// The nearest ancestor claims the scroll slot
     /// ([`crate::widget::Widget::is_scroll_container`]) but ships no
     /// bring-into-view door — the contract gap named where the
     /// consumer can read it, never skipped in silence.
+    #[error("the scroll container has no bring-into-view door")]
     NoScrollDoor,
 }
 

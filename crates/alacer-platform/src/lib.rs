@@ -140,26 +140,33 @@ impl BackendPreference {
 }
 
 /// Platform failures.
-#[derive(Debug)]
+#[derive(Debug, thiserror::Error)]
 pub enum PlatformError {
     /// The winit loop failed to start or run.
-    Loop(winit::error::EventLoopError),
+    #[error("event loop: {0}")]
+    Loop(#[source] winit::error::EventLoopError),
     /// Window creation failed.
-    Window(winit::error::OsError),
+    #[error("window: {0}")]
+    Window(#[source] winit::error::OsError),
     /// The present backend failed at startup.
     #[cfg(feature = "backend-wgpu")]
-    Backend(BackendError),
+    #[error("backend: {0}")]
+    Backend(#[source] BackendError),
     /// The softbuffer path failed at startup (M18, ADR-0024): the
     /// structured [`SoftBufferError`](::softbuffer::SoftBufferError) rides the chain — a
     /// consumer walks to the real cause instead of a formatted string.
     #[cfg(feature = "backend-softbuffer")]
-    Softbuffer(::softbuffer::SoftBufferError),
+    #[error("softbuffer present path: {0}")]
+    Softbuffer(#[source] ::softbuffer::SoftBufferError),
     /// The requested present path is not part of this build (M34,
     /// ADR-0040): the backend features gate their own backends, so a
     /// preference the build compiled out refuses honestly at startup —
     /// a fact about the build, not a wrapped failure (the
     /// [`PlatformError::Loop`]-adjacent leaf rule, the chain staying
     /// walkable).
+    #[error(
+        "no present backend compiled: `{requested}` is gated off — enable backend-wgpu or backend-softbuffer"
+    )]
     BackendUnavailable {
         /// The preference that has no compiled backend (`wgpu`,
         /// `softbuffer`).
@@ -167,38 +174,34 @@ pub enum PlatformError {
     },
 }
 
-impl std::fmt::Display for PlatformError {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+impl PlatformError {
+    /// The platform seam's species (M168): the payload-free mirror the
+    /// taxonomy documents, one per variant.
+    #[must_use]
+    pub fn refusal(&self) -> alacer_core::error::PlatformRefusal {
         match self {
-            Self::Loop(e) => write!(f, "event loop: {e}"),
-            Self::Window(e) => write!(f, "window: {e}"),
+            Self::Loop(_) => alacer_core::error::PlatformRefusal::Loop,
+            Self::Window(_) => alacer_core::error::PlatformRefusal::Window,
             #[cfg(feature = "backend-wgpu")]
-            Self::Backend(e) => write!(f, "backend: {e}"),
+            Self::Backend(error) => alacer_core::error::PlatformRefusal::Backend(error.refusal()),
             #[cfg(feature = "backend-softbuffer")]
-            Self::Softbuffer(e) => write!(f, "softbuffer present path: {e}"),
-            Self::BackendUnavailable { requested } => write!(
-                f,
-                "no present backend compiled: `{requested}` is gated off — enable backend-wgpu or backend-softbuffer"
-            ),
+            Self::Softbuffer(_) => alacer_core::error::PlatformRefusal::Softbuffer,
+            Self::BackendUnavailable { requested } => {
+                alacer_core::error::PlatformRefusal::BackendUnavailable { requested }
+            }
         }
+    }
+
+    /// The species' stable machine-readable name (M168).
+    #[must_use]
+    pub fn species(&self) -> &'static str {
+        self.refusal().species()
     }
 }
 
-impl std::error::Error for PlatformError {
-    fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
-        // The chain a consumer walks with anyhow or `source().unwrap()`:
-        // every wrapped failure stays reachable; the honest leaves — a
-        // fact about the host or the build, not a wrapped failure — name
-        // themselves and carry no cause.
-        match self {
-            Self::Loop(e) => Some(e),
-            Self::Window(e) => Some(e),
-            #[cfg(feature = "backend-wgpu")]
-            Self::Backend(e) => Some(e),
-            #[cfg(feature = "backend-softbuffer")]
-            Self::Softbuffer(e) => Some(e),
-            Self::BackendUnavailable { .. } => None,
-        }
+impl From<PlatformError> for alacer_core::error::Error {
+    fn from(error: PlatformError) -> Self {
+        Self::Platform(error.refusal())
     }
 }
 

@@ -27,6 +27,7 @@ bitflags.workspace = true
 euclid.workspace = true
 rustc-hash.workspace = true
 tracing.workspace = true
+thiserror.workspace = true
 tree_arena = { workspace = true, optional = true }
 
 [dev-dependencies]

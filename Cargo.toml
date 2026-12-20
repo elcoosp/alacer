@@ -92,6 +92,9 @@ arboard = "3.7.0"
 icu_segmenter = { version = "2.4.0", default-features = false, features = ["auto", "compiled_data"] }
 
 # Small, permissive utilities.
+# The error taxonomy (M168, ADR-0179): one Display/Error derive per seam
+# refusal, so the taxonomy's messages and sources are written once.
+thiserror = "2.0.21"
 bitflags = "2.13.2"
 euclid = "0.22.14"
 rustc-hash = "2.1.3"

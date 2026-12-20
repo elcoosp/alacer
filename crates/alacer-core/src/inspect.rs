@@ -281,14 +281,16 @@ pub struct EditRecord {
 /// mounted there is no tree to attach the region to. The refusal streams
 /// too (the M28 honesty at the speech-act tier): the fact a trail reader
 /// wants is exactly the act that never reached the AT.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, thiserror::Error)]
 pub enum AnnounceRefusal {
     /// The text was empty or all whitespace — nothing honest to ship
     /// (the push route and the direct door both refuse before anything
     /// queues).
+    #[error("the announcement text was empty or all whitespace")]
     EmptyText,
     /// No root is mounted — the region has no tree to join, so the act
     /// is refused at the direct door or dropped at the tick's drain.
+    #[error("no root is mounted to attach the live region to")]
     NoRoot,
 }
 
@@ -433,11 +435,12 @@ impl ClipboardAction {
 /// munge rules, now facts on the log). The refusal streams too — the
 /// fact a trail reader wants is exactly the round trip that never moved
 /// anything.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, thiserror::Error)]
 pub enum ClipboardRefusal {
     /// The chord asked for a selection the field did not carry — a copy
     /// or a cut never invents content, so a degenerate selection is the
     /// honest `no_selection`.
+    #[error("the field carried no selection")]
     NoSelection,
     /// The clipboard had nothing to paste: the read answered `None`
     /// (an empty clipboard, a non-text payload, a clipboard this
@@ -446,10 +449,12 @@ pub enum ClipboardRefusal {
     /// record's `read` field splits the collapse: a paste that refused
     /// for the *read* names the engine's species beside this verdict, a
     /// paste that refused for the *field* carries the read's absence.
+    #[error("the clipboard carried nothing the paste could use")]
     EmptyClipboard,
     /// The platform refused the write (the permission/escape story made
     /// observable) — a cut whose write was refused did not delete, the
     /// selection surviving a clipboard that failed it.
+    #[error("the platform refused the clipboard write")]
     WriteRefused,
 }
 
@@ -644,22 +649,26 @@ impl ValueAction {
 /// now facts on the log — the widget's own `bool` collapsed these into
 /// one silence). The refusal streams too — the fact a trail reader
 /// wants is exactly the write that never landed.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, thiserror::Error)]
 pub enum ValueRefusal {
     /// The availability tier holds the control down (M22, ADR-0028) —
     /// every door refuses before the request is even parsed, and the
     /// tree keeps the value the app wrote.
+    #[error("the control is unavailable")]
     Unavailable,
     /// The AT's payload was not a number the funnel could parse — a
     /// `SetValue` never invents a value from prose.
+    #[error("the payload was not a number")]
     InvalidPayload,
     /// The payload parsed but the funnel carries only finite scalars —
     /// "inf" parses fine, and the funnel's wall is its own fact (the
     /// m20 suite's two refusals, named apart at last).
+    #[error("the value was not finite")]
     NonFiniteValue,
     /// The control has no write door for the action: a reporting
     /// widget's read-only tier (M21, ADR-0027), every AT write refused,
     /// never munged into a step or a press (the M11 rule).
+    #[error("the control has no write door for this action")]
     NoWriteDoor,
 }
 
@@ -982,16 +991,18 @@ impl ScrollAction {
 /// the tier whose funnel knows no range — ADR-0055's second kill
 /// rule's own words). The refusal streams too — the fact a trail
 /// reader wants is exactly the ask that never scrolled.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, thiserror::Error)]
 pub enum ScrollRefusal {
     /// The range has no span: the content fits the viewport, so no
     /// scroll exists to deliver — the offset holds where it is, the
     /// ask's wall absent (a write that moved nothing pinned nothing).
+    #[error("the content fits the viewport; nothing scrolls")]
     NoScrollableContent,
     /// The ask was not a finite scalar — a non-finite wheel delta the
     /// clamp arithmetic would have spread into the scroll state (the
     /// corruption the trail's design exposed). The door refuses before
     /// the arithmetic: the state keeps the offset the ask found.
+    #[error("the scroll ask was not finite")]
     NonFiniteAsk,
     /// The content height was not a finite scalar (M51, ADR-0057) —
     /// the ask tier's own wall (`non_finite_ask`), at the content's
@@ -1001,6 +1012,7 @@ pub enum ScrollRefusal {
     /// at the content's own door — the micro-debt the record's design
     /// priced, cashed with it). The door refuses before the
     /// arithmetic: the state keeps the height and offset it held.
+    #[error("the content height was not finite")]
     NonFiniteContent,
 }
 
@@ -1276,12 +1288,13 @@ impl TextWriteSource {
 /// the value tier's own four do (ADR-0046's rhythm at the editing
 /// tier), the ask that never entered arithmetic riding the honest
 /// absence.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, thiserror::Error)]
 pub enum TextWriteRefusal {
     /// The field is unavailable — no write door (M22, ADR-0028). The
     /// same fact the value tier names `unavailable` (one concept, the
     /// availability tier, spoken identically wherever a door names
     /// it).
+    #[error("the field is unavailable")]
     Unavailable,
     /// The field's value is the app's (M105, ADR-0109): the read-only
     /// tier's wall — the write ask (`SetValue`,
@@ -1289,6 +1302,7 @@ pub enum TextWriteRefusal {
     /// selection door answers beside it: a read-only field reads.
     /// The availability wall stays the outer one, the read-only
     /// species the inner tier's.
+    #[error("the field is read-only")]
     ReadOnly,
 }
 
@@ -1644,13 +1658,14 @@ impl KeyEditAction {
 /// the edit an open door would have answered — never a delivered
 /// shape, and never a munge onto the landing selection it left
 /// untouched.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, thiserror::Error)]
 pub enum KeyEditRefusal {
     /// The availability tier's wall (M22, ADR-0028): the field is held
     /// down, the routed edit key ignored so the framework keeps it
     /// (Tab cycling), the IME's commit landing nowhere. The value
     /// tier's own species (`unavailable` — the tag the AT tier's
     /// closed door streams, ADR-0027) at the typing tier.
+    #[error("the field is unavailable")]
     Unavailable,
     /// The read's wall (M68, ADR-0074): the door is open, the chord's
     /// read answered, and the selection was empty — nothing was there
@@ -1658,6 +1673,7 @@ pub enum KeyEditRefusal {
     /// answer beside the clipboard trail's `NoSelection` round trip —
     /// one fact per trail, never a double-priced ask, the delivered
     /// chord's two-fact shape mirrored at the wall.
+    #[error("the selection was empty")]
     EmptySelection,
     /// The read-only tier's wall (M105, ADR-0109): the field is
     /// available and focusable — the read doors answer — but its value
@@ -1666,6 +1682,7 @@ pub enum KeyEditRefusal {
     /// availability wall stays the outer one: a field both disabled and
     /// read-only names [`KeyEditRefusal::Unavailable`], the read-only
     /// species the inner tier's.
+    #[error("the field is read-only")]
     ReadOnly,
 }
 
@@ -1882,18 +1899,20 @@ impl ActionAsk {
 /// door's `bool` answered with, split where both facts live. The
 /// refusal streams too — the fact a trail reader wants is exactly the
 /// ask that never landed.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, thiserror::Error)]
 pub enum ActionRefusal {
     /// The target grew no door that answers the ask — a press aimed at
     /// a heading, an increment aimed at a button: the ask fell outside
     /// every tier the target answers, and no widget door ever consumed
     /// it (the M10 route's honest refusal, now a named fact).
+    #[error("the target has no door for this ask")]
     NoDoor,
     /// The availability tier holds the control down (M22, ADR-0028) —
     /// every door refuses before the request is even parsed, and the
     /// tree keeps the state the app wrote. The route computes the
     /// species from the tree's one `enabled` truth, never from a
     /// widget-private guess.
+    #[error("the control is unavailable")]
     Unavailable,
 }
 
@@ -2018,29 +2037,34 @@ pub struct ActionRecord {
 /// "why did nothing paint?" was unanswerable from the log alone. The
 /// species are the ladder's own stages — the stage that refused is the
 /// fact, never a collapsed `false`.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, thiserror::Error)]
 pub enum FrameRefusalSpecies {
     /// The tick's layout stage refused ([`crate::passes::LayoutError`],
     /// ADR-0023's error shape): the engine seam's own failure, or the
     /// no-root wiring bug — masks outlived their tree. The frame never
     /// composed; the record carries the failing node's id when the
     /// engine named one.
+    #[error("the frame's layout stage refused")]
     LayoutRefused,
     /// The backend's renderer refused a draw the frame asked for — the
     /// full-frame path (or the wgpu surface draw) failed, the window's
     /// pixels stale.
+    #[error("the backend's renderer refused the draw")]
     RenderFailed,
     /// A partial repaint refused (§9.3): the damage regions' scissored
     /// draw failed — the framebuffer survives, the repaired regions
     /// stay stale until a full frame.
+    #[error("the partial repaint refused")]
     PartialRepaintFailed,
     /// The software path's persistent framebuffer could not be built
     /// (§9.3): no backing store, no frame — the present is skipped
     /// until one allocates.
+    #[error("the framebuffer was lost")]
     FramebufferLost,
     /// The backend refused to surface the frame: the pixels were drawn
     /// and the present returned an error — the frame the user never
     /// saw.
+    #[error("the backend refused to present the frame")]
     PresentFailed,
 }
 

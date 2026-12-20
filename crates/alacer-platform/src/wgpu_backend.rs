@@ -314,48 +314,43 @@ pub(crate) struct Instance {
 }
 
 /// Backend failures, surfaced with the failing stage named.
-#[derive(Debug)]
+#[derive(Debug, thiserror::Error)]
 pub enum BackendError {
     /// No adapter matched the surface.
+    #[error(
+        "no wgpu adapter for the surface (no GPU, or none the surface can use); \
+         set ALACER_SOFTWARE=1 for the softbuffer path"
+    )]
     NoAdapter,
     /// Surface creation from the raw handle failed (M18, ADR-0024): the
     /// structured [`wgpu::CreateSurfaceError`] rides the chain.
-    SurfaceCreation(wgpu::CreateSurfaceError),
+    #[error("surface creation failed: {0}")]
+    SurfaceCreation(#[source] wgpu::CreateSurfaceError),
     /// Device or queue creation failed.
-    NoDevice(wgpu::RequestDeviceError),
+    #[error("wgpu device creation failed: {0}")]
+    NoDevice(#[source] wgpu::RequestDeviceError),
     /// Surface acquisition or other wgpu operation failed.
-    Surface(wgpu::Error),
+    #[error("wgpu surface error: {0}")]
+    Surface(#[source] wgpu::Error),
     /// Headless readback failed (§9.3 Q8): the copy to the staging buffer,
     /// the map, or the poll did not deliver the frame's bytes. The failing
     /// stage rides the message — wgpu's poll/map failures are their own
     /// types, not `wgpu::Error`s.
+    #[error("headless readback failed: {0}")]
     Readback(String),
 }
 
-impl std::fmt::Display for BackendError {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+impl BackendError {
+    /// The backend seam's species (M168): the payload-free mirror the
+    /// taxonomy documents, one per variant.
+    #[must_use]
+    pub const fn refusal(&self) -> alacer_core::error::BackendRefusal {
         match self {
-            Self::NoAdapter => f.write_str(
-                "no wgpu adapter for the surface (no GPU, or none the surface can use); \
-                 set ALACER_SOFTWARE=1 for the softbuffer path",
-            ),
-            Self::SurfaceCreation(e) => write!(f, "surface creation failed: {e}"),
-            Self::NoDevice(e) => write!(f, "wgpu device creation failed: {e}"),
-            Self::Surface(e) => write!(f, "wgpu surface error: {e}"),
-            Self::Readback(stage) => write!(f, "headless readback failed: {stage}"),
-        }
-    }
-}
-
-impl std::error::Error for BackendError {
-    fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
-        // The wgpu failures keep their chain; `NoAdapter` is the platform's
-        // own fact — the one honest leaf.
-        match self {
-            Self::NoAdapter | Self::Readback(_) => None,
-            Self::SurfaceCreation(e) => Some(e),
-            Self::NoDevice(e) => Some(e),
-            Self::Surface(e) => Some(e),
+            Self::NoAdapter => alacer_core::error::BackendRefusal::NoAdapter,
+            Self::SurfaceCreation(_) => alacer_core::error::BackendRefusal::SurfaceCreation,
+            Self::NoDevice(_) => alacer_core::error::BackendRefusal::NoDevice,
+            Self::Surface(_) => alacer_core::error::BackendRefusal::Surface,
+            Self::Readback(_) => alacer_core::error::BackendRefusal::Readback,
         }
     }
 }

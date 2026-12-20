@@ -1,3 +1,4 @@
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 //! The view's patches answer on the causal log (§13.3, ADR-0078): the
 //! view reconciliation — the tier every re-render rides — answered a
 //! `PatchReport` the imperative caller read and dropped, and "what did

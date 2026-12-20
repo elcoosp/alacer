@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! The scroll position route's snapshot bench (M101, ADR-0105): the
 //! a11y snapshot pass over a 1,000-node scrolled list arena — every
 //! node a scroll container whose declared span is live and whose

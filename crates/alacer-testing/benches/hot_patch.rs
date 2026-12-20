@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! The hot-reload benchmark (§13.2): the patch answer's price on the
 //! shipped composition (harness + AccessKit sink) — one delivered patch
 //! (the generation swap + exactly one scoped re-render) at the prop-only

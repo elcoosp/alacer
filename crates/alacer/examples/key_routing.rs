@@ -1,3 +1,4 @@
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 //! The routing-outcome doors as a consumer's vocabulary (M118,
 //! ADR-0122): the harness's keyboard and IME doors answer what the
 //! pipeline answered, as data — `Handled` the field (or the keymap, or

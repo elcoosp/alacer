@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M47 exit-criteria integration tests (§13.3, ADR-0053): the keyboard's
 //! jumps are named facts. ADR-0051's kill arm ships: a consumer needs
 //! Home/End on the log — M45 priced the arrows' steps and left the

@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! The AT's action loop, headless and end to end (ADR-0161's verification
 //! note cashed): the word the tree says read the way a screen reader
 //! reads it — off the `accesskit::TreeUpdate` the sink emits, node ids and

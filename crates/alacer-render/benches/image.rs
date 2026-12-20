@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! The raster tier's pricing bench: the moving blit (256 rasters redrawn
 //! through their damage regions — the paint the scene journal's image
 //! primitive takes when the pictures move) against the idle write (the

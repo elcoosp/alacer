@@ -1,3 +1,7 @@
+// The M167 panic policy (ADR-0172): `unwrap`/`expect`/`panic!` are denied in
+// library code, and inline test modules keep them for test ergonomics.
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
+
 //! # Alacer
 //!
 //! A retained-mode Rust UI framework in which reactivity, layout, paint, and

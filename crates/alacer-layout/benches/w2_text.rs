@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! The W2 workload (§14.2, ADR-0012): text-dense relayout under width
 //! jitter — 1k paragraphs whose available width wobbles ±5% per frame.
 //!

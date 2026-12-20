@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M54 exit-criteria integration tests (§13.3, ADR-0060): the value
 //! step's page joins the scroll record. ADR-0058's first kill rule
 //! cashes: a consumer needs the step's unit named — the value step's

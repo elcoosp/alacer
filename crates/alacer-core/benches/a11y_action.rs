@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! A11y-action routing benchmarks (§11.5, ADR-0016): one hundred mixed
 //! assistive-technology actions routed through pass 10 on a 1,000-node
 //! arena — the full `node_for_hash` walk plus the widget hook per action.

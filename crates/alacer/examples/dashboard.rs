@@ -1,3 +1,4 @@
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 //! The operations dashboard — the launch demo (§14.2's W3 story, told by
 //! the compose tier): a live CPU/memory chart, a filter field narrowing a
 //! service list, and a theme toggle, all riding the doors the platform

@@ -167,6 +167,10 @@ impl InspectorHandle {
             // serving thread's panic is the caller's, not a swallowed fact
             // — the payload rides verbatim, so `panic!` in the accept loop
             // surfaces at the join site with its original message.
+            #[expect(
+                clippy::panic,
+                reason = "the documented contract: the serving thread's panic is the caller's, and the payload rides verbatim so the accept loop's message surfaces at the join site (ADR-0172)"
+            )]
             std::panic::panic_any(payload);
         }
     }

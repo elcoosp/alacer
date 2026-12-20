@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! The inspector's HTTP-client proof, headless (§13.3): `GET /` serves the
 //! embedded single-file HTML client out of the box — a real bind on an
 //! OS-picked port, a real request, and the exact bytes a browser renders.

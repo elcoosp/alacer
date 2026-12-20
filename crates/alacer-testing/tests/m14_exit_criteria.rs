@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M14 exit-criteria integration tests (§10.3, ADR-0020): the clipboard
 //! joins the editing contract. The clipboard seam carries the OS round
 //! trip — no provided implementation: the workspace's engine rides

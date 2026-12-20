@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! The degradation ladder (§14.4): what a frame over budget gives up, and
 //! what it never gives up. The thesis is "Sustained speed, not sprint
 //! speed" (A7) — budgets are contracts, not aspirations — so a frame that

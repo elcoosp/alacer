@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! The gesture benchmark (§13.3, ADR-0052): the value tier's drag
 //! driven through the pipeline on a 1,000-node arena with the causal
 //! observer installed — a press arms the drag, one hundred dispatched

@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M88 exit-criteria integration tests (§8.2, ADR-0092): the
 //! bring-into-view door — the geometry-driven scroll ask. ADR-0056's
 //! third kill rule's own words pre-registered the shape the scroll

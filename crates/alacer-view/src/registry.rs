@@ -248,6 +248,10 @@ impl WidgetRegistry {
         (self.entry(&node.element).patch)(widget, node)
     }
 
+    #[expect(
+        clippy::panic,
+        reason = "an unregistered element is an app wiring bug; the message names the element and the fix (ADR-0172)"
+    )]
     fn entry(&self, name: &str) -> &Rc<ElementEntry> {
         self.elements.get(name).unwrap_or_else(|| {
             panic!(

@@ -1,3 +1,4 @@
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 //! The inspector in one call (M83): attach before the first frame, print
 //! the URL, run the counter — the causal stream watches the masks flow.
 //!

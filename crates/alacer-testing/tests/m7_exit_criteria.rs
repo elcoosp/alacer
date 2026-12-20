@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! The M7 exit criteria, as executable spec (the two remaining v1
 //! definition-of-done items — architecture §1, §14.1/§14.2, §18; ADR-0013):
 //!

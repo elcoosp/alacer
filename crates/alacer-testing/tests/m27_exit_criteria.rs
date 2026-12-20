@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M27 exit-criteria integration tests (§10.3, ADR-0033): the walk's
 //! answer becomes data. ADR-0031's pre-registered re-open rule ships —
 //! "a door needs to observe the walk's refusals as data" — as the

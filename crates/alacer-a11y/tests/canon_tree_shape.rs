@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! The canon apps' AccessKit tree-shape proof (§11, architecture §1): the
 //! *composed* todo and data-table canons — mounted through the real pass
 //! pipeline, not isolated widgets — reach AccessKit with the structural

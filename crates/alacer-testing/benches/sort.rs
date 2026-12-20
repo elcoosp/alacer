@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! The sort direction route's snapshot bench (M112, ADR-0116): the a11y
 //! snapshot pass over a 1,000-node header arena — every node a column
 //! header whose constructor declared the sort word (`sort` alternating

@@ -1,3 +1,4 @@
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 //! The role-description tier as a consumer's vocabulary (M116,
 //! ADR-0120): the role a custom control is *read as*, said by the a11y
 //! tree at last — AccessKit's `RoleDescription` property (ARIA's

@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M34 exit-criteria integration tests (§14.2, ADR-0040): the backend
 //! features are true. `backend-wgpu` and `backend-softbuffer` claimed a
 //! capability the tree never delivered — the platform's backend modules,

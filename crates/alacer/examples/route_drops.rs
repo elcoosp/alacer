@@ -1,3 +1,4 @@
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 //! The boundary's drops join the causal log (§13.3, ADR-0063):
 //! ADR-0061's third kill rule cashes — a consumer needs the platform's
 //! defensive drops on the log — the asks refused *before* any widget's

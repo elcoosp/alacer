@@ -144,6 +144,10 @@ pub struct FluxWriter {
     capture: Arc<Mutex<CausalCapture>>,
 }
 
+#[expect(
+    clippy::expect_used,
+    reason = "a poisoned lock means another thread panicked mid-critical-section; the guarded data is unrecoverable, so propagating the panic is the contract (ADR-0172)"
+)]
 impl FluxWriter {
     /// Writes `value` into `signal` with a declared origin (§13.3 "who
     /// wrote this signal").
@@ -189,6 +193,10 @@ impl FluxWriter {
 #[doc(hidden)]
 pub fn batch_test_lock() -> std::sync::MutexGuard<'static, ()> {
     static LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+    #[expect(
+        clippy::expect_used,
+        reason = "a poisoned lock means another thread panicked mid-critical-section; the guard is unrecoverable, so propagating the panic is the contract (ADR-0172)"
+    )]
     LOCK.lock().expect("batch serializer")
 }
 
@@ -211,6 +219,10 @@ impl Default for Flux {
     }
 }
 
+#[expect(
+    clippy::expect_used,
+    reason = "a poisoned lock means another thread panicked mid-critical-section; the guarded data is unrecoverable, so propagating the panic is the contract (ADR-0172)"
+)]
 impl Flux {
     /// Creates the framework's reactive root owner.
     #[must_use]
@@ -457,6 +469,10 @@ impl Flux {
 #[derive(Debug)]
 pub struct RenderBinding<T>(Arc<RwLock<T>>);
 
+#[expect(
+    clippy::expect_used,
+    reason = "a poisoned lock means another thread panicked mid-critical-section; the guarded data is unrecoverable, so propagating the panic is the contract (ADR-0172)"
+)]
 impl<T: Send + Sync + 'static> RenderBinding<T> {
     /// Creates a binding with an initial value.
     #[must_use]

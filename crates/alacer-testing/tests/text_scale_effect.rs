@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! The text-scale effect (ADR-0160): ADR-0159's own deferral cashes —
 //! *"Not in this milestone: a text-scaling **effect** in the text tier
 //! (the fact is the decision's input, the typography a widget's own

@@ -39,6 +39,10 @@ impl FontRegistry {
             return id;
         }
         let bytes: &[u8] = font.data.as_ref();
+        #[expect(
+            clippy::expect_used,
+            reason = "a registry of at most usize::MAX fonts fits u64 on every supported target (ADR-0172)"
+        )]
         let id = u64::try_from(self.fonts.len()).expect("font registry fits u64");
         self.by_blob.insert(blob_id, id);
         self.fonts

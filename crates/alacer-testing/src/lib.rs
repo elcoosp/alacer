@@ -1,3 +1,12 @@
+// The M167 panic policy (ADR-0172): `unwrap`/`expect`/`panic!` are denied in
+// library code, and inline test modules keep them for test ergonomics.
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
+#![expect(
+    clippy::panic,
+    clippy::expect_used,
+    reason = "alacer-testing is the harness, not production code: its contract is to fail the test loudly with an actionable message, and a silent return would hide the app bug under test (ADR-0172)"
+)]
+
 //! Alacer's headless testing harness (A4, ADR-10).
 //!
 //! Headless tests run the **real pass pipeline** with a **software

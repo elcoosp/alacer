@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! The selected route's snapshot bench (M108, ADR-0112): the a11y
 //! snapshot pass over a 1,000-node row arena — every node a data-table
 //! row whose constructor declared the pick word (`selected` alternating

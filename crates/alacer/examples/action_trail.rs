@@ -1,3 +1,4 @@
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 //! The activation ask answers on the causal log (§13.3, ADR-0075):
 //! the most common ask in the action tier — the AT's press, the default
 //! accessibility action the platform's action route aims at a control —

@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M73 exit-criteria integration tests (§13.3, ADR-0079): the runtime
 //! theme seam. The palette every widget borrowed for its defaults was
 //! ten compile-time constants — "make it dark" meant rebuilding every

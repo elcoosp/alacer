@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! The live route's snapshot bench (M120, ADR-0124): the a11y snapshot
 //! pass over a 1,000-node list arena — every node a scrolling container
 //! whose constructor declared the region's word (`live` cycling the

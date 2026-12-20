@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M66 exit-criteria integration tests (§13.3, ADR-0072): the journal's
 //! echo names its field. ADR-0037's second kill rule cashes — a
 //! consumer needs per-field attribution (a real multi-field reader:

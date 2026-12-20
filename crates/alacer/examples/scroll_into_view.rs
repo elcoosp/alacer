@@ -1,3 +1,4 @@
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 //! The bring-into-view door (M88, ADR-0092) driven from the consumer
 //! side: the scrolling feed whose "open the item" beat brings a row
 //! the viewport never showed into the window — the pipeline pricing

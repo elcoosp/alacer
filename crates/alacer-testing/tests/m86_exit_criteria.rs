@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M86 exit-criteria integration tests (§7.2 pass 8, ADR-0090): the
 //! shaped composition lock — the composition that holds some facts and
 //! follows the rest. ADR-0089's own pre-registered re-open rule cashed:

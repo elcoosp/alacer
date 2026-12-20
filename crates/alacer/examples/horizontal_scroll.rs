@@ -1,3 +1,4 @@
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 //! The two-axis door (M89, ADR-0093) driven from the consumer side:
 //! the wide feed whose "open the item" beat lands a row on BOTH axes —
 //! the pipeline pricing the vertical half exactly as M88 priced it and

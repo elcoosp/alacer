@@ -118,7 +118,11 @@ impl DamageBuilder {
         let mut best_cost = f32::INFINITY;
         let mut best_merged = rect;
         for (index, slot) in self.regions.iter().enumerate() {
-            let existing = slot.expect("checked full above");
+            let Some(existing) = *slot else {
+                // The empty-slot branch above already took every `None`;
+                // skipping is unreachable and keeps the merge total.
+                continue;
+            };
             let merged = existing.union(&rect);
             let cost = merged.area() - existing.area();
             if cost < best_cost {

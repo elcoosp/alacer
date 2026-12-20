@@ -121,6 +121,10 @@ impl LayoutCache {
             },
         );
         while self.entries.len() > self.capacity {
+            #[expect(
+                clippy::expect_used,
+                reason = "the loop condition keeps the entry set above capacity, so the minimum exists (ADR-0172)"
+            )]
             let victim = self
                 .entries
                 .iter()

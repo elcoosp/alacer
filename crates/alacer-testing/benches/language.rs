@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! The language route's honesty bench (M123, ADR-0127): the a11y
 //! snapshot pass over a 1,000-node label arena carrying its language
 //! word against the same 1,000-node arena bare — the same roles, the

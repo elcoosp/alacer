@@ -1,3 +1,4 @@
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 //! The frame's refusals answer on the causal log (§13.3, ADR-0077):
 //! the frame itself — the tier every other tier's work rides — answered
 //! a `tracing::error!` line and a skipped frame when it went unpainted,

@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M42 exit-criteria integration tests (§13.3, ADR-0048): the clipboard
 //! read names its facts. ADR-0047's third re-open rule ships: a consumer
 //! needs the read side's facts the paste's `None` collapsed (the empty

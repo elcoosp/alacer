@@ -81,6 +81,10 @@ impl InspectorServer {
     ///
     /// Panics when the accept loop fails unrecoverably (a bound listener
     /// losing its descriptor is unrecoverable for a devtools server).
+    #[expect(
+        clippy::panic,
+        reason = "a bound listener losing its descriptor is unrecoverable for a devtools server; the transient kinds are filtered above and logged, and this arm is the documented fail-fast (ADR-0172)"
+    )]
     pub fn serve_forever(self) {
         loop {
             let (stream, _peer) = match self.listener.accept() {

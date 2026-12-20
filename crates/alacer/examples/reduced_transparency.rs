@@ -1,3 +1,4 @@
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 //! The setting seam's transparency fact driven from the consumer side
 //! (§7.2 pass 8, ADR-0158): the OS's reduced-transparency fact rides
 //! the same seam the dark, motion, contrast, and accent facts do —

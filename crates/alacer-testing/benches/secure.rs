@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! The secure route's snapshot bench (M100, ADR-0104): the a11y
 //! snapshot pass over a 1,000-node secured input arena — every node a
 //! field whose constructor declared secret entry, the tree resolving

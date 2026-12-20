@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M32 exit-criteria integration tests (§6.1, ADR-0038): the value tier
 //! joins the view registry. The re-open rule the M6 canon's registry
 //! work left open cashes — a widget vocabulary the `rsx!` DSL cannot

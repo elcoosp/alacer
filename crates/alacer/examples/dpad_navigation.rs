@@ -1,3 +1,4 @@
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 //! The directional keys ride the walk (§10.3, ADR-0035): a plain arrow
 //! the focused widget did not answer — a D-pad button, a TV remote's
 //! ring — maps onto its `FocusMove` at the same fallback seam Tab and

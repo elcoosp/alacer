@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M163 exit-criteria integration tests (§11.5, ADR-0170): the MSRV
 //! contract and gate G16.
 //!

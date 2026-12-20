@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M40 exit-criteria integration tests (§13.3, ADR-0046): the value tier
 //! rides the causal log. The ride ADR-0010's additive rule and the
 //! M31/M33/M36/M37/M39 rhythm pre-register cashed: the value tier's AT

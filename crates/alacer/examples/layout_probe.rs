@@ -1,3 +1,4 @@
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 //! The layout seam's call ledger (M93, ADR-0097) driven from the
 //! consumer side: [`RecordingLayout`] wrapping the production host —
 //! every [`alacer_core::passes::LayoutEngine`] call rides the engine

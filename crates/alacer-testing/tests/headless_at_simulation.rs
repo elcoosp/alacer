@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! Headless AT simulation (the launch proof): the a11y contract exercised
 //! the way a real screen reader session exercises it — a complex,
 //! multi-widget form driven end to end through the real ten-pass pipeline

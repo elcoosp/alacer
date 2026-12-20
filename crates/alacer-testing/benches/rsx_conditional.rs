@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! The §6.2 conditional reconciliation price: the `rsx!` `if/else` branch
 //! flip on the shipped composition (harness + AccessKit sink) — the
 //! subtree the branch replaces mounts and unmounts whole, the same-branch

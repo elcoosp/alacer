@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M12 exit-criteria integration tests (§10.3, ADR-0018): the pointer
 //! joins the editing contract. A click places the caret at the hit point,
 //! a press-drag extends the selection from the anchor (the M11 anchor

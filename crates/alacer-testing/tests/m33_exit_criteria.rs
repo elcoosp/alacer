@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M33 exit-criteria integration tests (§13.3, ADR-0039): the
 //! announcement speaks its trail. The causal log answers "why did this
 //! render", "why did focus change — or why didn't it", and "what did

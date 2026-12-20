@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M18 exit-criteria integration tests (§11.6, ADR-0024): the announcement
 //! seam joins the invalidation currency. The app's voice — state changes
 //! that own no widget — ships as the reserved live-region node in pass 9's

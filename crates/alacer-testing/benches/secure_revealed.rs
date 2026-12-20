@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! The reveal route's snapshot bench (M102, ADR-0106): the a11y
 //! snapshot pass over a 1,000-node revealed field arena — every node a
 //! secured field whose revealed word holds, the tree resolving the

@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! The W1 workload at scale (§14.2 — ADR-0008): a 10k-node tree, 10%/frame
 //! style churn. `incremental` relayouts through the persistent engine's root
 //! candidate; `full_rebuild` is the GPUI-style clear-and-rebuild baseline.

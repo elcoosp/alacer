@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M49 exit-criteria integration tests (§13.3, ADR-0055): the funnel's
 //! wall joins the value log as a named fact. ADR-0053's second kill
 //! rule cashes: a consumer needs *which* bound the value pinned when a

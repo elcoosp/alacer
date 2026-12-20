@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M78 exit-criteria integration tests (§7.2 pass 8, ADR-0084): the
 //! swap names its repaint count — ADR-0082's second pre-registered
 //! re-open rule cashing on the theme tier ("a consumer needs the count

@@ -19,6 +19,10 @@ use std::sync::{Arc, RwLock};
 #[derive(Debug, Clone, Default)]
 pub struct SpecCell(Arc<RwLock<Option<MeasureSpec>>>);
 
+#[expect(
+    clippy::expect_used,
+    reason = "a poisoned cell lock means a panicked writer left the frame corrupt; a named crash beats a silently mis-measured node (ADR-0172)"
+)]
 impl SpecCell {
     /// Writes the current spec (pass layer).
     ///
@@ -80,6 +84,10 @@ pub struct LayoutHost {
     text_scale: f32,
 }
 
+#[expect(
+    clippy::expect_used,
+    reason = "the host's own invariant: every arena node is mapped to a live taffy node, a compute root has a layout, and a non-root has a parent. A violation is a host bug, and the message names it (ADR-0172)"
+)]
 impl LayoutHost {
     /// Creates the engine around an injected text measurer.
     #[must_use]

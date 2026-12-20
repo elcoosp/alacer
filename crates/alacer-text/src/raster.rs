@@ -85,11 +85,7 @@ impl GlyphRasterizer {
         resolve: &dyn Fn(u64) -> Option<(Arc<[u8]>, u32)>,
     ) -> Option<GlyphBitmap> {
         let (data, index) = resolve(font_tag)?;
-        let font_ref = FontRef::from_index(
-            &data,
-            usize::try_from(index).expect("font index fits usize"),
-        )
-        .expect("valid font index");
+        let font_ref = FontRef::from_index(&data, usize::try_from(index).ok()?)?;
         let mut scaler: Scaler<'_> = self.context.builder(font_ref).size(size).hint(true).build();
 
         let glyph_id = u16::try_from(glyph_id).ok()?;

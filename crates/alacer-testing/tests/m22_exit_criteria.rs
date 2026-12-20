@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M22 exit-criteria integration tests (§11.1 item 5, ADR-0028): the availability
 //! tier joins the widget contract. Every actionable control can now report
 //! that it must refuse — one `enabled` source of truth on the `Widget`

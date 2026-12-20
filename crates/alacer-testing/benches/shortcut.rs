@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! The shortcut route's snapshot bench (M121, ADR-0125): the a11y
 //! snapshot pass over a 1,000-node button arena — every node a button
 //! whose constructor declared the chord word (`keyboard_shortcut`

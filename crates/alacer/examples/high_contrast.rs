@@ -1,3 +1,4 @@
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 //! The setting seam's high-contrast fact driven from the consumer side
 //! (§7.2 pass 8, ADR-0085): the OS's high-contrast preference rides the
 //! same seam the dark and motion facts do — ADR-0083's first

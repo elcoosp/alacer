@@ -1,3 +1,4 @@
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 //! The invalid tier as a consumer's vocabulary (M107, ADR-0111): the
 //! form's rejection, said by the a11y tree at last — AccessKit's
 //! `Invalid` property (ARIA's `aria-invalid`) beside the value, the

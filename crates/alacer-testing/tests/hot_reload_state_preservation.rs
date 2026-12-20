@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! The §13.2 state-preservation hot-reload proof, end to end: "a subsecond
 //! binary patch swaps code, never state — exactly one scoped re-render."
 //!

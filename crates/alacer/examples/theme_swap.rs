@@ -1,3 +1,4 @@
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 //! The runtime theme seam driven from the consumer side (§7.2 pass 8,
 //! ADR-0079): the palette every widget borrows for its un-overridden
 //! paint roles is a seam — the app's own `PassPipeline::set_theme` door

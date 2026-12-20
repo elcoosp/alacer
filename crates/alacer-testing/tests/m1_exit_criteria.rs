@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! The M1 exit criteria, as executable spec (architecture §18):
 //!
 //! - **37 blessed snapshots green** — the corpus below, one test, every

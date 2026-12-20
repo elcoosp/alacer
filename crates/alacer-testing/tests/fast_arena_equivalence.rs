@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! The fast arena's paired fuzz (§7.1, ADR-9): the upstream `tree_arena`
 //! hash-map storage is adopted only behind `fast-arena`, and this suite is
 //! the gate the plan names — "the fast arena lands only behind a feature

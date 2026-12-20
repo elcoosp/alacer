@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M51 exit-criteria integration tests (§13.3, ADR-0057): the
 //! content-side clamp joins the scroll log. ADR-0056's third kill rule
 //! cashes: a consumer needs the content-side clamp named —

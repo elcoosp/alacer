@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M25 exit-criteria integration tests (§10.3, ADR-0031): the focus walk
 //! bounds to a subtree. ADR-0030's re-open rule ships as
 //! `PassPipeline::focus_move_in` — the scope is the subtree's root node,

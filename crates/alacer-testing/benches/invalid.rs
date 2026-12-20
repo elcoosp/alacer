@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! The invalid route's snapshot bench (M107, ADR-0111): the a11y
 //! snapshot pass over a 1,000-node invalid input arena — every node a
 //! field whose constructor declared the rejection word and its kind,

@@ -38,6 +38,9 @@ unsafe_code = "forbid"
 
 [workspace.lints.clippy]
 pedantic = { level = "warn", priority = -1 }
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
 
 [workspace.dependencies]
 # Internal crates — layering is a DAG, enforced by `scripts/check_dag.py` in CI (ADR-9).

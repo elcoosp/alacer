@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M56 exit-criteria integration tests (§13.3, ADR-0062): the app's text
 //! write joins the causal log. ADR-0061's second kill rule cashes — a
 //! consumer needs the app's own `set_value` (and the view

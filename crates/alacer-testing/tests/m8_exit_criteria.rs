@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M8 exit-criteria integration tests (§10.2, ADR-0014): input storms cost
 //! one frame of work, not N events — the coalescer routes through the
 //! pipeline queue, the platform pushes and never drains, wheel deltas

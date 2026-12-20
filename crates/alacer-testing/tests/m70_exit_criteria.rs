@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M70 exit-criteria integration tests (§13.3, ADR-0076): the
 //! activation names its rider. M69's own pre-registered kill rule
 //! cashes — a consumer cannot tell the AT's press from the keyboard's

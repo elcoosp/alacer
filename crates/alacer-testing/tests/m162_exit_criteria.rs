@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M162 exit-criteria integration tests (§11.5, ADR-0169): the semver gate
 //! (G15) and its recorded baseline.
 //!

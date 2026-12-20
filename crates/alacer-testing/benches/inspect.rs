@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! The inspector's observed-tick benchmark (M83): the causal route driven
 //! through the pipeline with the recorder attached on a 100-label tree —
 //! every tick streams a frame summary plus the trails' facts into the

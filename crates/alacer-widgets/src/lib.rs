@@ -1,3 +1,7 @@
+// The M167 panic policy (ADR-0172): `unwrap`/`expect`/`panic!` are denied in
+// library code, and inline test modules keep them for test ergonomics.
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
+
 //! Alacer's widget library: the M0 set the counter and the scrolling list
 //! need, the M3 text input (the editing contract's editor — selection,
 //! pointer, word, clipboard, and history tiers ride it), the M6 canon

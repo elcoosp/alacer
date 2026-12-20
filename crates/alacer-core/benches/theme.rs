@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! Theme-trail benchmarks (§7.2 pass 8, ADR-0079): the note site is on
 //! the door path of every theme swap, so the observability cost is
 //! pinned by contract, not by hope. The disabled trail costs one

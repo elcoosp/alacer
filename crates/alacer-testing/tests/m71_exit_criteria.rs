@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M71 exit-criteria integration tests (§13.3, ADR-0077): the frame's
 //! refusals join the causal log. The one tier that never answered on
 //! the log — the frame itself — grows its own named fact: when the

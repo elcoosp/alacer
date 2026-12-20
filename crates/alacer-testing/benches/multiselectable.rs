@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! The multiselectable route's snapshot bench (M109, ADR-0113): the
 //! a11y snapshot pass over a 1,000-node table arena — every node a
 //! data-table container whose constructor declared the capacity word

@@ -1,3 +1,4 @@
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 //! The M1 counter (§18 canon, view edition): the same one-signal app as
 //! `counter`, written as an `rsx!` view function — structure compiles from
 //! the DSL, the label's text flows through a [`RenderBinding`], and the

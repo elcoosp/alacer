@@ -110,6 +110,10 @@ impl TodoHandles {
     ///
     /// Panics when the signal's owner is gone (a dropped flux — an app bug).
     pub fn with_todos<R>(&self, f: impl FnOnce(&[TodoItem]) -> R) -> R {
+        #[expect(
+            clippy::expect_used,
+            reason = "the signal's owner lives as long as the app that owns this view; a dropped flux is an app bug (ADR-0172)"
+        )]
         let todos = self
             .todos
             .try_get_untracked()
@@ -397,6 +401,10 @@ pub fn todo_app(pipeline: &mut PassPipeline, wake: WakeUp) -> TodoHandles {
     let root_id = root.root_id();
 
     // The footer is the root's last child (the view's declaration order).
+    #[expect(
+        clippy::expect_used,
+        reason = "the canonical todo view declares its footer label as the root's last child (ADR-0172)"
+    )]
     let footer_node = *pipeline
         .arena()
         .children(root_id)

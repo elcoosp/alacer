@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M166 exit-criteria integration tests (§11.5, ADR-0171): advisories
 //! (gate G19) and dependency automation.
 //!

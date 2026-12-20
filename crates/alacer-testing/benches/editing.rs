@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! The editing benchmarks (§10.3): the pointer tier (ADR-0018), the word
 //! tier (ADR-0019), and the clipboard tier (ADR-0020) routed through the
 //! pipeline on a 1,000-node arena — each measured on the shipped

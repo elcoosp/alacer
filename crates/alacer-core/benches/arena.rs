@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! Arena benchmarks: tree build, mask propagation, pre-order walk.
 
 use alacer_core::arena::{Arena, NodeId};

@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! The glyph-atlas LRU's thrash bench (§9.4): the hot-working-set script
 //! the policy resists, priced against the full-clear discipline it
 //! replaces. The script — a hot set served every cycle beside a cold

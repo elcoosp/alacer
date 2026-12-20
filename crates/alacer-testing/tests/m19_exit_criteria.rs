@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M19 exit-criteria integration tests (§10.1, ADR-0025): the pointer
 //! capture joins the dispatch contract. A press holds its deepest
 //! accepting hit; the gesture's Move/Up/Leave stream rides the captured

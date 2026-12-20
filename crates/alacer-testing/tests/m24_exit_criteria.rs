@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M24 exit-criteria integration tests (§10.3, ADR-0030): the focus walk
 //! joins the dispatch contract. Tab's private cycle becomes public
 //! vocabulary — one `FocusMove` direction and one `PassPipeline::focus_move`

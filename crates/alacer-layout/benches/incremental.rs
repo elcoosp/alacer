@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! Mini-W1: incremental relayout vs full relayout on style churn (§14.2 W1;
 //! the ≥2× gate is M2's — this bench exists from day one).
 

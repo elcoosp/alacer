@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! The W1 exit gate (§14.2, §18 — ADR-0008): the 10k-node build + 10%/frame
 //! style-churn workload. Median incremental relayout must beat a full
 //! relayout of the same tree by at least 2× (the design floor; 5× is the

@@ -317,6 +317,10 @@ impl List {
     }
 }
 
+#[expect(
+    clippy::expect_used,
+    reason = "the scroll state's lock is only poisoned by a panic inside a short critical section; the guarded state is then unrecoverable and the panic is the contract (ADR-0172)"
+)]
 impl Widget for List {
     fn as_any_mut(&mut self) -> &mut dyn std::any::Any {
         self
@@ -674,6 +678,10 @@ pub struct ListHandle {
     state: Arc<Mutex<ScrollState>>,
 }
 
+#[expect(
+    clippy::expect_used,
+    reason = "the scroll state's lock is only poisoned by a panic inside a short critical section; the guarded state is then unrecoverable and the panic is the contract (ADR-0172)"
+)]
 impl ListHandle {
     /// Updates the content height (call after structural changes).
     ///

@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! Pointer-cursor benchmarks (§10.1, ADR-0156; the trail since M153,
 //! ADR-0157): the hover resolution's walk is the frame-tier cost a
 //! cursor-carrying app pays every frame — the platform resolves the

@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M90 exit-criteria integration tests (§13.3, ADR-0094): the app's own
 //! handle grows the x half — ADR-0093's third re-open rule's words
 //! pre-registered the cut: "a consumer needs the app's own two-axis

@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M10 exit-criteria integration tests (§11.1 item 5, ADR-0016): the a11y action
 //! tier joins the dispatch contract — the platform maps `ActionRequest`s
 //! faithfully instead of munging every request into a press, a scroll area

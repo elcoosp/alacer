@@ -1,3 +1,7 @@
+// The M167 panic policy (ADR-0172): `unwrap`/`expect`/`panic!` are denied in
+// library code, and inline test modules keep them for test ergonomics.
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
+
 //! The `rsx!` view DSL compiler (§13.1, ADR-0000: the proc-macro lands with
 //! M1 on top of the reconciliation algorithm) and the `Widget` derive
 //! (§11.1, ADR-0096: the a11y contract's required pair generated at the

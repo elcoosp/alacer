@@ -1,3 +1,4 @@
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 //! The M6 todo canon (§1's definition of done, §5's shape) as a §13.1
 //! showcase: the *entire* view tree is compiled by the `rsx!` macro — the
 //! committing input, the keyed `for` rows over the filtered items (the

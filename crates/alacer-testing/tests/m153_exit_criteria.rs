@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M153 exit-criteria integration tests (§13.3, ADR-0157): the cursor
 //! trail — the hover's resolved changes as facts on the inspect trail.
 //!

@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! The multiline route's snapshot bench (M122, ADR-0126): the a11y
 //! snapshot pass over a 1,000-node input arena — every node a field whose
 //! constructor declared the capacity word (`multiline`, the way a

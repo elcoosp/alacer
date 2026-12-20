@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! The placeholder route's honesty bench (M96, ADR-0100): the a11y
 //! snapshot pass over a 1,000-node input arena carrying its hint against
 //! the same 1,000-node arena bare — the same roles, the same names, the

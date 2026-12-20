@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M77 exit-criteria integration tests (§7.2 pass 8, ADR-0083): the
 //! setting seam grows the motion fact — ADR-0080's first pre-registered
 //! re-open rule cashing ("a consumer needs more OS facts than dark

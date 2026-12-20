@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! The trail benchmark (§13.3, ADR-0069): the provided reader priced on
 //! the route it serves. The announce route is the reader's delivery
 //! vehicle — the same shape the `announce` bench runs (100 speech acts

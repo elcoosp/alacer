@@ -73,19 +73,77 @@ pub struct ReconcileResult<K> {
     pub ops: Vec<DiffOp<K>>,
 }
 
+/// Why a keyed reconciliation was refused.
+///
+/// The keyed contract is one key per sibling list (§6.2): a repeated key
+/// makes the key map ambiguous, so the list cannot be reconciled. This is
+/// the named form of that refusal, returned by [`reconcile_checked`]; the
+/// infallible [`reconcile`] keeps its debug assertion.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ReconcileRefusal<K> {
+    /// `new` names the same key twice.
+    DuplicateKey {
+        /// The repeated key.
+        key: K,
+        /// The first position the key appears at.
+        first: usize,
+        /// The second position the key appears at.
+        second: usize,
+    },
+}
+
+impl<K: std::fmt::Debug> std::fmt::Display for ReconcileRefusal<K> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::DuplicateKey { key, first, second } => write!(
+                f,
+                "keys must be unique within a frame: {key:?} appears at {first} and {second}"
+            ),
+        }
+    }
+}
+
+/// Reconciles `old` into `new`, refusing a repeated key by name.
+///
+/// This is the non-panicking door beside [`reconcile`]: the same pipeline
+/// for a list that honours the keyed contract, a named
+/// [`ReconcileRefusal`] for one that does not.
+///
+/// # Errors
+///
+/// Returns [`ReconcileRefusal::DuplicateKey`] when `new` repeats a key.
+pub fn reconcile_checked<K: Copy + Eq + Hash + std::fmt::Debug>(
+    old: &[K],
+    new: &[K],
+) -> Result<ReconcileResult<K>, ReconcileRefusal<K>> {
+    if let Some((key, first, second)) = first_duplicate(new) {
+        return Err(ReconcileRefusal::DuplicateKey { key, first, second });
+    }
+    Ok(reconcile_unique(old, new))
+}
+
 /// Reconciles `old` into `new` under stable `key`s.
 ///
 /// # Panics
 ///
 /// Panics in debug builds if `new` contains duplicate keys (the keyed
-/// contract; Dioxus debug-asserts the same, §6.2).
+/// contract; Dioxus debug-asserts the same, §6.2). [`reconcile_checked`]
+/// is the door that refuses by name instead.
 #[must_use]
 pub fn reconcile<K: Copy + Eq + Hash + std::fmt::Debug>(
     old: &[K],
     new: &[K],
 ) -> ReconcileResult<K> {
     debug_assert!(unique(new), "keys must be unique within a frame");
+    reconcile_unique(old, new)
+}
 
+/// The reconciliation pipeline itself, over a `new` that honours the keyed
+/// contract.
+fn reconcile_unique<K: Copy + Eq + Hash + std::fmt::Debug>(
+    old: &[K],
+    new: &[K],
+) -> ReconcileResult<K> {
     let mut ops: Vec<DiffOp<K>> = Vec::new();
 
     // 1. Prefix/suffix peel (§6.2 item 1).
@@ -199,6 +257,17 @@ pub fn apply<K: Copy + Eq + Hash>(old: &[K], ops: &[DiffOp<K>]) -> Vec<K> {
 fn unique<K: Copy + Eq + Hash>(keys: &[K]) -> bool {
     let set: FxHashSet<K> = keys.iter().copied().collect();
     set.len() == keys.len()
+}
+
+/// The first repeated key in `keys`, with both positions.
+fn first_duplicate<K: Copy + Eq + Hash>(keys: &[K]) -> Option<(K, usize, usize)> {
+    let mut seen: FxHashMap<K, usize> = FxHashMap::default();
+    for (index, key) in keys.iter().copied().enumerate() {
+        if let Some(first) = seen.insert(key, index) {
+            return Some((key, first, index));
+        }
+    }
+    None
 }
 
 /// Longest strictly-increasing subsequence, patience algorithm, O(n log n),

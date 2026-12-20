@@ -202,10 +202,10 @@ crates = ["fuzz/layout"]
 deps = ["M160"]
 agent_days = 3
 kind = "agent"
-status = "pending"
-evidence = []
+status = "done"
+evidence = ["fuzz/fuzz_targets/incremental_layout.rs", "crates/alacer-testing/tests/m170_exit_criteria.rs"]
 corpus_added = 0
-adr = ""
+adr = "ADR-0182"
 block = ""
 
 [[milestone]]
@@ -216,10 +216,10 @@ crates = ["fuzz/render"]
 deps = ["M160"]
 agent_days = 3
 kind = "agent"
-status = "pending"
-evidence = []
+status = "done"
+evidence = ["fuzz/fuzz_targets/journal_equivalence.rs", "crates/alacer-testing/tests/m171_exit_criteria.rs"]
 corpus_added = 0
-adr = ""
+adr = "ADR-0183"
 block = ""
 
 [[milestone]]

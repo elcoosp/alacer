@@ -313,7 +313,7 @@ fn m21_the_living_documents_re_agree() {
         "All 208 criterion cases",
         "version-0.17.0",
         "M0 through M156",
-        "a hundred and eighty-two decision records",
+        "a hundred and eighty-seven decision records",
         "`Progress`",
     ] {
         assert!(readme.contains(fragment), "the README names {fragment}");
@@ -342,7 +342,7 @@ fn m21_the_living_documents_re_agree() {
     let architecture = read_workspace_file("docs/architecture.md");
     for fragment in [
         "ADR-0027",
-        "a hundred and eighty-two decision records",
+        "a hundred and eighty-seven decision records",
         "the progress indicator joins the value tier",
     ] {
         assert!(

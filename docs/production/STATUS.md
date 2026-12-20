@@ -27,3 +27,5 @@ M180 done c029366 corpus=208 adr=ADR-0181 note="main-thread contract documented;
 M181 done d63537f corpus=208 adr=ADR-0186 note="public API surface: per-crate counts from cargo public-api, keep/change/seal classification feeding M182/M185/M188/M190/M200"
 M174 done 3c164e1 corpus=208 adr=ADR-0184 note="rsx_reconcile hardened: nested random keyed trees with duplicate keys as named refusals, patch==rebuild oracle at every level; 19k fuzz runs, no divergence"
 M175 done fa7508d corpus=208 adr=ADR-0185 note="10M-frame soak (341.8s, peak RSS 54MiB) + four eviction proofs; two real leaks fixed (arena tombstones, unbounded glyph coverage cache)"
+M170 done 6ab8f11 corpus=208 adr=ADR-0182 note="incremental-layout oracle (epsilon 0.01px) vs full rebuild; 5 real layout bugs found and fixed (flex context, clamp convergence, candidate reuse, root walk, hidden subtrees); 102k fuzz runs"
+M171 done 1889237 corpus=208 adr=ADR-0183 note="journal equivalence on the software present path (exact bytes) + wgpu_headless damage-coverage leg (UNVERIFIED: no adapter on this host); found and fixed the Q8 pixel-identity violation in scissored partial present"

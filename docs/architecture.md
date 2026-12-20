@@ -33,7 +33,7 @@
 14. [Performance architecture](#14-performance-architecture) — the best-in-class performance plan
 15. [What Alacer will not build](#15-what-alacer-will-not-build)
 16. [Moats](#16-moats) — three defensible differentiators
-17. [ADR register](#17-adr-register) — a hundred and eighty-two decision records
+17. [ADR register](#17-adr-register) — a hundred and eighty-seven decision records
 18. [Roadmap & kill criteria](#18-roadmap--kill-criteria)
 19. [Risks & open questions](#19-risks--open-questions)
 20. [Provenance, licensing, and honesty](#20-provenance-licensing-and-honesty)

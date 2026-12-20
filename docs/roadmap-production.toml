@@ -62,10 +62,10 @@ crates = ["fuzz/view"]
 deps = ["M158"]
 agent_days = 3
 kind = "agent"
-status = "pending"
-evidence = []
+status = "done"
+evidence = ["fuzz/", "crates/alacer-testing/tests/m160_exit_criteria.rs"]
 corpus_added = 0
-adr = ""
+adr = "ADR-0165"
 block = ""
 
 [[milestone]]

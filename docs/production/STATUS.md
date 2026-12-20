@@ -14,3 +14,4 @@ M159 done 266227a corpus=208 adr=ADR-0164 note="coverage baseline committed (wor
 M164 done 4c1c4f3 corpus=208 adr=ADR-0167 note="17 rsx! compile-fail UI cases with reviewed .stderr + trybuild harness (G17)"
 M165 done 149f3e1 corpus=208 adr=ADR-0168 note="budgets.json: 8 rows measured on Apple M4 (cold build 113s, incremental 21.6s, binary 10.29MB, idle RSS 40.5MB, startup 37ms) or labelled; check_budgets.py + 21 tamper tests"
 M178 done c587874 corpus=208 adr=ADR-0174 note="per-crate coverage floors (line metric) from the M159 baseline with 2-point headroom; check_coverage_floor.py --update refuses to lower; G13 blocking CI"
+M160 done 06318e6 corpus=208 adr=ADR-0165 note="cargo-fuzz rsx_reconcile target, 37 blessed seeds, patch==rebuild oracle; 60s smoke run completed without a crash"

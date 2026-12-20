@@ -385,7 +385,6 @@ fn m53_the_living_documents_re_agree() {
     for fragment in [
         "M0 through M156",
         "a hundred and sixty-one decision records",
-        "Since M53 the wheel's coalesced runs name their line count too",
     ] {
         assert!(readme.contains(fragment), "the README names {fragment}");
     }

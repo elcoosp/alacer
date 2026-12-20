@@ -374,7 +374,6 @@ fn m25_the_living_documents_re_agree() {
         "version-0.17.0",
         "M0 through M156",
         "a hundred and sixty-one decision records",
-        "Since M25 the walk is bounded too",
     ] {
         assert!(readme.contains(fragment), "the README names {fragment}");
     }

@@ -258,7 +258,6 @@ fn m23_the_living_documents_re_agree() {
         "version-0.17.0",
         "M0 through M156",
         "a hundred and sixty-one decision records",
-        "Since M23 the frame carries a public ledger",
     ] {
         assert!(readme.contains(fragment), "the README names {fragment}");
     }

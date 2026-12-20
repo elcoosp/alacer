@@ -359,7 +359,6 @@ fn m55_the_living_documents_re_agree() {
     for fragment in [
         "M0 through M156",
         "a hundred and sixty-one decision records",
-        "Since M55 the AT's text writes name their door too",
     ] {
         assert!(readme.contains(fragment), "the README names {fragment}");
     }

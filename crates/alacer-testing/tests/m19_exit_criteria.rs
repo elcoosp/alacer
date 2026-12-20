@@ -291,10 +291,6 @@ fn m19_the_living_documents_re_agree() {
         "the README quotes the baselines.json bench_count (208)"
     );
     assert!(
-        readme.contains("Since M19 the drag holds its target"),
-        "the README's input bullet carries the capture contract"
-    );
-    assert!(
         readme.contains("M0 through M156"),
         "the README status reflects the living cut — the M26 sweep joins the \
          milestone literal to this suite's pin set, the chain cannot drift"

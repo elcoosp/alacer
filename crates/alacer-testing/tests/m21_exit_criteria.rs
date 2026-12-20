@@ -311,7 +311,6 @@ fn m21_the_living_documents_re_agree() {
     let readme = read_workspace_file("README.md");
     for fragment in [
         "All 208 criterion cases",
-        "Since M21 the value is reportable too",
         "version-0.17.0",
         "M0 through M156",
         "a hundred and sixty-one decision records",

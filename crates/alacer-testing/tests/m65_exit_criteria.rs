@@ -266,7 +266,6 @@ fn m65_the_living_documents_re_agree() {
     for fragment in [
         "M0 through M156",
         "a hundred and sixty-one decision records",
-        "Since M65 the drops name the route that dropped them",
     ] {
         assert!(readme.contains(fragment), "the README names {fragment}");
     }

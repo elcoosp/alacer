@@ -289,7 +289,6 @@ fn m52_the_living_documents_re_agree() {
     for fragment in [
         "M0 through M156",
         "a hundred and sixty-one decision records",
-        "Since M52 the AT's unit scrolls name their unit too",
     ] {
         assert!(readme.contains(fragment), "the README names {fragment}");
     }

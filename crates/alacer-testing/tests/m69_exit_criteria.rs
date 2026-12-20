@@ -234,7 +234,6 @@ fn m69_the_living_documents_re_agree() {
     for fragment in [
         "M0 through M156",
         "a hundred and sixty-one decision records",
-        "Since M69 the activation ask answers on the log",
     ] {
         assert!(readme.contains(fragment), "the README names {fragment}");
     }

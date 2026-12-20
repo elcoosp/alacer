@@ -1164,6 +1164,9 @@ mod tests {
 
     #[test]
     fn todo_canon_filters_rows_and_clears_completed() {
+        // The reactive batch is process-global: serialize with the sibling
+        // canon tests driving it (the house guard, flux.rs).
+        let _batch = alacer_core::flux::batch_test_lock();
         let mut pipeline = probe_pipeline();
         let mut handles = todo_app(&mut pipeline, None);
         handles.add("write docs");

@@ -143,7 +143,7 @@ pub fn snapped_regions(damage: &Damage) -> Vec<PixelRegion> {
 /// Decodes `data` into bounded ops and applies them to a retained journal,
 /// yielding one [`Step`] per op.
 ///
-/// Each complete [`BYTES_PER_OP`]-byte chunk is one op; a trailing partial
+/// Each complete `BYTES_PER_OP`-byte chunk is one op; a trailing partial
 /// chunk is ignored, and the op count is capped at [`MAX_OPS`], so longer
 /// inputs never grow the work past the bound.
 #[must_use]

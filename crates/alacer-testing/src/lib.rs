@@ -24,6 +24,7 @@
 //!   checker the warm-frame zero-allocation contract is enforced with.
 
 pub mod alloc;
+pub mod edit_canon;
 pub mod fuzz_scene;
 pub mod hot_patch;
 pub mod inspect_wire;

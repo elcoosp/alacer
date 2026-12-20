@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M177 exit criteria (§5, ADR-0178): mutation sampling on core
 //! mask/flux + the view diff, with every survivor triaged into a test, an
 //! equivalence argument, or a fix.

@@ -8,9 +8,11 @@ workspace stays on stable.
 ```
 fuzz/
   Cargo.toml
-  fuzz_targets/rsx_reconcile.rs   the M160 target
+  fuzz_targets/rsx_reconcile.rs   M160: the view layer's reconcile
+  fuzz_targets/edit_canon.rs      M172: the editing canon vs a reference model
+  fuzz_targets/inspect_wire.rs   M173: the inspector's client-facing parsers
   corpus/rsx_reconcile/          one seed per blessed M1 scenario
-  fuzz_targets/inspect_wire.rs   the M173 target
+  corpus/edit_canon/             small editing op programs
   corpus/inspect_wire/           documented protocol examples, valid and malformed
 ```
 
@@ -104,3 +106,24 @@ frames in one stream).
 The G14 job installs cargo-fuzz, runs each target for 60 seconds, and fails
 on a crash. The job snippet is carried by ADR-0165 (and ADR-0177 for
 `inspect_wire`); `.github/workflows/ci.yml` is wired when the gate lands.
+
+## The edit_canon target (M172)
+
+`edit_canon` fuzzes the editing canon: the bytes decode into a bounded
+program of insert/delete/selection/word-hop/clipboard/undo/redo/IME
+operations, driven through the real text input against an independent
+reference model (a plain string plus a UTF-16 selection). After every step
+it asserts that the text and selection equal the model, that every
+endpoint is in bounds and on a scalar boundary, that word hops land on UAX
+#29 boundaries, that the clipboard round-trips, and that undo/redo is
+involutive. The decoder, model and oracle live in
+`alacer-testing::edit_canon`.
+
+The harness loads the system font database and runs under AddressSanitizer,
+which keeps per-input allocations resident: the default 2 GB RSS limit is
+reached by the harness, not by a leak (a plain process plateaus flat). Run
+with `-rss_limit_mb=8192`:
+
+```sh
+cargo fuzz run edit_canon -- -max_total_time=60 -rss_limit_mb=8192
+```

@@ -62,8 +62,15 @@ impl Damage {
     }
 
     /// The merged region boxes, clamped to `viewport`, in merge order.
+    ///
+    /// The answer is always finite (M169, ADR-0173): a non-finite viewport
+    /// sanitizes to zero first, so a malformed frame size can name no
+    /// region rather than emit NaN rects a backend would then scissor
+    /// against. The renderer's own frame dimensions remain the honest
+    /// authority when the viewport is malformed.
     #[must_use]
     pub fn regions(&self, viewport: Size) -> Vec<Rect> {
+        let viewport = crate::geom::sanitize_size(viewport);
         if self.full {
             return vec![Rect::new(crate::geom::Point::zero(), viewport)];
         }
@@ -85,6 +92,10 @@ fn clamp_to_viewport(rect: Rect, viewport: Size) -> Option<Rect> {
 #[derive(Debug, Default)]
 pub struct DamageBuilder {
     regions: [Option<Rect>; DAMAGE_REGION_BUDGET],
+    /// A changed rect named no finite area: the frame cannot say where it
+    /// must repaint, so it repaints everywhere (the full-frame fallback,
+    /// M169, ADR-0173). Set by [`Self::add`], read by [`Self::finish`].
+    poisoned: bool,
 }
 
 impl DamageBuilder {
@@ -97,11 +108,20 @@ impl DamageBuilder {
     /// Adds one changed rect (empty rects are ignored; on geometry change
     /// callers add the *old* and the *new* rect as two adds).
     ///
+    /// A rect that names no finite area poisons the frame instead
+    /// (M169, ADR-0173): damage must over-paint, never under-paint, so
+    /// the unplaceable region escalates [`Self::finish`] to the
+    /// full-frame fallback rather than being silently dropped.
+    ///
     /// # Panics
     ///
     /// Never for well-formed input: the `expect` guards an invariant the
     /// function just established (the builder is full), not caller state.
     pub fn add(&mut self, rect: Rect) {
+        if !crate::geom::rect_is_finite(rect) {
+            self.poisoned = true;
+            return;
+        }
         if rect.size.width <= 0.0 || rect.size.height <= 0.0 {
             return;
         }
@@ -139,9 +159,17 @@ impl DamageBuilder {
 
     /// Finishes the merge: clamps to the viewport, applies the cover-ratio
     /// escape hatch, and returns the frame's [`Damage`].
+    ///
+    /// The full-frame fallback answers every malformed frame (M169,
+    /// ADR-0173): a viewport that names no positive finite area, or a
+    /// builder a non-finite rect poisoned, repaints everything.
     #[must_use]
     pub fn finish(&self, viewport: Size) -> Damage {
-        if viewport.width <= 0.0 || viewport.height <= 0.0 {
+        if self.poisoned
+            || !crate::geom::size_is_finite(viewport)
+            || viewport.width <= 0.0
+            || viewport.height <= 0.0
+        {
             return Damage::FULL;
         }
         let mut regions = [None; DAMAGE_REGION_BUDGET];
@@ -307,5 +335,40 @@ mod tests {
         assert!(!Damage::FULL.is_empty());
         assert!(Damage::NONE.is_empty());
         assert!(!Damage::NONE.is_full());
+    }
+
+    /// M169 (ADR-0173): a changed rect naming no finite area escalates to
+    /// the full-frame fallback instead of being dropped (under-paint) or
+    /// merged as NaN (corruption).
+    #[test]
+    fn non_finite_rects_escalate_to_full() {
+        for bad in [
+            rect(f32::NAN, 0.0, 10.0, 10.0),
+            rect(0.0, f32::INFINITY, 10.0, 10.0),
+            rect(0.0, 0.0, f32::NAN, 10.0),
+            rect(0.0, 0.0, 10.0, f32::NEG_INFINITY),
+        ] {
+            let mut builder = DamageBuilder::new();
+            builder.add(rect(1.0, 1.0, 2.0, 2.0));
+            builder.add(bad);
+            let damage = builder.finish(Size::new(100.0, 100.0));
+            assert!(damage.is_full(), "{bad:?} must poison the frame");
+        }
+    }
+
+    /// M169 (ADR-0173): a non-finite viewport is no honest clamp target,
+    /// so both the builder and the accessor answer with finite data only.
+    #[test]
+    fn non_finite_viewports_stay_finite() {
+        let mut builder = DamageBuilder::new();
+        builder.add(rect(10.0, 10.0, 20.0, 30.0));
+        let damage = builder.finish(Size::new(f32::NAN, 100.0));
+        assert!(damage.is_full(), "a malformed viewport repaints everything");
+
+        let regions = damage.regions(Size::new(f32::NAN, 100.0));
+        assert!(
+            regions.iter().all(|r| crate::geom::rect_is_finite(*r)),
+            "regions are always finite: {regions:?}"
+        );
     }
 }

@@ -471,15 +471,23 @@ pub struct SceneSnapshot {
 pub const PAINT_DAMAGE_MARGIN: f32 = 2.0;
 
 /// Inflates `rect` by `margin` on every side.
+///
+/// The answer always names a finite, non-negative area (M169, ADR-0173):
+/// a non-finite margin is no margin (`0`), and the geometry is sanitized
+/// after the arithmetic so an overflowing finite input saturates instead
+/// of producing an infinity. A finite margin keeps its sign (a negative
+/// margin deflates).
 #[must_use]
 pub fn inflate(rect: Rect, margin: f32) -> Rect {
-    Rect::new(
+    let rect = crate::geom::sanitize_rect(rect);
+    let margin = if margin.is_finite() { margin } else { 0.0 };
+    crate::geom::sanitize_rect(Rect::new(
         Point::new(rect.origin.x - margin, rect.origin.y - margin),
         Size::new(
             rect.size.width + margin * 2.0,
             rect.size.height + margin * 2.0,
         ),
-    )
+    ))
 }
 
 /// The conservative painted extent of one primitive, in absolute coordinates:
@@ -493,7 +501,7 @@ pub fn inflate(rect: Rect, margin: f32) -> Rect {
 /// destination is the whole render footprint.
 #[must_use]
 pub fn primitive_extent(primitive: &Primitive) -> Rect {
-    match primitive {
+    let extent = match primitive {
         Primitive::Quad(quad) => {
             let stroke = quad.border_width * 0.5;
             inflate(quad.rect, stroke + PAINT_DAMAGE_MARGIN)
@@ -509,7 +517,11 @@ pub fn primitive_extent(primitive: &Primitive) -> Rect {
             )
         }
         Primitive::Image(image) => inflate(image.dst, PAINT_DAMAGE_MARGIN),
-    }
+    };
+    // M169 (ADR-0173): the extent is damage input; a primitive whose
+    // numbers overflow to an infinity must saturate, never hand the
+    // damage merge a non-finite rect.
+    crate::geom::sanitize_rect(extent)
 }
 
 /// The union of every primitive's extent, inflated once more by the AA
@@ -792,5 +804,32 @@ mod tests {
             Size::new(1.0, 1.0),
             "the source window stays in bitmap space"
         );
+    }
+
+    /// M169 (ADR-0173): the damage helpers never hand a non-finite rect
+    /// downstream; a finite input passes through untouched.
+    #[test]
+    fn inflate_and_extents_stay_finite() {
+        let finite = Rect::new(Point::new(1.0, 2.0), Size::new(10.0, 20.0));
+        assert_eq!(
+            super::inflate(finite, super::PAINT_DAMAGE_MARGIN),
+            Rect::new(Point::new(-1.0, 0.0), Size::new(14.0, 24.0)),
+            "a finite rect and margin are ordinary arithmetic"
+        );
+        let clean = super::inflate(
+            Rect::new(Point::new(f32::NAN, 0.0), Size::new(f32::INFINITY, 1.0)),
+            f32::NAN,
+        );
+        assert!(crate::geom::rect_is_finite(clean), "got {clean:?}");
+
+        let glyph = Primitive::Glyph(Glyph {
+            position: Point::new(f32::INFINITY, 0.0),
+            size: f32::MAX,
+            color: Color::BLACK,
+            font_id: 0,
+            glyph_id: 0,
+            clip: None,
+        });
+        assert!(crate::geom::rect_is_finite(super::primitive_extent(&glyph)));
     }
 }

@@ -256,6 +256,71 @@ mod tests {
     }
 
     #[test]
+    fn lis_returns_a_maximal_strictly_increasing_run() {
+        // The O(n^2) optimum, for comparison.
+        fn longest(values: &[usize]) -> usize {
+            let mut best = vec![1_usize; values.len()];
+            for i in 0..values.len() {
+                for j in 0..i {
+                    if values[j] < values[i] {
+                        best[i] = best[i].max(best[j] + 1);
+                    }
+                }
+            }
+            best.iter().copied().max().unwrap_or(0)
+        }
+
+        // Exhaustive over every length-0..=5 sequence of values 0..3: the
+        // returned index chain must strictly increase in value (positions can
+        // repeat) and be as long as the optimum. A tail-parent mix-up returns
+        // a shortest-path chain that is still "some" subsequence, so length
+        // and strictness are both checked.
+        for len in 0..=5_usize {
+            let mut values = vec![0_usize; len];
+            loop {
+                let run = longest_increasing_subsequence(&values);
+                assert_eq!(run.len(), longest(&values), "not maximal: {values:?}");
+                for pair in run.windows(2) {
+                    assert!(pair[0] < pair[1], "indices ascend: {values:?} -> {run:?}");
+                    assert!(
+                        values[pair[0]] < values[pair[1]],
+                        "values strictly increase: {values:?} -> {run:?}"
+                    );
+                }
+                let mut exhausted = true;
+                for slot in &mut values {
+                    if *slot + 1 < 3 {
+                        *slot += 1;
+                        exhausted = false;
+                        break;
+                    }
+                    *slot = 0;
+                }
+                if exhausted {
+                    break;
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn peel_around_a_reordered_middle_still_applies_to_the_rebuild() {
+        // The prefix/suffix peel shrinks the middle, but a move's target index
+        // is global: the peel and the middle must agree on the final list.
+        let cases: &[(&[u64], &[u64])] = &[
+            (&[1, 2, 3], &[1, 3, 2]),
+            (&[1, 2, 3], &[4, 2, 3]),
+            (&[1, 2, 3, 4], &[1, 4, 2, 3]),
+            (&[1, 2, 3, 4, 5], &[1, 3, 5, 2, 4]),
+            (&[1, 2, 3, 4], &[2, 4, 1, 3]),
+        ];
+        for &(old, new) in cases {
+            let ops = reconcile(old, new).ops;
+            assert_eq!(apply(old, &ops), new, "old={old:?} ops={ops:?}");
+        }
+    }
+
+    #[test]
     fn append_only_differs_by_one_insert() {
         let result = reconcile(&[1_u64, 2], &[1, 2, 3]);
         assert_eq!(
@@ -329,6 +394,16 @@ mod tests {
         assert_eq!(apply(&[], &r.ops), vec![1, 2, 3]);
         let r = reconcile(&[1_u64, 2, 3], &[]);
         assert_eq!(apply(&[1, 2, 3], &r.ops), Vec::<u64>::new());
+    }
+
+    #[test]
+    #[cfg(debug_assertions)]
+    #[should_panic(expected = "keys must be unique")]
+    fn duplicate_keys_violate_the_keyed_contract() {
+        // The keyed contract is a debug assertion (Dioxus asserts the same,
+        // §6.2): a duplicated key would make the key map ambiguous, so it is
+        // a caller bug, refused loudly in debug builds.
+        let _ = reconcile(&[1_u64, 2], &[1, 1]);
     }
 
     /// The §6.4 property: the incremental result equals the fresh rebuild.

@@ -1,5 +1,8 @@
 # Build artifacts
 /target
+# Mutation sampling report (M177: the weekly lane uploads it as an artifact;
+# cargo-mutants keeps the previous run beside it)
+/mutants.out*
 # Editor debris
 *.swp
 *.swo

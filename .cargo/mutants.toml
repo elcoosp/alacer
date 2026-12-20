@@ -1,0 +1,65 @@
+# Mutation sampling (M177, ADR-0178) — the weekly lane's scope.
+#
+# The run is deliberately narrow: mutation testing recompiles the crate and
+# reruns its tests once per mutant, so the sample is the three files where a
+# silent mutant would be a *semantic* defect rather than a missed label:
+#
+# - `alacer-core/src/mask.rs`  — the one currency of change (A1): the
+#   propagation table and the layout/a11y predicates every pass consumes.
+# - `alacer-core/src/flux.rs`  — the mask bridge over `reactive_graph`: the
+#   queue merge, the counter, the causal rings and the batch contract.
+# - `alacer-view/src/lib.rs`   — the keyed diff: peel, key map, LIS, apply.
+#
+# Everything else in the tree is covered by the test suite and the coverage
+# ratchet (G13); this lane samples the code where surviving mutants are
+# triaged into tests (`docs/production/mutants.md`).
+examine_globs = [
+  "crates/alacer-core/src/mask.rs",
+  "crates/alacer-core/src/flux.rs",
+  "crates/alacer-view/src/lib.rs",
+]
+
+exclude_re = [
+  # Test-only support (`#[doc(hidden)]`, no runtime caller): the batch
+  # serializer protects the *suite* from reactive_graph's process-global
+  # batch state, not production behaviour. Its mutants are triaged by the
+  # tests that hold the guard, not by its own body.
+  "batch_test_lock",
+  # Triaged equivalent (docs/production/mutants.md): the prefix peel is an
+  # optimization. The prefix keys occupy the first p positions of `new`, so
+  # any LIS includes them and `apply` yields the same list with or without
+  # the peel; only the op ordering differs. Named exactly, so the other
+  # replacements at the same expressions stay in the lane. Revisit if the
+  # expressions change.
+  'lib\.rs:89:18: replace < with >',
+  'lib\.rs:89:40: replace < with >',
+  # Triaged equivalent: the suffix peel is an optimization for the same
+  # reason (suffix keys keep the largest positions, in order).
+  'lib\.rs:95:22: replace > with <',
+  'lib\.rs:95:45: replace > with <',
+  # Non-terminating: `prefix *= 1` never advances, so the mutant hangs and
+  # is detected by the 180 s timeout. cargo-mutants reports a timeout as a
+  # non-zero exit, which would keep the weekly lane permanently red; the
+  # hang is triaged in docs/production/mutants.md instead.
+  'lib\.rs:91:16: replace \+= with \*=',
+]
+
+# Tests run in the mutated package only: a mask/flux mutant is judged by
+# alacer-core's suite, a diff mutant by alacer-view's. Running the whole
+# workspace per mutant would multiply the lane's cost without sharpening
+# the verdict.
+test_workspace = false
+
+# Timeout policy (documented, ADR-0178): the baseline suite is ~15 s for
+# alacer-core and well under a second for alacer-view, so a mutant gets
+# max(3 × baseline, 180 s) for each cargo command. A hang (an effect that
+# never settles) is detected by the timeout, never an infinite lane; the one
+# triaged hang is excluded above so the lane's exit code stays meaningful.
+timeout_multiplier = 3.0
+minimum_test_timeout = 180
+build_timeout_multiplier = 3.0
+
+# Denied lints (`missing_docs`, clippy pedantic `-D warnings`) can make a
+# mutant fail to build for a reason unrelated to the mutation; cap them so
+# "unviable" means the code did not compile, not that a warning did.
+cap_lints = true

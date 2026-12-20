@@ -122,6 +122,25 @@ impl TextContext {
         self.cache.advance_frame();
     }
 
+    /// Entries the glyph coverage cache holds right now (M175: the
+    /// rasterizer's bound, read by the soak).
+    #[must_use]
+    pub fn raster_cache_len(&self) -> usize {
+        self.raster.cache_len()
+    }
+
+    /// The glyph coverage cache's entry bound.
+    #[must_use]
+    pub fn raster_cache_capacity(&self) -> usize {
+        self.raster.cache_capacity()
+    }
+
+    /// Placements the coverage cache's bound evicted so far.
+    #[must_use]
+    pub fn raster_cache_evictions(&self) -> u64 {
+        self.raster.cache_evictions()
+    }
+
     /// Shapes `text` at `font_size`, wrapping at `max_width` when given.
     ///
     /// The declared size is the base the installed text-scale multiplier

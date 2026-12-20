@@ -148,6 +148,13 @@ impl LayoutCache {
         self.entries.len()
     }
 
+    /// The entry bound the cache is held to (M175: a soak asserts the
+    /// shaping cache sits at this cap, never above it).
+    #[must_use]
+    pub const fn capacity(&self) -> usize {
+        self.capacity
+    }
+
     /// `true` when empty.
     #[must_use]
     pub fn is_empty(&self) -> bool {

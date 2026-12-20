@@ -4,10 +4,17 @@
 //! The GPU backend uploads the same coverage bitmaps into its atlas; the
 //! software backend blends them directly. There is no second rasterizer.
 
+use crate::cache::Lru;
 use alacer_core::scene::GlyphBitmap;
 use std::sync::Arc;
 use swash::scale::{ScaleContext, Scaler};
 use swash::{FontRef, GlyphId};
+
+/// Entries the coverage cache holds before its least-recently-used
+/// placement is evicted (M175). Sized well above a window's working set
+/// (the GPU atlas's 2048² coverage area holds far more), so a normal frame
+/// is all hits while a session that churns sizes and fonts stays bounded.
+pub const RASTER_CACHE_CAP: usize = 4_096;
 
 /// Cached placement + coverage handle per raster key.
 type RasterCache = std::collections::HashMap<RasterKey, Option<(i32, i32, Arc<[u8]>, u32, u32)>>;
@@ -18,6 +25,8 @@ type RasterCache = std::collections::HashMap<RasterKey, Option<(i32, i32, Arc<[u
 pub struct GlyphRasterizer {
     context: ScaleContext,
     cache: RasterCache,
+    /// The eviction policy: recency stamps for the cache's keys (M175).
+    book: Lru<RasterKey>,
     hits: u64,
     misses: u64,
 }
@@ -55,6 +64,7 @@ impl GlyphRasterizer {
         };
         if let Some(cached) = self.cache.get(&key) {
             self.hits += 1;
+            self.book.touch(&key);
             return cached
                 .as_ref()
                 .map(|(left, top, coverage, w, h)| GlyphBitmap {
@@ -74,6 +84,13 @@ impl GlyphRasterizer {
                 .as_ref()
                 .map(|b| (b.left, b.top, Arc::clone(&b.coverage), b.width, b.height)),
         );
+        self.book.admit(key);
+        while self.cache.len() > RASTER_CACHE_CAP {
+            let Some(victim) = self.book.evict_lru() else {
+                break;
+            };
+            self.cache.remove(&victim);
+        }
         outcome
     }
 
@@ -133,6 +150,25 @@ impl GlyphRasterizer {
     pub fn misses(&self) -> u64 {
         self.misses
     }
+
+    /// Entries the coverage cache holds right now (never above
+    /// [`RASTER_CACHE_CAP`]).
+    #[must_use]
+    pub fn cache_len(&self) -> usize {
+        self.cache.len()
+    }
+
+    /// The coverage cache's entry bound.
+    #[must_use]
+    pub const fn cache_capacity(&self) -> usize {
+        RASTER_CACHE_CAP
+    }
+
+    /// Placements the bound evicted so far (the named loss).
+    #[must_use]
+    pub fn cache_evictions(&self) -> u64 {
+        self.book.evictions()
+    }
 }
 
 #[cfg(test)]
@@ -154,5 +190,31 @@ mod tests {
         let second = raster.rasterize(1, 65, 16.0, &resolve);
         assert!(second.is_none());
         assert_eq!(raster.hits(), 1, "negative results are cached too");
+    }
+
+    /// The coverage cache is bounded (M175): past the cap the oldest
+    /// placement is evicted, the newest stays, and the loss is counted.
+    #[test]
+    fn the_coverage_cache_evicts_the_oldest_past_its_cap() {
+        let mut raster = GlyphRasterizer::new();
+        let resolve = |_tag: u64| -> Option<(std::sync::Arc<[u8]>, u32)> { None };
+        let cap = u32::try_from(raster.cache_capacity()).expect("the cap fits u32");
+        for glyph in 0..cap {
+            let _ = raster.rasterize(1, glyph, 16.0, &resolve);
+        }
+        assert_eq!(raster.cache_len(), raster.cache_capacity());
+        assert_eq!(raster.cache_evictions(), 0, "nothing evicted at the cap");
+
+        // One more key evicts exactly the oldest (glyph 0).
+        let _ = raster.rasterize(1, cap, 16.0, &resolve);
+        assert_eq!(raster.cache_len(), raster.cache_capacity(), "bounded");
+        assert_eq!(raster.cache_evictions(), 1);
+
+        let misses = raster.misses();
+        let _ = raster.rasterize(1, 0, 16.0, &resolve);
+        assert_eq!(raster.misses(), misses + 1, "the oldest was evicted");
+        let hits = raster.hits();
+        let _ = raster.rasterize(1, cap - 1, 16.0, &resolve);
+        assert_eq!(raster.hits(), hits + 1, "the newest stayed resident");
     }
 }

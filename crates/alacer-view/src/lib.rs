@@ -210,6 +210,11 @@ pub fn longest_increasing_subsequence(values: &[usize]) -> Vec<usize> {
     for (i, value) in values.iter().enumerate() {
         match tails.binary_search_by(|&idx| values[idx].cmp(value)) {
             Ok(pos) => {
+                // Replacing a tail keeps the chain: the new index inherits
+                // the predecessor of the slot it takes. Dropping this broke
+                // reconstruction on repeated values (tails were right, the
+                // returned subsequence was not).
+                parents[i] = if pos > 0 { Some(tails[pos - 1]) } else { None };
                 tails[pos] = i;
             }
             Err(pos) => {

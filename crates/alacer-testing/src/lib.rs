@@ -28,6 +28,7 @@ pub mod alloc;
 pub mod edit_canon;
 pub mod fuzz_scene;
 pub mod hot_patch;
+pub mod incremental_layout;
 pub mod inspect_wire;
 pub mod journal_equivalence;
 pub mod recording;

@@ -49,8 +49,14 @@ doc = false
 bench = false
 
 [[bin]]
+<<<<<<< HEAD
 name = "journal_equivalence"
 path = "fuzz_targets/journal_equivalence.rs"
+||||||| 2c38a5e2
+=======
+name = "incremental_layout"
+path = "fuzz_targets/incremental_layout.rs"
+>>>>>>> m170-layout-fuzz
 test = false
 doc = false
 bench = false

@@ -260,13 +260,30 @@ impl LayoutHost {
         // The compute root is the LCA's **arranger** — its parent container —
         // because a standalone compute loses the flex context (stretch, grow,
         // position) that only a parent supplies. One exception: a candidate
-        // whose style fixes BOTH axes has a parent-independent box, so it can
+        // whose own box did not change and whose style fixes BOTH axes (and
+        // neither grows nor shrinks) has a parent-independent box, so it can
         // compute standalone — that keeps a fixed-size card's churn entirely
-        // inside the card (the W1 workload's active section). The arena root
-        // still arranges under the fill root.
+        // inside the card (the W1 workload's active section). A dirty LCA is
+        // excluded: the cached available space clamps a grown box, so the
+        // standalone compute would "converge" on the stale size. The arena
+        // root still arranges under the fill root.
         let lca_style = arena.widget(lca).style();
-        let lca_definite = lca_style.size.width.is_some() && lca_style.size.height.is_some();
-        let mut compute_root: Option<NodeId> = if lca == root {
+        let lca_definite = !dirty.contains_key(&lca)
+            && lca_style.size.width.is_some()
+            && lca_style.size.height.is_some()
+            && lca_style.grow == 0.0
+            && lca_style.shrink == 0.0;
+        // A hidden ancestor means the whole branch has no geometry: Taffy
+        // never lays it out, so a candidate publish would read stale boxes.
+        // Compute from the fill root instead, where publish zeroes the
+        // hidden subtree.
+        let hidden_ancestor = Self::root_path(arena, lca).iter().any(|node| {
+            matches!(
+                arena.widget(*node).style().display,
+                alacer_core::style::Display::None
+            )
+        });
+        let mut compute_root: Option<NodeId> = if lca == root || hidden_ancestor {
             None // the fill root arranges the arena root
         } else if lca_definite {
             Some(lca)
@@ -277,6 +294,16 @@ impl LayoutHost {
             match compute_root {
                 None => {
                     let fill_root = self.ensure_fill_root(root_taffy, root);
+                    let _ = self.tree.mark_dirty(fill_root);
+                    self.compute_from(fill_root, definite_available(viewport))?;
+                    break (root, Point::zero());
+                }
+                // Walking up can land on the arena root: it arranges under
+                // the fill root, so it is computed there, never standalone
+                // (a standalone root has no parent to read its origin from).
+                Some(node) if node == root => {
+                    let fill_root = self.ensure_fill_root(root_taffy, root);
+                    let _ = self.tree.mark_dirty(fill_root);
                     self.compute_from(fill_root, definite_available(viewport))?;
                     break (root, Point::zero());
                 }
@@ -301,17 +328,48 @@ impl LayoutHost {
                             layout.size.height,
                         ))
                     };
-                    if new_size == cached_size {
+                    // A zero cached box is not trustworthy as an available
+                    // space: a hidden node's box is zero, and computing a
+                    // restored one against zero converges on zero instead of
+                    // its real size. Treat it as changed and let the parent
+                    // arrange it (only a perf cost for a genuinely empty box).
+                    //
+                    // The same holds for a content-sized axis that exactly
+                    // fills the cached box: the standalone compute clamps to
+                    // the available space, so equality cannot distinguish
+                    // "content is this big" from "content wanted more". Walk
+                    // up instead; a definite axis is not clamped.
+                    let node_style = arena.widget(node).style();
+                    let clamped = (node_style.size.width.is_none()
+                        && new_size.width >= cached_size.width)
+                        || (node_style.size.height.is_none()
+                            && new_size.height >= cached_size.height);
+                    let converged = new_size == cached_size
+                        && !clamped
+                        && (cached_size.width > 0.0 || cached_size.height > 0.0);
+                    if converged {
                         let parent_abs = arena
                             .bounds(arena.parent(node).expect("non-root has a parent"))
                             .map_or(Point::zero(), |r| r.origin);
+                        // The standalone compute made the node clean with a
+                        // box computed as a root. Leaving it clean would let a
+                        // later ancestor compute reuse that root-context box
+                        // (it can match the parent's constraints by chance),
+                        // so mark it dirty again: the published layout is
+                        // still valid this frame, the next compute re-arranges
+                        // it under its real parent.
+                        let _ = self.tree.mark_dirty(node_taffy);
                         break (
                             node,
                             Point::new(parent_abs.x + cached_loc.x, parent_abs.y + cached_loc.y),
                         );
                     }
                     // The compute root's box changed: its own arrangement is
-                    // stale — walk up (torin's dependants walk).
+                    // stale — walk up (torin's dependants walk). The standalone
+                    // compute just made it clean with a box the parent never
+                    // agreed to, so mark it dirty again: the ancestor compute
+                    // must re-arrange it, never reuse that box.
+                    let _ = self.tree.mark_dirty(node_taffy);
                     compute_root = arena.parent(node);
                 }
             }
@@ -524,9 +582,38 @@ fn mapped_style(style: &alacer_core::style::Style, is_root: bool) -> taffy::Styl
 }
 
 fn publish(host: &mut LayoutHost, arena: &mut Arena, node: NodeId, origin: Point) {
+    publish_inner(host, arena, node, origin, false);
+}
+
+/// The publish walk, carrying whether an ancestor is hidden (`display:
+/// none`). A hidden subtree has no geometry: Taffy never lays it out, so
+/// its stored layouts are stale (zero in a fresh rebuild, the last visible
+/// frame's in an incremental one). Publishing the stale incremental boxes
+/// would make the same tree read differently after a hide than after a
+/// rebuild, so the hidden subtree is zeroed at the hidden node's absolute
+/// origin instead.
+fn publish_inner(
+    host: &mut LayoutHost,
+    arena: &mut Arena,
+    node: NodeId,
+    origin: Point,
+    hidden: bool,
+) {
     let Some(taffy_id) = host.nodes.get(&node).copied() else {
         return;
     };
+    let hidden = hidden
+        || matches!(
+            arena.widget(node).style().display,
+            alacer_core::style::Display::None
+        );
+    if hidden {
+        arena.update_bounds(node, Rect::new(origin, Size::zero()));
+        for child in arena.children(node).to_vec() {
+            publish_inner(host, arena, child, origin, true);
+        }
+        return;
+    }
     let Ok(layout) = host.tree.layout(taffy_id) else {
         return;
     };
@@ -557,7 +644,7 @@ fn publish(host: &mut LayoutHost, arena: &mut Arena, node: NodeId, origin: Point
                 child_layout.location.y,
             )),
         );
-        publish(host, arena, child, abs);
+        publish_inner(host, arena, child, abs, hidden);
     }
 }
 

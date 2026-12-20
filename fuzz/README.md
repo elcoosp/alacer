@@ -8,11 +8,15 @@ workspace stays on stable.
 ```
 fuzz/
   Cargo.toml
-  fuzz_targets/rsx_reconcile.rs   the target
+  fuzz_targets/rsx_reconcile.rs   M160: the view layer's reconcile
+  fuzz_targets/edit_canon.rs      M172: the editing canon vs a reference model
   corpus/rsx_reconcile/          one seed per blessed M1 scenario
+  corpus/edit_canon/            small editing op programs
 ```
 
-## The target
+## The targets
+
+### `rsx_reconcile`
 
 `rsx_reconcile` fuzzes the real `rsx!` reconcile path: the input bytes
 decode into a churn script of keyed view frames, each frame patches the
@@ -28,6 +32,24 @@ The shared decoder and oracle live in
 `alacer-testing::rsx_seed` (`crates/alacer-testing/src/rsx_seed.rs`), so
 the fuzz target and the M160 exit-criteria suite drive exactly the same
 invariant.
+
+### `edit_canon`
+
+`edit_canon` (M172, ADR-0176) fuzzes the editing canon: the input bytes
+decode into a bounded program of insert/delete, caret and selection moves,
+word motions, select-all, copy/cut/paste through the in-memory clipboard
+seam, undo/redo, and IME preedit commit/cancel. Each op is driven against
+a real `TextInput` through the headless harness and compared after every
+step with an independent reference model (a plain `String` + UTF-16
+selection + its own journal, clipboard and hop arithmetic).
+
+The shared decoder, model and oracle live in
+`alacer-testing::edit_canon` (`crates/alacer-testing/src/edit_canon.rs`),
+so the target and the M172 exit-criteria suite drive exactly the same
+invariant. Every step asserts: the text equals the model, the reported
+selection is in bounds and on scalar boundaries (and drops while an IME
+preedit composes), word hops land on UAX #29 boundaries, the clipboard
+round-trips, and undo/redo restores what it consumed.
 
 ## Run it locally
 
@@ -45,8 +67,16 @@ Drop `--target` on a host whose default target matches its architecture
 cargo +nightly-2026-12-06 fuzz run rsx_reconcile -- -runs=1000
 ```
 
-A crash leaves its input in `fuzz/artifacts/rsx_reconcile/`; reproduce it
-with `cargo fuzz run rsx_reconcile artifacts/rsx_reconcile/<file>`.
+`edit_canon` builds the harness (and so loads the system font database)
+once per input, which AddressSanitizer keeps resident. Run it with a
+raised RSS limit:
+
+```sh
+cargo +nightly-2026-12-06 fuzz run --target aarch64-apple-darwin edit_canon -- -max_total_time=60 -rss_limit_mb=8192
+```
+
+A crash leaves its input in `fuzz/artifacts/<target>/`; reproduce it with
+`cargo fuzz run <target> artifacts/<target>/<file>`.
 
 ## The seed corpus
 
@@ -69,6 +99,13 @@ nested keyed path too.
 libFuzzer appends its discoveries to `corpus/rsx_reconcile/` while it
 runs. Remove the hash-named files before committing so the corpus stays
 the 37 named seeds.
+
+`corpus/edit_canon/` holds small op programs drawn from the editing
+contract's scenarios (the full editing story, the word hops, clipboard +
+undo, the IME composition and the preedit gate). The M172 suite asserts the
+committed files carry exactly the programs `edit_canon::corpus()` declares;
+regenerate them with `ALACER_WRITE_EDIT_CORPUS=1`. Clean libFuzzer's
+hash-named discoveries the same way before committing.
 
 ## CI
 

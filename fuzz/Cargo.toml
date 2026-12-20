@@ -18,6 +18,13 @@ test = false
 doc = false
 bench = false
 
+[[bin]]
+name = "edit_canon"
+path = "fuzz_targets/edit_canon.rs"
+test = false
+doc = false
+bench = false
+
 # The fuzz crate is its own workspace: it is deliberately not a member of the
 # Alacer workspace (the root manifest excludes it), so `cargo fuzz` can build
 # it on nightly with its own lockfile and sanitizer flags.

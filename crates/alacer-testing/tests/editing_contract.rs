@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! The full editing contract, integration-proved as one session (§10.3,
 //! ADR-0017/0019/0020): the M11 selection vocabulary, the M13 word tier,
 //! and the M14 clipboard tier are three faces of one editing story, and

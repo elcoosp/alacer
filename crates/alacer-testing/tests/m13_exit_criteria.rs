@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M13 exit-criteria integration tests (§10.3, ADR-0019): the word joins
 //! the editing contract. The text seam carries the UAX #29 word
 //! segmentation; word-wise movement hops word runs with the M11 anchor

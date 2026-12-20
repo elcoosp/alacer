@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M81 exit-criteria integration tests (§7.2 pass 8, ADR-0087): the
 //! setting seam grows the OS's accent-color fact — ADR-0085's own
 //! pre-registered re-open rule cashing ("a consumer needs more OS facts

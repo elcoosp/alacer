@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! The W5 workload (§14.2, ADR-0012): signal-graph churn — 10k signals, 1k
 //! memos, batched writes.
 //!

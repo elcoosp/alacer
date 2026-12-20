@@ -4263,6 +4263,10 @@ impl PassPipeline {
                 // The frame's scene materialization is the paint pass's
                 // product: clean layers replay from the journal (§9.1).
                 s.ensure_paint_order();
+                #[expect(
+                    clippy::expect_used,
+                    reason = "ensure_paint_order populated the cache on the line above (ADR-0172)"
+                )]
                 let order = s.order_cache.as_deref().expect("order just built");
                 let snapshot = std::sync::Arc::new(s.journal.snapshot(order));
                 s.scene_cache = Some(std::sync::Arc::clone(&snapshot));
@@ -4664,6 +4668,10 @@ impl PassPipeline {
         let targets: Vec<NodeId> = if full_rebuild {
             // Structural frames re-emit every layer, in paint order.
             self.ensure_paint_order();
+            #[expect(
+                clippy::expect_used,
+                reason = "ensure_paint_order populated the cache on the line above (ADR-0172)"
+            )]
             self.order_cache
                 .as_deref()
                 .expect("order just built")
@@ -4774,6 +4782,10 @@ impl PassPipeline {
             self.journal.commit_layer(node, primitives);
         }
         self.ensure_paint_order();
+        #[expect(
+            clippy::expect_used,
+            reason = "ensure_paint_order populated the cache on the line above (ADR-0172)"
+        )]
         self.journal
             .retain(self.order_cache.as_deref().expect("order just built"));
     }

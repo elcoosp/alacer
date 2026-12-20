@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M57 exit-criteria integration tests (§13.3, ADR-0063): the boundary's
 //! drops join the causal log. ADR-0061's third kill rule cashes — a
 //! consumer needs the platform's defensive drops on the log: the

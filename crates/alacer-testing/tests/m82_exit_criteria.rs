@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M82 exit-criteria integration tests (§7.2 pass 6, the §18 M82 row):
 //! the canvas — the app's own paint closure through the paint seam.
 //!

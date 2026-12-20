@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M55 exit-criteria integration tests (§13.3, ADR-0061): the AT's
 //! text write joins the causal log. ADR-0046's rhythm cashes at the
 //! editing tier: a screen reader's `SetValue`, `ReplaceSelectedText`,

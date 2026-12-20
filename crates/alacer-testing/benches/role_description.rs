@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! The role-description route's snapshot bench (M116, ADR-0120): the
 //! a11y snapshot pass over a 1,000-node button arena — every node a
 //! button whose constructor declared the read-as word

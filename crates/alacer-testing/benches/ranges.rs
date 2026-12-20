@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! The range route's snapshot bench (M97, ADR-0101): the a11y snapshot
 //! pass over a 1,000-node slider arena, every node carrying its declared
 //! span — the walls every value-tier write funnels through, the step the

@@ -1,3 +1,7 @@
+// The M167 panic policy (ADR-0172): `unwrap`/`expect`/`panic!` are denied in
+// library code, and inline test modules keep them for test ergonomics.
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
+
 //! Alacer's platform: stock winit behind a thin seam (ADR-1 — never forked),
 //! presenting through wgpu or softbuffer.
 //!
@@ -1124,6 +1128,10 @@ impl ApplicationHandler<PlatformEvent> for AlacerApp {
             tracing::error!("backend startup failed: {error}");
             return;
         }
+        #[expect(
+            clippy::expect_used,
+            reason = "the window was stored on the line above; the redraw request is the first frame's trigger (ADR-0172)"
+        )]
         self.window.as_ref().expect("just stored").request_redraw();
     }
 

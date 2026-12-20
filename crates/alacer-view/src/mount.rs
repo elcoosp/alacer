@@ -480,7 +480,7 @@ impl ViewRoot {
         let mut mounted = old;
         // Extra old children unmount (they are not in `new`).
         while mounted.len() > new.len() {
-            let dropped = mounted.pop().expect("len checked");
+            let Some(dropped) = mounted.pop() else { break };
             pipeline.arena_mut().remove_subtree(dropped.node);
             report.removed += Self::count_of(&dropped);
         }

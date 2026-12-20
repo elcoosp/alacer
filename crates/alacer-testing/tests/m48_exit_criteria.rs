@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M48 exit-criteria integration tests (§13.3, ADR-0054): the drag's
 //! wall joins the causal log as a named fact. ADR-0053's first kill
 //! rule cashes: a consumer needs the bound jump the *pointer* asked

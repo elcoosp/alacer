@@ -1,3 +1,4 @@
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 //! The record/replay format driven from the consumer side (§13.4,
 //! ADR-0012): a bug report that is also a regression test. A tiny
 //! settings form — one text input, one checkbox — runs a real session

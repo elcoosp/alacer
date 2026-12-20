@@ -1,3 +1,4 @@
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 //! The value record names its control (§13.3, ADR-0049, ADR-0046's
 //! first re-open rule): the record grows beside the action's routing —
 //! the dispatch funnel knows the id the action arrived under, the

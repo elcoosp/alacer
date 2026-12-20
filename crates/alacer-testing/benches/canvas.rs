@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! The canvas benchmark (M82): the custom-paint route driven through the
 //! pipeline on 100 canvases — one repaint mark per surface, each frame
 //! re-recording every painter's primitives through the paint seam into the

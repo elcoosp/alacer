@@ -1,3 +1,4 @@
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 //! The expanded tier as a consumer's vocabulary (M110, ADR-0114): the
 //! collection member's disclosure said by the a11y tree at last —
 //! AccessKit's `Expanded` property (ARIA's `aria-expanded`) beside the

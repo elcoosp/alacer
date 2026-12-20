@@ -1,3 +1,4 @@
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 //! The AT's horizontal vocabulary (M91, ADR-0095) driven from the
 //! consumer side: the wide feed whose reader walks it column by
 //! column — `ScrollRight`/`ScrollLeft` beside the vertical unit

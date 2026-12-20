@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M89 exit-criteria integration tests (§8.2, ADR-0093): the
 //! bring-into-view door grows the axis beside the ask — ADR-0092's own
 //! re-open rule's words pre-registered the cut: "a consumer needs the

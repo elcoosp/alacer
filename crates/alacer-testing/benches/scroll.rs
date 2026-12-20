@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! The scroll benchmark (§8.2, ADR-0092; the horizontal cut since M89,
 //! ADR-0093): the bring-into-view door driven through the pipeline on
 //! 1,000-node lists — one hundred asks alternating between the stack's

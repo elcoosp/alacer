@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M80 exit-criteria integration tests (§7.2 pass 8, ADR-0086): the
 //! composition follows the facts — ADR-0083's second pre-registered
 //! re-open rule, grown by ADR-0085's own cut ("a consumer needs the

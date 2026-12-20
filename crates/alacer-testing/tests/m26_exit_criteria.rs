@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M26 exit-criteria integration tests (§10.3, ADR-0032): the directional
 //! focus walk. ADR-0030's pre-registered re-open rule ships — "a walk
 //! needs an order the tree order cannot express (spatial/D-pad

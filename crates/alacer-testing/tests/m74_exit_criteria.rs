@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M74 exit-criteria integration tests (§7.2 pass 8, ADR-0080): the
 //! OS's dark-mode setting joins the theme seam. ADR-0079's
 //! pre-registered re-open rule cashes — "a consumer needs the OS's

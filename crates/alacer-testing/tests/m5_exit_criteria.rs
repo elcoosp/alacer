@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! The M5 exit criteria, as executable spec (architecture §18, ADR-0011):
 //!
 //! - **The examples gallery** — the gallery example exercises the core

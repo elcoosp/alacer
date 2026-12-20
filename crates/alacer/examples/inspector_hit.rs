@@ -1,3 +1,4 @@
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 //! The point ask: the counter runs with the inspector attached, the
 //! clicks stream live — and after the window closes, a scripted client
 //! connects to the *same* server and composes two asks on the wire:

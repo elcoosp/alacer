@@ -266,6 +266,10 @@ pub fn is_installed() -> bool {
 /// reached text before assembly did — a wiring bug, not a runtime condition.
 pub fn with_seam<R>(f: impl FnOnce(&dyn TextSeam) -> R) -> R {
     SEAM.with_borrow(|seam| {
+        #[expect(
+            clippy::panic,
+            reason = "a missing seam is a wiring bug: a widget reached text before assembly installed one (ADR-0172)"
+        )]
         let Some(seam) = seam.as_ref() else {
             panic!(
                 "no text seam installed — call `alacer_core::text_seam::install` \

@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! The progress benchmark (§11.1 item 5, ADR-0027): the app-driven value-write
 //! route driven through the pipeline on a 1,000-node arena — the bound
 //! bridge's write batch lands `PAINT | A11Y` on the bar's node and the

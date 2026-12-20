@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M69 exit-criteria integration tests (§13.3, ADR-0075): the activation
 //! ask answers on the log. The kill rule the action tier's own record
 //! pre-registers cashes — a consumer prices the AT's activation ask (the

@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! The set tier's snapshot bench (M119, ADR-0123): the a11y snapshot
 //! pass over a 1,000-node row arena — every node a data-table row whose
 //! constructor declared the place word (`position_in_set` cycling down

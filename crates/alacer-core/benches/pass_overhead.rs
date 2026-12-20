@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! Pass-overhead benchmarks: the §7.2 M1 gate workload.
 //!
 //! 10k nodes, 1% of the tree re-styled per frame through the mutate → style →

@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M45 exit-criteria integration tests (§13.3, ADR-0051): the
 //! keyboard's ride joins the value log, attributed. ADR-0049's first
 //! kill rule ships: a consumer needs the keyboard's value rides on the

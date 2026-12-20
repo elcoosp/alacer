@@ -541,6 +541,10 @@ impl HeadlessRenderer {
 /// [`tiny_skia::Pixmap`]: row `y`'s pixels start at `y * bytes_per_row`;
 /// the tail padding each 256-byte-aligned row carries is skipped, and the
 /// GPU's premultiplied output IS the pixmap's own byte layout.
+#[expect(
+    clippy::expect_used,
+    reason = "a viewport is non-zero by construction and `tight` holds exactly width × height × 4 bytes, the layout `from_vec` requires (ADR-0172)"
+)]
 fn depadded_pixmap(bytes: &[u8], bytes_per_row: u32, width: u32, height: u32) -> tiny_skia::Pixmap {
     let stride = usize::try_from(bytes_per_row).unwrap_or(0);
     let row_bytes = usize::try_from(width).unwrap_or(0) * 4;

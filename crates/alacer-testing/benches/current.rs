@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! The current route's snapshot bench (M114, ADR-0118): the a11y
 //! snapshot pass over a 1,000-node button arena — every node a button
 //! whose constructor declared the currency word (`current` cycling

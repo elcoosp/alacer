@@ -1,3 +1,4 @@
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 //! The setting seam's text-scale fact driven from the consumer side
 //! (§7.2 pass 8, ADR-0159): the OS's preferred text size rides the
 //! same seam the dark, motion, contrast, accent, and transparency

@@ -67,7 +67,7 @@ The full 144-example catalog lives in [docs/examples.md](docs/examples.md).
 
 ## Performance
 
-Measured on a declared rig (2-core Linux x86_64, rustc 1.99.1), published in [`benchmarks/baselines/baselines.json`](benchmarks/baselines/baselines.json):
+Measured on a declared rig (2-core Linux `x86_64`, rustc 1.99.1), published in [`benchmarks/baselines/baselines.json`](benchmarks/baselines/baselines.json):
 
 | Contract                                             | Measured                              | Enforced by                                                 |
 | ---------------------------------------------------- | ------------------------------------- | ----------------------------------------------------------- |

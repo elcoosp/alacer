@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M15 exit-criteria integration tests (§10.3, ADR-0021): the undo stack
 //! joins the editing contract. Core fixes the history vocabulary — one
 //! bounded two-stack journal whose entries carry the replaced UTF-16 span,

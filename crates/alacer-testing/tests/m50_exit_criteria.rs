@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M50 exit-criteria integration tests (§13.3, ADR-0056): the scroll's
 //! story joins the causal log. ADR-0055's second kill rule cashes: a
 //! consumer needs the wall named on a tier whose funnel knows no

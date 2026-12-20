@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M68 exit-criteria integration tests (§13.3, ADR-0074): the payloadless
 //! chord names its read. M62's pre-registered kill rule cashes — a
 //! consumer prices the payloadless chord (the copy or cut whose

@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! The required route's snapshot bench (M106, ADR-0110): the a11y
 //! snapshot pass over a 1,000-node required input arena — every node a
 //! field whose constructor declared the required word, the tree

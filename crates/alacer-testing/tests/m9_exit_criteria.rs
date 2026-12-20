@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M9 exit-criteria integration tests (§11.1, ADR-0015): the windowed path
 //! drains the pipeline's own sink. Dirty-only `TreeUpdate`s carry the full
 //! M6 vocabulary — values, toggle state, grid slots — removals and focus

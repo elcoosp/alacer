@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! The recording wrapper's honesty bench (M93, ADR-0097): the wrapper
 //! against the bare engine on the same incremental route — a
 //! 1,000-node arena, ten percent of it dirty per frame, the persistent

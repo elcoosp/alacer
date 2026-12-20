@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M46 exit-criteria integration tests (§13.3, ADR-0052): the drag's
 //! story joins the causal log as one per-gesture record. ADR-0046's
 //! second kill rule and ADR-0051's kill arm cash together: a consumer

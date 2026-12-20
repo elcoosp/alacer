@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M52 exit-criteria integration tests (§13.3, ADR-0058): the asker's
 //! unit joins the scroll record. ADR-0056's first kill rule cashes: a
 //! consumer needs the asker's unit named — one item or one page — on

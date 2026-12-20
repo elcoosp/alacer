@@ -489,6 +489,10 @@ fn push_arc(b: &mut PathBuilder, start: Point, end: Point, x_at: impl Fn(f32) ->
 
 /// Builds the quad path — sharp when `radius` is 0, rounded otherwise.
 #[must_use]
+#[expect(
+    clippy::expect_used,
+    reason = "a closed path with finite points finishes; the builder refuses only on non-finite input, which the radius clamp rules out (ADR-0172)"
+)]
 fn quad_path(rect: Rect, radius: f32) -> Path {
     let r = radius
         .max(0.0)

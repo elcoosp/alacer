@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M156 exit-criteria integration tests (§11.5, ADR-0161): the action
 //! tier — the asks a control's door answers, said by the tree. Through
 //! M155 the snapshot said what a control *is*, its name, its value, its

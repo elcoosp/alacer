@@ -1,3 +1,4 @@
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 //! The asker's unit joins the scroll record (§13.3, ADR-0058):
 //! ADR-0056's first kill rule cashes — a consumer needs the asker's
 //! unit named — one item or one page — on the AT's unit scrolls, the

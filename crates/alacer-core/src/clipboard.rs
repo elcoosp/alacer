@@ -317,6 +317,10 @@ pub fn is_installed() -> bool {
 /// runtime condition.
 pub fn with_clipboard<R>(f: impl FnOnce(&dyn ClipboardSeam) -> R) -> R {
     CLIPBOARD.with_borrow(|clipboard| {
+        #[expect(
+            clippy::panic,
+            reason = "a missing seam is a wiring bug: a widget reached the clipboard before assembly installed one (ADR-0172)"
+        )]
         let Some(clipboard) = clipboard.as_ref() else {
             panic!(
                 "no clipboard seam installed — call `alacer_core::clipboard::install` \

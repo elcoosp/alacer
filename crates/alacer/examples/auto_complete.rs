@@ -1,3 +1,4 @@
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 //! The auto-complete tier as a consumer's vocabulary (M111, ADR-0115):
 //! the field's suggestion contract said by the a11y tree at last —
 //! AccessKit's `AutoComplete` property (ARIA's `aria-autocomplete`)

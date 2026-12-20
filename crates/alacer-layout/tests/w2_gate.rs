@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! The W2 gate (§14.2, ADR-0012): text-dense relayout stays stable under
 //! width jitter — **no re-wrap oscillation**.
 //!

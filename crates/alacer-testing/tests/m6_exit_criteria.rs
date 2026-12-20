@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! The M6 exit criteria, as executable spec (architecture §1's definition
 //! of done, §14.2's shared workloads, §13.4's record/replay — ADR-0012):
 //!

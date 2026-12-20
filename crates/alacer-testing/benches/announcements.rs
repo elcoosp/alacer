@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! The announcement benchmark (§11.6, ADR-0024): the announcement route
 //! driven through the pipeline on a 1,000-node arena — `announce` sets the
 //! reserved region's content and the tick's a11y pass re-emits exactly that

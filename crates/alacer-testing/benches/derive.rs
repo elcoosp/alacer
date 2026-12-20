@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! The derive route's zero-overhead bench (M92, ADR-0096): the a11y
 //! snapshot pass over a 1,000-node derived arena against the same
 //! 1,000-node hand-written arena — the same roles, the same names, the

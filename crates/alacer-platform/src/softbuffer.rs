@@ -63,6 +63,10 @@ impl SoftbufferPresenter {
     ///
     /// Never for well-formed input: zero/negative extents are clamped to 1
     /// before the `NonZeroU32` conversion.
+    #[expect(
+        clippy::expect_used,
+        reason = "the dimensions are clamped to at least 1 on the lines above, so the NonZero conversion cannot fail (ADR-0172)"
+    )]
     pub fn resize(&mut self, width: u32, height: u32) -> Result<(), ::softbuffer::SoftBufferError> {
         self.width = width.max(1);
         self.height = height.max(1);

@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M104 exit-criteria integration tests (§7.2 pass 1, ADR-0108): the
 //! pipeline's frame timing rides the time seam.
 //!

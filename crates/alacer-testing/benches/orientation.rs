@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! The orientation route's snapshot bench (M98, ADR-0102): the a11y
 //! snapshot pass over a 1,000-node vertical list arena, every node
 //! carrying its constructor-declared axis — the single-axis word the

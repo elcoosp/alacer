@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M41 exit-criteria integration tests (§13.3, ADR-0047): the clipboard
 //! engine names its platform-side facts. ADR-0045's own re-open rule
 //! ships: a consumer needs the clipboard's *platform-side* facts the

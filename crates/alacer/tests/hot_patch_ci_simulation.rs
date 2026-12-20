@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! The CI hot-patch simulation (§13.2, M4): the state-preserving
 //! hot-reload contract, proved in CI against a **real binary patch** —
 //! not a stand-in swap alone.

@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M39 exit-criteria integration tests (§13.3, ADR-0045): the clipboard
 //! rides the causal log. The ride ADR-0010's additive rule and the
 //! M31/M33/M36 rhythm pre-register ships: every clipboard round trip the

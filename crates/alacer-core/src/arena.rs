@@ -33,6 +33,10 @@ use tree_arena::TreeArena;
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub struct NodeId(NonZeroU64);
 
+#[expect(
+    clippy::expect_used,
+    reason = "the sentinel is a non-zero literal and the id counter only wraps to zero after u64::MAX allocations: an unreachable invariant, not a runtime condition (ADR-0172)"
+)]
 impl NodeId {
     /// The synthetic id used before a root is mounted.
     ///
@@ -213,6 +217,11 @@ impl Default for Arena {
     }
 }
 
+#[expect(
+    clippy::panic,
+    clippy::expect_used,
+    reason = "the arena's own invariant: a NodeId minted by this arena is live and a live parent has a live child. A violation is a caller bug, and the panic names the id and the operation that lost it (ADR-0172)"
+)]
 impl Arena {
     /// An empty arena — over the default backing storage: the safe slot
     /// vector, or, behind the `fast-arena` feature flag, Masonry's

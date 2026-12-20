@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! The numeric route's snapshot bench (M99, ADR-0103): the a11y
 //! snapshot pass over a 1,000-node value arena whose every node answers
 //! the number beside the text — the scalar the value tier's funnel

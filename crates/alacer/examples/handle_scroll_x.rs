@@ -1,3 +1,4 @@
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 //! The app's own two-axis handle door (M90, ADR-0094) driven from the
 //! consumer side: the wide feed whose "pan the row" beat asks the x
 //! half directly — `ListHandle::scroll_to_x` beside `scroll_to`, the

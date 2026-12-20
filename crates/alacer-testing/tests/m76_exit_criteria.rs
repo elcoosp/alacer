@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M76 exit-criteria integration tests (§7.2 pass 8, ADR-0082): the
 //! flip names its repaint count — ADR-0080's second pre-registered
 //! re-open rule cashing ("a consumer prices *which nodes* the flip

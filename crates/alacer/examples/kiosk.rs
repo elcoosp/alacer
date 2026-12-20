@@ -1,3 +1,4 @@
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 //! The kiosk lock (M85, ADR-0089) driven from the consumer side: one
 //! palette, every fact, every flip — the boarding-gate app whose look
 //! the OS's dark flip, the operator's accent, and the motion ask

@@ -1,3 +1,4 @@
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 //! The shaped composition lock (M86, ADR-0090) driven from the
 //! consumer side: the signage display whose surface follows the OS's
 //! dark fact while its brand accent never moves — ADR-0089's own

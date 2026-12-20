@@ -1,3 +1,4 @@
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 //! The accent fact driven from the consumer side (§7.2 pass 8,
 //! ADR-0087): the OS's accent-color preference is a seam now —
 //! [`alacer_core::settings::SettingSeam::accent_color`] rides beside

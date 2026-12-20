@@ -1,3 +1,7 @@
+// The M167 panic policy (ADR-0172): `unwrap`/`expect`/`panic!` are denied in
+// library code, and inline test modules keep them for test ergonomics.
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
+
 //! Alacer's core: the single invalidation currency and everything that consumes it.
 //!
 //! Every cross-cutting consumer — layout, paint, accessibility, devtools — consumes

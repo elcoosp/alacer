@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! The availability benchmark (§11.1 item 5, ADR-0028): the refused-press route
 //! driven through the pipeline on a 1,000-node arena — one hundred AT
 //! presses against a disabled button, each refused honestly, each

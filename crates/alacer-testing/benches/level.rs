@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! The level route's snapshot bench (M113, ADR-0117): the a11y snapshot
 //! pass over a 1,000-node row arena — every node a data-table row whose
 //! constructor declared the depth word (`level` cycling the zero-based

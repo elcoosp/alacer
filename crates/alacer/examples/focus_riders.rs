@@ -1,3 +1,4 @@
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 //! The trail names the rider (§13.3, ADR-0036): every `FocusRecord` the
 //! causal log streams carries a `FocusRider` beside its movement — the
 //! keyboard's Tab fallback, the ring's directional keys, or the app's own

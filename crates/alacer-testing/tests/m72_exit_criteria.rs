@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M72 exit-criteria integration tests (§13.3, ADR-0078): the view's
 //! patch joins the causal log. The tier that every re-render rides —
 //! the view reconciliation whose `PatchReport` answered the imperative

@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! The read-only route's snapshot bench (M105, ADR-0109): the a11y
 //! snapshot pass over a 1,000-node read-only input arena — every node
 //! a field whose constructor declared the read-only word, the tree

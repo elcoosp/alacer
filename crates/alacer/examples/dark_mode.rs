@@ -1,3 +1,4 @@
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 //! The OS setting seam driven from the consumer side (§7.2 pass 8,
 //! ADR-0080): the OS's dark-mode fact is a seam — the platform adapter
 //! installs one ([`alacer_platform::WinitSettings`], pushed through the

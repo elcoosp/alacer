@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! The auto-complete route's snapshot bench (M111, ADR-0115): the a11y
 //! snapshot pass over a 1,000-node input arena — every node a field
 //! whose constructor declared the suggestion contract (`auto_complete`

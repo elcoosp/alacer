@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M67 exit-criteria integration tests (§13.3, ADR-0073): the adapter's
 //! full-tree echo joins the causal log. M59's pre-registered kill rule
 //! cashes — a consumer prices the adapter activation's timing and the

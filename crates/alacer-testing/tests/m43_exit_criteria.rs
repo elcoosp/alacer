@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M43 exit-criteria integration tests (§13.3, ADR-0049): the value
 //! record names its control. ADR-0046's first re-open rule ships: a
 //! consumer needs the *who* — the control's identity on the record —

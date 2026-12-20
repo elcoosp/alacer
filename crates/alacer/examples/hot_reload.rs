@@ -1,3 +1,4 @@
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 //! The M4 hot-reload demo (§18 canon, hot edition): one signal, one bound
 //! label, one button — plus a "simulate patch" button that swaps the view
 //! generation live. The counter keeps counting across the patch: state

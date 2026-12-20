@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! Input-batching benchmarks (§10.2, ADR-0014): a 50-event pointer storm
 //! through the pipeline queue (coalesced, one routed event) against the
 //! pre-M8 shape (50 direct dispatches). The ratio is the published

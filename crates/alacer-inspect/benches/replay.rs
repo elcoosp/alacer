@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! The replay burst's cost benchmark: the price of turning the rings'
 //! durable history into one wire burst (the `CausalRecorder::replay`
 //! door the wire's `Replay` control serves). The ask is answered once

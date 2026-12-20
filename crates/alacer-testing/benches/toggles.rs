@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! The toggle route's tri-state honesty bench (M94, ADR-0098): the a11y
 //! snapshot pass over a 1,000-node tri-state arena against the same
 //! 1,000-node binary arena — the same roles, the same names, the same

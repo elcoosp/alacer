@@ -1,3 +1,4 @@
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 //! The raster tier as a consumer's vocabulary: the picture the app
 //! presents is the app's own pixels, riding the scene journal's image
 //! primitive end to end.

@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M23 exit-criteria integration tests (§9.1, ADR-0029): the frame's
 //! ledger becomes consumer vocabulary. The scene journal reports its own
 //! ledger — commits, drops, live layers — through the required

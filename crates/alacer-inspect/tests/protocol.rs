@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! The inspector protocol's integration tests: a real server on a real
 //! socket, a raw TCP client doing the RFC 6455 handshake, and the JSON
 //! stream pinned against `docs/inspector-protocol.md`.

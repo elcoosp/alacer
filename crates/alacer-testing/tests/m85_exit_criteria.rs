@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M85 exit-criteria integration tests (§7.2 pass 8, ADR-0089): the
 //! kiosk lock — the composition that follows nothing. Through M84 a
 //! palette the OS's facts could not move had two half-doors: the

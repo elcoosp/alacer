@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! The Q8 partial-repaint equivalence **fuzz** (§9.3): randomized scenes,
 //! randomized damage, zero-diff proof — the universal form of the contract
 //! the deterministic `partial_repaint_equivalence` suite pins for one

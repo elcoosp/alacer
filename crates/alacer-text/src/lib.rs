@@ -1,3 +1,7 @@
+// The M167 panic policy (ADR-0172): `unwrap`/`expect`/`panic!` are denied in
+// library code, and inline test modules keep them for test ergonomics.
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
+
 //! Alacer's text: a parley/fontique/swash facade (ADR-4).
 //!
 //! This crate owns shaping and measuring. Glyph *rasterization* lives here

@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M20 exit-criteria integration tests (§11.1 item 5, ADR-0026): the value tier
 //! becomes a widget. The slider joins the shipped vocabulary — a bounded
 //! scalar whose four doors (drag, arrows, Home/End, the AT's

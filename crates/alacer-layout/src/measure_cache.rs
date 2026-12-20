@@ -69,6 +69,10 @@ pub struct LruMeasureCache {
     misses: u64,
 }
 
+#[expect(
+    clippy::expect_used,
+    reason = "the eviction path runs only above capacity, so the entry set is non-empty by construction (ADR-0172)"
+)]
 impl LruMeasureCache {
     /// A cache holding at most `capacity` entries.
     ///

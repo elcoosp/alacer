@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! The M3 exit criteria, as executable spec (architecture §18):
 //!
 //! - **A11y contract** — the a11y pass produces [`A11yDelta`]s: dirty-node-only

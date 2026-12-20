@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M79 exit-criteria integration tests (§7.2 pass 8, ADR-0085): the
 //! setting seam grows the high-contrast fact — ADR-0083's first
 //! pre-registered re-open rule cashing again ("a consumer needs more

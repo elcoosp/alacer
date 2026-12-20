@@ -1,3 +1,4 @@
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 //! The meter tier as a consumer's vocabulary (M133, ADR-0137): the
 //! gauge whose reading is a measurement, said by the tree — the word
 //! the AT announces as a gauge, not the progress tier's task word.

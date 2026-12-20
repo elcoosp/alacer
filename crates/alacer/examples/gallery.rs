@@ -1,3 +1,4 @@
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 //! The M5 examples gallery: one window exercising the whole core widget
 //! vocabulary — labels, buttons with a bound counter, a text input, a
 //! checkbox, a data table, the canvas's paint seam and the image tier's

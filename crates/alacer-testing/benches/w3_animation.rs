@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! The W3 workload (§14.2, ADR-0012): the animation loop — 1k nodes, a
 //! per-frame translation advance plus a 10% churn, through the *real*
 //! ten-pass pipeline and the software rasterizer with damage scissoring.

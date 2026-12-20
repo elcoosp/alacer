@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! The §13.1 showcase suite: the flagship consumer examples ride the `rsx!`
 //! DSL — the plan's "views that compile-check" mandate, pinned two ways.
 //!

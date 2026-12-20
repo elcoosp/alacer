@@ -1,3 +1,4 @@
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 //! The funnel's wall is a named fact (§13.3, ADR-0055, ADR-0053's
 //! second kill rule): a delivered write the range turned back at its
 //! edge — the clamp, the snap, the wall that held a no-op against a

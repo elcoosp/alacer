@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M44 exit-criteria integration tests (§13.3, ADR-0050): the value
 //! record shows the clamp. ADR-0049's second re-open rule ships: a
 //! consumer needs the *asked* value beside the landed one (a clamp or a

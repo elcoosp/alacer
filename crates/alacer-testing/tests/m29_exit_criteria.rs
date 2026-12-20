@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M29 exit-criteria integration tests (§10.3, ADR-0035): the directional
 //! keys ride the walk. The rule ADR-0032 pre-registered (and ADR-0033
 //! re-stated) ships — "a platform key needs to ride a direction (a D-pad

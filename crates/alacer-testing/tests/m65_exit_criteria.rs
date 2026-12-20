@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M65 exit-criteria integration tests (§13.3, ADR-0071): the route
 //! drop names its rider and splits its silence. Two pre-registered
 //! prices cash — ADR-0063's third kill rule (the drops need their

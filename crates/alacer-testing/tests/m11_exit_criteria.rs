@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M11 exit-criteria integration tests (§11.1 item 5, ADR-0017): the UTF-16
 //! selection model joins the editing and a11y contracts. A focused text
 //! input selects with Shift+arrows/Home/End and Ctrl+A, every edit consumes

@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! The §13.1 showcase benchmark: the `rsx!` todo view's three prices on the
 //! shipped composition (harness + AccessKit sink) — the DSL's runtime tree
 //! build, the first mount, and the per-interaction repatch — the exact

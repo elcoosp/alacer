@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! The description route's snapshot bench (M95, ADR-0099): the a11y
 //! snapshot pass over the same 1,000-node checkbox arena the toggle
 //! route's binary case carries (`toggle/snapshot_1k_binary`), every node

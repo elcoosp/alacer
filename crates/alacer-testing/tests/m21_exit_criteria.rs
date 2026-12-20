@@ -1,3 +1,4 @@
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 //! M21 exit-criteria integration tests (§11.1 item 5, ADR-0027): the value tier
 //! grows its read half. A progress indicator joins the shipped vocabulary —
 //! a bounded scalar the *app* reports and the AT reads, carried in the same

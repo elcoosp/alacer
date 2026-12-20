@@ -36,6 +36,7 @@ arboard.workspace = true
 wgpu = { workspace = true, optional = true }
 softbuffer = { workspace = true, optional = true }
 tracing.workspace = true
+thiserror.workspace = true
 bytemuck = { version = "1", features = ["derive"] }
 pollster = "0.4"
 

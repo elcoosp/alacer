@@ -96,6 +96,7 @@ pub mod clipboard;
 pub mod color;
 pub mod cursor;
 pub mod damage;
+pub mod error;
 pub mod events;
 pub mod flux;
 pub mod frame_refusal;
@@ -134,6 +135,7 @@ pub use clipboard::CLIPBOARD_TRAIL_CAP;
 pub use color::Color;
 pub use cursor::{CURSOR_TRAIL_CAP, CursorStyle};
 pub use damage::{DAMAGE_REGION_BUDGET, Damage, DamageBuilder};
+pub use error::{BackendRefusal, Error, PlatformRefusal, Seam};
 pub use events::{
     EventPhase, ImeEvent, Key, KeyEvent, KeyState, Modifiers, MouseButton, PointerEvent,
 };

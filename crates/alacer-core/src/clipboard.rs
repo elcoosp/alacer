@@ -138,22 +138,27 @@ pub trait ClipboardSeam: 'static {
 /// guess the OS did not (ADR-0020's rule stands). The species ride the
 /// round trip's record beside the `write_refused` verdict
 /// ([`crate::inspect::ClipboardRecord::engine`]).
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, thiserror::Error)]
 pub enum ClipboardWriteRefusal {
     /// The engine answered only its `bool` (the provided door's
     /// default) — the write's platform-side fact is honest about its
     /// absence, the M37 `Option::None` discipline as a species.
+    #[error("the engine named no write refusal")]
     Unnamed,
     /// The platform offers no clipboard subsystem at all: a headless
     /// box, a sandboxed session, an unsupported selection.
+    #[error("the platform offers no clipboard")]
     Unsupported,
     /// The native clipboard was held by another party while the write
     /// ran.
+    #[error("the clipboard was occupied")]
     Occupied,
     /// The payload could not be converted to the platform's format.
+    #[error("the payload could not be converted")]
     Conversion,
     /// The platform answered with an error the engine cannot classify —
     /// its description traced engine-side, never guessed onto the wire.
+    #[error("the platform answered an unclassified error")]
     OsError,
 }
 
@@ -203,24 +208,29 @@ impl ClipboardWriteFact {
 /// guess the OS did not (ADR-0020's rule stands). The species ride the
 /// round trip's record beside the paste's verdict
 /// ([`crate::inspect::ClipboardRecord::read`]).
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, thiserror::Error)]
 pub enum ClipboardReadRefusal {
     /// The engine answered only its `Option` (the provided door's
     /// default) — the read's platform-side fact is honest about its
     /// absence, the M37 `Option::None` discipline as a species.
+    #[error("the engine named no read refusal")]
     Unnamed,
     /// The platform offers no clipboard subsystem at all, or the
     /// clipboard cannot open: a headless box, a sandboxed session.
+    #[error("the platform offers no clipboard")]
     Unsupported,
     /// The clipboard carries nothing the OS counts as content — the
     /// empty clipboard, named.
+    #[error("the clipboard is empty")]
     Empty,
     /// The clipboard carries content, but not text (an image, a
     /// custom format) — the payload the text format cannot carry,
     /// named at last.
+    #[error("the clipboard carries no text")]
     NonText,
     /// The platform answered with an error the engine cannot classify —
     /// its description traced engine-side, never guessed onto the wire.
+    #[error("the platform answered an unclassified error")]
     OsError,
 }
 

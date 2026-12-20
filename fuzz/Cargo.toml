@@ -19,14 +19,22 @@ doc = false
 bench = false
 
 [[bin]]
-<<<<<<< HEAD
-name = "inspect_wire"
-path = "fuzz_targets/inspect_wire.rs"
-||||||| 1dd7e877
-=======
 name = "edit_canon"
 path = "fuzz_targets/edit_canon.rs"
->>>>>>> m172-edit-fuzz
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "inspect_wire"
+path = "fuzz_targets/inspect_wire.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "alc_replay"
+path = "fuzz_targets/alc_replay.rs"
 test = false
 doc = false
 bench = false

@@ -6,7 +6,8 @@
 //! accessible name, not a pixel, so a recording survives layout drift that
 //! a coordinate click would not. Replay routes through the harness's real
 //! input methods — the same pipeline, the same settle discipline — so a
-//! replayed recording *is* the regression test.
+//! replayed recording *is* the regression test. The workflow for turning a
+//! user report into one is `docs/production/bug-report-as-test.md`.
 
 use alacer_core::Role;
 use alacer_core::events::Key;
@@ -15,7 +16,67 @@ use std::path::Path;
 
 /// The recording format version. Bumping it is a breaking change for
 /// committed recordings; the replay refuses unknown schemas loudly.
+///
+/// # Compatibility rule
+///
+/// The header's `schema` field is the format version, and a reader speaks
+/// exactly one version: a recording loads iff `schema == RECORDING_SCHEMA`.
+/// A newer file is refused by version *before* its steps are parsed (a
+/// future step vocabulary must never read as "malformed" or, worse, be
+/// silently dropped by `serde`'s unknown-field default); an older file is
+/// refused too until a reader ships a migration for it. The refusal is the
+/// named [`RecordingRefusal::UnsupportedSchema`] carried by an
+/// [`std::io::ErrorKind::Unsupported`] error. Never a silent misparse, never
+/// a panic: the version is the reader's first decision.
 pub const RECORDING_SCHEMA: u32 = 1;
+
+/// A named `.alc` refusal: the load surface's version verdict.
+///
+/// It rides an [`std::io::Error`] (the recording surface's error type, the
+/// same one the malformed-JSON cause walks) and is reachable from it by
+/// downcast, so a caller can tell a version refusal from a parse failure
+/// without matching on prose.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum RecordingRefusal {
+    /// The file declares a schema this harness does not speak.
+    UnsupportedSchema {
+        /// The version the file's header declares.
+        found: u32,
+        /// The version this harness speaks ([`RECORDING_SCHEMA`]).
+        supported: u32,
+    },
+    /// The file carries a non-finite number (a JSON number that overflowed
+    /// `f32`, or an infinity). The format is finite JSON numbers, so such a
+    /// value would re-encode as `null` and no longer round-trip.
+    NonFiniteFloat {
+        /// The field that carried it.
+        field: &'static str,
+    },
+}
+
+impl std::fmt::Display for RecordingRefusal {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::UnsupportedSchema { found, supported } => write!(
+                f,
+                "unsupported recording schema {found} (this harness speaks {supported})"
+            ),
+            Self::NonFiniteFloat { field } => write!(
+                f,
+                "non-finite number in {field} (the .alc format is finite JSON numbers)"
+            ),
+        }
+    }
+}
+
+impl std::error::Error for RecordingRefusal {}
+
+/// The header alone: parsed first so the version is decided before the
+/// step vocabulary is (the compatibility rule's ordering).
+#[derive(Deserialize)]
+struct Header {
+    schema: u32,
+}
 
 /// The `serde_json` failure behind a recording surface: the `io::Error`'s
 /// `Display` names the surface ("malformed .alc"), and — because the
@@ -41,6 +102,14 @@ impl std::error::Error for RecordingCause {
     fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
         Some(&self.cause)
     }
+}
+
+/// Wraps a `serde_json` failure in the recording surface's `io::Error`.
+fn malformed(error: serde_json::Error) -> std::io::Error {
+    std::io::Error::other(RecordingCause {
+        surface: "malformed .alc",
+        cause: error,
+    })
 }
 
 /// One recorded interaction step.
@@ -185,19 +254,99 @@ impl Recording {
         self.steps.push(step);
     }
 
+    /// Serializes the recording as `.alc` JSON (the versioned payload).
+    ///
+    /// # Errors
+    ///
+    /// Refuses a non-finite number (the format's value rule) and propagates
+    /// serialization errors (a `Recording` always serializes once valid;
+    /// the door exists so the fuzz driver and the file path share one).
+    pub fn to_json(&self) -> std::io::Result<String> {
+        self.validate()
+            .map_err(|refusal| std::io::Error::new(std::io::ErrorKind::InvalidData, refusal))?;
+        serde_json::to_string_pretty(self).map_err(|error| {
+            std::io::Error::other(RecordingCause {
+                surface: "recording serialization failed",
+                cause: error,
+            })
+        })
+    }
+
     /// Saves the recording as `.alc` (versioned JSON).
     ///
     /// # Errors
     ///
     /// Propagates I/O and serialization errors to the caller.
     pub fn save(&self, path: impl AsRef<Path>) -> std::io::Result<()> {
-        let json = serde_json::to_string_pretty(self).map_err(|error| {
-            std::io::Error::other(RecordingCause {
-                surface: "recording serialization failed",
-                cause: error,
-            })
-        })?;
-        std::fs::write(path, json)
+        std::fs::write(path, self.to_json()?)
+    }
+
+    /// Parses a `.alc` payload.
+    ///
+    /// The header's version is decided first (the compatibility rule on
+    /// [`RECORDING_SCHEMA`]): a file from a newer or unknown schema is the
+    /// named [`RecordingRefusal::UnsupportedSchema`] refusal, never a step
+    /// parse failure and never a panic. Only a supported version's steps are
+    /// then deserialized.
+    ///
+    /// # Errors
+    ///
+    /// Errors on unknown schemas and malformed JSON — a recording that
+    /// cannot be replayed honestly must not silently pass.
+    pub fn parse(text: &str) -> std::io::Result<Self> {
+        let header: Header = serde_json::from_str(text).map_err(malformed)?;
+        if header.schema != RECORDING_SCHEMA {
+            return Err(std::io::Error::new(
+                std::io::ErrorKind::Unsupported,
+                RecordingRefusal::UnsupportedSchema {
+                    found: header.schema,
+                    supported: RECORDING_SCHEMA,
+                },
+            ));
+        }
+        let recording: Self = serde_json::from_str(text).map_err(malformed)?;
+        recording
+            .validate()
+            .map_err(|refusal| std::io::Error::new(std::io::ErrorKind::InvalidData, refusal))?;
+        Ok(recording)
+    }
+
+    /// The format's value rule: every recorded number is finite.
+    ///
+    /// `serde_json` parses an overflowing literal into an infinity, and an
+    /// infinity serializes as `null` — a recording that parsed once but
+    /// could never parse again. The rule refuses it at the door instead of
+    /// silently accepting a payload that cannot round-trip.
+    fn validate(&self) -> Result<(), RecordingRefusal> {
+        let finite = |values: &[f32]| values.iter().all(|value| value.is_finite());
+        if !finite(&self.viewport) {
+            return Err(RecordingRefusal::NonFiniteFloat { field: "viewport" });
+        }
+        for step in &self.steps {
+            match step {
+                Step::Wheel { position, delta } => {
+                    if !finite(position) {
+                        return Err(RecordingRefusal::NonFiniteFloat {
+                            field: "wheel position",
+                        });
+                    }
+                    if !finite(delta) {
+                        return Err(RecordingRefusal::NonFiniteFloat {
+                            field: "wheel delta",
+                        });
+                    }
+                }
+                Step::Click { position } => {
+                    if !finite(position) {
+                        return Err(RecordingRefusal::NonFiniteFloat {
+                            field: "click position",
+                        });
+                    }
+                }
+                Step::Press { .. } | Step::TypeText { .. } | Step::PressKey { .. } => {}
+            }
+        }
+        Ok(())
     }
 
     /// Loads a `.alc` recording.
@@ -207,20 +356,7 @@ impl Recording {
     /// Errors on unknown schemas, unreadable files, and malformed JSON — a
     /// recording that cannot be replayed honestly must not silently pass.
     pub fn load(path: impl AsRef<Path>) -> std::io::Result<Self> {
-        let text = std::fs::read_to_string(path)?;
-        let recording: Recording = serde_json::from_str(&text).map_err(|error| {
-            std::io::Error::other(RecordingCause {
-                surface: "malformed .alc",
-                cause: error,
-            })
-        })?;
-        if recording.schema != RECORDING_SCHEMA {
-            return Err(std::io::Error::other(format!(
-                "unsupported recording schema {} (this harness speaks {RECORDING_SCHEMA})",
-                recording.schema
-            )));
-        }
-        Ok(recording)
+        Self::parse(&std::fs::read_to_string(path)?)
     }
 
     /// Replays every step on `harness`, in order, through the real input

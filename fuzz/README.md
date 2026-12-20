@@ -11,9 +11,11 @@ fuzz/
   fuzz_targets/rsx_reconcile.rs   M160: the view layer's reconcile
   fuzz_targets/edit_canon.rs      M172: the editing canon vs a reference model
   fuzz_targets/inspect_wire.rs   M173: the inspector's client-facing parsers
+  fuzz_targets/alc_replay.rs     M179: the .alc replay parser
   corpus/rsx_reconcile/          one seed per blessed M1 scenario
   corpus/edit_canon/             small editing op programs
   corpus/inspect_wire/           documented protocol examples, valid and malformed
+  corpus/alc_replay/             .alc fixtures, malformed and newer-version files
 ```
 
 ## The rsx_reconcile target
@@ -100,6 +102,23 @@ kind, unknown tier, `null` and non-finite coordinates, negative cursor,
 overflowing node id, wrong arity, truncated JSON, truncated frame,
 oversized length prefix, invalid UTF-8, empty text, unknown opcode, two
 frames in one stream).
+
+## The alc_replay target (M179)
+
+`alc_replay` fuzzes the `.alc` record/replay parser (`Recording::parse` and
+its replay path). The input bytes are a candidate `.alc` payload. The
+shared driver (`alacer_testing::alc_replay`) asserts that arbitrary bytes
+never panic, that a header declaring any schema other than the supported
+one is refused by version as the named
+`RecordingRefusal::UnsupportedSchema` (before its steps parse), and that a
+valid recording round-trips exactly and replays deterministically (two
+replays end in the same accessibility tree; a replay that no longer
+resolves is contained, because it is a failing regression test by design).
+
+The corpus carries the committed `todo.alc`, an empty recording, a
+schema-2 file, a schema-2 file with an unknown step kind, malformed JSON,
+a coordinate-only session, and a non-finite number. See ADR-0180 and
+`docs/production/bug-report-as-test.md`.
 
 ## CI
 

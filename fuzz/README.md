@@ -12,10 +12,12 @@ fuzz/
   fuzz_targets/edit_canon.rs      M172: the editing canon vs a reference model
   fuzz_targets/inspect_wire.rs   M173: the inspector's client-facing parsers
   fuzz_targets/alc_replay.rs     M179: the .alc replay parser
+  fuzz_targets/incremental_layout.rs  M170: layout dirty propagation vs a full rebuild
   corpus/rsx_reconcile/          one seed per blessed M1 scenario
   corpus/edit_canon/             small editing op programs
   corpus/inspect_wire/           documented protocol examples, valid and malformed
   corpus/alc_replay/             .alc fixtures, malformed and newer-version files
+  corpus/incremental_layout/     bounded layout mutation programs
 ```
 
 ## The rsx_reconcile target
@@ -119,6 +121,20 @@ The corpus carries the committed `todo.alc`, an empty recording, a
 schema-2 file, a schema-2 file with an unknown step kind, malformed JSON,
 a coordinate-only session, and a non-finite number. See ADR-0180 and
 `docs/production/bug-report-as-test.md`.
+
+## The incremental_layout target (M170)
+
+`incremental_layout` fuzzes the real layout engine's dirty propagation
+against a full-rebuild oracle. The input decodes into a bounded program of
+layout mutations (`alacer_testing::incremental_layout`): insert, remove and
+reorder children, restyle a node, rewrite a text leaf, resize the viewport.
+Every step is applied to a mounted persistent tree through
+`alacer_layout::LayoutHost` with only the touched nodes marked dirty, then
+the same logical tree is rebuilt in a fresh arena and engine. The target
+fails when any node's absolute box differs beyond the documented
+`GEOMETRY_EPSILON` (0.01 px), when a node has no bounds, or when the
+persistent Taffy tree outgrows the live scene. The corpus holds a mixed
+sequence covering all six operation kinds, a single insert, and a resize.
 
 ## CI
 

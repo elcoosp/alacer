@@ -7,9 +7,18 @@ publish = false
 [package.metadata]
 cargo-fuzz = true
 
+[features]
+# The GPU leg of `journal_equivalence` (M171): the headless wgpu readback
+# twin. On by default so the 60-second G14 run drives both present paths
+# where an adapter exists; a host with none skips the leg with the reason
+# printed.
+default = ["gpu"]
+gpu = ["dep:alacer-platform"]
+
 [dependencies]
 libfuzzer-sys = "0.4"
 alacer-testing = { path = "../crates/alacer-testing" }
+alacer-platform = { path = "../crates/alacer-platform", optional = true, default-features = false, features = ["backend-wgpu"] }
 
 [[bin]]
 name = "rsx_reconcile"
@@ -35,6 +44,13 @@ bench = false
 [[bin]]
 name = "alc_replay"
 path = "fuzz_targets/alc_replay.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "journal_equivalence"
+path = "fuzz_targets/journal_equivalence.rs"
 test = false
 doc = false
 bench = false

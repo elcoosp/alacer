@@ -12,6 +12,8 @@ fuzz/
   fuzz_targets/edit_canon.rs      M172: the editing canon vs a reference model
   fuzz_targets/inspect_wire.rs   M173: the inspector's client-facing parsers
   fuzz_targets/alc_replay.rs     M179: the .alc replay parser
+  fuzz_targets/journal_equivalence.rs  M171: partial vs full render
+  corpus/journal_equivalence/    journal mutation programs
   corpus/rsx_reconcile/          one seed per blessed M1 scenario
   corpus/edit_canon/             small editing op programs
   corpus/inspect_wire/           documented protocol examples, valid and malformed
@@ -146,3 +148,40 @@ with `-rss_limit_mb=8192`:
 ```sh
 cargo fuzz run edit_canon -- -max_total_time=60 -rss_limit_mb=8192
 ```
+
+## The journal_equivalence target (M171)
+
+`journal_equivalence` fuzzes the scene journal's damaged partial repaint
+against a full render of the same scene. The input bytes decode into a
+bounded mutation program (`alacer_testing::journal_equivalence`): each
+six-byte op adds, removes, restyles, transforms, re-clips or reorders one
+retained node layer (or transforms and fades it), applied through the
+public `SceneJournal` seam. After every op the damage is the union of the
+touched layer's old and new primitive extents, merged by the real damage
+model, and the repaint of exactly those regions must be pixel-equal to a
+full render of the same snapshot.
+
+Both present paths that work headlessly are driven:
+
+- the **software** path always (`SoftwareRenderer`'s partial repaint onto a
+  persistent framebuffer, versus `SoftwareRenderer::render`);
+- the **`wgpu_headless`** path when the `gpu` feature is on (the default).
+  wgpu has no scissored present, so the GPU oracle is the damage's coverage
+  proof: outside the snapped damage regions the previous and the new GPU
+  frame are byte-identical. A host with no headless adapter prints
+  `GPU leg skipped` and returns; the software leg still ran.
+
+The decoder is bounded: at most 24 ops, 6 live layers, 3 primitives per
+commit, and every coordinate is clamped into a finite range around the
+160×120 viewport. The corpus carries a layer churn, a style cycle, a
+translate-and-clip program, a single-op seed and one longer mixed program;
+libFuzzer's discoveries are hash-named files to delete before committing.
+
+The software oracle compares bytes exactly. That exactness found a real
+renderer divergence: the old scissor was a tiny-skia mask stage, and the
+masked raster pipeline rounds anti-aliased coverage one channel unit away
+from the unmasked full render even when the mask is fully opaque.
+`SoftwareRenderer::render_partial` now draws the region's primitives into a
+full-frame scratch target at their absolute coordinates with no scissor
+mask and copies the region's rows back, so the repainted pixels are the
+full render's bytes (ADR-0183).

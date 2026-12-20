@@ -7,14 +7,16 @@
 //!
 //! M3 partial paint (§9.3): [`SoftwareRenderer::render_partial`] repaints
 //! only the frame's [`Damage`] regions onto the *persistent* framebuffer —
-//! clear each region, redraw the primitives intersecting it in scene order —
-//! and the equivalence contract (Q8) guarantees the result is pixel-identical
-//! to a full re-render. `alacer-testing` fuzzes that equivalence.
+//! clear each region, redraw the primitives intersecting it in scene order
+//! into a full-frame scratch target with no scissor mask (M171), copy the
+//! region's rows back — and the equivalence contract (Q8) guarantees the
+//! result is pixel-identical to a full re-render. `alacer-testing` fuzzes
+//! that equivalence.
 
 use alacer_core::color::Color;
 use alacer_core::damage::Damage;
 use alacer_core::geom::Point;
-use alacer_core::num::{f32_to_i32, f32_to_u8, u32_to_f32};
+use alacer_core::num::{f32_to_i32, f32_to_u8, f32_to_u32, u32_to_f32};
 use alacer_core::scene::{
     Glyph, GlyphSource, Image, ImageSampling, Primitive, Quad, SceneSnapshot, primitive_extent,
 };
@@ -26,7 +28,14 @@ use tiny_skia::{
 
 /// Renders scenes into CPU pixmaps.
 #[derive(Debug, Default)]
-pub struct SoftwareRenderer {}
+pub struct SoftwareRenderer {
+    /// The partial path's scratch target (M171): a full-frame pixmap the
+    /// region's primitives are drawn into at their absolute coordinates
+    /// with no scissor mask, so the raster pipeline is exactly the full
+    /// render's; only the region's rows are copied back into the frame.
+    /// Reused across frames, so a warm frame allocates nothing.
+    scratch: Option<Pixmap>,
+}
 
 impl SoftwareRenderer {
     /// A fresh renderer.
@@ -56,11 +65,9 @@ impl SoftwareRenderer {
             let mut painter = pixmap.as_mut();
             for primitive in &scene.primitives {
                 match primitive {
-                    Primitive::Quad(quad) => Self::draw_quad(&mut painter, quad, None),
-                    Primitive::Glyph(glyph) => {
-                        Self::draw_glyph(&mut painter, glyph, glyphs, None);
-                    }
-                    Primitive::Image(image) => Self::draw_image(&mut painter, image, None),
+                    Primitive::Quad(quad) => Self::draw_quad(&mut painter, quad),
+                    Primitive::Glyph(glyph) => Self::draw_glyph(&mut painter, glyph, glyphs),
+                    Primitive::Image(image) => Self::draw_image(&mut painter, image),
                 }
             }
         }
@@ -70,7 +77,7 @@ impl SoftwareRenderer {
     /// Repaints only `damage`'s regions onto the persistent `frame`
     /// framebuffer (§9.3, M3): each region is cleared to `background`, then
     /// every primitive whose extent intersects the region is redrawn in
-    /// scene order, scissored to the region.
+    /// scene order.
     ///
     /// The equivalence contract (Q8): the result is pixel-identical to
     /// [`Self::render`] of the same scene over the same background, provided
@@ -80,6 +87,16 @@ impl SoftwareRenderer {
     ///
     /// `Damage::NONE` is a no-op (the present can be skipped entirely);
     /// `Damage::FULL` clears the whole frame and redraws everything.
+    ///
+    /// M171 makes the equality exact, not approximate: the region's
+    /// primitives are drawn into `scratch` at their **absolute**
+    /// coordinates with **no scissor mask**, then the region's rows are
+    /// copied into `frame`. The earlier scissor mask was a mask stage in
+    /// tiny-skia's raster pipeline, and that stage rounds anti-aliased
+    /// coverage one channel unit away from the unmasked full render even
+    /// when the mask is fully opaque; the scratch path runs the exact
+    /// pipeline a full render runs, so every repainted pixel is the full
+    /// render's byte.
     ///
     /// # Panics
     ///
@@ -97,55 +114,53 @@ impl SoftwareRenderer {
             f32::from(u16::try_from(frame.width()).unwrap_or(u16::MAX)),
             f32::from(u16::try_from(frame.height()).unwrap_or(u16::MAX)),
         );
-        for region in damage.regions(viewport) {
+        let regions = damage.regions(viewport);
+        if regions.is_empty() {
+            return Some(());
+        }
+        // The scratch carries the frame's dimensions so tiny-skia tiles it
+        // identically (the full render's rasterization is the reference),
+        // and persists so a warm frame allocates nothing.
+        if self.scratch.as_ref().is_none_or(|scratch| {
+            scratch.width() != frame.width() || scratch.height() != frame.height()
+        }) {
+            self.scratch = Some(Pixmap::new(frame.width(), frame.height())?);
+        }
+        let scratch = self.scratch.as_mut()?;
+        for region in regions {
             // One pixel-snapped region drives everything: the clear, the
-            // scissor mask, and the primitive-intersection test draw the
-            // same line. tiny-skia's non-AA mask fill and rect fill
-            // disagree at sub-pixel edges — the Q8 equivalence fuzz
-            // caught boundary pixels repainting over stale blends — and
-            // any disagreement shows up as boundary pixels that never
-            // match the full render. Outward is the conservative
-            // direction: a pixel the damage nominally touches is
-            // repainted, never skipped, and every snapped-in pixel gets
-            // the full clear+redraw treatment the equivalence is proven
-            // over.
+            // redraw, and the primitive-intersection test draw the same
+            // line. Outward is the conservative direction: a pixel the
+            // damage nominally touches is repainted, never skipped.
             let Some(snapped) = snap_region_to_pixels(&region, frame.width(), frame.height())
             else {
                 continue;
             };
-            clear_region(frame, &snapped, background);
-            // One scissor mask per region: a primitive may only touch pixels
-            // the region owns (blending is not idempotent outside it).
-            let scissor = rect_mask(snapped, frame.width(), frame.height());
-            let mut painter = frame.as_mut();
-            for primitive in &scene.primitives {
-                // Only primitives reaching into this region draw. Clean ones
-                // are redrawn within the region; their pixels outside keep
-                // the previous frame's identical values.
-                if !primitive_extent(primitive).intersects(&snapped) {
-                    continue;
-                }
-                match primitive {
-                    Primitive::Quad(quad) => {
-                        Self::draw_quad(&mut painter, quad, scissor.as_ref());
+            clear_region(scratch, &snapped, background);
+            {
+                let mut painter = scratch.as_mut();
+                for primitive in &scene.primitives {
+                    // Only primitives reaching into this region draw. Clean
+                    // ones are redrawn within the region; their pixels
+                    // outside keep the previous frame's identical values.
+                    if !primitive_extent(primitive).intersects(&snapped) {
+                        continue;
                     }
-                    Primitive::Glyph(glyph) => {
-                        Self::draw_glyph(&mut painter, glyph, glyphs, scissor.as_ref());
-                    }
-                    Primitive::Image(image) => {
-                        Self::draw_image(&mut painter, image, scissor.as_ref());
+                    match primitive {
+                        Primitive::Quad(quad) => Self::draw_quad(&mut painter, quad),
+                        Primitive::Glyph(glyph) => {
+                            Self::draw_glyph(&mut painter, glyph, glyphs);
+                        }
+                        Primitive::Image(image) => Self::draw_image(&mut painter, image),
                     }
                 }
             }
+            copy_region(frame, scratch, &snapped);
         }
         Some(())
     }
 
-    fn draw_quad(
-        painter: &mut tiny_skia::PixmapMut<'_>,
-        quad: &Quad,
-        extra_scissor: Option<&Mask>,
-    ) {
+    fn draw_quad(painter: &mut tiny_skia::PixmapMut<'_>, quad: &Quad) {
         let Some(rect) = Rect::from_xywh(
             quad.rect.origin.x,
             quad.rect.origin.y,
@@ -155,7 +170,7 @@ impl SoftwareRenderer {
             return;
         };
         let path = quad_path(rect, quad.corner_radius);
-        let clip = combined_mask(quad.clip, extra_scissor, painter.width(), painter.height());
+        let clip = clip_mask(quad.clip, painter.width(), painter.height());
         let paint = Paint {
             blend_mode: tiny_skia::BlendMode::SourceOver,
             ..fill_paint(quad.color)
@@ -199,7 +214,6 @@ impl SoftwareRenderer {
         painter: &mut tiny_skia::PixmapMut<'_>,
         glyph: &Glyph,
         source: &mut dyn GlyphSource,
-        extra_scissor: Option<&Mask>,
     ) {
         let Some(bitmap) = source.glyph_bitmap(glyph.font_id, glyph.glyph_id, glyph.size) else {
             return;
@@ -213,7 +227,7 @@ impl SoftwareRenderer {
         stamp_glyph(&mut stamp, &bitmap, glyph.color);
         let x = f32_to_i32(glyph.position.x) + bitmap.left;
         let y = f32_to_i32(glyph.position.y) + bitmap.top;
-        let clip = combined_mask(glyph.clip, extra_scissor, painter.width(), painter.height());
+        let clip = clip_mask(glyph.clip, painter.width(), painter.height());
         painter.draw_pixmap(
             x,
             y,
@@ -239,11 +253,7 @@ impl SoftwareRenderer {
     /// hold the declared dimensions, an empty source window, a non-positive
     /// destination, or malformed premultiplied pixels (a channel above its
     /// own alpha) — never a guessed pixel.
-    fn draw_image(
-        painter: &mut tiny_skia::PixmapMut<'_>,
-        image: &Image,
-        extra_scissor: Option<&Mask>,
-    ) {
+    fn draw_image(painter: &mut tiny_skia::PixmapMut<'_>, image: &Image) {
         if image.bytes.is_empty() || image.width == 0 || image.height == 0 {
             return;
         }
@@ -317,7 +327,7 @@ impl SoftwareRenderer {
             }
         }
 
-        let clip = combined_mask(image.clip, extra_scissor, painter.width(), painter.height());
+        let clip = clip_mask(image.clip, painter.width(), painter.height());
         let quality = match image.sampling {
             ImageSampling::Nearest => FilterQuality::Nearest,
             ImageSampling::Bilinear => FilterQuality::Bilinear,
@@ -364,29 +374,6 @@ fn clip_mask(clip: Option<alacer_core::geom::Rect>, width: u32, height: u32) -> 
     rect_mask(clip, width, height)
 }
 
-/// Combines the primitive's own clip with a partial-paint scissor region:
-/// the mask covers their intersection (a primitive may only touch pixels the
-/// region owns — blending is not idempotent outside it).
-fn combined_mask(
-    clip: Option<alacer_core::geom::Rect>,
-    scissor: Option<&Mask>,
-    width: u32,
-    height: u32,
-) -> Option<Mask> {
-    let Some(scissor) = scissor else {
-        return clip_mask(clip, width, height);
-    };
-    let Some(clip) = clip else {
-        return Some(scissor.clone());
-    };
-    let clip_mask = rect_mask(clip, width, height)?;
-    let mut combined = scissor.clone();
-    for (a, b) in combined.data_mut().iter_mut().zip(clip_mask.data().iter()) {
-        *a = (*a).min(*b);
-    }
-    Some(combined)
-}
-
 fn rect_mask(clip: alacer_core::geom::Rect, width: u32, height: u32) -> Option<Mask> {
     let mut mask = Mask::new(width, height)?;
     let rect = Rect::from_xywh(
@@ -400,10 +387,10 @@ fn rect_mask(clip: alacer_core::geom::Rect, width: u32, height: u32) -> Option<M
     Some(mask)
 }
 
-/// Clears one region to `background` (the partial path's erase step).
-/// The region is pixel-snapped ([`snap_region_to_pixels`]), so the
-/// non-AA fill covers whole pixels exactly — no sub-pixel edge to
-/// disagree with the scissor mask about.
+/// Clears one region to `background` (the partial path's erase step) in
+/// the scratch target. The region is pixel-snapped
+/// ([`snap_region_to_pixels`]), so the non-AA fill covers whole pixels
+/// exactly.
 fn clear_region(frame: &mut Pixmap, region: &alacer_core::geom::Rect, background: Color) {
     let Some(rect) = Rect::from_xywh(
         region.origin.x,
@@ -416,6 +403,36 @@ fn clear_region(frame: &mut Pixmap, region: &alacer_core::geom::Rect, background
     let mut paint = Paint::default();
     paint.set_color(to_skia(background));
     frame.fill_rect(rect, &paint, Transform::identity(), None);
+}
+
+/// Copies one pixel-snapped region's rows from the scratch target back into
+/// the frame: a plain byte copy, so the region's pixels are the full
+/// render's exactly and nothing outside the region is touched.
+fn copy_region(frame: &mut Pixmap, source: &Pixmap, region: &alacer_core::geom::Rect) {
+    let x0 = f32_to_u32(region.origin.x);
+    let y0 = f32_to_u32(region.origin.y);
+    let width = f32_to_u32(region.size.width);
+    let height = f32_to_u32(region.size.height);
+    let stride = usize::try_from(frame.width())
+        .unwrap_or(0)
+        .saturating_mul(4);
+    let row_bytes = usize::try_from(width).unwrap_or(0).saturating_mul(4);
+    if row_bytes == 0 || stride == 0 {
+        return;
+    }
+    let source = source.data();
+    let frame_data = frame.data_mut();
+    for row in 0..usize::try_from(height).unwrap_or(0) {
+        let offset = (usize::try_from(y0).unwrap_or(0) + row) * stride
+            + usize::try_from(x0).unwrap_or(0) * 4;
+        let Some(destination) = frame_data.get_mut(offset..offset + row_bytes) else {
+            return;
+        };
+        let Some(pixels) = source.get(offset..offset + row_bytes) else {
+            return;
+        };
+        destination.copy_from_slice(pixels);
+    }
 }
 
 /// The region's whole-pixel form: integer bounds expanded outward (the

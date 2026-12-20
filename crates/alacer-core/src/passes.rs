@@ -1621,6 +1621,11 @@ pub struct PassPipeline {
     announcement_dirty: bool,
     /// Monotonic frame counter (the frame summary's number).
     frames: u64,
+    /// The thread that built this pipeline (M180, ADR-0181): the paint and
+    /// dispatch doors check it in debug builds and the check compiles out
+    /// in release. The pipeline is `!Send` by its injected stages, so the
+    /// check is defence in depth for the day that bound loosens.
+    owner: crate::threading::ThreadOwner,
 }
 
 impl PassPipeline {
@@ -1665,6 +1670,7 @@ impl PassPipeline {
             announcement: None,
             announcement_dirty: false,
             frames: 0,
+            owner: crate::threading::ThreadOwner::new(),
         }
     }
 
@@ -2059,6 +2065,7 @@ impl PassPipeline {
     /// silently (the focusable derivation includes the availability tier,
     /// M22 — ADR-0028).
     pub fn request_focus(&mut self, node: NodeId) {
+        self.owner.assert_current("PassPipeline::request_focus");
         self.pending_focus = Some(node);
     }
 
@@ -2096,6 +2103,7 @@ impl PassPipeline {
     /// and wrap when the walk moved, the [`FocusRefusal`] species when it
     /// refused — the caller no longer guesses at a bare `false`.
     pub fn focus_move(&mut self, movement: FocusMove) -> FocusMoveOutcome {
+        self.owner.assert_current("PassPipeline::focus_move");
         // The door is the app's own call: the record names the consumer
         // as the rider (ADR-0036) — the keyboard's and the ring's rides
         // stream through [`Self::focus_move_via`], the same funnel.
@@ -2134,6 +2142,7 @@ impl PassPipeline {
     /// ([`FocusRefusal::DeadScope`]), the held-down trap names the empty
     /// list ([`FocusRefusal::NoCandidates`]).
     pub fn focus_move_in(&mut self, scope: NodeId, movement: FocusMove) -> FocusMoveOutcome {
+        self.owner.assert_current("PassPipeline::focus_move_in");
         let span = tracing::trace_span!(
             target: "alacer::focus",
             "focus_move_in",
@@ -2234,6 +2243,7 @@ impl PassPipeline {
     /// deep asks the one it sits in — the deeper ones are the next
     /// ask's fact, never a cascade this door guesses at.
     pub fn scroll_into_view(&mut self, node: NodeId) -> ScrollIntoViewOutcome {
+        self.owner.assert_current("PassPipeline::scroll_into_view");
         // The dead id: no geometry exists to read, no container to ask.
         if !self.arena.is_live(node) {
             tracing::trace!(
@@ -2417,6 +2427,7 @@ impl PassPipeline {
     /// costs one frame of work, not N events. The platform layer pushes and
     /// never drains.
     pub fn queue_pointer(&mut self, event: crate::events::PointerEvent) {
+        self.owner.assert_current("PassPipeline::queue_pointer");
         self.input.push(event);
     }
 
@@ -2451,6 +2462,7 @@ impl PassPipeline {
         text: impl Into<String>,
         politeness: crate::announce::Politeness,
     ) -> bool {
+        self.owner.assert_current("PassPipeline::announce");
         let text = text.into();
         if text.trim().is_empty() {
             tracing::trace!(
@@ -2518,12 +2530,14 @@ impl PassPipeline {
     /// Mounts the root widget.
     #[must_use]
     pub fn mount_root(&mut self, widget: Box<dyn Widget>) -> NodeId {
+        self.owner.assert_current("PassPipeline::mount_root");
         self.arena.set_root(widget)
     }
 
     /// Appends a child widget.
     #[must_use]
     pub fn add_child(&mut self, parent: NodeId, widget: Box<dyn Widget>) -> NodeId {
+        self.owner.assert_current("PassPipeline::add_child");
         self.arena.add_child(parent, widget)
     }
 
@@ -2608,6 +2622,7 @@ impl PassPipeline {
     /// see it again during bubble (target → root); the first `Handled` stops
     /// the phase. Z-order-aware: the deepest, last-painted hit is the target.
     pub fn dispatch_pointer(&mut self, event: &PointerEvent) -> EventResponse {
+        self.owner.assert_current("PassPipeline::dispatch_pointer");
         self.counters.events_routed += 1;
         let mut run = PassRun {
             kind: PassKind::Event,
@@ -2896,6 +2911,7 @@ impl PassPipeline {
     /// `Tab` / `Shift+Tab` cycle focus when the focused widget ignores them —
     /// the framework-level key semantic every platform expects.
     pub fn dispatch_key(&mut self, event: &KeyEvent) -> EventResponse {
+        self.owner.assert_current("PassPipeline::dispatch_key");
         self.counters.events_routed += 1;
         let mut run = PassRun {
             kind: PassKind::Event,
@@ -3023,6 +3039,7 @@ impl PassPipeline {
     /// Pass 1 (`event`, IME half): routes an IME event to the focused widget
     /// (§10.3). Preedit is composing input — it never reaches `on_key_event`.
     pub fn dispatch_ime(&mut self, event: &ImeEvent) -> EventResponse {
+        self.owner.assert_current("PassPipeline::dispatch_ime");
         self.counters.events_routed += 1;
         let mut run = PassRun {
             kind: PassKind::Event,
@@ -3770,6 +3787,7 @@ impl PassPipeline {
         reason = "the ten-pass tick is one readable frame-by-frame narrative; splitting it would hide the pass ordering the contract is about"
     )]
     pub fn tick(&mut self, viewport: Size) -> Result<FrameReport, LayoutError> {
+        self.owner.assert_current("PassPipeline::tick");
         // The frame's geometry door (M169, ADR-0173): a viewport is a frame
         // size, and one that names no finite, non-negative area is refused
         // before any pass runs. A NaN or infinity would ride Taffy's
@@ -5159,6 +5177,8 @@ impl PassPipeline {
     /// the re-announcement ride the same masks a user interaction would queue
     /// (A1; the §13.3 inspector sees the action as an input event).
     pub fn dispatch_a11y_action(&mut self, target: u64, action: crate::widget::A11yAction) -> bool {
+        self.owner
+            .assert_current("PassPipeline::dispatch_a11y_action");
         let Some(node) = self.node_for_hash(target) else {
             // The funnel's own defensive drop (M57, ADR-0063): the ask
             // was aimed at an id no tree node carries — no widget's door

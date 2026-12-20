@@ -19,6 +19,7 @@
 //! own, and the arena's sole-ownership lease discipline is the safe seam.
 
 use crate::mask::Change;
+use crate::threading::ThreadOwner;
 use crate::widget::Widget;
 use rustc_hash::{FxHashMap, FxHashSet};
 use std::fmt;
@@ -209,6 +210,11 @@ pub struct Arena {
     /// Nodes whose children translate with their scroll offset — the compose
     /// pass visits only these instead of walking the tree every frame.
     scrollables: FxHashSet<NodeId>,
+    /// The thread that built this arena (M180, ADR-0181): every mutating
+    /// door checks it in debug builds, and the check is compiled out in
+    /// release. The arena is `!Send` by its widget trait objects, so the
+    /// check is defence in depth for the day that bound loosens.
+    owner: ThreadOwner,
 }
 
 impl Default for Arena {
@@ -242,6 +248,7 @@ impl Arena {
             mutation_lease: None,
             pending: Vec::new(),
             scrollables: FxHashSet::default(),
+            owner: ThreadOwner::new(),
         }
     }
 
@@ -268,6 +275,7 @@ impl Arena {
             mutation_lease: None,
             pending: Vec::new(),
             scrollables: FxHashSet::default(),
+            owner: ThreadOwner::new(),
         }
     }
 
@@ -285,6 +293,7 @@ impl Arena {
     /// arena lease (see [`Self::mutate`]).
     #[track_caller]
     pub fn set_root(&mut self, widget: Box<dyn Widget>) -> NodeId {
+        self.owner.assert_current("Arena::set_root");
         self.assert_lease_free();
         assert!(self.root.is_none(), "root already mounted");
         let id = NodeId::allocate();
@@ -323,6 +332,7 @@ impl Arena {
     /// Panics if `parent` is not live, or while another mutation holds the lease.
     #[track_caller]
     pub fn add_child(&mut self, parent: NodeId, widget: Box<dyn Widget>) -> NodeId {
+        self.owner.assert_current("Arena::add_child");
         self.assert_lease_free();
         let id = NodeId::allocate();
         let mask = Change::STRUCTURE;
@@ -396,6 +406,7 @@ impl Arena {
     /// Panics if `node` is the root (detach the whole app instead) or not live.
     #[track_caller]
     pub fn remove_subtree(&mut self, node: NodeId) {
+        self.owner.assert_current("Arena::remove_subtree");
         self.assert_lease_free();
         let parent = self
             .slot(node)
@@ -463,6 +474,7 @@ impl Arena {
     /// another mutation holds the lease.
     #[track_caller]
     pub fn reorder_children(&mut self, parent: NodeId, order: &[NodeId]) {
+        self.owner.assert_current("Arena::reorder_children");
         self.assert_lease_free();
         let current = self.children(parent).to_vec();
         let same = current.len() == order.len()
@@ -646,6 +658,7 @@ impl Arena {
     /// Panics if `node` is not live.
     #[track_caller]
     pub fn merge_mask(&mut self, node: NodeId, change: Change) {
+        self.owner.assert_current("Arena::merge_mask");
         let mut cursor = Some(node);
         let mut up = change;
         while let Some(id) = cursor {
@@ -682,6 +695,7 @@ impl Arena {
     /// arm's mask index only holds live nodes.
     #[must_use]
     pub fn take_masks(&mut self, filter: Change) -> Vec<(NodeId, Change)> {
+        self.owner.assert_current("Arena::take_masks");
         match &mut self.storage {
             // # Panics
             //
@@ -734,6 +748,7 @@ impl Arena {
     /// not clamping: the caller is the layout engine, and a non-finite
     /// layout is its bug to fix, not a number to launder here.
     pub fn update_bounds(&mut self, node: NodeId, bounds: crate::geom::Rect) {
+        self.owner.assert_current("Arena::update_bounds");
         if !crate::geom::rect_is_finite(bounds)
             || bounds.size.width < 0.0
             || bounds.size.height < 0.0
@@ -759,6 +774,7 @@ impl Arena {
     /// pass 4): the closure runs with the arena lease held, and any masks it
     /// requests merge upward on drop of the enclosing `WidgetMut`.
     pub fn queue_mutation(&mut self, node: NodeId, closure: MutationFn) {
+        self.owner.assert_current("Arena::queue_mutation");
         self.pending.push(PendingMutation { node, closure });
     }
 
@@ -769,6 +785,7 @@ impl Arena {
     ///
     /// Panics if the closure targets a node that is no longer live.
     pub fn drain_mutations(&mut self) -> Vec<NodeId> {
+        self.owner.assert_current("Arena::drain_mutations");
         let pending = std::mem::take(&mut self.pending);
         let mut mutated = Vec::with_capacity(pending.len());
         for mutation in pending {
@@ -792,6 +809,7 @@ impl Arena {
     #[track_caller]
     #[must_use]
     pub fn mutate(&mut self, node: NodeId) -> WidgetMut<'_> {
+        self.owner.assert_current("Arena::mutate");
         self.assert_lease_free();
         let here = Location::caller();
         let serial = self.mutation_lease.map_or(1, |(_, s)| s + 1);

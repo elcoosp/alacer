@@ -937,6 +937,12 @@ impl CausalRecorder {
     }
 
     /// Drains the broadcast queue (the session's push source), oldest first.
+    ///
+    /// This is the documented exception boundary of the main-thread
+    /// contract (M180, `docs/production/threading.md`): the queue is the
+    /// one thing inspector session threads share with the frame loop, and
+    /// it is drained from those threads under the recorder's mutex. No
+    /// main-thread assertion guards it, by design.
     #[must_use]
     pub fn take_broadcast(&self) -> Vec<WireEvent> {
         self.recording
@@ -994,6 +1000,11 @@ pub struct RecorderHandle {
 }
 
 impl InspectObserver for RecorderHandle {
+    /// Records one fact. Unlike the pipeline that drives it, this method
+    /// carries no main-thread assertion: it is the producer half of the
+    /// documented exception boundary (M180, `docs/production/threading.md`)
+    /// — a fact may be observed from any thread, and the recorder's mutex
+    /// orders the writes.
     fn observe(&mut self, event: InspectEvent) {
         let Ok(mut recording) = self.recording.lock() else {
             // The named loss (the trail reader's own rule — the

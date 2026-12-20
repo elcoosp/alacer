@@ -119,6 +119,7 @@ pub mod style;
 pub mod text_seam;
 pub mod text_write;
 pub mod theme;
+pub mod threading;
 pub mod time;
 pub mod trail;
 pub mod utf16;
@@ -189,6 +190,7 @@ pub use style::{
 };
 pub use text_seam::{GlyphRun, PlacedGlyph, TextSeam};
 pub use theme::{CanonPalette, Palette, ThemeSeam};
+pub use threading::ThreadOwner;
 pub use trail::{TRAIL_RING_CAP, TrailLog};
 pub use widget::{
     A11yAction, A11yActions, AutoCompleteKind, BringIntoViewAsk, CurrentKind, EventResponse,

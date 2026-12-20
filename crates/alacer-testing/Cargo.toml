@@ -41,6 +41,9 @@ fast-arena = ["alacer-core/fast-arena"]
 [dev-dependencies]
 criterion.workspace = true
 accesskit.workspace = true
+# Property-based tests (M161, ADR-0166): shrinking is the point, so the
+# default fork/timeout features stay on.
+proptest.workspace = true
 # The cross-backend equivalence fuzz (§9.3, Q8) needs the platform's
 # headless wgpu readback twin; the dev-dep's default features carry
 # backend-wgpu.

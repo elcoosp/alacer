@@ -307,6 +307,9 @@ fn a_patch_costs_exactly_one_frame_and_leaves_the_tree_idle() {
 
 #[test]
 fn patch_churn_with_interleaved_mutations_stays_consistent() {
+    // The reactive batch is process-global: serialize with the
+    // sibling tests that drive it (the house guard, flux.rs).
+    let _batch = alacer_core::flux::batch_test_lock();
     let mut app = HotApp::mount();
     let root_before = app.hot.root_id();
 
@@ -517,6 +520,9 @@ fn the_frame_summary_carries_the_ledger_and_the_heatmap() {
 
 #[test]
 fn an_unobserved_pipeline_stays_silent_and_the_capture_stays_off() {
+    // The reactive batch is process-global: serialize with the
+    // sibling tests that drive it (the house guard, flux.rs).
+    let _batch = alacer_core::flux::batch_test_lock();
     // The overhead contract (ADR-0010): no observer, no capture — the
     // default path costs nothing beyond the branch, and nothing records.
     let mut app = HotApp::mount();

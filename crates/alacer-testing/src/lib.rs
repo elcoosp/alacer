@@ -521,12 +521,16 @@ impl TestHarness {
     ///
     /// With `ALACER_BLESS=1` the snapshot is regenerated instead. Comparison
     /// allows a small percentage of tolerance pixels (per-OS font
-    /// differences must not rot the corpus, §13.4 snapshot hygiene).
+    /// differences must not rot the corpus, §13.4 snapshot hygiene): the
+    /// per-OS default comes from [`snapshot_tolerance`], overridable with
+    /// `ALACER_SNAPSHOT_TOLERANCE` (M249, ADR-0175). A blessed PNG larger
+    /// than [`MAX_BLESSED_PNG_BYTES`] is refused: the corpus is compressed,
+    /// not bloated.
     ///
     /// # Panics
     ///
     /// Panics when the render differs beyond tolerance and `ALACER_BLESS` is
-    /// unset.
+    /// unset, or when a blessed PNG exceeds the size cap.
     pub fn snapshot(&mut self, name: &str) {
         let pixmap = self.pixels();
         let path = blessed_dir().join(format!("{name}.png"));
@@ -543,6 +547,11 @@ impl TestHarness {
             pixmap
                 .save_png(&path)
                 .expect("the blessed snapshot must be writable");
+            let size = std::fs::metadata(&path).map_or(0, |m| m.len());
+            assert!(
+                size <= MAX_BLESSED_PNG_BYTES,
+                "blessed snapshot {name} is {size} bytes, over the {MAX_BLESSED_PNG_BYTES}-byte cap: compress it (oxipng) before blessing"
+            );
             return;
         }
         let bytes = std::fs::read(&path).unwrap_or_else(|e| {
@@ -551,11 +560,18 @@ impl TestHarness {
                 path.display()
             )
         });
+        assert!(
+            bytes.len() as u64 <= MAX_BLESSED_PNG_BYTES,
+            "blessed snapshot {name} is {} bytes, over the {MAX_BLESSED_PNG_BYTES}-byte cap",
+            bytes.len()
+        );
         let blessed = Pixmap::decode_png(&bytes).expect("blessed snapshot decodes");
         let diff = pixel_diff_ratio(&pixmap, &blessed);
+        let tolerance = snapshot_tolerance();
         assert!(
-            diff <= 0.02,
-            "snapshot {name} drifted: {diff:.4} of pixels differ (bless with ALACER_BLESS=1 if intended)"
+            diff <= tolerance,
+            "snapshot {name} drifted: {diff:.4} of pixels differ (tolerance {tolerance:.3} on {}; bless with ALACER_BLESS=1 if intended)",
+            std::env::consts::OS
         );
     }
 
@@ -629,6 +645,41 @@ fn u32_height(h: f32) -> u32 {
 
 fn blessed_dir() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("blessed")
+}
+
+/// The largest a blessed snapshot may be (M249): a widget frame compresses
+/// far below this; a bigger PNG is a hygiene regression in the corpus. Run
+/// oxipng over a re-blessed image before committing it.
+pub const MAX_BLESSED_PNG_BYTES: u64 = 512 * 1024;
+
+/// The per-OS snapshot tolerance (M249, ADR-0175): the fraction of pixels
+/// allowed to differ from the blessed baseline.
+///
+/// The corpus was blessed on Linux, so Linux keeps the exact contract
+/// (2%). macOS and Windows rasterize text through their own font stacks
+/// and anti-aliasing: text-heavy frames drift up to ~7% there, so the
+/// foreign-OS default is 10% - still far below a layout regression, which
+/// moves whole regions. Override with `ALACER_SNAPSHOT_TOLERANCE` (a
+/// fraction in `0..=1`).
+#[must_use]
+pub fn snapshot_tolerance() -> f32 {
+    tolerance_from(
+        std::env::var("ALACER_SNAPSHOT_TOLERANCE").ok().as_deref(),
+        std::env::consts::OS,
+    )
+}
+
+fn tolerance_from(env: Option<&str>, os: &str) -> f32 {
+    if let Some(value) = env
+        .and_then(|raw| raw.parse::<f32>().ok())
+        .filter(|value| (0.0..=1.0).contains(value))
+    {
+        return value;
+    }
+    match os {
+        "macos" | "windows" => 0.10,
+        _ => 0.02,
+    }
 }
 
 /// Fraction of pixels whose channel deltas exceed 8/255.
@@ -729,7 +780,7 @@ impl A11yQuery<'_> {
 
 #[cfg(test)]
 mod tests {
-    use super::{TestHarness, pixel_diff_ratio};
+    use super::{TestHarness, pixel_diff_ratio, tolerance_from};
 
     #[test]
     fn pixel_diff_ratio_is_symmetric_and_exact_on_identity() {
@@ -738,5 +789,19 @@ mod tests {
         let b = harness.pixels();
         let diff = pixel_diff_ratio(&a, &b);
         assert!(diff <= 0.0, "identical pixmaps diff to zero, got {diff}");
+    }
+
+    #[test]
+    fn the_snapshot_tolerance_is_per_os_and_overridable() {
+        // The corpus is Linux-blessed: Linux is the exact contract.
+        assert!((tolerance_from(None, "linux") - 0.02).abs() < f32::EPSILON);
+        // Foreign font stacks get documented headroom, still regression-tight.
+        assert!((tolerance_from(None, "macos") - 0.10).abs() < f32::EPSILON);
+        assert!((tolerance_from(None, "windows") - 0.10).abs() < f32::EPSILON);
+        // The env override wins when it is a sane fraction ...
+        assert!((tolerance_from(Some("0.1"), "linux") - 0.1).abs() < f32::EPSILON);
+        // ... and is refused (default kept) when it is not.
+        assert!((tolerance_from(Some("2"), "linux") - 0.02).abs() < f32::EPSILON);
+        assert!((tolerance_from(Some("nope"), "macos") - 0.10).abs() < f32::EPSILON);
     }
 }

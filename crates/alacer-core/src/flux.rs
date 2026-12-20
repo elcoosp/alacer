@@ -189,7 +189,14 @@ impl FluxWriter {
 #[doc(hidden)]
 pub fn batch_test_lock() -> std::sync::MutexGuard<'static, ()> {
     static LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
-    LOCK.lock().expect("batch serializer")
+    // A panicking test poisons the guard, and every later test in the same
+    // binary would then fail on the poison instead of on its own merits
+    // (the M94 cascade: one host-dependent snapshot panic turned four
+    // unrelated tests into "batch serializer" failures). The lock protects
+    // only the batch window, not an invariant a panic can leave
+    // half-written, so recovering the guard is sound.
+    LOCK.lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner)
 }
 
 /// The reactive runtime: signals, memos, and the mask bridge.

@@ -208,7 +208,7 @@ fn m32_the_living_documents_re_agree() {
     let readme = read_workspace_file("README.md");
     for fragment in [
         "M0 through M156",
-        "a hundred and sixty-one decision records",
+        "a hundred and seventy-nine decision records",
         "`progress` are `rsx!` elements",
     ] {
         assert!(readme.contains(fragment), "the README names {fragment}");

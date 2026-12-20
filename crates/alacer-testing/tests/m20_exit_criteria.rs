@@ -311,7 +311,7 @@ fn m20_the_living_documents_re_agree() {
         "All 208 criterion cases",
         "version-0.17.0",
         "M0 through M156",
-        "a hundred and sixty-one decision records",
+        "a hundred and seventy-nine decision records",
         "`Slider`",
     ] {
         assert!(readme.contains(fragment), "the README names {fragment}");
@@ -340,7 +340,7 @@ fn m20_the_living_documents_re_agree() {
     let architecture = read_workspace_file("docs/architecture.md");
     for fragment in [
         "ADR-0026",
-        "a hundred and sixty-one decision records",
+        "a hundred and seventy-nine decision records",
         "the slider joins the widget vocabulary",
     ] {
         assert!(

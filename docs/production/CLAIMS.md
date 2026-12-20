@@ -65,11 +65,11 @@ section without a row.
 | C024 | `unsafe_code = "forbid"` and `missing_docs = "deny"` workspace-wide | README.md | verified | Cargo.toml |
 | C025 | clippy pedantic under `-D warnings` on every crate | README.md | verified | Cargo.toml .github/workflows/ci.yml |
 | C026 | the crate layering DAG is CI-enforced | README.md | verified | scripts/check_dag.py .github/workflows/ci.yml |
-| C027 | Measured on a declared rig (2-core Linux x86_64, rustc 1.99.1) | README.md | verified | benchmarks/rig.json |
+| C027 | Measured on a declared rig (2-core Linux `x86_64`, rustc 1.99.1) | README.md | verified | benchmarks/rig.json |
 | C028 | Incremental relayout — 10,000 nodes, 10% style churn | README.md | verified | crates/alacer-layout/tests/w1_gate.rs benchmarks/baselines/baselines.json |
 | C029 | 10k-node churn vs egui 0.37, same host | README.md | verified | benchmarks/comparisons/results.json |
 | C030 | 10k-node churn vs Masonry 0.4, same host | README.md | verified | benchmarks/comparisons/results.json |
-| C031 | All **208 criterion cases** are published baselines with budget contracts | README.md | verified | benchmarks/baselines/baselines.json benchmarks/contracts.json |
+| C031 | All 208 criterion cases are published baselines with budget contracts | README.md | verified | benchmarks/baselines/baselines.json benchmarks/contracts.json |
 | C032 | the CI perf-contracts job fails on a same-host regression or an uncontracted bench | README.md | verified | scripts/check_perf_contracts.py .github/workflows/ci.yml |
 | C033 | Comparison rows measure Alacer's _incremental relayout_ against each framework's _full frame/pass_ | README.md | verified | benchmarks/comparisons/results.json |
 | C034 | The losses are published too: Masonry wins the text-jitter workload, and both competitors beat Alacer's full software-raster animation frame on this GPU-less rig. | README.md | verified | benchmarks/comparisons/results.json |
@@ -100,12 +100,12 @@ section without a row.
 | C059 | Snapshot baselines live in | README.md | verified | crates/alacer-testing/blessed |
 | C060 | is the query API as a runnable walkthrough | README.md | verified | crates/alacer/examples/a11y_queries.rs |
 | C061 | Alacer is **pre-1.0 (0.17.0)** | README.md | verified | Cargo.toml |
-| C062 | milestones M0–M156 of the architecture roadmap have landed | README.md | verified | docs/architecture.md; §18 records M0–M156 complete |
+| C062 | M0 through M156 of the architecture roadmap have landed | README.md | verified | docs/architecture.md; §18 records M0–M156 complete |
 | C063 | MSRV **1.99**, edition **2024** | README.md | verified | Cargo.toml |
 | C064 | **Linux** (primary) | README.md | verified | .github/workflows/ci.yml |
 | C065 | headless smoke tests (core, layout, view, widgets, a11y) | README.md | verified | .github/workflows/ci.yml |
 | C066 | workspace check (all features) + headless smoke tests | README.md | verified | .github/workflows/ci.yml |
-| C067 | 162 decision records | README.md | verified | docs/adr |
+| C067 | a hundred and seventy-nine decision records | README.md | verified | docs/adr |
 | C068 | Migrating from Iced | README.md | verified | docs/migration/from-iced.md |
 | C069 | from egui | README.md | verified | docs/migration/from-egui.md |
 | C070 | Inspector protocol | README.md | verified | docs/inspector-protocol.md |

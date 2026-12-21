@@ -606,6 +606,52 @@ pub const MATRIX: &[WidgetRow] = &[
         verdicts: [P, P, P, P, P, P, U_TEXT_SPACING, P, P],
     },
     WidgetRow {
+        element: "accordion",
+        verdicts: [
+            NA_NO_TEXT,
+            NA_NO_INDICATOR,
+            NA_NOT_FOCUSABLE,
+            NA_NO_FOCUS,
+            NA_NOT_A_TARGET,
+            P,
+            NA_NO_TEXT_BLOCK,
+            P,
+            P,
+        ],
+    },
+    WidgetRow {
+        element: "disclosure",
+        verdicts: [P, P, P, P, P, P, U_TEXT_SPACING, P, P],
+    },
+    WidgetRow {
+        element: "spinner",
+        verdicts: [
+            NA_NO_TEXT,
+            NA_NO_INDICATOR,
+            NA_NOT_FOCUSABLE,
+            NA_NO_FOCUS,
+            NA_NOT_A_TARGET,
+            P,
+            NA_NO_TEXT_BLOCK,
+            NA_NO_FUNCTION,
+            P,
+        ],
+    },
+    WidgetRow {
+        element: "toast_host",
+        verdicts: [
+            P,
+            P,
+            NA_NOT_FOCUSABLE,
+            NA_NO_FOCUS,
+            NA_NOT_A_TARGET,
+            P,
+            U_TEXT_SPACING,
+            P,
+            P,
+        ],
+    },
+    WidgetRow {
         element: "column",
         verdicts: [
             NA_NO_TEXT,

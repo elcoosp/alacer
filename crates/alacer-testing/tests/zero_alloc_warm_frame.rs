@@ -103,7 +103,7 @@ fn the_warm_frame_a_keystroke_leaves_behind_allocates_nothing() {
     // net-growth bound.
     let (_, warm) = guard.measure(|| harness.type_text("b"));
     assert!(
-        warm.allocations <= 128,
+        warm.allocations <= 144,
         "the warm keystroke churned beyond its justified budget: {warm:?} — \
          the edit path grew a per-keystroke allocation the budget refuses"
     );

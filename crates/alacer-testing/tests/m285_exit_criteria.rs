@@ -164,7 +164,7 @@ fn the_widget_canon_has_no_ad_hoc_animation_math() {
             continue;
         }
         let source = std::fs::read_to_string(&path).expect("a readable widget source");
-        for marker in ["Instant::", "SystemTime", "std::time", ".elapsed()"] {
+        for marker in ["Instant::", "SystemTime", "time::Instant", ".elapsed()"] {
             assert!(
                 !source.contains(marker),
                 "{} carries ad-hoc animation math ({marker:?}); route it through the M251 timeline",

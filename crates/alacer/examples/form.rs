@@ -140,7 +140,7 @@ fn main() {
         alacer_widgets::SubmitOutcome::Invalid(errors) => tracing::info!(
             target: "alacer::form",
             blocked = errors.len(),
-            first = errors.first().map(|error| error.message.as_str()).unwrap_or(""),
+            first = errors.first().map_or("", |error| error.message.as_str()),
             "beat 1: the empty required field blocked the submit"
         ),
         other => tracing::info!(target: "alacer::form", ?other, "beat 1: unexpected"),

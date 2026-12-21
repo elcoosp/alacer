@@ -113,9 +113,11 @@ fn a_warm_keystroke_into_a_focused_field_is_bounded() {
     // pipeline materializes once for the edited line. The bound is the
     // measured ceiling with headroom, so a regression that doubles the
     // churn trips it; a leak that retains beyond the text's own state
-    // trips the net-growth bound below.
+    // trips the net-growth bound below. The M247 IME anchor shapes the
+    // edited line once more per keystroke (cached, ADR-0232): the ceiling
+    // carries that consumer with the same headroom.
     assert!(
-        warm.allocations <= 128,
+        warm.allocations <= 144,
         "the warm keystroke churned beyond its justified budget: {warm:?} — \
          the edit path grew a per-keystroke allocation the budget refuses"
     );

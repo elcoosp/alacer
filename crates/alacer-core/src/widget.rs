@@ -1366,6 +1366,7 @@ pub struct ScrollLanding {
 /// | `on_ime_event` | defaulted hook - overriding is optional | frozen at 1.0 |
 /// | `set_focused` | defaulted hook - overriding is optional | frozen at 1.0 |
 /// | `ime_purpose` | defaulted hook - overriding is optional | frozen at 1.0 |
+/// | `ime_caret_area` | defaulted hook - overriding is optional | frozen at 1.0 |
 /// | `value` | defaulted hook - overriding is optional | frozen at 1.0 |
 /// | `enabled` | defaulted hook - overriding is optional | frozen at 1.0 |
 /// | `description` | defaulted hook - overriding is optional | frozen at 1.0 |

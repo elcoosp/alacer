@@ -145,6 +145,21 @@ pub struct TextInput {
     /// value and leaves the value in place — the form's own submit
     /// semantics, where `on_submit`'s todo canon clears the field.
     on_enter: Option<SubmitHandler>,
+    /// The last caret-x computation (M247): the IME anchor ask and the
+    /// paint ask both need it in one frame, and shaping twice per
+    /// keystroke doubled the warm-frame allocations. The cache is keyed by
+    /// the state the x was computed from, so it can never answer stale.
+    caret_cache: std::cell::RefCell<Option<CaretCache>>,
+}
+
+/// The key and answer of [`TextInput::caret_x`]'s cache.
+#[derive(Debug, Clone)]
+struct CaretCache {
+    text: String,
+    caret_utf16: usize,
+    preedit: Option<(String, Option<usize>)>,
+    font_size_bits: u32,
+    x: f32,
 }
 
 /// The shape one edit landed (the typing door's fact, M58, ADR-0064):
@@ -204,6 +219,7 @@ impl TextInput {
             on_changed: None,
             on_submit: None,
             on_enter: None,
+            caret_cache: std::cell::RefCell::new(None),
         }
     }
 
@@ -1539,6 +1555,15 @@ impl TextInput {
     /// nothing. One arithmetic for the pixels and the IME anchor, so the
     /// candidate window can never point somewhere the caret is not.
     fn caret_x(&self, seam: &dyn alacer_core::text_seam::TextSeam) -> f32 {
+        let font_size_bits = self.font_size.to_bits();
+        if let Some(cache) = self.caret_cache.borrow().as_ref()
+            && cache.caret_utf16 == self.caret_utf16
+            && cache.font_size_bits == font_size_bits
+            && cache.text == self.text
+            && cache.preedit == self.preedit
+        {
+            return cache.x;
+        }
         let empty = self.text.is_empty() && self.preedit.is_none();
         let caret_x = if empty {
             TEXT_INSET
@@ -1551,7 +1576,15 @@ impl TextInput {
             });
             committed + preedit_prefix
         };
-        TEXT_INSET + caret_x
+        let x = TEXT_INSET + caret_x;
+        *self.caret_cache.borrow_mut() = Some(CaretCache {
+            text: self.text.clone(),
+            caret_utf16: self.caret_utf16,
+            preedit: self.preedit.clone(),
+            font_size_bits,
+            x,
+        });
+        x
     }
 }
 

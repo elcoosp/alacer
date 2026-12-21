@@ -272,13 +272,16 @@ const ROLE_WORDS: &[(&str, &str)] = &[
 /// item can say "did you mean `label { ... }`?"; the m189 exit suite keeps
 /// it equal to `alacer_widgets::default_registry`'s registrations.
 const ELEMENT_NAMES: &[&str] = &[
+    "accordion",
     "auto_complete",
     "combo_box",
+    "disclosure",
     "label",
     "button",
     "column",
     "row",
     "spacer",
+    "spinner",
     "panel",
     "list",
     "checkbox",
@@ -304,6 +307,7 @@ const ELEMENT_NAMES: &[&str] = &[
     "dialog",
     "tree",
     "tree_item",
+    "toast_host",
     "tooltip",
     "menu_bar",
     "menu",

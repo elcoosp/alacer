@@ -1336,10 +1336,10 @@ crates = ["core/widgets"]
 deps = ["M188"]
 agent_days = 5
 kind = "agent"
-status = "pending"
-evidence = []
+status = "done"
+evidence = ["crates/alacer-core/src/animation.rs", "crates/alacer-testing/tests/m251_exit_criteria.rs"]
 corpus_added = 0
-adr = ""
+adr = "ADR-0206"
 block = ""
 
 [[milestone]]
@@ -1420,10 +1420,10 @@ crates = ["CI/scripts"]
 deps = ["M165"]
 agent_days = 3
 kind = "agent"
-status = "pending"
-evidence = []
+status = "done"
+evidence = ["scripts/check_budgets.py", "crates/alacer-testing/tests/m257_exit_criteria.rs"]
 corpus_added = 0
-adr = ""
+adr = "ADR-0207"
 block = ""
 
 [[milestone]]
@@ -1742,10 +1742,10 @@ crates = ["widgets/core"]
 deps = ["M188"]
 agent_days = 4
 kind = "agent"
-status = "pending"
-evidence = []
+status = "done"
+evidence = ["docs/production/a11y/wcag.md", "crates/alacer-testing/tests/m280_exit_criteria.rs"]
 corpus_added = 0
-adr = ""
+adr = "ADR-0208"
 block = ""
 
 [[milestone]]
@@ -1826,10 +1826,10 @@ crates = ["testing/widgets"]
 deps = ["M176"]
 agent_days = 3
 kind = "agent"
-status = "pending"
-evidence = []
+status = "done"
+evidence = ["crates/alacer-testing/tests/m286_exit_criteria.rs"]
 corpus_added = 0
-adr = ""
+adr = "ADR-0209"
 block = ""
 
 [[milestone]]

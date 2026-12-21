@@ -268,6 +268,111 @@ impl TextContext {
         runs
     }
 
+    /// The interior line-break opportunities of `text` at `font_size`, as
+    /// UTF-16 offsets where a soft-wrapped line may end (UAX #14, M244).
+    ///
+    /// The answer is parley's own: each grapheme boundary is probed by
+    /// re-breaking the run at a width one epsilon narrower than the prefix
+    /// through it, and a boundary is an opportunity exactly when the breaker
+    /// takes it (a `Regular` break) rather than overflowing to a later one.
+    /// Offsets are in the editing contract's unit (UTF-16), exclude 0 and the
+    /// run's end, and are ascending. Explicit newlines are mandatory breaks,
+    /// not opportunities: each `\n`-separated paragraph is probed on its own.
+    ///
+    /// This is a diagnostic door (the line-break contract's suite reads it),
+    /// not a layout path: it shapes once per boundary, so it is linear in the
+    /// run's length and meant for tests and inspection. It assumes a
+    /// left-to-right run; bidi reordering is not applied.
+    #[must_use]
+    pub fn line_break_opportunities(&mut self, text: &str, font_size: f32) -> Vec<usize> {
+        let mut opportunities = Vec::new();
+        let mut base = 0_usize;
+        for paragraph in text.split('\n') {
+            let mut local = self.paragraph_break_opportunities(paragraph, font_size);
+            opportunities.extend(
+                local
+                    .drain(..)
+                    .map(|offset| alacer_core::utf16::utf16_offset(text, base + offset)),
+            );
+            base += paragraph.len() + 1;
+        }
+        opportunities.sort_unstable();
+        opportunities.dedup();
+        opportunities
+    }
+
+    /// One paragraph's interior break opportunities, as byte offsets (the
+    /// newline-free unit [`Self::line_break_opportunities`] splits on).
+    fn paragraph_break_opportunities(&mut self, text: &str, font_size: f32) -> Vec<usize> {
+        if text.is_empty() {
+            return Vec::new();
+        }
+        let boundaries = self.cluster_boundaries(text, font_size);
+        let mut ends = Vec::new();
+        for pair in boundaries.windows(2) {
+            let sample_width = (pair[1].1 - 0.001).max(0.0);
+            let laid = self.shaped(text, font_size, Some(sample_width));
+            let Some(line) = laid.lines().next() else {
+                continue;
+            };
+            let end = line.text_range().end;
+            if line.break_reason() == parley::layout::BreakReason::Regular
+                && end > 0
+                && end < text.len()
+            {
+                ends.push(end);
+            }
+        }
+        ends.sort_unstable();
+        ends.dedup();
+        ends
+    }
+
+    /// Every cluster end's byte offset and cumulative advance, ascending,
+    /// starting at `(0, 0.0)` (M244's break probe).
+    fn cluster_boundaries(&mut self, text: &str, font_size: f32) -> Vec<(usize, f32)> {
+        let laid = self.shaped(text, font_size, None);
+        let mut out = vec![(0, 0.0)];
+        let mut x = 0.0_f32;
+        for line in laid.lines() {
+            for item in line.items() {
+                if let PositionedLayoutItem::GlyphRun(glyph_run) = item {
+                    for cluster in glyph_run.run().clusters() {
+                        x += cluster.advance();
+                        out.push((cluster.text_range().end, x));
+                    }
+                }
+            }
+        }
+        out
+    }
+
+    /// The UTF-16 `[start, end)` ranges of the lines `text` wraps into at
+    /// `max_width` (M244): the breaker's actual output, so a suite can assert
+    /// where it broke and which character a line starts or ends with.
+    ///
+    /// Ranges follow the editing contract's unit and cover the run in order;
+    /// a line's range may include the trailing whitespace that hangs past the
+    /// wrap width. Mandatory newlines produce their own line ends.
+    #[must_use]
+    pub fn line_ranges(
+        &mut self,
+        text: &str,
+        font_size: f32,
+        max_width: f32,
+    ) -> Vec<(usize, usize)> {
+        let laid = self.shaped(text, font_size, Some(max_width));
+        laid.lines()
+            .map(|line| {
+                let range = line.text_range();
+                (
+                    alacer_core::utf16::utf16_offset(text, range.start),
+                    alacer_core::utf16::utf16_offset(text, range.end),
+                )
+            })
+            .collect()
+    }
+
     /// The family list a shape requests: the system UI family, then the app
     /// fallback list (M241). The fallback families therefore take precedence
     /// over fontique's per-script system chain, which the shaper consults
@@ -663,6 +768,23 @@ mod tests {
         let wrapped = ctx.measure(&spec("aaaa bbbb cccc dddd eeee ffff gggg"), Some(60.0));
         assert!(wrapped.width <= 60.0 + 8.0, "respects the wrap width");
         assert!(wrapped.height > unwrapped.height, "wrapping adds lines");
+    }
+
+    #[test]
+    fn line_break_opportunities_pin_soft_wrap_points() {
+        let mut ctx = TextContext::new();
+        assert_eq!(ctx.line_break_opportunities("aa bb", 16.0), vec![3]);
+        assert_eq!(ctx.line_break_opportunities("漢字", 16.0), vec![1]);
+        assert_eq!(
+            ctx.line_break_opportunities("a\u{00A0}b", 16.0),
+            Vec::<usize>::new(),
+            "a no-break space offers no opportunity"
+        );
+        assert_eq!(
+            ctx.line_ranges("aa bb", 16.0, 20.0),
+            vec![(0, 3), (3, 5)],
+            "the line door agrees with the break after the space"
+        );
     }
 
     #[test]

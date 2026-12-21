@@ -77,6 +77,10 @@ pub fn default_registry() -> WidgetRegistry {
     // them programmatically.
     registry.register("combo_box", combo_box_create, combo_box_patch);
     registry.register("auto_complete", auto_complete_create, auto_complete_patch);
+    // The toast and busy tier (M269, ADR-0238): the live region and the
+    // indeterminate indicator.
+    registry.register("toast_host", toast_host_create, toast_host_patch);
+    registry.register("spinner", spinner_create, spinner_patch);
     registry
 }
 
@@ -1499,6 +1503,45 @@ fn auto_complete_patch(field: &mut crate::AutoComplete, props: &ElementProps<'_>
     visual
 }
 
+/// The toast region element (`toast_host` - M269, ADR-0238): the live region
+/// the app writes through its handle.
+fn toast_host_create(_props: &ElementProps<'_>) -> crate::ToastHost {
+    crate::ToastHost::new()
+}
+
+fn toast_host_patch(_host: &mut crate::ToastHost, _props: &ElementProps<'_>) -> bool {
+    // The region's content is the handle's queue, not a view prop: a
+    // rebuild re-reads the same shared state and lands nothing new.
+    false
+}
+
+/// The busy spinner element (`spinner { name: ..., size: ... }` - M269,
+/// ADR-0238).
+fn spinner_create(props: &ElementProps<'_>) -> crate::Spinner {
+    let mut spinner = crate::Spinner::new(
+        props
+            .text("name")
+            .map_or_else(|| "Loading".to_owned(), str::to_owned),
+    );
+    if let Some(size) = props.number("size") {
+        spinner.set_size(size);
+    }
+    spinner
+}
+
+fn spinner_patch(spinner: &mut crate::Spinner, props: &ElementProps<'_>) -> bool {
+    let mut visual = false;
+    if let Some(name) = props.text("name") {
+        spinner.set_name(name);
+        visual = true;
+    }
+    if let Some(size) = props.number("size") {
+        spinner.set_size(size);
+        visual = true;
+    }
+    visual
+}
+
 #[cfg(test)]
 mod tests {
     use super::default_registry;
@@ -1673,6 +1716,9 @@ mod tests {
             // The M135 tree tier.
             "tree",
             "tree_item",
+            // The M269 toast and busy tier.
+            "toast_host",
+            "spinner",
         ] {
             assert!(registry.contains(name), "{name} is a default element");
         }

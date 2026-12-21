@@ -1,0 +1,16 @@
+[package]
+name = "{{project-name}}"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.99"
+publish = false
+
+# Standalone: the generated app is its own workspace, not a member of the
+# Alacer checkout it borrows the crates from.
+[workspace]
+
+[dependencies]
+alacer = { path = "{{alacer_path}}/crates/alacer" }
+# `rsx!` expands to `::alacer_view::...`, so a consumer of the macro names
+# the view crate directly (the facade re-exports it as `alacer::view`).
+alacer-view = { path = "{{alacer_path}}/crates/alacer-view" }

@@ -1,0 +1,8 @@
+[template]
+cargo_generate_version = ">=0.10"
+ignore = ["target"]
+
+[template.variables]
+# The Alacer checkout root. The default is correct when the generated app
+# sits directly under the checkout; pass --define alacer_path=... otherwise.
+alacer_path = { type = "string", prompt = "Path to the alacer checkout", default = ".." }

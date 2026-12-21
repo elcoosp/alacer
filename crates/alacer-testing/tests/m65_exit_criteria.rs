@@ -263,7 +263,7 @@ fn m65_the_living_documents_re_agree() {
     // trail sentence carries the fact, and the example table carries
     // the demonstration.
     let readme = read_workspace_file("README.md");
-    for fragment in ["M0 through M156", "two hundred and ten decision records"] {
+    for fragment in ["M0 through M156", "two hundred and fifteen decision records"] {
         assert!(readme.contains(fragment), "the README names {fragment}");
     }
 
@@ -272,7 +272,7 @@ fn m65_the_living_documents_re_agree() {
     let architecture = read_workspace_file("docs/architecture.md");
     for fragment in [
         "ADR-0071",
-        "two hundred and ten decision records",
+        "two hundred and fifteen decision records",
         "the route drop names its rider and splits its silence",
     ] {
         assert!(

@@ -222,6 +222,8 @@ fn spacer_node(harness: &TestHarness) -> NodeId {
 
 #[test]
 fn a_patched_generation_renders_new_values_with_state_intact() {
+    // The reactive batch is process-global: every test in this binary serializes on it.
+    let _batch = alacer_core::flux::batch_test_lock();
     let mut app = HotApp::mount();
     let root_before = app.hot.root_id();
     let bound_before = bound_label_node_from(&app.harness);
@@ -284,6 +286,8 @@ fn a_patched_generation_renders_new_values_with_state_intact() {
 
 #[test]
 fn a_patch_costs_exactly_one_frame_and_leaves_the_tree_idle() {
+    // The reactive batch is process-global: every test in this binary serializes on it.
+    let _batch = alacer_core::flux::batch_test_lock();
     let mut app = HotApp::mount();
     let before = app.harness.pipeline().counters();
 
@@ -338,6 +342,8 @@ fn patch_churn_with_interleaved_mutations_stays_consistent() {
 
 #[test]
 fn untouched_subtrees_do_not_enter_the_patch_frame() {
+    // The reactive batch is process-global: every test in this binary serializes on it.
+    let _batch = alacer_core::flux::batch_test_lock();
     // A sibling the generation never touches must not repaint: the scoped
     // re-render patches exactly the differing subtrees (§13.2 item 2).
     let recorder = CausalRecorder::new("scoped");
@@ -365,6 +371,8 @@ fn untouched_subtrees_do_not_enter_the_patch_frame() {
 
 #[test]
 fn the_inspector_answers_why_did_this_render() {
+    // The reactive batch is process-global: every test in this binary serializes on it.
+    let _batch = alacer_core::flux::batch_test_lock();
     let recorder = CausalRecorder::new("why");
     let mut app = HotApp::mount();
     app.harness
@@ -399,6 +407,8 @@ fn the_inspector_answers_why_did_this_render() {
 
 #[test]
 fn the_inspector_answers_who_wrote_this_signal() {
+    // The reactive batch is process-global: every test in this binary serializes on it.
+    let _batch = alacer_core::flux::batch_test_lock();
     let write_recorder = CausalRecorder::new("who-wrote");
     let mut app = HotApp::mount();
     app.harness
@@ -426,6 +436,8 @@ fn the_inspector_answers_who_wrote_this_signal() {
 
 #[test]
 fn the_inspector_answers_who_subscribes() {
+    // The reactive batch is process-global: every test in this binary serializes on it.
+    let _batch = alacer_core::flux::batch_test_lock();
     let mut app = HotApp::mount();
     app.harness
         .pipeline_mut()
@@ -450,6 +462,8 @@ fn the_inspector_answers_who_subscribes() {
 
 #[test]
 fn the_frame_summary_carries_the_ledger_and_the_heatmap() {
+    // The reactive batch is process-global: every test in this binary serializes on it.
+    let _batch = alacer_core::flux::batch_test_lock();
     const TICK_PASSES: [&str; 8] = [
         "mutate",
         "update_focusable",

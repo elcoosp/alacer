@@ -862,6 +862,21 @@ pub enum SiblingsAnswer<'a> {
 /// accessibility terms, and nothing more. One [`A11yDelta`] per a11y pass run:
 /// dirty-node-only re-emits, the ids that disappeared, and the focused node —
 /// the exact delta an incremental platform adapter (AccessKit) needs.
+///
+/// # Examples
+///
+/// ```rust
+/// use alacer_core::A11yDelta;
+///
+/// let delta = A11yDelta {
+///     updated: [7_u64, 9].into_iter().collect(),
+///     focus: Some(9),
+///     ..A11yDelta::empty()
+/// };
+/// assert_eq!(delta.updated.len(), 2);
+/// assert!(delta.removed.is_empty());
+/// assert!(!delta.initializes);
+/// ```
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct A11yDelta {
     /// The id-path hashes whose a11y entry changed this frame (dirty nodes
@@ -889,6 +904,36 @@ impl A11yDelta {
 
 /// The accessibility stage, injected so `alacer-core` stays independent of
 /// AccessKit.
+///
+/// # Examples
+///
+/// A sink is a consumer, not a producer: it receives the snapshot once and
+/// applies only the ids the delta names.
+///
+/// ```rust
+/// use std::sync::Arc;
+///
+/// use alacer_core::{A11yDelta, A11ySink, TreeSnapshot};
+///
+/// #[derive(Default)]
+/// struct CountingSink {
+///     applied: usize,
+/// }
+///
+/// impl A11ySink for CountingSink {
+///     fn apply(&mut self, _snapshot: Arc<TreeSnapshot>, delta: &A11yDelta) {
+///         self.applied += delta.updated.len();
+///     }
+/// }
+///
+/// let mut sink = CountingSink::default();
+/// let delta = A11yDelta {
+///     updated: [1_u64, 2].into_iter().collect(),
+///     ..A11yDelta::empty()
+/// };
+/// sink.apply(Arc::new(TreeSnapshot::default()), &delta);
+/// assert_eq!(sink.applied, 2);
+/// ```
 pub trait A11ySink {
     /// Applies the snapshot incrementally: only `delta.updated` ids (id-path
     /// hashes) are re-emitted downstream (§11.1 item 4); `delta.focus` moves
@@ -3843,6 +3888,64 @@ impl PassPipeline {
     /// Refuses a viewport that names no finite, non-negative area (M169,
     /// ADR-0173): the frame is not run and the tree is untouched. Otherwise
     /// propagates [`LayoutError`] from the layout pass.
+    ///
+    /// # Examples
+    ///
+    /// A pipeline assembled from no-op stages still refuses a malformed
+    /// viewport before any pass runs:
+    ///
+    /// ```rust
+    /// use alacer_core::{
+    ///     A11yDelta, A11ySink, Arena, Change, Flux, LayoutEngine, LayoutError, NodeId,
+    ///     PassPipeline, SceneJournal, TreeSnapshot,
+    /// };
+    /// use alacer_core::geom::Size;
+    /// use alacer_core::passes::JournalStats;
+    /// use alacer_core::scene::{Primitive, SceneSnapshot};
+    /// use rustc_hash::FxHashMap;
+    ///
+    /// struct NoLayout;
+    /// impl LayoutEngine for NoLayout {
+    ///     fn sync_and_layout(
+    ///         &mut self,
+    ///         _arena: &mut Arena,
+    ///         _root: NodeId,
+    ///         _dirty: &FxHashMap<NodeId, Change>,
+    ///         _viewport: Size,
+    ///     ) -> Result<(), LayoutError> {
+    ///         Ok(())
+    ///     }
+    ///     fn measure_calls(&self) -> u64 { 0 }
+    ///     fn reset_measure_calls(&mut self) {}
+    /// }
+    ///
+    /// #[derive(Default)]
+    /// struct NoJournal;
+    /// impl SceneJournal for NoJournal {
+    ///     fn commit_layer(&mut self, _node: NodeId, _primitives: Vec<Primitive>) {}
+    ///     fn drop_layer(&mut self, _node: NodeId) {}
+    ///     fn layer(&self, _node: NodeId) -> Option<Vec<Primitive>> { None }
+    ///     fn snapshot(&self, _order: &[NodeId]) -> SceneSnapshot { SceneSnapshot::default() }
+    ///     fn retain(&mut self, _order: &[NodeId]) {}
+    ///     fn clear(&mut self) {}
+    ///     fn stats(&self) -> JournalStats { JournalStats::default() }
+    /// }
+    ///
+    /// #[derive(Default)]
+    /// struct NoA11y;
+    /// impl A11ySink for NoA11y {
+    ///     fn apply(&mut self, _snapshot: std::sync::Arc<TreeSnapshot>, _delta: &A11yDelta) {}
+    /// }
+    ///
+    /// let mut pipeline = PassPipeline::new(
+    ///     Flux::new(),
+    ///     Box::new(NoLayout),
+    ///     Box::new(NoJournal),
+    ///     Box::new(NoA11y),
+    /// );
+    /// assert!(pipeline.tick(Size::new(f32::NAN, 100.0)).is_err());
+    /// assert!(pipeline.tick(Size::new(100.0, 100.0)).is_ok());
+    /// ```
     #[expect(
         clippy::too_many_lines,
         reason = "the ten-pass tick is one readable frame-by-frame narrative; splitting it would hide the pass ordering the contract is about"

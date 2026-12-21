@@ -368,17 +368,14 @@ fn m72_the_late_observer_reads_the_patches_from_installation() {
 #[test]
 fn m72_the_living_documents_re_agree() {
     let readme = read_workspace_file("README.md");
-    for fragment in [
-        "M0 through M156",
-        "two hundred and fifteen decision records",
-    ] {
+    for fragment in ["M0 through M156", "two hundred and twenty decision records"] {
         assert!(readme.contains(fragment), "the README names {fragment}");
     }
 
     let architecture = read_workspace_file("docs/architecture.md");
     for fragment in [
         "ADR-0078",
-        "two hundred and fifteen decision records",
+        "two hundred and twenty decision records",
         "the view's patch joins the causal log",
         // The M71 cut's own register row rides the same sweep (the
         // ADR-0077 row the register was missing, the m71 pin's phrase).

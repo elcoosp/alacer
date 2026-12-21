@@ -1,0 +1,58 @@
+name: Book
+
+# M300 (ADR-0240): the book is hosted on GitHub Pages, versioned per release.
+# A dedicated workflow file is the panic-budget precedent: the row is a new
+# pipeline, so it does not grow ci.yml.
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One Pages deployment at a time; never cancel a deploy in flight.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: build the versioned book
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # Every release tag is rebuilt, so the clone must carry them.
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Install Rust (rust-toolchain.toml)
+        run: rustup show active-toolchain
+      - name: Install mdBook (pinned)
+        run: cargo install mdbook --locked --version 0.5.4
+      - name: Check the book's links
+        run: python3 scripts/check_book_links.py --links-only
+      - name: Build the versioned site
+        # The version is derived inside the script: the release tag on a tag
+        # push, the workspace version on main. Nothing is hardcoded here.
+        run: python3 scripts/build_book.py --out _site --tags
+      - name: Upload the Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    name: deploy to GitHub Pages
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,7 +1,5 @@
-error: unexpected end of input, expected curly braces
- --> tests/ui/rsx_root_missing_body.rs:5:13
+error: expected curly braces after `column`: an element is `column { ... }`
+ --> tests/ui/rsx_root_missing_body.rs:5:18
   |
 5 |     let _ = rsx!(column);
-  |             ^^^^^^^^^^^^
-  |
-  = note: this error originates in the macro `rsx` (in Nightly builds, run with -Z macro-backtrace for more info)
+  |                  ^^^^^^

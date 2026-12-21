@@ -1,5 +1,5 @@
-error: expected `:`
- --> tests/ui/rsx_prop_missing_colon.rs:5:31
+error: expected `:` after `gap`, found 8.0; help: a prop is `name: value`, an element is `name { ... }`
+ --> tests/ui/rsx_prop_missing_colon.rs:5:27
   |
 5 |     let _ = rsx!(column { gap 8.0 });
-  |                               ^^^
+  |                           ^^^

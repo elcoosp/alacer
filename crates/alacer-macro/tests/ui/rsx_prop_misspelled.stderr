@@ -1,0 +1,5 @@
+error: expected `:` after `text`, found "a"; did you mean `text: <expression>`?
+ --> tests/ui/rsx_prop_misspelled.rs:5:27
+  |
+5 |     let _ = rsx!(column { text "a" });
+  |                           ^^^^

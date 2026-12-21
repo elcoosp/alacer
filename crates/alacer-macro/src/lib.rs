@@ -7,7 +7,8 @@
 //! (§11.1, ADR-0096: the a11y contract's required pair generated at the
 //! type).
 //!
-//! Grammar (M1 subset, documented in ADR-0007):
+//! Grammar (the M1 subset, frozen in M189 and documented in
+//! `docs/production/rsx-grammar.md`; the original shape is ADR-0007):
 //!
 //! ```text
 //! rsx!    = element
@@ -162,11 +163,18 @@ impl Parse for WidgetArgs {
                         if keyword == "from_children" {
                             args.label = Some((LabelForm::FromChildren, keyword.span()));
                         } else {
+                            let word = keyword.to_string();
+                            let suggestion = did_you_mean(&word, &["from_children"])
+                                .map(|close| format!("; did you mean `{close}`?"))
+                                .unwrap_or_default();
                             return Err(syn::Error::new(
                                 keyword.span(),
-                                "the label is a string literal or the `from_children` \
-                                 keyword; help: containers aggregate their descendants' \
-                                 names with `#[widget(label = from_children)]`",
+                                format!(
+                                    "the label is a string literal or the `from_children` \
+                                     keyword; help: containers aggregate their \
+                                     descendants' names with `#[widget(label = from_children)]`\
+                                     {suggestion}"
+                                ),
                             ));
                         }
                     } else {
@@ -177,11 +185,14 @@ impl Parse for WidgetArgs {
                     }
                 }
                 other => {
+                    let suggestion = did_you_mean(other, WIDGET_ATTRIBUTES)
+                        .map(|entry| format!("; did you mean `{entry}`?"))
+                        .unwrap_or_default();
                     return Err(syn::Error::new(
                         key.span(),
                         format!(
                             "unknown `#[widget]` entry `{other}`; \
-                             help: the attribute takes {}",
+                             help: the attribute takes {}{suggestion}",
                             WIDGET_ATTRIBUTES
                                 .iter()
                                 .map(|entry| format!("`{entry}`"))
@@ -253,6 +264,106 @@ const ROLE_WORDS: &[(&str, &str)] = &[
     ("search", "Search"),
 ];
 
+/// The default element registry's names, mirrored for did-you-mean
+/// suggestions only (M189, ADR-0198). This is never a refusal: `rsx!`
+/// compiles any `ident { ... }` into `ViewNode::element(name)` and
+/// applications register their own elements (ADR-0167), so an unknown name
+/// is a runtime registry question. The mirror exists so a *malformed* body
+/// item can say "did you mean `label { ... }`?"; the m189 exit suite keeps
+/// it equal to `alacer_widgets::default_registry`'s registrations.
+const ELEMENT_NAMES: &[&str] = &[
+    "label",
+    "button",
+    "column",
+    "row",
+    "spacer",
+    "panel",
+    "list",
+    "checkbox",
+    "text_input",
+    "table",
+    "table_row",
+    "table_cell",
+    "column_header",
+    "slider",
+    "progress",
+    "meter",
+    "canvas",
+    "radio",
+    "radio_group",
+    "link",
+    "heading",
+    "tab",
+    "tab_list",
+    "spin_button",
+    "toolbar",
+    "switch",
+    "tab_panel",
+    "dialog",
+    "tree",
+    "tree_item",
+    "tooltip",
+    "menu_bar",
+    "menu",
+    "menu_item",
+    "image",
+    "banner",
+    "navigation",
+    "main",
+    "content_info",
+    "complementary",
+    "form",
+    "region",
+    "search",
+];
+
+/// The prop names `rsx!` itself reserves (M189): `key` is the
+/// reconciliation identity, `text` is the text-content prop. Every other
+/// prop name is the registry's business, so these are the only words a
+/// prop-position suggestion may name.
+const RESERVED_PROPS: &[&str] = &["key", "text"];
+
+/// The did-you-mean ceiling (M189): a suggestion is offered only when the
+/// edit distance is at most this. Distance alone is too eager on short
+/// words (`gap` is two edits from `tab`), so [`did_you_mean`] also requires
+/// a same-first-letter match unless the distance is at most one.
+const MAX_SUGGESTION_DISTANCE: usize = 2;
+
+/// Levenshtein distance over chars (M189's did-you-mean measure).
+fn edit_distance(left: &str, right: &str) -> usize {
+    let left: Vec<char> = left.chars().collect();
+    let right: Vec<char> = right.chars().collect();
+    let mut previous: Vec<usize> = (0..=right.len()).collect();
+    let mut current = vec![0_usize; right.len() + 1];
+    for (row, left_char) in left.iter().enumerate() {
+        current[0] = row + 1;
+        for (column, right_char) in right.iter().enumerate() {
+            let substitution = previous[column] + usize::from(left_char != right_char);
+            current[column + 1] = (previous[column + 1] + 1)
+                .min(current[column] + 1)
+                .min(substitution);
+        }
+        std::mem::swap(&mut previous, &mut current);
+    }
+    previous[right.len()]
+}
+
+/// The nearest vocabulary word within [`MAX_SUGGESTION_DISTANCE`], ties
+/// broken by vocabulary order (M189). The first-letter guard keeps a short
+/// unrelated word from matching (`gap` → `tab` is two edits but no typo).
+fn did_you_mean<'a>(word: &str, vocabulary: &[&'a str]) -> Option<&'a str> {
+    vocabulary
+        .iter()
+        .map(|candidate| (edit_distance(word, candidate), *candidate))
+        .filter(|(distance, candidate)| {
+            *distance <= MAX_SUGGESTION_DISTANCE
+                && *candidate != word
+                && (*distance <= 1 || word.chars().next() == candidate.chars().next())
+        })
+        .min_by_key(|(distance, _)| *distance)
+        .map(|(_, candidate)| candidate)
+}
+
 /// The attribute word → the [`Role`](::alacer_core::Role) variant: the
 /// vocabulary is `Role::name`'s own — the words the snapshot's role field,
 /// the CI walker's diagnostics, and the whole framework print.
@@ -273,16 +384,16 @@ fn role_variant(word: &str, span: proc_macro2::Span) -> syn::Result<proc_macro2:
     }
     // The help text is the table's own words, joined in the table's
     // order — the drift-proofing the table's doc names.
+    let words: Vec<&str> = ROLE_WORDS.iter().map(|(word, _)| *word).collect();
+    let suggestion = did_you_mean(word, &words)
+        .map(|close| format!("; did you mean `{close}`?"))
+        .unwrap_or_default();
     Err(syn::Error::new(
         span,
         format!(
             "unknown role `{word}`; help: the derive speaks `Role::name`'s \
-             vocabulary — {}",
-            ROLE_WORDS
-                .iter()
-                .map(|(candidate, _)| *candidate)
-                .collect::<Vec<&str>>()
-                .join(", ")
+             vocabulary — {}{suggestion}",
+            words.join(", ")
         ),
     ))
 }
@@ -408,9 +519,28 @@ impl Parse for Body {
             // `for` — a keyword child.
             if input.peek(syn::Token![for]) {
                 input.parse::<syn::Token![for]>()?;
-                let pattern = syn::Pat::parse_single(input)?;
-                let _in_token: syn::Token![in] = input.parse()?;
-                let iter = expr_until_brace(input)?;
+                let pattern = syn::Pat::parse_single(input).map_err(|error| {
+                    syn::Error::new(
+                        error.span(),
+                        format!("a `for` header is `for PATTERN in ITERABLE {{ ... }}`; {error}"),
+                    )
+                })?;
+                let _in_token: syn::Token![in] = input.parse().map_err(|error| {
+                    syn::Error::new(
+                        error.span(),
+                        "expected `in` after the `for` pattern; the header is \
+                         `for PATTERN in ITERABLE { ... }`",
+                    )
+                })?;
+                let iter = expr_until_brace(input).map_err(|error| {
+                    syn::Error::new(
+                        error.span(),
+                        format!(
+                            "a `for` header needs an iterable expression after `in`: \
+                             {error}; help: `for item in items {{ ... }}`"
+                        ),
+                    )
+                })?;
                 let body;
                 syn::braced!(body in input);
                 let parsed: Body = body.parse()?;
@@ -462,34 +592,89 @@ impl Parse for Body {
             // this far is a malformed body: name what stood there (the
             // ADR-0025 diagnostic species — never a bare syn parse error
             // with no rsx context).
-            let name: proc_macro2::Ident = input.parse().map_err(|_| {
-                let found = input.parse::<proc_macro2::TokenTree>().map_or_else(
-                    |_| "the end of the macro body".to_string(),
-                    |token| token.to_string(),
-                );
-                syn::Error::new(
-                    input.span(),
-                    format!(
-                        "rsx! expected an element (`column {{ ... }}`), `for`, `if`, a \
-                         text literal, or a `name : value` prop, found {found}"
-                    ),
-                )
-            })?;
-            let _colon: syn::Token![:] = input.parse()?;
-            let expr: syn::Expr = input.parse()?;
-            if name == "key" {
-                items.push(Item::Key(expr));
-            } else {
-                items.push(Item::Prop(name, expr));
-            }
+            items.push(parse_prop(input)?);
         }
         Ok(Self { items })
     }
 }
 
+/// One `name: expr` body item, or the malformed-body diagnostic: the
+/// ADR-0025 species that names what stood where and offers the fix.
+fn parse_prop(input: ParseStream<'_>) -> syn::Result<Item> {
+    let name: proc_macro2::Ident = input.parse().map_err(|_| {
+        let found = input.parse::<proc_macro2::TokenTree>().map_or_else(
+            |_| "the end of the macro body".to_string(),
+            |token| token.to_string(),
+        );
+        syn::Error::new(
+            input.span(),
+            format!(
+                "rsx! expected an element (`column {{ ... }}`), `for`, `if`, a \
+                 text literal, or a `name : value` prop, found {found}"
+            ),
+        )
+    })?;
+    if !input.peek(syn::Token![:]) {
+        return Err(missing_colon(&name, input));
+    }
+    let _colon: syn::Token![:] = input.parse()?;
+    let expr: syn::Expr = input.parse().map_err(|error| {
+        syn::Error::new(
+            name.span(),
+            format!(
+                "the prop `{name}` has no value: expected an expression after `:` \
+                 ({error}); help: `{name}: <expression>`"
+            ),
+        )
+    })?;
+    if name == "key" {
+        Ok(Item::Key(expr))
+    } else {
+        Ok(Item::Prop(name, expr))
+    }
+}
+
+/// The missing-`:` diagnostic (M189): the prop name is the primary span, and
+/// the did-you-mean names the closest element or reserved prop when one is
+/// within [`MAX_SUGGESTION_DISTANCE`]. An arbitrary prop name is legal (the
+/// registry types it at mount), so this never refuses a *name* — only the
+/// missing colon.
+fn missing_colon(name: &proc_macro2::Ident, input: ParseStream<'_>) -> syn::Error {
+    let found = input.parse::<proc_macro2::TokenTree>().map_or_else(
+        |_| "the end of the macro body".to_string(),
+        |token| token.to_string(),
+    );
+    let word = name.to_string();
+    let suggestion = if RESERVED_PROPS.contains(&word.as_str()) {
+        Some(format!("`{word}: <expression>`"))
+    } else if let Some(element) = did_you_mean(&word, ELEMENT_NAMES) {
+        Some(format!("`{element} {{ ... }}` (an element)"))
+    } else {
+        did_you_mean(&word, RESERVED_PROPS).map(|prop| format!("`{prop}: <expression>`"))
+    };
+    let mut message = format!("expected `:` after `{word}`, found {found}");
+    match suggestion {
+        Some(suggestion) => {
+            message.push_str("; did you mean ");
+            message.push_str(&suggestion);
+            message.push('?');
+        }
+        None => message.push_str("; help: a prop is `name: value`, an element is `name { ... }`"),
+    }
+    syn::Error::new(name.span(), message)
+}
+
 /// Parses `else` / `else if` chains after an `if` branch.
 fn parse_if_chain(input: ParseStream<'_>) -> syn::Result<TokenStream2> {
-    let cond = expr_until_brace(input)?;
+    let cond = expr_until_brace(input).map_err(|error| {
+        syn::Error::new(
+            error.span(),
+            format!(
+                "an `if` needs a condition before its body: {error}; \
+                 help: `if condition {{ ... }} else {{ ... }}`"
+            ),
+        )
+    })?;
     let then_body;
     syn::braced!(then_body in input);
     let then_parsed: Body = then_body.parse()?;
@@ -537,6 +722,12 @@ fn expr_until_brace(input: ParseStream<'_>) -> syn::Result<syn::Expr> {
         }
         tokens.extend(std::iter::once(tree));
     }
+    if tokens.is_empty() {
+        return Err(syn::Error::new(
+            input.span(),
+            "expected an expression before the body",
+        ));
+    }
     syn::parse2(tokens)
 }
 
@@ -582,13 +773,15 @@ fn compile_element(name: &proc_macro2::Ident, body: Body) -> syn::Result<TokenSt
             _ => None,
         })
         .collect();
-    let explicit_text = body
-        .items
-        .iter()
-        .any(|item| matches!(item, Item::Prop(ident, _) if ident == "text"));
-    if !text_parts.is_empty() && explicit_text {
+    let explicit_text = body.items.iter().find_map(|item| match item {
+        Item::Prop(ident, _) if ident == "text" => Some(ident.span()),
+        _ => None,
+    });
+    if !text_parts.is_empty()
+        && let Some(span) = explicit_text
+    {
         return Err(syn::Error::new(
-            name.span(),
+            span,
             "either a `text:` prop or string children, not both",
         ));
     }
@@ -656,18 +849,25 @@ impl Parse for ElementRoot {
             // The weak-error cleanup (ADR-0025): the discarded parse cause
             // never told the user what stood where the root should be —
             // name it, with the help text the fix suggests.
+            let span = input.span();
             let found = input.parse::<proc_macro2::TokenTree>().map_or_else(
                 |_| "the end of the macro body".to_string(),
                 |token| token.to_string(),
             );
             syn::Error::new(
-                input.span(),
+                span,
                 format!(
                     "rsx! expects one root element, found {found}; \
                      a root is an element like `column {{ ... }}`"
                 ),
             )
         })?;
+        if !input.peek(syn::token::Brace) {
+            return Err(syn::Error::new(
+                name.span(),
+                format!("expected curly braces after `{name}`: an element is `{name} {{ ... }}`"),
+            ));
+        }
         let body;
         syn::braced!(body in input);
         let parsed: Body = body.parse()?;
@@ -704,6 +904,16 @@ fn interpolate(literal: &syn::LitStr) -> syn::Result<TokenStream2> {
             format_string.push_str("}}");
             rest = after;
             continue;
+        }
+        if let Some(after) = rest.strip_prefix('}') {
+            // A lone `}` is not an escape and does not open anything: without
+            // this arm the scanner would stall on it forever (M164's ADR
+            // recorded the hang; M189 fixes it as its own error class).
+            let _ = after;
+            return Err(syn::Error::new(
+                literal.span(),
+                "unmatched `}` in a text literal; write `}}` for a literal brace",
+            ));
         }
         if let Some(after) = rest.strip_prefix('{') {
             let end = after.find('}').ok_or_else(|| {
@@ -783,6 +993,37 @@ mod tests {
     fn unterminated_interpolation_is_an_error() {
         assert!(interpolate(&lit("\"{count\"")).is_err());
     }
+
+    #[test]
+    fn unmatched_close_brace_is_an_error_not_a_hang() {
+        // M164's ADR recorded the hang; M189 fixes it as RSX-TEXT-04.
+        let error = interpolate(&lit("\"a } b\"")).expect_err("a lone `}` is invalid");
+        assert!(
+            error.to_string().contains("unmatched `}`"),
+            "the class names the fix: {error}"
+        );
+    }
+
+    #[test]
+    fn edit_distance_is_levenshtein() {
+        assert_eq!(super::edit_distance("label", "label"), 0);
+        assert_eq!(super::edit_distance("laebl", "label"), 2);
+        assert_eq!(super::edit_distance("gap", "tab"), 2);
+    }
+
+    #[test]
+    fn did_you_mean_prefers_close_names_and_guards_short_words() {
+        assert_eq!(
+            super::did_you_mean("laebl", super::ELEMENT_NAMES),
+            Some("label")
+        );
+        assert_eq!(
+            super::did_you_mean("buton", &["button", "toolbar"]),
+            Some("button")
+        );
+        // Two edits, but no shared first letter: not a typo of `tab`.
+        assert_eq!(super::did_you_mean("gap", super::ELEMENT_NAMES), None);
+    }
 }
 
 #[cfg(test)]
@@ -792,6 +1033,31 @@ mod expansion_debug {
     fn expand(source: &str) -> String {
         let tokens: proc_macro2::TokenStream = syn::parse_str(source).expect("tokens");
         compile_root(&tokens).expect("expansion").to_string()
+    }
+
+    fn expand_err(source: &str) -> String {
+        let tokens: proc_macro2::TokenStream = syn::parse_str(source).expect("tokens");
+        compile_root(&tokens)
+            .expect_err("the source is malformed")
+            .to_string()
+    }
+
+    #[test]
+    fn a_misspelled_element_names_the_close_element() {
+        let error = expand_err("column { laebl }");
+        assert!(
+            error.contains("did you mean `label { ... }`"),
+            "the suggestion names the element and its body: {error}"
+        );
+    }
+
+    #[test]
+    fn a_missing_colon_on_a_reserved_word_names_the_prop_form() {
+        let error = expand_err("column { text \"a\" }");
+        assert!(
+            error.contains("did you mean `text: <expression>`"),
+            "the suggestion names the prop form: {error}"
+        );
     }
 
     #[test]

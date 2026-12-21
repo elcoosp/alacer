@@ -1,5 +1,5 @@
 error: either a `text:` prop or string children, not both
- --> tests/ui/rsx_text_prop_and_children.rs:5:18
+ --> tests/ui/rsx_text_prop_and_children.rs:5:26
   |
 5 |     let _ = rsx!(label { text: "a", "b" });
-  |                  ^^^^^
+  |                          ^^^^

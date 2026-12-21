@@ -1,0 +1,5 @@
+error: unknown `#[widget]` entry `rol`; help: the attribute takes `role` and `label`; did you mean `role`?
+ --> tests/ui_widget/widget_unknown_attribute_misspelled.rs:5:40
+  |
+5 | #[widget(role = "button", label = "x", rol = "y")]
+  |                                        ^^^

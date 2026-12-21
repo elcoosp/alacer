@@ -24,6 +24,7 @@ mod checkbox;
 mod column;
 mod combo;
 mod dialog;
+mod form;
 mod heading;
 mod icon;
 mod image;
@@ -57,6 +58,9 @@ pub use checkbox::Checkbox;
 pub use column::{Column, Row, Spacer};
 pub use combo::{ComboBox, ComboHandle, ListBox, OptionItem, Select};
 pub use dialog::Dialog;
+pub use form::{
+    Field, FieldError, FieldHandle, FieldMessage, Form, FormHandle, SubmitOutcome, ValidationState,
+};
 pub use heading::Heading;
 pub use icon::{
     DEFAULT_ICON_CACHE_CAPACITY, DEFAULT_ICON_SIZE, Icon, IconCache, IconCacheStats, IconError,

@@ -31,6 +31,7 @@ pub mod hot_patch;
 pub mod incremental_layout;
 pub mod inspect_wire;
 pub mod journal_equivalence;
+pub mod monkey;
 pub mod recording;
 pub mod rsx_seed;
 pub mod soak;

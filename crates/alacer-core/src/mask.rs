@@ -11,6 +11,21 @@ bitflags! {
     ///
     /// Propagation to ancestors is normative — see
     /// [`Change::propagated_to_ancestors`].
+    ///
+    /// # Examples
+    ///
+    /// ```rust
+    /// use alacer_core::Change;
+    ///
+    /// let mask = Change::LAYOUT | Change::A11Y;
+    /// assert!(mask.forces_layout());
+    /// assert!(mask.forces_a11y());
+    ///
+    /// // An ancestor absorbs a child's layout churn as paint and a11y work too.
+    /// let absorbed = mask.propagated_to_ancestors();
+    /// assert!(absorbed.contains(Change::PAINT));
+    /// assert!(!absorbed.contains(Change::STRUCTURE));
+    /// ```
     #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
     pub struct Change: u8 {
         /// Tree shape changed: children added, removed or reordered.

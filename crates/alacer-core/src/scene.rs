@@ -425,6 +425,43 @@ impl<'a> PaintCtx<'a> {
     /// into the fill's and border's alpha — the channel the renderers
     /// already blend with, so a faded quad is an ordinary quad to every
     /// backend (the premultiplied pipelines need no new fact).
+    ///
+    /// # Examples
+    ///
+    /// ```rust
+    /// use alacer_core::color::Color;
+    /// use alacer_core::geom::{Point, Rect, Size};
+    /// use alacer_core::scene::{PaintCtx, Primitive, Quad};
+    /// use alacer_core::theme::Palette;
+    ///
+    /// let mut sink: Vec<Primitive> = Vec::new();
+    /// {
+    ///     let mut ctx = PaintCtx::new(
+    ///         &mut sink,
+    ///         Point::new(10.0, 20.0),
+    ///         Size::new(30.0, 40.0),
+    ///         None,
+    ///         Palette::CANON,
+    ///         false,
+    ///         false,
+    ///         false,
+    ///         None,
+    ///         false,
+    ///         None,
+    ///     );
+    ///     ctx.push_quad(Quad::filled(
+    ///         Rect::new(Point::zero(), Size::new(5.0, 5.0)),
+    ///         Color::BLACK,
+    ///     ));
+    /// }
+    ///
+    /// assert_eq!(sink.len(), 1);
+    /// let Primitive::Quad(quad) = &sink[0] else {
+    ///     panic!("a quad was pushed");
+    /// };
+    /// // The node's origin is folded into the recorded primitive.
+    /// assert_eq!(quad.rect.origin, Point::new(10.0, 20.0));
+    /// ```
     pub fn push_quad(&mut self, quad: Quad) {
         let mut quad = Quad {
             rect: quad

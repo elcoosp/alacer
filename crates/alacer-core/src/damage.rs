@@ -89,6 +89,21 @@ fn clamp_to_viewport(rect: Rect, viewport: Size) -> Option<Rect> {
 
 /// Accumulates changed paint rects and merges them into at most
 /// [`DAMAGE_REGION_BUDGET`] boxes with least-growth merging (§9.3).
+///
+/// # Examples
+///
+/// ```rust
+/// use alacer_core::{DamageBuilder, Point, Rect, Size};
+///
+/// let viewport = Size::new(100.0, 100.0);
+/// let mut damage = DamageBuilder::new();
+/// damage.add(Rect::new(Point::new(0.0, 0.0), Size::new(10.0, 10.0)));
+/// damage.add(Rect::new(Point::new(50.0, 50.0), Size::new(10.0, 10.0)));
+///
+/// let frame = damage.finish(viewport);
+/// assert!(!frame.is_full(), "two small regions stay partial");
+/// assert_eq!(frame.regions(viewport).len(), 2);
+/// ```
 #[derive(Debug, Default)]
 pub struct DamageBuilder {
     regions: [Option<Rect>; DAMAGE_REGION_BUDGET],

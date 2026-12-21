@@ -1,0 +1,66 @@
+{
+  "schema": 1,
+  "note": "Doctest-coverage ratchet (M191): floor = public items with a ```rust doc example; measured/total recorded at the last --update. Raise only.",
+  "crates": {
+    "alacer": {
+      "floor": 0,
+      "measured": 0,
+      "total": 7
+    },
+    "alacer-a11y": {
+      "floor": 0,
+      "measured": 0,
+      "total": 17
+    },
+    "alacer-core": {
+      "floor": 7,
+      "measured": 7,
+      "total": 621
+    },
+    "alacer-inspect": {
+      "floor": 0,
+      "measured": 0,
+      "total": 120
+    },
+    "alacer-layout": {
+      "floor": 0,
+      "measured": 0,
+      "total": 35
+    },
+    "alacer-macro": {
+      "floor": 0,
+      "measured": 0,
+      "total": 2
+    },
+    "alacer-platform": {
+      "floor": 0,
+      "measured": 0,
+      "total": 84
+    },
+    "alacer-render": {
+      "floor": 0,
+      "measured": 0,
+      "total": 14
+    },
+    "alacer-testing": {
+      "floor": 0,
+      "measured": 0,
+      "total": 152
+    },
+    "alacer-text": {
+      "floor": 0,
+      "measured": 0,
+      "total": 90
+    },
+    "alacer-view": {
+      "floor": 0,
+      "measured": 0,
+      "total": 51
+    },
+    "alacer-widgets": {
+      "floor": 0,
+      "measured": 0,
+      "total": 531
+    }
+  }
+}

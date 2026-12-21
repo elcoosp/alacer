@@ -207,6 +207,25 @@ pub fn batch_test_lock() -> std::sync::MutexGuard<'static, ()> {
 ///
 /// Cloned handles (signals) keep working for the lifetime of the process; the
 /// queue, counters, and owner live here and are drained by the pass pipeline.
+///
+/// # Examples
+///
+/// ```rust
+/// use alacer_core::{Flux, Get, Set};
+///
+/// let flux = Flux::new();
+/// let count = flux.signal(0_i32);
+/// count.set(2);
+/// assert_eq!(count.get(), 2);
+///
+/// // One batch, one effect rerun: the scheduling contract's unit.
+/// let doubled = flux.memo(move |_| count.get() * 2);
+/// flux.batch(|| {
+///     count.set(3);
+///     count.set(4);
+/// });
+/// assert_eq!(doubled.get(), 8);
+/// ```
 #[derive(Debug)]
 pub struct Flux {
     queue: Arc<Mutex<MaskQueue>>,
@@ -469,6 +488,19 @@ impl Flux {
 /// Widgets read at paint time; effects write at drain time; neither touches
 /// the other's borrow. This is what makes "reactivity is upstream of
 /// invalidation" structural.
+///
+/// # Examples
+///
+/// ```rust
+/// use alacer_core::RenderBinding;
+///
+/// let label = RenderBinding::new(String::from("ready"));
+/// // The effect side writes…
+/// label.set(String::from("done"));
+/// // …the widget side reads at paint time.
+/// assert_eq!(&*label.read(), "done");
+/// assert_eq!(label.with(String::len), 4);
+/// ```
 #[derive(Debug)]
 pub struct RenderBinding<T>(Arc<RwLock<T>>);
 

@@ -203,6 +203,10 @@ pub enum Key {
     Home,
     /// End.
     End,
+    /// The context-menu key (M265): the dedicated Menu key, or Shift+F10
+    /// where the platform has no dedicated one. The platform translation
+    /// normalizes both onto this one logical key.
+    ContextMenu,
     /// A key with no framework meaning; widgets may still consume it.
     Unknown,
 }

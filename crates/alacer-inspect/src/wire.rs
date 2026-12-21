@@ -2491,6 +2491,7 @@ pub const fn key_name(key: &Key) -> &'static str {
         Key::ArrowDown => "arrow_down",
         Key::Home => "home",
         Key::End => "end",
+        Key::ContextMenu => "context_menu",
         Key::Unknown => "unknown",
     }
 }

@@ -17,10 +17,11 @@
 //!   binds its chords ([`MenuDispatcher::bind`]) and the native menu routes
 //!   its events into it ([`MenuDispatcher::dispatch`]).
 //!
-//! The native half lives in [`crate::native_menu`] (macOS, behind the
-//! `native-menu` feature): it turns this model into `muda` items and sends
-//! [`crate::PlatformEvent::Menu`] back into the loop. On every other OS the
-//! model still compiles and the native module is gated off (ADR-0241).
+//! The native half lives in [`crate::native_menu`] (macOS and Windows,
+//! behind the `native-menu` feature): it turns this model into `muda` items
+//! and sends [`crate::PlatformEvent::Menu`] back into the loop. On every other
+//! OS the model still compiles and the native module is gated off
+//! (ADR-0241, ADR-0252).
 
 use std::rc::Rc;
 
@@ -299,10 +300,10 @@ impl SubmenuModel {
 /// menu, and the Window menu, as data.
 ///
 /// Building the tree is toolkit-free: [`MenuModel::standard`] runs on every
-/// OS, and the native adapter ([`crate::native_menu`]) is the macOS-only
-/// consumer that maps it onto `muda` items. That split is what lets the exit
-/// suite pin the tree headlessly while the live `NSMenu` leg stays a human
-/// verification.
+/// OS, and the native adapter ([`crate::native_menu`]) is the macOS and
+/// Windows consumer that maps it onto `muda` items. That split is what lets
+/// the exit suites pin the tree headlessly while the live native leg stays a
+/// human verification.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct MenuModel {
     submenus: Vec<SubmenuModel>,

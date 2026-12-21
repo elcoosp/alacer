@@ -12,6 +12,7 @@
 pub mod bidi;
 pub mod cache;
 pub mod fallback;
+pub mod l10n;
 pub mod raster;
 pub mod registry;
 

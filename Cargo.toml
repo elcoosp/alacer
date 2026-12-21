@@ -90,6 +90,16 @@ arboard = "3.7.0"
 # Already in the graph through parley's engine; alacer-text adopts it
 # explicitly for the word-boundary tables the seam answers with.
 icu_segmenter = { version = "2.4.0", default-features = false, features = ["auto", "compiled_data"] }
+# CLDR plural rules (M245, ADR-0200): the localization seam's category
+# selection. The same ICU4X 2.4 release train as icu_segmenter, so the
+# locale core resolves to one version in the graph.
+icu_plurals = { version = "2.4.0", default-features = false, features = ["compiled_data"] }
+# BCP 47 parsing for the plural-rules adapter: ICU's own locale type, the
+# tag the seam's `Locale` normalizes to.
+icu_locale_core = { version = "2.4.0", default-features = false }
+# Decimal operands for the plural rules: ICU's operand type is built from a
+# decimal, and `f64` counts reach it through this one conversion.
+fixed_decimal = "0.7.3"
 # UAX #9 bidirectional resolution (M239, ADR-0189): parley resolves bidi for
 # its own shaping, but the editing contract needs the levels and the
 # logical/visual reorder as *data* to map UTF-16 carets and selections onto

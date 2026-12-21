@@ -659,6 +659,23 @@ impl Timeline {
         }
         frame
     }
+
+    /// Sets the OS's reduced-motion fact and advances one frame: exactly
+    /// [`Self::set_reduced_motion`] followed by [`Self::tick`].
+    ///
+    /// This is the fact-aware frame door: an app loop that reads
+    /// `PaintCtx::reduced_motion` (or the setting seam directly) passes it
+    /// here instead of remembering to set it first, so no animation can
+    /// advance without consulting the fact. Under the fact every running
+    /// animation completes on this frame with its one mask.
+    pub fn tick_with_reduced_motion(
+        &mut self,
+        clock: &dyn TimeSeam,
+        reduced_motion: bool,
+    ) -> TimelineFrame {
+        self.set_reduced_motion(reduced_motion);
+        self.tick(clock)
+    }
 }
 
 #[cfg(test)]
@@ -791,5 +808,35 @@ mod tests {
         assert_eq!(timeline.value(id), Some(AnimatedValue::Scalar(1.0)));
         let frame = timeline.tick(&clock);
         assert!(frame.is_idle());
+    }
+
+    #[test]
+    fn the_fact_aware_frame_door_sets_the_fact_then_advances() {
+        let clock = ManualClock::new();
+        let mut timeline = Timeline::new();
+        let id = timeline.play(
+            AnimatedProperty::Opacity,
+            Animation::tween_f32(0.0, 0.5, Duration::from_secs(10)),
+        );
+        let frame = timeline.tick_with_reduced_motion(&clock, true);
+        assert!(timeline.reduced_motion(), "the fact landed on the timeline");
+        assert_eq!(frame.changed, Change::PAINT);
+        assert!(timeline.is_idle());
+        assert_eq!(timeline.value(id), Some(AnimatedValue::Scalar(0.5)));
+
+        let mut timeline = Timeline::new();
+        let id = timeline.play(
+            AnimatedProperty::Opacity,
+            Animation::tween_f32(0.0, 0.5, Duration::from_secs(10)),
+        );
+        let frame = timeline.tick_with_reduced_motion(&clock, false);
+        assert!(!timeline.reduced_motion());
+        assert!(!timeline.is_idle(), "the motion is allowed to run");
+        assert_eq!(
+            frame.changed,
+            Change::empty(),
+            "a value at rest asks nothing"
+        );
+        assert_eq!(timeline.value(id), Some(AnimatedValue::Scalar(0.0)));
     }
 }

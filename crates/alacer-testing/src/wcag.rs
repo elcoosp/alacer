@@ -20,7 +20,7 @@
 //!   headlessly is [`Verdict::Unverified`], not a pass.
 
 use alacer_core::color::Color;
-use alacer_core::theme::ThemeTokens;
+use alacer_core::theme::{Palette, ThemeTokens};
 
 /// The AA minimum for text and images of text (WCAG 1.4.3).
 pub const TEXT_CONTRAST_MINIMUM: f64 = 4.5;
@@ -55,24 +55,12 @@ impl ContentKind {
 
 /// Composites a (possibly translucent) foreground over an opaque
 /// background: source-over in non-premultiplied 8-bit RGBA.
+///
+/// The math is [`Color::over`]'s, in core, so the audit and the
+/// reduced-transparency resolution measure and paint the same composite.
 #[must_use]
-#[expect(
-    clippy::cast_possible_truncation,
-    clippy::cast_sign_loss,
-    reason = "the rounded convex combination of two 0..=255 channels is provably in 0..=255"
-)]
 pub fn composite(foreground: Color, background: Color) -> Color {
-    let alpha = f64::from(foreground.a) / 255.0;
-    let mix = |front: u8, back: u8| {
-        let value = f64::from(front).mul_add(alpha, f64::from(back) * (1.0 - alpha));
-        value.round() as u8
-    };
-    Color::new(
-        mix(foreground.r, background.r),
-        mix(foreground.g, background.g),
-        mix(foreground.b, background.b),
-        255,
-    )
+    foreground.over(background)
 }
 
 /// The WCAG 2.2 relative luminance of an opaque color.
@@ -239,14 +227,35 @@ const fn pair(
 pub fn canonical_pairs() -> Vec<ColorPair> {
     let palette = ThemeTokens::COMFORTABLE.color;
     let selection_on_surface = composite(palette.selection, palette.surface);
-    let mut pairs = text_pairs(palette, selection_on_surface);
-    pairs.extend(non_text_pairs(palette));
+    let mut pairs = text_pairs(palette, selection_on_surface, false);
+    pairs.extend(non_text_pairs(palette, false));
+    pairs
+}
+
+/// The same pair table against [`Palette::HIGH_CONTRAST`] (M285), with
+/// every non-exempt pair held to AA.
+///
+/// The names and content kinds are the canon table's, so a pair means the
+/// same thing in both: only the palette and the status differ. The four
+/// canon `AcceptedFailure`s become `Required` here - the variant exists to
+/// pass them - while the disabled label stays `Exempt` (WCAG exempts
+/// inactive components, and no palette can make one shared role both a
+/// visible outline and a readable disabled fill).
+#[must_use]
+pub fn high_contrast_pairs() -> Vec<ColorPair> {
+    let palette = Palette::HIGH_CONTRAST;
+    let selection_on_surface = composite(palette.selection, palette.surface);
+    let mut pairs = text_pairs(palette, selection_on_surface, true);
+    pairs.extend(non_text_pairs(palette, true));
     pairs
 }
 
 /// The text pairs: body, muted, on-accent, accent, selection, and the
 /// exempt disabled label.
-fn text_pairs(palette: alacer_core::theme::Palette, selection_on_surface: Color) -> Vec<ColorPair> {
+///
+/// `strict` is the high-contrast variant's table: the canon's documented
+/// below-AA pair is `Required` instead of an `AcceptedFailure`.
+fn text_pairs(palette: Palette, selection_on_surface: Color, strict: bool) -> Vec<ColorPair> {
     vec![
         pair(
             "text on surface",
@@ -274,11 +283,15 @@ fn text_pairs(palette: alacer_core::theme::Palette, selection_on_surface: Color)
             palette.text_muted,
             palette.surface,
             ContentKind::Text,
-            // Darkening `text_muted` enough to clear 4.5:1 re-blesses the
-            // snapshot corpus, so the change is proposed, not applied.
-            PairStatus::AcceptedFailure(
-                "4.40:1, 0.10 under AA; a token darkening re-blesses the corpus (proposed in ADR-0208, tracked to M284)",
-            ),
+            if strict {
+                PairStatus::Required
+            } else {
+                // Darkening `text_muted` enough to clear 4.5:1 re-blesses the
+                // snapshot corpus, so the change is proposed, not applied.
+                PairStatus::AcceptedFailure(
+                    "4.40:1, 0.10 under AA; a token darkening re-blesses the corpus (proposed in ADR-0208, tracked to M284)",
+                )
+            },
         ),
         pair(
             "on-accent text on accent",
@@ -321,8 +334,9 @@ fn text_pairs(palette: alacer_core::theme::Palette, selection_on_surface: Color)
 }
 
 /// The non-text pairs: the accent fills and outlines that pass, and the
-/// border/popup boundaries that do not.
-fn non_text_pairs(palette: alacer_core::theme::Palette) -> Vec<ColorPair> {
+/// border/popup boundaries that do not in the canon (they are `Required`
+/// in the high-contrast variant).
+fn non_text_pairs(palette: Palette, strict: bool) -> Vec<ColorPair> {
     vec![
         pair(
             "accent fill on surface",
@@ -350,27 +364,39 @@ fn non_text_pairs(palette: alacer_core::theme::Palette) -> Vec<ColorPair> {
             palette.border,
             palette.surface,
             ContentKind::NonText,
-            PairStatus::AcceptedFailure(
-                "1.37:1; the only boundary of the unchecked box and the off switch; darkening `border` re-blesses the corpus (proposed in ADR-0208, tracked to M284)",
-            ),
+            if strict {
+                PairStatus::Required
+            } else {
+                PairStatus::AcceptedFailure(
+                    "1.37:1; the only boundary of the unchecked box and the off switch; darkening `border` re-blesses the corpus (proposed in ADR-0208, tracked to M284)",
+                )
+            },
         ),
         pair(
             "border outline on panel",
             palette.border,
             palette.panel,
             ContentKind::NonText,
-            PairStatus::AcceptedFailure(
-                "1.48:1; the only boundary of an unfocused input; darkening `border` re-blesses the corpus (proposed in ADR-0208, tracked to M284)",
-            ),
+            if strict {
+                PairStatus::Required
+            } else {
+                PairStatus::AcceptedFailure(
+                    "1.48:1; the only boundary of an unfocused input; darkening `border` re-blesses the corpus (proposed in ADR-0208, tracked to M284)",
+                )
+            },
         ),
         pair(
             "menu surface on window surface",
             palette.panel,
             palette.surface,
             ContentKind::NonText,
-            PairStatus::AcceptedFailure(
-                "1.08:1; the popup menu paints no outline; an outline token is proposed in ADR-0208, tracked to M284",
-            ),
+            if strict {
+                PairStatus::Required
+            } else {
+                PairStatus::AcceptedFailure(
+                    "1.08:1; the popup menu paints no outline; an outline token is proposed in ADR-0208, tracked to M284",
+                )
+            },
         ),
     ]
 }

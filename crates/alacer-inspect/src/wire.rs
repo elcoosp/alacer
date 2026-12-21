@@ -15,14 +15,21 @@ use serde::{Deserialize, Serialize};
 use std::collections::HashSet;
 
 /// The protocol version this server speaks. Clients gate on it.
-pub const PROTOCOL_VERSION: u32 = 1;
+///
+/// Version 2 (M276, ADR-0205) adds the inspector panel v2 vocabulary:
+/// the `provenance` ask and its answer (the signal writes, the reactive
+/// edges, and the latest frame's pass ledger in one event), and the
+/// `frame` event's `viewport` field (the mask heatmap's coordinate
+/// space). Version 1 clients that ignore unknown kinds and fields keep
+/// working; the additions are additive by the rule below.
+pub const PROTOCOL_VERSION: u32 = 2;
 
 /// The server's greeting, sent on every accepted connection.
 #[derive(Debug, Clone, Serialize, PartialEq)]
 pub struct Hello {
     /// Always `"hello"`.
     pub kind: &'static str,
-    /// The protocol version (1).
+    /// The protocol version ([`PROTOCOL_VERSION`]).
     pub version: u32,
     /// The serving app's name (the facade sets it).
     pub app: String,
@@ -116,6 +123,18 @@ pub enum ClientMessage {
     /// ask's precedent): a server older than the ask closes the session
     /// on the unknown control.
     Trace,
+    /// Ask the server for the provenance graph's data (M276, ADR-0205):
+    /// the rings' signal writes and reactive edges beside the latest
+    /// frame's pass ledger, answered as one [`WireEvent::Provenance`]
+    /// event. The graph a panel draws is write → node → pass: a write
+    /// names the signal, an edge names the signal, the node it landed
+    /// on, and the masks it queued, and the pass ledger names what ran.
+    /// The look reads without disturbing (the replay, stats, and trace
+    /// asks' own rule): no ring drains, the broadcast queue is
+    /// untouched. Additive at version 2 (the `Replay` ask's precedent):
+    /// a server older than the ask closes the session on the unknown
+    /// control.
+    Provenance,
     /// Ask the server to gate this session's live stream to the named
     /// tiers (M142): the facts whose ring the ask names answer the
     /// session's fan-out, the unasked tiers staying silent. The ask is
@@ -1199,6 +1218,13 @@ pub enum WireEvent {
         damage: String,
         /// The damage region count.
         regions: usize,
+        /// The viewport the frame rendered into, `[width, height]` in
+        /// logical pixels (M276, ADR-0205) — the coordinate space the
+        /// heatmap's `bounds` quadruples live in, so a panel can place
+        /// a dirty node's overlay cell without guessing an extent from
+        /// the dirty set alone. Additive at version 2: clients that
+        /// ignore unknown fields are unaffected.
+        viewport: [f32; 2],
         /// A11y delta sizes.
         a11y_updated: usize,
         /// A11y delta removals.
@@ -1237,6 +1263,26 @@ pub enum WireEvent {
     Trace {
         /// The trace document, verbatim (`alacer_inspect::chrome_trace`).
         trace: serde_json::Value,
+    },
+    /// The provenance graph's data (M276, ADR-0205) — the `provenance`
+    /// control's answer: the rings' signal writes and reactive edges
+    /// beside the latest frame's pass ledger. The graph a panel draws is
+    /// write → node → pass: a write names the signal (and the origin
+    /// that declared it), an edge names the signal, the node it landed
+    /// on, and the masks it queued, and a pass names what ran and its
+    /// wall time. Like `Stats`, `Trace`, and `Tree`, the event prices
+    /// no ring: it is the ask's answer, never a captured fact.
+    Provenance {
+        /// The signal writes the write ring holds, oldest first.
+        writes: Vec<WireWrite>,
+        /// The reactive edge activations the edge ring holds, oldest
+        /// first.
+        edges: Vec<WireEdge>,
+        /// The latest frame's pass ledger, empty before the first frame.
+        passes: Vec<WirePass>,
+        /// The frame the passes belong to, `null` before the first
+        /// frame (the honest absence).
+        frame: Option<u64>,
     },
     /// The resolved tree's shape — the `tree_dump` ask's answer. The
     /// response carries what a panel walks: the roles, the resolved
@@ -1426,6 +1472,7 @@ impl WireEvent {
             // asks' answers, never captured facts.
             Self::Stats { .. }
             | Self::Trace { .. }
+            | Self::Provenance { .. }
             | Self::Tree { .. }
             | Self::Hit { .. }
             | Self::Find { .. }
@@ -1470,6 +1517,34 @@ pub struct WirePass {
     pub ran: bool,
     /// Wall time in nanoseconds.
     pub nanos: u64,
+}
+
+/// One provenance-tagged signal write on the wire (M276, ADR-0205) —
+/// the `provenance` answer's write column: the signal, the write's
+/// sequence, and the origin the writer declared.
+#[derive(Debug, Clone, Serialize, PartialEq, Eq)]
+pub struct WireWrite {
+    /// The written signal.
+    pub signal: u64,
+    /// The write's monotonic sequence (ordering within the log).
+    pub sequence: u64,
+    /// The origin the writer declared (`Flux::write`).
+    pub origin: String,
+}
+
+/// One reactive edge activation on the wire (M276, ADR-0205) — the
+/// `provenance` answer's edge column: the binding, the signal whose
+/// write triggered it, the node the masks landed on, and the masks.
+#[derive(Debug, Clone, Serialize, PartialEq, Eq)]
+pub struct WireEdge {
+    /// The binding (the stable signal→node edge) that activated.
+    pub binding: u64,
+    /// The signal whose write triggered the rerun.
+    pub signal: u64,
+    /// The node the masks landed on.
+    pub node: u64,
+    /// The masks queued, as bit names ("layout+paint").
+    pub masks: String,
 }
 
 /// One mask-heatmap entry on the wire.
@@ -1597,6 +1672,7 @@ pub fn wire_frame(summary: &FrameSummary) -> WireEvent {
         degradation_step: summary.degradation_step.name().to_string(),
         damage: damage_name(&summary.damage).to_string(),
         regions,
+        viewport: [summary.viewport.width, summary.viewport.height],
         a11y_updated: summary.a11y_updated,
         a11y_removed: summary.a11y_removed,
         total_nanos: summary.total_nanos,
@@ -1623,6 +1699,50 @@ pub fn wire_frame(summary: &FrameSummary) -> WireEvent {
             })
             .collect(),
         dirty_truncated: summary.dirty_truncated,
+    }
+}
+
+/// Converts the provenance ask's answer (M276, ADR-0205): the write and
+/// edge rings' records beside the latest frame's pass ledger, mapped onto
+/// the wire's graph vocabulary. The look reads without disturbing (the
+/// replay ask's own rule) — the caller passes the rings' contents, this
+/// only names them.
+#[must_use]
+pub fn wire_provenance(
+    writes: &[SignalWrite],
+    edges: &[EdgeActivation],
+    frame: Option<&FrameSummary>,
+) -> WireEvent {
+    WireEvent::Provenance {
+        writes: writes
+            .iter()
+            .map(|write| WireWrite {
+                signal: write.signal,
+                sequence: write.sequence,
+                origin: write.origin.to_string(),
+            })
+            .collect(),
+        edges: edges
+            .iter()
+            .map(|edge| WireEdge {
+                binding: edge.binding,
+                signal: edge.signal,
+                node: edge.node.raw(),
+                masks: masks_name(edge.masks),
+            })
+            .collect(),
+        passes: frame.map_or_else(Vec::new, |summary| {
+            summary
+                .passes
+                .iter()
+                .map(|pass| WirePass {
+                    name: pass.kind.name(),
+                    ran: pass.ran,
+                    nanos: pass.nanos,
+                })
+                .collect()
+        }),
+        frame: frame.map(|summary| summary.number),
     }
 }
 
@@ -2483,7 +2603,7 @@ mod tests {
         };
         let json = serde_json::to_string(&hello).expect("hello json");
         assert_eq!(
-            json, r#"{"kind":"hello","version":1,"app":"demo","facts":0,"gate":null}"#,
+            json, r#"{"kind":"hello","version":2,"app":"demo","facts":0,"gate":null}"#,
             "the documented greeting shape — the fact count beside the app, the gate beside the cursor source"
         );
         // A gated greeting names the tiers the session starts under
@@ -2499,7 +2619,7 @@ mod tests {
         let json = serde_json::to_string(&gated).expect("hello json");
         assert_eq!(
             json,
-            r#"{"kind":"hello","version":1,"app":"demo","facts":0,"gate":["themes","frames"]}"#,
+            r#"{"kind":"hello","version":2,"app":"demo","facts":0,"gate":["themes","frames"]}"#,
             "the gate rides the tier vocabulary"
         );
     }
@@ -2523,6 +2643,43 @@ mod tests {
         assert_eq!(bye, ClientMessage::Bye);
         let stats: ClientMessage = serde_json::from_str(r#"{"kind":"stats"}"#).expect("stats");
         assert_eq!(stats, ClientMessage::Stats);
+    }
+
+    #[test]
+    fn the_provenance_ask_parses_and_the_answer_names_the_graph() {
+        // The ask: a unit control, the stats and trace asks' shape.
+        let ask: ClientMessage =
+            serde_json::from_str(r#"{"kind":"provenance"}"#).expect("provenance ask");
+        assert_eq!(ask, ClientMessage::Provenance);
+
+        // The answer: the graph's three columns beside the frame the
+        // passes belong to.
+        let answer = WireEvent::Provenance {
+            writes: vec![WireWrite {
+                signal: 7,
+                sequence: 1,
+                origin: "counter".to_string(),
+            }],
+            edges: vec![WireEdge {
+                binding: 2,
+                signal: 7,
+                node: 9,
+                masks: "layout".to_string(),
+            }],
+            passes: vec![WirePass {
+                name: "layout",
+                ran: true,
+                nanos: 5,
+            }],
+            frame: Some(3),
+        };
+        let json = serde_json::to_value(&answer).expect("provenance json");
+        assert_eq!(json["kind"], "provenance");
+        assert_eq!(json["writes"][0]["origin"], "counter");
+        assert_eq!(json["edges"][0]["node"], 9);
+        assert_eq!(json["passes"][0]["name"], "layout");
+        assert_eq!(json["frame"], 3);
+        assert_eq!(answer.tier(), None, "the answer is not a captured fact");
     }
 
     #[test]
@@ -4309,6 +4466,7 @@ mod tests {
             degradation_step: "none".to_string(),
             damage: "none".to_string(),
             regions: 0,
+            viewport: [100.0, 80.0],
             a11y_updated: 0,
             a11y_removed: 0,
             total_nanos: 0,
@@ -4398,6 +4556,7 @@ mod tests {
             degradation_step: "none".to_string(),
             damage: "none".to_string(),
             regions: 0,
+            viewport: [100.0, 80.0],
             a11y_updated: 0,
             a11y_removed: 0,
             total_nanos: 0,

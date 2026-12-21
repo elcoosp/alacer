@@ -56,6 +56,55 @@
   ul.log li.frame .t { color: var(--text); }
   .hint { color: var(--dim); font-size: 12px; margin: 8px 0 0; }
   .zero { color: var(--dim); font-family: var(--mono); font-size: 12px; padding: 6px 0; }
+  .panel-tools { display: flex; align-items: center; gap: 10px; margin: 0 0 8px; flex-wrap: wrap; }
+  .panel-tools button { font: inherit; font-size: 12px; color: var(--text); background: var(--panel2);
+                        border: 1px solid var(--line); border-radius: 6px; padding: 3px 10px; cursor: pointer; }
+  .panel-tools button:hover { border-color: var(--accent); }
+  .panel-tools button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .overlay-wrap { max-width: 680px; border: 1px solid var(--line); border-radius: 6px;
+                  background: var(--panel2); overflow: hidden; }
+  .overlay { position: relative; width: 100%; aspect-ratio: 4 / 3; }
+  .overlay .cell { position: absolute; border: 1px solid rgba(0,0,0,.55); border-radius: 2px; min-width: 2px; min-height: 2px; }
+  .kind-structure { background: rgba(239,83,80,.65); }
+  .kind-layout { background: rgba(255,167,38,.6); }
+  .kind-paint { background: rgba(79,195,247,.6); }
+  .kind-a11y { background: rgba(102,187,106,.6); }
+  .kind-focus { background: rgba(179,136,255,.7); }
+  .kind-none { background: rgba(143,160,179,.4); }
+  .legend { display: flex; gap: 10px; flex-wrap: wrap; margin: 8px 0; font-family: var(--mono); font-size: 11px; color: var(--dim); }
+  .legend span::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 2px;
+                         margin-right: 4px; vertical-align: -1px; }
+  .legend .kind-structure::before { background: rgba(239,83,80,.65); }
+  .legend .kind-layout::before { background: rgba(255,167,38,.6); }
+  .legend .kind-paint::before { background: rgba(79,195,247,.6); }
+  .legend .kind-a11y::before { background: rgba(102,187,106,.6); }
+  .legend .kind-focus::before { background: rgba(179,136,255,.7); }
+  svg.prov { width: 100%; height: auto; background: var(--panel2); border: 1px solid var(--line);
+             border-radius: 6px; font-family: var(--mono); font-size: 11px; }
+  svg.prov .col { fill: var(--dim); font-size: 10px; text-transform: uppercase; letter-spacing: .6px; }
+  svg.prov .item { fill: var(--text); }
+  svg.prov .item.write { fill: var(--warn); }
+  svg.prov .item.node { fill: var(--accent); }
+  svg.prov .item.pass { fill: var(--ok); }
+  svg.prov .link { stroke: var(--line); stroke-width: 1.2; fill: none; }
+  svg.prov .link.mask { stroke: var(--accent); stroke-dasharray: 3 3; opacity: .8; }
+  details.prov-data { margin-top: 8px; font-family: var(--mono); font-size: 12px; color: var(--dim); }
+  details.prov-data ul { margin: 6px 0 0; padding-left: 18px; max-height: 180px; overflow: auto; }
+  ol.tl { list-style: none; margin: 0; padding: 0; font-family: var(--mono); font-size: 11px; }
+  ol.tl li { display: flex; align-items: center; gap: 8px; padding: 2px 0; }
+  .tl-label { flex: 0 0 78px; color: var(--dim); text-align: right; }
+  .tl-track { position: relative; flex: 1 1 auto; height: 16px; background: var(--panel2);
+              border-radius: 3px; overflow: hidden; }
+  .tl-frame { position: absolute; top: 0; bottom: 0; background: rgba(79,195,247,.22);
+              border-left: 1px solid var(--accent); }
+  .tl-pass { position: absolute; top: 3px; bottom: 3px; border-radius: 2px; background: var(--accent); opacity: .8; }
+  .tl-pass.tl-layout { background: var(--warn); }
+  .tl-pass.tl-paint { background: var(--accent); }
+  .tl-pass.tl-accessibility { background: var(--ok); }
+  .tl-pass.tl-mutate { background: var(--hot); }
+  .tl-pass.tl-update_focus, .tl-pass.tl-update_focusable, .tl-pass.tl-compose { background: #b388ff; }
+  .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0);
+                     clip-path: inset(50%); white-space: nowrap; }
 </style>
 </head>
 <body>
@@ -72,8 +121,19 @@
     <p class="hint">"Why is this frame slow?" — per-pass wall time; skipped
     passes cost nothing (the idle contract, A7).</p>
   </section>
-  <section>
-    <h2>Mask heatmap — what this frame touched (§13.3)</h2>
+  <section id="mask-heatmap" aria-labelledby="mask-heatmap-title">
+    <h2 id="mask-heatmap-title">Mask heatmap overlay — what this frame touched, by Change kind (§13.3)</h2>
+    <div class="overlay-wrap">
+      <div id="mask-overlay" class="overlay" role="img"
+           aria-label="mask heatmap overlay: no frame yet"></div>
+    </div>
+    <div class="legend" aria-hidden="true">
+      <span class="kind-structure">structure</span>
+      <span class="kind-layout">layout</span>
+      <span class="kind-paint">paint</span>
+      <span class="kind-a11y">a11y</span>
+      <span class="kind-focus">focus</span>
+    </div>
     <div class="scroll">
       <table>
         <thead><tr><th>node</th><th>role</th><th>label</th><th>masks</th><th>bounds</th></tr></thead>
@@ -81,6 +141,37 @@
       </table>
     </div>
     <p class="hint" id="heatmap-note"></p>
+  </section>
+  <section id="provenance-graph" aria-labelledby="provenance-title">
+    <h2 id="provenance-title">Provenance graph — signal writes → nodes → passes</h2>
+    <div class="panel-tools">
+      <button type="button" id="provenance-refresh">Refresh graph</button>
+      <span class="kv" id="provenance-note">no records yet</span>
+    </div>
+    <svg id="provenance-svg" class="prov" role="img"
+         aria-label="provenance graph: no records yet" viewBox="0 0 720 120"></svg>
+    <details class="prov-data">
+      <summary>Graph data as text</summary>
+      <ul id="provenance-list"><li>no records yet</li></ul>
+    </details>
+    <p class="hint">Each write is a signal a producer declared; each edge is the
+    binding that carried it to a node, with the masks it queued; each pass is
+    the latest frame's ledger entry the masks reach. Refreshed on every
+    frame (throttled) and on demand.</p>
+  </section>
+  <section id="frame-timeline" aria-labelledby="frame-timeline-title" style="grid-column: 1 / -1;">
+    <h2 id="frame-timeline-title">Frame timeline — the journal and the Chrome-trace export (M262)</h2>
+    <div class="panel-tools">
+      <button type="button" id="timeline-refresh">Refresh timeline</button>
+      <span class="kv" id="timeline-note">no trace yet</span>
+    </div>
+    <div id="timeline" class="timeline">
+      <p class="zero">no trace yet</p>
+    </div>
+    <p class="hint">One row per recorded frame on the synthetic timeline the
+    trace export lays out; the nested segments are the frame's pass ledger,
+    colored by pass. The same document opens in <code>chrome://tracing</code>
+    or Perfetto via <code>{"kind":"trace"}</code>.</p>
   </section>
   <section style="grid-column: 1 / -1;">
     <h2>Causal log — why did this render, who wrote, who subscribed</h2>
@@ -117,8 +208,18 @@
 "use strict";
 const MAX_LOG = 240;
 const MAX_HEATMAP = 120;
+// The protocol this client speaks: it must agree with the server's
+// PROTOCOL_VERSION (alacer_inspect::wire) or the panels may read fields
+// the server never sends. The m276 suite pins the two constants together.
+const PROTOCOL_VERSION = 2;
 const logEl = document.getElementById("log");
 const logSeed = logEl.innerHTML;
+let latestFrame = null;
+let latestTree = null;
+let latestTrace = null;
+let provenance = { writes: [], edges: [], passes: [], frame: null };
+let lastTraceAsk = 0;
+let socket = null;
 
 function el(tag, cls, text) {
   const node = document.createElement(tag);
@@ -142,7 +243,206 @@ function maskText(masks) {
   return masks.length ? masks : "none";
 }
 
+// The Change vocabulary in the wire's own order (masks_name joins lowest
+// bit first). The overlay colors a cell by the highest-priority kind it
+// carries; the table beside it keeps every kind.
+const MASK_KINDS = ["structure", "layout", "paint", "a11y", "focus"];
+function maskKinds(masks) {
+  if (!masks || masks === "none") return [];
+  return masks.split("+").filter(k => MASK_KINDS.includes(k));
+}
+function primaryKind(masks) {
+  const kinds = maskKinds(masks);
+  for (const kind of MASK_KINDS) if (kinds.includes(kind)) return kind;
+  return "none";
+}
+function nodeLabel(id) {
+  const node = latestTree && latestTree.nodes.find(n => n.node === id);
+  if (node) return node.role + " “" + (node.label || "?") + "”";
+  const dirty = latestFrame && latestFrame.dirty.find(n => n.node === id);
+  if (dirty) return dirty.role + " “" + (dirty.label || "?") + "”";
+  return "node #" + id;
+}
+
+// The mask heatmap overlay: one positioned cell per dirty node, in the
+// viewport's coordinate space, colored by Change kind. The table below
+// carries the same data as text (the overlay is the picture, never the
+// only door).
+function renderOverlay(frame) {
+  const overlay = document.getElementById("mask-overlay");
+  overlay.replaceChildren();
+  const rows = frame.dirty.filter(n => n.bounds);
+  const vp = Array.isArray(frame.viewport) ? frame.viewport : [0, 0];
+  let width = vp[0] > 0 ? vp[0] : 0;
+  let height = vp[1] > 0 ? vp[1] : 0;
+  if (!width) for (const n of rows) width = Math.max(width, n.bounds[0] + n.bounds[2]);
+  if (!height) for (const n of rows) height = Math.max(height, n.bounds[1] + n.bounds[3]);
+  width = width || 1; height = height || 1;
+  overlay.style.aspectRatio = width + " / " + height;
+  overlay.setAttribute("aria-label",
+    "mask heatmap overlay: " + frame.dirty.length + " dirty node" +
+    (frame.dirty.length === 1 ? "" : "s") + " in a " +
+    Math.round(width) + " by " + Math.round(height) + " viewport");
+  for (const node of rows.slice(0, MAX_HEATMAP)) {
+    const [x, y, w, h] = node.bounds;
+    const cell = el("span", "cell kind-" + primaryKind(node.masks));
+    cell.setAttribute("aria-hidden", "true");
+    cell.style.left = (100 * x / width) + "%";
+    cell.style.top = (100 * y / height) + "%";
+    cell.style.width = Math.max(0.4, 100 * w / width) + "%";
+    cell.style.height = Math.max(0.4, 100 * h / height) + "%";
+    cell.title = "#" + node.node + " " + node.role + " " + (node.label || "") +
+      " [" + maskText(node.masks) + "]";
+    overlay.append(cell);
+  }
+}
+
+// The provenance graph: three columns (writes, nodes, passes) and the
+// links between them. Plain SVG built element by element — no library,
+// no CDN. The text alternative lives in the details beside it.
+const SVG_NS = "http://www.w3.org/2000/svg";
+function svgEl(tag, attrs, text) {
+  const node = document.createElementNS(SVG_NS, tag);
+  for (const [key, value] of Object.entries(attrs || {})) node.setAttribute(key, value);
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+function renderProvenance() {
+  const svg = document.getElementById("provenance-svg");
+  const list = document.getElementById("provenance-list");
+  svg.replaceChildren();
+  list.replaceChildren();
+  const writes = provenance.writes.slice(-8);
+  const edges = provenance.edges.slice(-16);
+  const nodes = [...new Set(edges.map(e => e.node))].slice(-8);
+  const passes = provenance.passes.filter(p => p.ran).slice(0, 10);
+  const rowH = 24;
+  const rows = Math.max(writes.length, nodes.length, passes.length, 1);
+  const height = rows * rowH + 34;
+  svg.setAttribute("viewBox", "0 0 720 " + height);
+  const columns = [
+    { title: "writes", x: 14 },
+    { title: "nodes", x: 262 },
+    { title: "passes", x: 508 }
+  ];
+  for (const col of columns) {
+    svg.append(svgEl("text", { x: col.x, y: 14, class: "col" }, col.title));
+  }
+  const writeY = new Map();
+  const nodeY = new Map();
+  const passY = new Map();
+  const lane = (items, x, cls, tag, at) => {
+    items.forEach((item, index) => {
+      const y = 30 + index * rowH;
+      at.set(item, y);
+      const label = svgEl("text", { x, y, class: "item " + cls }, tag(item));
+      label.append(svgEl("title", {}, tag(item)));
+      svg.append(label);
+    });
+  };
+  lane(writes, 14, "write", w => "sig " + w.signal + " · " + w.origin, writeY);
+  lane(nodes, 262, "node", id => "#" + id + " " + nodeLabel(id), nodeY);
+  lane(passes, 508, "pass", p => p.name + (p.nanos ? " · " + p.nanos + " ns" : ""), passY);
+  const link = (x1, y1, x2, y2, cls) => {
+    if (y1 === undefined || y2 === undefined) return;
+    svg.append(svgEl("path", {
+      class: "link " + (cls || ""),
+      d: "M " + x1 + " " + y1 + " C " + (x1 + 60) + " " + y1 + ", " +
+         (x2 - 60) + " " + y2 + ", " + x2 + " " + y2
+    }));
+  };
+  const passOf = {
+    structure: "mutate", layout: "layout", paint: "paint",
+    a11y: "accessibility", focus: "update_focus"
+  };
+  for (const edge of edges) {
+    const write = provenance.writes.find(w => w.signal === edge.signal);
+    link(150, write ? writeY.get(write) : undefined, 250, nodeY.get(edge.node));
+    for (const kind of maskKinds(edge.masks)) {
+      const pass = provenance.passes.find(p => p.name === passOf[kind]);
+      if (pass) link(400, nodeY.get(edge.node), 498, passY.get(pass), "mask");
+    }
+  }
+  svg.setAttribute("aria-label",
+    "provenance graph: " + writes.length + " signal writes, " + edges.length +
+    " edges, " + passes.length + " passes from frame " +
+    (provenance.frame === null ? "(none)" : provenance.frame));
+  document.getElementById("provenance-note").textContent =
+    provenance.frame === null
+      ? writes.length + " writes · " + edges.length + " edges · no frame yet"
+      : writes.length + " writes · " + edges.length + " edges · frame " + provenance.frame;
+  for (const write of writes) {
+    const li = el("li", null, "sig " + write.signal + " “" + write.origin + "” (seq " + write.sequence + ")");
+    list.append(li);
+    for (const edge of edges.filter(e => e.signal === write.signal)) {
+      const pass = provenance.passes.filter(p => p.ran && maskKinds(edge.masks).some(k => passOf[k] === p.name));
+      li.append(el("span", null,
+        " → #" + edge.node + " " + nodeLabel(edge.node) +
+        " [" + maskText(edge.masks) + "]" +
+        (pass.length ? " → " + pass.map(p => p.name).join(", ") : "")));
+    }
+  }
+  if (!list.children.length) list.append(el("li", null, "no records yet"));
+}
+
+// The frame timeline: the Chrome-trace document the M262 export serves,
+// drawn as one row per frame with its passes nested inside.
+function renderTimeline() {
+  const box = document.getElementById("timeline");
+  const note = document.getElementById("timeline-note");
+  box.replaceChildren();
+  const events = (latestTrace && latestTrace.traceEvents) || [];
+  const frames = events.filter(e => e.ph === "X" && e.cat === "frame");
+  const passes = events.filter(e => e.ph === "X" && e.cat === "pass");
+  if (!frames.length) {
+    box.append(el("p", "zero", "no trace yet"));
+    note.textContent = "no trace yet";
+    return;
+  }
+  const end = Math.max(...frames.map(f => f.ts + f.dur), 1);
+  const list = el("ol", "tl");
+  for (const frame of frames.slice(-24)) {
+    const li = el("li", "tl-row");
+    li.setAttribute("aria-label",
+      "frame " + frame.args.number + ", " + frame.dur.toFixed(1) + " microseconds, " +
+      frame.args.dirty_nodes + " dirty nodes");
+    li.append(el("span", "tl-label", "frame " + frame.args.number));
+    const track = el("div", "tl-track");
+    const bar = el("div", "tl-frame");
+    bar.style.left = (100 * frame.ts / end) + "%";
+    bar.style.width = Math.max(0.5, 100 * frame.dur / end) + "%";
+    bar.title = "frame " + frame.args.number + " · " + frame.dur.toFixed(1) + " µs";
+    for (const pass of passes) {
+      if (pass.ts < frame.ts || pass.ts + pass.dur > frame.ts + frame.dur + 0.001) continue;
+      const span = el("span", "tl-pass tl-" + pass.name);
+      const start = frame.dur ? (pass.ts - frame.ts) / frame.dur : 0;
+      span.style.left = (100 * start) + "%";
+      span.style.width = Math.max(0.5, frame.dur ? 100 * pass.dur / frame.dur : 0) + "%";
+      span.title = pass.name + " · " + pass.dur.toFixed(1) + " µs" + (pass.args.ran ? "" : " (skip)");
+      bar.append(span);
+    }
+    track.append(bar);
+    li.append(track);
+    list.append(li);
+  }
+  box.append(list);
+  const total = frames.reduce((sum, f) => sum + f.dur, 0);
+  note.textContent = frames.length + " frames · " + total.toFixed(1) + " µs laid end to end";
+}
+function ask(kind) {
+  if (!socket || socket.readyState !== WebSocket.OPEN) return;
+  socket.send(JSON.stringify({ kind }));
+}
+function refreshPanels(force) {
+  const now = Date.now();
+  if (!force && now - lastTraceAsk < 750) return;
+  lastTraceAsk = now;
+  ask("trace");
+  ask("provenance");
+}
+
 function renderFrame(frame) {
+  renderOverlay(frame);
   const badges = document.getElementById("frame-badges");
   badges.innerHTML = "";
   const ran = (name, on) => {
@@ -208,8 +508,14 @@ function renderFrame(frame) {
 function connect() {
   const state = document.getElementById("state");
   const wsUrl = (location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/ws";
-  const socket = new WebSocket(wsUrl);
-  socket.onopen = () => { state.textContent = "connected"; state.className = "on"; };
+  socket = new WebSocket(wsUrl);
+  socket.onopen = () => {
+    state.textContent = "connected"; state.className = "on";
+    // The panels' data asks: the trace (the frame timeline), the
+    // provenance graph, and the tree (the graph's node labels).
+    refreshPanels(true);
+    ask("tree_dump");
+  };
   socket.onclose = () => {
     state.textContent = "disconnected — retrying"; state.className = "off";
     setTimeout(connect, 1200);
@@ -223,6 +529,10 @@ function connect() {
         document.getElementById("app").textContent = event.app + " · protocol v" + event.version;
         logEl.innerHTML = logSeed;
         addLog("frame", "hello", "inspecting “" + event.app + "” (protocol v" + event.version + ")");
+        if (event.version !== PROTOCOL_VERSION) {
+          addLog("frame", "version", "the server speaks protocol v" + event.version +
+            ", this client v" + PROTOCOL_VERSION + " — unknown fields are ignored");
+        }
         break;
       case "edge":
         addLog("edge", "edge #" + event.binding,
@@ -682,12 +992,35 @@ function connect() {
           event.style + " — " + source + " named it");
         break;
       }
+      case "trace":
+        // The frame journal as the Chrome-trace document (M262): the
+        // timeline panel draws it; the raw document still opens in
+        // chrome://tracing or Perfetto.
+        latestTrace = event.trace;
+        renderTimeline();
+        break;
+      case "provenance":
+        // The provenance graph's data (M276): writes, edges, and the
+        // latest frame's passes in one answer.
+        provenance = event;
+        renderProvenance();
+        break;
+      case "tree":
+        // The resolved tree: the graph's node labels and the heatmap's
+        // role words join from here.
+        latestTree = event;
+        renderProvenance();
+        break;
       case "frame":
+        latestFrame = event;
         renderFrame(event);
         addLog("frame", "frame " + event.number,
           "layout=" + (event.layout_ran ? 1 : 0) + " paint=" + (event.paint_ran ? 1 : 0) +
           " a11y=" + (event.a11y_ran ? 1 : 0) + " dirty=" + event.dirty.length +
           " damage=" + event.damage);
+        // The timeline and the graph follow the journal, throttled so a
+        // 60 Hz stream never floods the ask queue.
+        refreshPanels(false);
         break;
       default:
         break;
@@ -697,6 +1030,11 @@ function connect() {
     try { socket.send(JSON.stringify({ kind: "bye" })); } catch {}
   });
 }
+document.getElementById("provenance-refresh").addEventListener("click", () => {
+  ask("provenance");
+  ask("tree_dump");
+});
+document.getElementById("timeline-refresh").addEventListener("click", () => ask("trace"));
 connect();
 </script>
 </body>

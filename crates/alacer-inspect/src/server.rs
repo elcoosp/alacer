@@ -489,6 +489,9 @@ fn handle_control(
                 serde_json::to_string(&answer).map_err(|error| serialize_error("trace", error))?;
             send_text(stream, &payload)?;
         }
+        ClientMessage::Provenance => {
+            answer_provenance(stream, recorder)?;
+        }
         ClientMessage::TreeDump => {
             // The resolved tree's shape as one event (the dump ask):
             // the state the observer's tree door retained, read without
@@ -588,6 +591,42 @@ fn answer_hit_ask(
         landed,
         ancestry = walked,
         "inspector client asked which node the point touches"
+    );
+    let payload = serde_json::to_string(&answer).map_err(serialize_error)?;
+    send_text(stream, &payload)
+}
+
+/// The provenance ask's answer (M276, ADR-0205), one dispatch arm lifted
+/// beside the control's own (`handle_control`'s shape unchanged): the
+/// write and edge rings beside the latest frame's pass ledger, read
+/// without disturbing (the stats and trace asks' own rule) — the graph
+/// the embedded client's provenance panel draws, write → node → pass.
+fn answer_provenance(stream: &mut TcpStream, recorder: &CausalRecorder) -> std::io::Result<()> {
+    let serialize_error = |error: serde_json::Error| -> std::io::Error {
+        std::io::Error::other(format!(
+            "the provenance payload refused to serialize: {error}"
+        ))
+    };
+    let answer = crate::wire::wire_provenance(
+        &recorder.writes(),
+        &recorder.edges(),
+        recorder.latest_frame().as_ref(),
+    );
+    let (writes, edges, passes) = match &answer {
+        crate::wire::WireEvent::Provenance {
+            writes,
+            edges,
+            passes,
+            ..
+        } => (writes.len(), edges.len(), passes.len()),
+        _ => (0, 0, 0),
+    };
+    tracing::debug!(
+        target: "alacer::inspect",
+        writes,
+        edges,
+        passes,
+        "inspector client asked for the provenance graph"
     );
     let payload = serde_json::to_string(&answer).map_err(serialize_error)?;
     send_text(stream, &payload)

@@ -1,9 +1,17 @@
 # Migrating from Iced to Alacer
 
 > Scope note (honesty rule): this guide maps Iced **0.13/0.14-era** concepts
-> (`Application`/`Task`, `Element`, `Subscription`) onto Alacer **0.17.0**. Iced
-> renamed its shell traits across releases; treat exact signatures as "check
-> your version", the *concepts* as the durable part.
+> (`Application`/`Task`, `Element`, `Subscription`) onto Alacer **0.17.0** as
+> frozen by M181/M182/M188: the curated [`alacer::prelude`], the
+> `AppBuilder`/`WindowConfig` shell (M185), the `Widget` trait, and the
+> `#[non_exhaustive]` enums. Iced renamed its shell traits across releases;
+> treat exact signatures as "check your version", the *concepts* as the
+> durable part.
+>
+> Code fences here are checked by `scripts/check_book_links.py`'s compiler
+> when the file is fed to it: an Alacer fence must compile, an Iced fence is
+> `rust,ignore` with the reason on its first line (Iced is not a workspace
+> dependency).
 
 Iced is the closest relative in the audited family: retained widget trees,
 Elm-style message passing, a real layout engine. Alacer keeps the retained
@@ -27,7 +35,8 @@ that need to run. The migration is mostly deleting plumbing.
 
 Iced:
 
-```rust
+```rust,ignore
+// ignore: `iced` is not a dependency of the Alacer workspace; this is the Iced side of the mapping.
 #[derive(Default)]
 enum Counter { #[default] Loading, Ready { count: i32 } }
 
@@ -77,12 +86,13 @@ Alacer — the same program with the two `match` arms collapsed into two
 closures:
 
 ```rust
+use alacer::{pipeline_default, AppBuilder, WindowConfig};
 use alacer::widgets::{BoxedWidget as _, Button, Column, Label};
 use alacer_core::flux::RenderBinding;
 use reactive_graph::traits::{GetUntracked as _, Set as _};
 
 fn main() {
-    let mut pipeline = alacer::pipeline_default();
+    let mut pipeline = pipeline_default();
     let root = pipeline.mount_root(Column::new().gap(12.0).padding(16.0).boxed());
 
     let count = pipeline.flux().signal(0_i32);
@@ -116,9 +126,23 @@ fn main() {
         |n: &i32| format!("Clicked {n} times"),
     );
 
-    let _ = alacer::run_window(pipeline, "App", (360.0, 200.0), Default::default());
+    let _ = AppBuilder::new(pipeline)
+        .window(
+            WindowConfig::default()
+                .with_title("App")
+                .with_size((360.0, 200.0)),
+        )
+        .run();
 }
 ```
+
+The shell is `AppBuilder` around a `WindowConfig` (M185): `run_window` still
+exists but is a deprecated shim with exactly this body. `AppBuilder::mount`
+is the door for wiring that needs node ids before the first frame (bindings,
+view roots); `AppBuilder::widget` mounts a ready root directly; `.backend`
+picks the present path and `.patch_channel` attaches hot reload. Multi-window
+is not here yet: the first `WindowConfig` opens and later ones are held
+(M213).
 
 The `Message` enum's job (naming *why* state changed) is taken over by the
 mask + the Causality inspector's provenance writes when you need the history.
@@ -140,6 +164,36 @@ The runnable canon for everything mapped here lives in
 | `scrollable(content)` | `List::new(height)` | translation-only scrolling, zero measure per tick (§8.2); content height via the `ListHandle` |
 | `container(…)` / `Space::new(w, h)` | `Panel::new(height, color)` / `Spacer::new(size)` | |
 | `theme::Palette` / custom `Theme` | `alacer::widgets::theme` constants | `SURFACE`, `PANEL`, `ACCENT`, `TEXT_MUTED`, `BORDER`, … |
+| `window::Settings` + `iced::application` | `WindowConfig` + `AppBuilder` | `.with_title`, `.with_size`, `.with_min_size`, `.with_resizable`, `.with_position`, `.with_icon`; `run_window` is the deprecated shim |
+| custom `Widget` impl | `impl Widget for …` | the frozen contract: `role()` and `label()` are required, every other method (style, paint, events, scroll, compose, measure, A11y actions) has a default; paint with `PaintCtx` |
+
+## Matching on Alacer types
+
+`Role`, `A11yAction` and `EventResponse` are exhaustive decision tables: a
+match over them is expected to name every arm, and growing one is a minor
+release by policy (`docs/production/semver.md`, B4). The types that are
+`#[non_exhaustive]` — the pass reports (`PassKind`, `FocusMove`,
+`ScrollIntoViewRefusal`, `ImePurpose`, `DegradationStep`, `Seam`), the typed
+errors (`Error`, `PlatformRefusal`, `BackendRefusal`, `ViewRefusal`), the
+scene and announcement primitives, and `LabelSource`/`ValueRange`/
+`BringIntoViewAsk` structs — require a wildcard arm:
+
+```rust
+use alacer::core::passes::PassKind;
+
+fn pass_cost(kind: PassKind) -> &'static str {
+    match kind {
+        PassKind::Layout => "layout",
+        PassKind::Paint => "paint",
+        // The enum is #[non_exhaustive]: the wildcard is the forward-compatible arm.
+        _ => "another pass",
+    }
+}
+```
+
+A wildcard on an exhaustive enum (say `Role`) is not this rule: it hides a
+variant the framework expects you to handle, and the semver contract does not
+protect you from that decision.
 
 ## Reactivity
 
@@ -202,24 +256,38 @@ pass system, software raster, a11y tree — with a11y queries as the official
 API (ADR-10):
 
 ```rust
-let mut harness = TestHarness::new(320.0, 240.0);
-let root = harness.mount(Column::new().gap(12.0).boxed());
-harness.add_child(root, Button::new("Increment").boxed());
-harness.tick();
+use alacer::testing::TestHarness;
+use alacer::widgets::{BoxedWidget as _, Button, Column};
+use alacer_core::Role;
 
-assert!(harness.query(Role::Button).named("Increment").exists());
-harness.press(Role::Button, "Increment");
-harness.snapshot("counter_after_click");   // blessed PNG, pixel-diffed
+fn main() {
+    let mut harness = TestHarness::new(320.0, 240.0);
+    let root = harness.mount(Column::new().gap(12.0).boxed());
+    let _ = harness.add_child(root, Button::new("Increment").boxed());
+    harness.tick();
+
+    assert!(harness.query(Role::Button).named("Increment").exists());
+    harness.press(Role::Button, "Increment");
+    harness.snapshot("counter_after_click"); // blessed PNG, pixel-diffed
+}
 ```
 
 Bless with `ALACER_BLESS=1`; the corpus lives in
-`crates/alacer-testing/blessed/` (37 styled scenarios — 40 blessed PNGs including the M0 pair and the M94 tri-state group).
+`crates/alacer-testing/blessed/` (44 blessed PNGs today, including the M1
+widget gallery, the tri-state group and the bidi/script snapshots).
 
-## Interop limits
+## What does not map
 
 - **No `Element`/custom widget-compiler layer.** Iced's `Element<Message,
   Theme, Renderer>` generics do not exist; custom widgets implement the
-  `Widget` trait (paint via `PaintCtx`, required `role`/`label`).
+  frozen `Widget` trait (paint via `PaintCtx`, required `role`/`label`,
+  every other method defaulted). New capabilities arrive as *defaulted*
+  methods, so your impl keeps compiling; a new required method would be a
+  semver break the contract forbids in a patch.
+- **The facade root's old glob is deprecated.** `use alacer_core::prelude::*`
+  re-exported at the crate root still resolves for one minor, with a
+  deprecation warning (M183, ADR-0196); move to `alacer::prelude::*` (the
+  curated app door) or `alacer::core::…`.
 - **No `Task` type.** Async effects write signals; there is no command
   cancellation vocabulary yet — wrap your own join handles.
 - **Themes are constants, not a theme system.** `iced::Theme`'s palette

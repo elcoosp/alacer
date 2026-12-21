@@ -462,8 +462,6 @@ fn the_inspector_answers_who_subscribes() {
 
 #[test]
 fn the_frame_summary_carries_the_ledger_and_the_heatmap() {
-    // The reactive batch is process-global: every test in this binary serializes on it.
-    let _batch = alacer_core::flux::batch_test_lock();
     const TICK_PASSES: [&str; 8] = [
         "mutate",
         "update_focusable",
@@ -474,6 +472,8 @@ fn the_frame_summary_carries_the_ledger_and_the_heatmap() {
         "paint",
         "accessibility",
     ];
+    // The reactive batch is process-global: every test in this binary serializes on it.
+    let _batch = alacer_core::flux::batch_test_lock();
     let recorder = CausalRecorder::new("ledger");
     let mut app = HotApp::mount();
     app.harness.pipeline_mut().set_timings(true);

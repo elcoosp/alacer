@@ -2639,8 +2639,15 @@ impl PassPipeline {
             nanos: 0,
             work_nanos: 0,
         };
-        let span =
-            tracing::trace_span!(target: "alacer::pass", "pass", pass = PassKind::Event.name());
+        let span = tracing::trace_span!(
+            target: "alacer::pass",
+            "pass",
+            pass = PassKind::Event.name(),
+            nodes = self.arena.len(),
+            target = tracing::field::Empty,
+            ran = tracing::field::Empty,
+            elapsed_nanos = tracing::field::Empty,
+        );
         let start = self.timings.then(|| self.read_clock_nanos());
         let guard = span.enter();
 
@@ -2648,6 +2655,9 @@ impl PassPipeline {
 
         run.nanos = start.map_or(0, |t| self.read_clock_nanos().saturating_sub(t));
         drop(guard);
+        span.record("target", tracing::field::debug(target));
+        span.record("ran", run.ran);
+        span.record("elapsed_nanos", run.nanos);
         self.interframe.push(run);
         self.notify_input(Self::pointer_kind(event), target);
         response
@@ -2928,8 +2938,15 @@ impl PassPipeline {
             nanos: 0,
             work_nanos: 0,
         };
-        let span =
-            tracing::trace_span!(target: "alacer::pass", "pass", pass = PassKind::Event.name());
+        let span = tracing::trace_span!(
+            target: "alacer::pass",
+            "pass",
+            pass = PassKind::Event.name(),
+            nodes = self.arena.len(),
+            target = tracing::field::Empty,
+            ran = tracing::field::Empty,
+            elapsed_nanos = tracing::field::Empty,
+        );
         let start = self.timings.then(|| self.read_clock_nanos());
         let guard = span.enter();
 
@@ -3040,6 +3057,9 @@ impl PassPipeline {
 
         run.nanos = start.map_or(0, |t| self.read_clock_nanos().saturating_sub(t));
         drop(guard);
+        span.record("target", tracing::field::debug(self.focused));
+        span.record("ran", run.ran);
+        span.record("elapsed_nanos", run.nanos);
         self.interframe.push(run);
         self.notify_input(InputKind::Key, self.focused);
         response
@@ -3056,8 +3076,15 @@ impl PassPipeline {
             nanos: 0,
             work_nanos: 0,
         };
-        let span =
-            tracing::trace_span!(target: "alacer::pass", "pass", pass = PassKind::Event.name());
+        let span = tracing::trace_span!(
+            target: "alacer::pass",
+            "pass",
+            pass = PassKind::Event.name(),
+            nodes = self.arena.len(),
+            target = tracing::field::Empty,
+            ran = tracing::field::Empty,
+            elapsed_nanos = tracing::field::Empty,
+        );
         let start = self.timings.then(|| self.read_clock_nanos());
         let guard = span.enter();
 
@@ -3121,6 +3148,9 @@ impl PassPipeline {
 
         run.nanos = start.map_or(0, |t| self.read_clock_nanos().saturating_sub(t));
         drop(guard);
+        span.record("target", tracing::field::debug(self.focused));
+        span.record("ran", run.ran);
+        span.record("elapsed_nanos", run.nanos);
         self.interframe.push(run);
         self.notify_input(InputKind::Ime, self.focused);
         response
@@ -3826,6 +3856,22 @@ impl PassPipeline {
         let ladder_budget = self.frame_budget;
         let ladder_start = ladder_budget.map(|_| self.read_clock_nanos());
         let mut degradation = DegradationStep::None;
+        // The frame's own span (M262, ADR-0190): the profile's root, the
+        // pass spans nested under it. The fields resolve as the frame
+        // does (the summary's number, the dirty reach, how many passes
+        // ran, the wall time) and stay empty on a frame that refuses
+        // before it runs.
+        let frame_span = tracing::trace_span!(
+            target: "alacer::frame",
+            "frame",
+            number = tracing::field::Empty,
+            viewport_width = viewport.width,
+            viewport_height = viewport.height,
+            dirty_nodes = tracing::field::Empty,
+            passes_ran = tracing::field::Empty,
+            elapsed_nanos = tracing::field::Empty,
+        );
+        let _frame_guard = frame_span.enter();
 
         // The a11y-echo drain (§13.3, ADR-0073): the adapter tier's facts
         // — the full-tree echo a connect or reconnect answered — ride the
@@ -3848,32 +3894,61 @@ impl PassPipeline {
         // remainder queued — the next frame's drain routes it (coalesce the
         // flux work into the next frame). Never a lost event: a postponed
         // one, and the rung is recorded where the decision resolves.
-        match ladder_budget {
-            Some(budget) => {
-                let drain_start = self.read_clock_nanos();
-                let input_share =
-                    crate::num::u128_to_u64((budget / DEGRADATION_INPUT_SHARE).as_nanos());
-                loop {
-                    let (batch, remaining) = self.input.drain_batch(DEGRADATION_INPUT_BATCH);
-                    for event in batch {
-                        self.dispatch_pointer(&event);
-                    }
-                    if remaining == 0 {
-                        break;
-                    }
-                    let elapsed = self.read_clock_nanos().saturating_sub(drain_start);
-                    if elapsed > input_share {
-                        degradation = DegradationStep::DropInput;
-                        break;
+        // The drain's own span (M262, ADR-0190): how much of the queued
+        // storm this frame routed, what it left for the next, and whether
+        // the ladder's input rung cut it short. The event passes the drain
+        // dispatches nest under it.
+        let drain_span = tracing::trace_span!(
+            target: "alacer::frame",
+            "input_drain",
+            events = tracing::field::Empty,
+            remaining = tracing::field::Empty,
+            degraded = tracing::field::Empty,
+            elapsed_nanos = tracing::field::Empty,
+        );
+        let drain_start = self.timings.then(|| self.read_clock_nanos());
+        let mut drained_events = 0_u64;
+        let mut remaining_events = 0_u64;
+        {
+            let _drain_guard = drain_span.enter();
+            match ladder_budget {
+                Some(budget) => {
+                    let ladder_drain_start = self.read_clock_nanos();
+                    let input_share =
+                        crate::num::u128_to_u64((budget / DEGRADATION_INPUT_SHARE).as_nanos());
+                    loop {
+                        let (batch, remaining) = self.input.drain_batch(DEGRADATION_INPUT_BATCH);
+                        drained_events = drained_events.saturating_add(batch.len() as u64);
+                        remaining_events = remaining as u64;
+                        for event in batch {
+                            self.dispatch_pointer(&event);
+                        }
+                        if remaining == 0 {
+                            break;
+                        }
+                        let elapsed = self.read_clock_nanos().saturating_sub(ladder_drain_start);
+                        if elapsed > input_share {
+                            degradation = DegradationStep::DropInput;
+                            break;
+                        }
                     }
                 }
-            }
-            None => {
-                for event in self.input.drain() {
-                    self.dispatch_pointer(&event);
+                None => {
+                    for event in self.input.drain() {
+                        drained_events = drained_events.saturating_add(1);
+                        self.dispatch_pointer(&event);
+                    }
                 }
             }
         }
+        let drain_nanos = drain_start.map_or(0, |t| self.read_clock_nanos().saturating_sub(t));
+        drain_span.record("events", drained_events);
+        drain_span.record("remaining", remaining_events);
+        drain_span.record(
+            "degraded",
+            matches!(degradation, DegradationStep::DropInput),
+        );
+        drain_span.record("elapsed_nanos", drain_nanos);
 
         // The announcement drain (§11.6, ADR-0024): the speech acts event
         // handlers queued on this thread land in the reserved region at the
@@ -4142,14 +4217,14 @@ impl PassPipeline {
 
         // Pass 4 — mutate: drain queued widget mutations; flags merge on drop.
         let mut mutated: Vec<NodeId> = Vec::new();
-        ledger.push(self.run_pass(PassKind::Mutate, |s| {
+        ledger.push(self.run_pass(PassKind::Mutate, dirty.len(), |s| {
             mutated = s.arena.drain_mutations();
             !mutated.is_empty()
         }));
 
         // Pass 2 — update_focusable: recompute candidates after tree changes.
         let recompute_focusables = first_frame || structure_changed;
-        ledger.push(self.run_pass(PassKind::UpdateFocusable, |s| {
+        ledger.push(self.run_pass(PassKind::UpdateFocusable, dirty.len(), |s| {
             if recompute_focusables {
                 s.recompute_focusables();
             }
@@ -4161,7 +4236,7 @@ impl PassPipeline {
         // new focus holders (focus-ring repaint is the widget's own PAINT
         // request; §7.2 pass 3 + §10.3).
         let mut focus_changed = false;
-        ledger.push(self.run_pass(PassKind::UpdateFocus, |s| {
+        ledger.push(self.run_pass(PassKind::UpdateFocus, dirty.len(), |s| {
             focus_changed = s.update_focus();
             focus_changed || s.pending_focus.is_some() || recompute_focusables
         }));
@@ -4179,7 +4254,7 @@ impl PassPipeline {
         // is only reachable through a mutation).
         let style_candidates = !dirty.is_empty() || !mutated.is_empty();
         let mut style_invalidated: Vec<(NodeId, Change)> = Vec::new();
-        ledger.push(self.run_pass(PassKind::Style, |s| {
+        ledger.push(self.run_pass(PassKind::Style, dirty.len(), |s| {
             style_invalidated = s.style_pass(&dirty, &mutated);
             style_candidates
         }));
@@ -4235,7 +4310,7 @@ impl PassPipeline {
             layout_work = start.map_or(0, |t| self.read_clock_nanos().saturating_sub(t));
             self.counters.layout_runs += 1;
         }
-        ledger.push(self.run_pass(PassKind::Layout, |_| layout_ran));
+        ledger.push(self.run_pass(PassKind::Layout, dirty.len(), |_| layout_ran));
         if let Some(run) = ledger.last_mut() {
             run.work_nanos = layout_work;
             run.nanos = layout_work; // the pass body IS the injected call
@@ -4283,7 +4358,7 @@ impl PassPipeline {
             || dirty.values().any(|m| m.intersects(Change::PAINT));
         let mut translated = Vec::new();
         let mut compose_work = 0_u64;
-        ledger.push(self.run_pass(PassKind::Compose, |s| {
+        ledger.push(self.run_pass(PassKind::Compose, dirty.len(), |s| {
             if compose_due {
                 let start = s.timings.then(|| s.read_clock_nanos());
                 translated = s.compose_scrolls();
@@ -4318,7 +4393,7 @@ impl PassPipeline {
         // timings gate — the rung's honesty does not depend on the M1
         // gate's instrumentation being on.
         let paint_ladder_start = ladder_budget.map(|_| self.read_clock_nanos());
-        ledger.push(self.run_pass(PassKind::Paint, |s| {
+        ledger.push(self.run_pass(PassKind::Paint, paint_set.len(), |s| {
             if paint_ran {
                 let start = s.timings.then(|| s.read_clock_nanos());
                 if structure_changed {
@@ -4415,7 +4490,7 @@ impl PassPipeline {
         };
         let mut a11y_work = 0_u64;
         let mut a11y_delta = A11yDelta::empty();
-        ledger.push(self.run_pass(PassKind::Accessibility, |s| {
+        ledger.push(self.run_pass(PassKind::Accessibility, a11y_set.len(), |s| {
             if a11y_deferred {
                 // The deferral's own bookkeeping: the masks that drove the
                 // pass re-queue, so the next frame's pass is due with the
@@ -4452,7 +4527,25 @@ impl PassPipeline {
                 } else {
                     s.last_a11y_ids = Some(snapshot.nodes.iter().map(|n| n.id).collect());
                 }
-                s.a11y.apply(std::sync::Arc::clone(&snapshot), &delta);
+                // The sink's emit span (M262, ADR-0190): the delta the
+                // accessibility pass handed the platform sink, named by
+                // the tree's node count and the update/removal sizes (the
+                // lengths rule — the tree itself never rides the span).
+                let emit_span = tracing::trace_span!(
+                    target: "alacer::a11y",
+                    "a11y_emit",
+                    nodes = snapshot.nodes.len(),
+                    updated = delta.updated.len(),
+                    removed = delta.removed.len(),
+                    elapsed_nanos = tracing::field::Empty,
+                );
+                let emit_start = s.timings.then(|| s.read_clock_nanos());
+                {
+                    let _emit_guard = emit_span.enter();
+                    s.a11y.apply(std::sync::Arc::clone(&snapshot), &delta);
+                }
+                let emit_nanos = emit_start.map_or(0, |t| s.read_clock_nanos().saturating_sub(t));
+                emit_span.record("elapsed_nanos", emit_nanos);
                 // The dump seam's door (ADR-0010): the observer that opted
                 // in receives the same Arc the sink saw — one branch when
                 // none (the A7 idle contract), the tree riding no ring and
@@ -4499,6 +4592,17 @@ impl PassPipeline {
             degradation_step: degradation,
             total_nanos,
         };
+        // The frame span's fields resolve with the report: the number the
+        // summary carries, the dirty reach, how many passes had work, and
+        // the frame's wall time (0 when timings are off, the ledger's own
+        // honesty).
+        frame_span.record("number", self.frames);
+        frame_span.record("dirty_nodes", dirty.len());
+        frame_span.record(
+            "passes_ran",
+            report.passes.iter().filter(|run| run.ran).count(),
+        );
+        frame_span.record("elapsed_nanos", report.total_nanos);
         self.notify_frame(&report, &dirty, viewport);
         Ok(report)
     }
@@ -4533,14 +4637,36 @@ impl PassPipeline {
     }
 
     /// Runs one pass under its tracing span, recording the ledger entry.
-    /// `body` returns whether the pass had work.
-    fn run_pass(&mut self, kind: PassKind, body: impl FnOnce(&mut Self) -> bool) -> PassRun {
-        let span = tracing::trace_span!(target: "alacer::pass", "pass", pass = kind.name());
+    /// `body` returns whether the pass had work; `masks` is how many
+    /// invalidation masks the pass was handed (the span's reach).
+    ///
+    /// The span is the profile's unit (M262, ADR-0190): the pass's contract
+    /// name beside the tree's node count, the masks it consumed, whether it
+    /// ran, and its wall time. The fields are recorded on the same
+    /// `alacer::pass` target the traces have always used, so an existing
+    /// `RUST_LOG` filter keeps working.
+    fn run_pass(
+        &mut self,
+        kind: PassKind,
+        masks: usize,
+        body: impl FnOnce(&mut Self) -> bool,
+    ) -> PassRun {
+        let span = tracing::trace_span!(
+            target: "alacer::pass",
+            "pass",
+            pass = kind.name(),
+            nodes = self.arena.len(),
+            masks,
+            ran = tracing::field::Empty,
+            elapsed_nanos = tracing::field::Empty,
+        );
         let start = self.timings.then(|| self.read_clock_nanos());
         let guard = span.enter();
         let ran = body(self);
         let nanos = start.map_or(0, |t| self.read_clock_nanos().saturating_sub(t));
         drop(guard);
+        span.record("ran", ran);
+        span.record("elapsed_nanos", nanos);
         PassRun {
             kind,
             ran,
@@ -5188,6 +5314,29 @@ impl PassPipeline {
     pub fn dispatch_a11y_action(&mut self, target: u64, action: crate::widget::A11yAction) -> bool {
         self.owner
             .assert_current("PassPipeline::dispatch_a11y_action");
+        // Pass 10's own span and ledger entry (M262, ADR-0190): the
+        // dispatch-driven pass the next tick's report carries, exactly as
+        // the event passes do. The fields name the ask, its aim, and its
+        // answer.
+        let mut run = PassRun {
+            kind: PassKind::Action,
+            ran: false,
+            nanos: 0,
+            work_nanos: 0,
+        };
+        let span = tracing::trace_span!(
+            target: "alacer::pass",
+            "pass",
+            pass = PassKind::Action.name(),
+            nodes = self.arena.len(),
+            action = action.name(),
+            target,
+            consumed = tracing::field::Empty,
+            ran = tracing::field::Empty,
+            elapsed_nanos = tracing::field::Empty,
+        );
+        let start = self.timings.then(|| self.read_clock_nanos());
+        let pass_guard = span.enter();
         let Some(node) = self.node_for_hash(target) else {
             // The funnel's own defensive drop (M57, ADR-0063): the ask
             // was aimed at an id no tree node carries — no widget's door
@@ -5205,6 +5354,12 @@ impl PassPipeline {
                 rider: crate::inspect::RouteDropRider::Funnel,
                 target: Some(target),
             });
+            run.nanos = start.map_or(0, |t| self.read_clock_nanos().saturating_sub(t));
+            drop(pass_guard);
+            span.record("consumed", false);
+            span.record("ran", false);
+            span.record("elapsed_nanos", run.nanos);
+            self.interframe.push(run);
             return false;
         };
         let mut guard = self.arena.mutate(node);
@@ -5264,6 +5419,13 @@ impl PassPipeline {
                 rider: crate::inspect::ActionRider::ActionRoute,
             });
         }
+        run.ran = consumed;
+        run.nanos = start.map_or(0, |t| self.read_clock_nanos().saturating_sub(t));
+        drop(pass_guard);
+        span.record("consumed", consumed);
+        span.record("ran", consumed);
+        span.record("elapsed_nanos", run.nanos);
+        self.interframe.push(run);
         consumed
     }
 

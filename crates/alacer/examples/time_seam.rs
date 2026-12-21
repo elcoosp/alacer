@@ -22,6 +22,7 @@ use std::rc::Rc;
 
 use alacer::prelude::*;
 use alacer_core::flux::RenderBinding;
+use alacer_core::time::{ManualClock, MonotonicClock, TimeSeam};
 use alacer_testing::TestHarness;
 use alacer_widgets::{BoxedWidget as _, Column, Label};
 use reactive_graph::traits::Set as _;

@@ -64,26 +64,77 @@ pub use alacer_text as text;
 pub use alacer_view as view;
 pub use alacer_widgets as widgets;
 
-pub use alacer_core::prelude::*;
+// The root vocabulary is written out, never globbed from another crate's
+// prelude (M183, ADR-0196). Two names are the facade's own API: the pipeline
+// type its functions speak, and the `Widget` trait beside the derive above.
+pub use alacer_core::prelude::{PassPipeline, Widget};
+
+// The rest of the old `alacer_core::prelude::*` root glob stays reachable for
+// one minor, deprecated: the same names are in `alacer::prelude` (the curated
+// door) or under `alacer::core`. Every removal from a public re-export is a
+// breaking change, so the retirement is a deprecation first (ADR-0196).
+#[deprecated(
+    since = "0.17.0",
+    note = "import from `alacer::prelude` or `alacer::core`: the facade root's core-prelude re-exports retire at the next minor (M183, ADR-0196)"
+)]
+pub use alacer_core::prelude::{
+    ActionRecord, Arena, BringIntoViewAsk, CanonComposer, CanonPalette, CanonSettings, Change,
+    Chord, ClipboardRecord, Color, CrossAxisAlignment, CursorRecord, CursorStyle, Damage, Display,
+    EventPhase, EventResponse, FactShape, Flux, GestureRecord, HorizontalScrollFact, ImeEvent,
+    InspectEvent, InspectObserver, InvalidKind, Key, KeyEditOutcome, KeyEditRecord, KeyEditRefusal,
+    KeyEvent, KeyRecord, KeyState, Keymap, KeymapConsult, KeymapSeam, KioskComposer, LabelSource,
+    MainAxisAlignment, ManualClock, Modifiers, MonotonicClock, MouseButton, NodeId, Palette,
+    PassKind, Point, PointerEvent, Politeness, PreeditRecord, Rect, RenderBinding, Role,
+    ScrollAxisLanding, ScrollOrientation, ScrollRecord, ScrollUnit, SettingComposer, SettingRecord,
+    SettingSeam, ShapedComposer, Size, Style, TRAIL_RING_CAP, TableSlot, Tee, TextSelection,
+    TextWriteRecord, ThemeRecord, ThemeSeam, TimeSeam, ToggleState, TrailLog, ValueRecord, Vector,
+    WidgetMut, announce,
+};
 
 /// The hot-reload runtime (§13.2, ADR-7): the view generation contract
 /// wrapped in `subsecond::call` (feature `hot-reload`) plus the patch
 /// channel the loop answers with one scoped re-render.
 pub mod hot;
 
-/// The public prelude: one import for the whole framework vocabulary.
+/// The public prelude: one import for the view-and-widget vocabulary.
+///
+/// The list is explicit and curated (M183, ADR-0196) - never a glob over
+/// another crate's prelude, so a name is in scope here only because this
+/// module writes it:
+///
+/// - the `rsx!` compiler and the `Widget` contract, trait and derive: a view
+///   and a widget are declared with nothing else;
+/// - the semantic, accessibility and view words a widget answers (`Role`,
+///   `A11yAction`, `LabelSource`), the view handle (`ViewNode`), and an event
+///   handler's result (`EventResponse`);
+/// - the common input words (events, keys, pointer, modifiers, IME, scroll)
+///   beside the geometry, colour and invalidation words a handler spells;
+/// - the reactive surface an app binds with (`Flux`, `FluxRwSignal`,
+///   `RenderBinding`).
+///
+/// It deliberately carries no pipeline type (`PassPipeline` is
+/// [`crate::pipeline_default`]'s return, reachable at `alacer::PassPipeline`
+/// and `alacer::core::passes`), no widget canon (`alacer::widgets`), no
+/// testing harness (`alacer::testing`), no theme, settings or time seams, and
+/// no inspect records: those are import-on-demand tiers, not what a view and
+/// a widget need in scope. `alacer_core::prelude` is a separate, wider list -
+/// this is the curated app door, not a mirror of it.
 pub mod prelude {
     pub use crate::rsx;
-    pub use alacer_core::prelude::*;
-    pub use alacer_core::{
-        A11yAction, EventResponse, GlyphSource, LabelSource, MeasureFn, PaintSink, Role,
-        ScrollUnit, Widget,
+    pub use alacer_core::color::Color;
+    pub use alacer_core::events::{
+        EventPhase, ImeEvent, Key, KeyEvent, KeyState, Modifiers, MouseButton, PointerEvent,
+    };
+    pub use alacer_core::flux::{Flux, FluxRwSignal, RenderBinding};
+    pub use alacer_core::geom::{Point, Rect, Size, Vector};
+    pub use alacer_core::mask::Change;
+    pub use alacer_core::widget::{
+        A11yAction, EventResponse, LabelSource, Role, ScrollOrientation, ScrollUnit, Widget,
     };
     // The derive beside the trait it implements: one `#[derive(Widget)]`
     // away from the hand-written pair (§11.1, ADR-0096).
     pub use alacer_macro::Widget;
-    pub use alacer_view::{HotView, PatchReport, ViewNode, ViewRoot};
-    pub use alacer_widgets::default_registry;
+    pub use alacer_view::ViewNode;
 }
 
 use std::rc::Rc;

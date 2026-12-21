@@ -18,7 +18,7 @@
 
 use std::cell::Cell;
 
-use alacer::prelude::*;
+use alacer_core::time::{ManualClock, TimeSeam};
 use alacer_testing::TestHarness;
 use alacer_widgets::{BoxedWidget as _, Column, Label};
 

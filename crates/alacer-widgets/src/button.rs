@@ -8,6 +8,8 @@ use alacer_core::scene::PaintCtx;
 use alacer_core::style::{MeasureSpec, Style, TextSpec};
 use alacer_core::widget::{CurrentKind, EventResponse, HasPopupKind, LabelSource, Role, Widget};
 
+use crate::icon::{Icon, IconName};
+
 /// An actionable button (role `Button`, name mandatory — ADR-5).
 ///
 /// # Examples
@@ -81,6 +83,9 @@ pub struct Button {
     font_size: f32,
     corner_radius: f32,
     style: Style,
+    /// The themed icon painted before the label (M267, ADR-0233); `None`
+    /// is the text-only button every earlier milestone shipped.
+    icon: Option<Icon>,
     on_click: Option<Box<dyn FnMut()>>,
     focused: bool,
 }
@@ -123,10 +128,28 @@ impl Button {
             font_size: crate::theme::Typography::CANON.body,
             corner_radius: crate::theme::Radius::CANON.lg,
             style: Style::default(),
+            icon: None,
             on_click: None,
             focused: false,
         }
     }
+
+    /// Paints a themed icon before the label (M267, ADR-0233): the icon
+    /// set's four words ([`IconName::ALL`]) at the button's own text color.
+    /// The label is unchanged and stays the accessible name; the icon is
+    /// decoration the name already covers.
+    #[must_use]
+    pub fn icon(mut self, icon: IconName) -> Self {
+        self.icon = Some(Icon::themed(icon).size(16.0, 16.0));
+        self
+    }
+
+    /// The icon's painted side, in logical pixels (the group's leading
+    /// width is this plus [`Self::ICON_GAP`]).
+    const ICON_SIDE: f32 = 16.0;
+
+    /// The gap between the icon and the label.
+    const ICON_GAP: f32 = 6.0;
 
     /// Initial availability (M22, ADR-0028). An unavailable button paints
     /// muted, holds no focus, and refuses every door honestly — the AT
@@ -460,12 +483,28 @@ impl Widget for Button {
             crate::paint_focus_ring(ctx, size, self.corner_radius, text_color);
         }
 
+        // The themed icon (M267, ADR-0233) leads the label: the picture is
+        // the button's decoration, the label stays the accessible name.
+        let leading = if let Some(icon) = &self.icon {
+            icon.paint_at(
+                ctx,
+                alacer_core::geom::Rect::new(
+                    Point::new(10.0, (size.1 - Self::ICON_SIDE).max(0.0) * 0.5),
+                    alacer_core::geom::Size::new(Self::ICON_SIDE, Self::ICON_SIDE),
+                ),
+                Some(text_color),
+            );
+            Self::ICON_SIDE + Self::ICON_GAP
+        } else {
+            0.0
+        };
+
         // Centered text; the label wraps at the button's laid-out width —
         // the same constraint the measure pass saw, so line breaks match.
         alacer_core::text_seam::with_seam(|seam| {
             let layout = seam.layout_glyphs(&self.label, self.font_size, Some(size.0));
             let text_origin = Point::new(
-                (size.0 - layout.width).max(0.0) * 0.5,
+                leading + (size.0 - leading - layout.width).max(0.0) * 0.5,
                 (size.1 - layout.height).max(0.0) * 0.5,
             );
             for glyph in &layout.glyphs {
@@ -492,8 +531,13 @@ impl Widget for Button {
                 None,
             )
         });
+        let icon_width = if self.icon.is_some() {
+            Self::ICON_SIDE + Self::ICON_GAP
+        } else {
+            0.0
+        };
         Some(MeasureSpec::Fixed(alacer_core::geom::Size::new(
-            text_size.width + 28.0,
+            text_size.width + icon_width + 28.0,
             text_size.height.max(24.0) + 16.0,
         )))
     }

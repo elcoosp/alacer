@@ -25,6 +25,7 @@ mod column;
 mod combo;
 mod dialog;
 mod heading;
+mod icon;
 mod image;
 mod label;
 mod landmark;
@@ -56,6 +57,10 @@ pub use column::{Column, Row, Spacer};
 pub use combo::{ComboBox, ComboHandle, ListBox, OptionItem, Select};
 pub use dialog::Dialog;
 pub use heading::Heading;
+pub use icon::{
+    DEFAULT_ICON_CACHE_CAPACITY, DEFAULT_ICON_SIZE, Icon, IconCache, IconCacheStats, IconError,
+    IconName, IconSource, MAX_ICON_DIMENSION, Raster,
+};
 pub use image::Image;
 pub use label::Label;
 pub use landmark::Landmark;

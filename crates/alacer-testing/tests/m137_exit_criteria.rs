@@ -374,11 +374,11 @@ fn m137_the_living_documents_re_agree() {
         "the README status reflects the living cut — the chain cannot drift"
     );
     assert!(
-        readme.contains("two hundred and thirty decision records"),
+        readme.contains("two hundred and forty decision records"),
         "the register grew the M137 and M138 rows"
     );
     assert!(
-        read("docs/architecture.md").contains("two hundred and thirty decision records"),
+        read("docs/architecture.md").contains("two hundred and forty decision records"),
         "the architecture carries the menu fact's decision"
     );
 

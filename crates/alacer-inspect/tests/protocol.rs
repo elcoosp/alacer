@@ -89,7 +89,7 @@ fn a_session_streams_hello_then_recorded_events_in_order() {
     // asks its replay with).
     let hello = read_text_frame(&mut reader);
     assert_eq!(
-        hello, r#"{"kind":"hello","version":1,"app":"protocol","facts":0,"gate":null}"#,
+        hello, r#"{"kind":"hello","version":2,"app":"protocol","facts":0,"gate":null}"#,
         "the documented greeting — the whole stream until a gate persists"
     );
 
@@ -536,7 +536,7 @@ fn the_greeting_names_the_facts_the_recorder_holds() {
     let mut reader = connect_ws(port);
     let hello = read_text_frame(&mut reader);
     assert_eq!(
-        hello, r#"{"kind":"hello","version":1,"app":"facts","facts":1,"gate":null}"#,
+        hello, r#"{"kind":"hello","version":2,"app":"facts","facts":1,"gate":null}"#,
         "the greeting carries the fact count the cursor asks with"
     );
 }

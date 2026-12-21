@@ -1,6 +1,6 @@
 # The Alacer Inspector Protocol
 
-- **Version:** 1 (`alacer_inspect::wire::PROTOCOL_VERSION`)
+- **Version:** 2 (`alacer_inspect::wire::PROTOCOL_VERSION`)
 - **Status:** Implemented (ADR-0010, architecture §13.3)
 - **Transport:** WebSocket (RFC 6455) over TCP; server is
   `alacer_inspect::InspectorServer`
@@ -37,10 +37,13 @@ the session — the server treats it as the goodbye it echoes a close for
 ### `hello` — the greeting, exactly once, first
 
 ```json
-{"kind":"hello","version":1,"app":"inspector-demo","facts":41,"gate":null}
+{"kind":"hello","version":2,"app":"inspector-demo","facts":41,"gate":null}
 ```
 
-- `version` — the protocol version; clients gate on it.
+- `version` — the protocol version; clients gate on it. Version 2
+  (M276, ADR-0205) adds the `provenance` ask and answer and the `frame`
+  event's `viewport` field; version 1 clients that ignore unknown kinds
+  and fields keep working.
 - `app` — the recording app's name (the `CausalRecorder::new` label).
 - `facts` — the recorder's total fact count at greeting time (since
   M140). Every fact the observer has streamed since the recorder's
@@ -987,6 +990,7 @@ The cursor tier's own fact (M153, ADR-0157): the pointer's hover shape existed n
   "degradation_step":"none",
   "damage":"partial",
   "regions":1,
+  "viewport":[800.0,600.0],
   "a11y_updated":2,
   "a11y_removed":0,
   "total_nanos":184320,
@@ -1017,6 +1021,11 @@ The cursor tier's own fact (M153, ADR-0157): the pointer's hover shape existed n
   that ignore unknown fields are unaffected.
 - `damage` — `none` (the present is skipped), `partial` (≤3 regions), or
   `full`; `regions` counts the merged boxes.
+- `viewport` — the frame's viewport as `[width, height]` in logical
+  pixels (M276, ADR-0205): the coordinate space the heatmap's `bounds`
+  quadruples live in, so a panel places an overlay cell without guessing
+  an extent from the dirty set alone. Additive at version 2: clients
+  that ignore unknown fields are unaffected.
 - `passes` — the tick's ledger in §7.2 contract order (`mutate`,
   `update_focusable`, `update_focus`, `style`, `layout`, `compose`, `paint`,
   `accessibility`), plus any dispatch-driven `event` passes that preceded
@@ -1083,6 +1092,34 @@ verdicts. The look reads without disturbing (the `stats` ask's own
 rule): no ring drains, the broadcast queue is untouched. Additive at
 version 1: a new event kind, clients that ignore unknown kinds are
 unaffected.
+
+### `provenance` — the graph's data: writes, edges, passes (M276)
+
+```json
+{"kind":"provenance","writes":[{"signal":7,"sequence":3,"origin":"user click"}],"edges":[{"binding":1,"signal":7,"node":12,"masks":"layout+paint"}],"passes":[{"name":"mutate","ran":true,"nanos":1200},{"name":"layout","ran":true,"nanos":40120}],"frame":12}
+```
+
+The answer to the `provenance` control (M276, ADR-0205): the rings'
+signal writes and reactive edges beside the latest frame's pass ledger,
+so a panel draws the graph write → node → pass from one event. The look
+reads without disturbing (the `stats` and `trace` asks' own rule): no
+ring drains, the broadcast queue is untouched.
+
+- `writes[]` — the write ring's records, oldest first: `signal` (the
+  causal log's hashed identity), `sequence` (the write's monotonic
+  order), and `origin` (the provenance tag the writer declared).
+- `edges[]` — the edge ring's activations, oldest first: `binding` (the
+  stable signal→node edge), `signal` (the write that triggered the
+  rerun), `node` (the node the masks landed on), and `masks` (the
+  queued Change bits as `+`-joined names, the `frame` heatmap's own
+  vocabulary).
+- `passes[]` — the latest frame's ledger, the `frame` event's shape:
+  `name`, `ran`, `nanos`. Empty before the first frame.
+- `frame` — the frame the passes belong to, `null` before the first
+  frame (the honest absence).
+
+Additive at version 2: a new event kind and a new control, clients that
+ignore unknown kinds are unaffected.
 
 ### `tree` — the resolved tree's shape (the dump ask's answer)
 
@@ -1417,6 +1454,19 @@ ask's precedent): a server older than the ask closes the session on the
 unknown control, the documented unknown-frame behavior.
 
 ```json
+{"kind":"provenance"}
+```
+Asks the server for the provenance graph's data (M276, ADR-0205): the
+rings' signal writes and reactive edges beside the latest frame's pass
+ledger, answered as one `provenance` event. The graph a panel draws is
+write → node → pass: a write names the signal, an edge carries it to a
+node with the masks it queued, and the pass ledger names what ran. The
+look reads without disturbing (the `stats` and `trace` asks' own rule):
+no ring drains, the broadcast queue is untouched. Additive at version 2
+(the `Replay` ask's precedent): a server older than the ask closes the
+session on the unknown control, the documented unknown-frame behavior.
+
+```json
 {"kind":"subscribe","tiers":["frames","edges"]}
 ```
 Asks the server to gate this session's live stream to the named tiers
@@ -1628,7 +1678,17 @@ malformed text frame is treated as `bye`.
 
 ## Versioning
 
-Additive changes bump the minor semantics inside `version`: new event kinds
-and new optional fields are compatible; renaming or reshaping existing
-fields bumps `version`. Clients must ignore unknown event kinds and unknown
-fields.
+`PROTOCOL_VERSION` is the integer the greeting carries. The embedded client
+carries the same number (`const PROTOCOL_VERSION` in its script) and says so
+on the log when a server's greeting disagrees.
+
+Version 2 (M276, ADR-0205) is additive over version 1: it adds the
+`provenance` control and its `provenance` answer, and the `frame` event's
+`viewport` field. Version 1 clients that ignore unknown event kinds and
+unknown fields keep working unchanged. Additive changes may ride the
+current version; a coordinated release that makes the embedded client
+*depend* on them bumps the number, so a stale client warns instead of
+silently drawing an empty panel.
+
+Renaming or reshaping existing fields is a breaking change and bumps
+`version`. Clients must ignore unknown event kinds and unknown fields.

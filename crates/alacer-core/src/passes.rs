@@ -2529,6 +2529,12 @@ impl PassPipeline {
     /// the region to. A refused announcement queues no masks (an idle
     /// frame) and returns `false`; an accepted one returns `true`.
     ///
+    /// Since M287 an act that repeats the region's current
+    /// `(text, politeness)` pair is accepted but changes nothing: no
+    /// a11y delta runs and the AT does not speak the same fact twice.
+    /// The pair is remembered until a different act replaces it or
+    /// [`Self::clear_announcement`] empties the region.
+    ///
     /// Since M33 every answer streams one `InspectEvent::Announce` to the
     /// observer the moment it resolves (ADR-0039) — the focus doors'
     /// shape at the speech-act tier: the acceptance and both refusals
@@ -2567,6 +2573,19 @@ impl PassPipeline {
             return false;
         }
         let announcement = crate::announce::Announcement { text, politeness };
+        // The M287 dedup: the region already speaks this exact
+        // `(text, politeness)` pair, so there is no change to re-emit and
+        // no second spoken fact. The act is accepted (the region does
+        // carry it) but queues no masks; the pair is remembered until a
+        // different act replaces it or the app clears the region.
+        if self.announcement.as_ref() == Some(&announcement) {
+            tracing::trace!(
+                target: "alacer::announce",
+                politeness = announcement.politeness.name(),
+                "unchanged: the region already speaks it, no re-emit"
+            );
+            return true;
+        }
         tracing::trace!(
             target: "alacer::announce",
             politeness = announcement.politeness.name(),
@@ -2589,6 +2608,28 @@ impl PassPipeline {
     #[must_use]
     pub const fn announcement(&self) -> Option<&crate::announce::Announcement> {
         self.announcement.as_ref()
+    }
+
+    /// Clears the reserved live region's content (§11.6, ADR-0024;
+    /// M287): the region stays (it is always present), its name empties,
+    /// and the next a11y delta re-emits it so the AT sees the removal.
+    /// Returns whether anything was spoken: a clear with no content is an
+    /// idle no-op (`false`, no masks).
+    ///
+    /// The M287 dedup pair is forgotten with the content: after a clear,
+    /// announcing the same text again is a fresh act and speaks.
+    pub fn clear_announcement(&mut self) -> bool {
+        self.owner
+            .assert_current("PassPipeline::clear_announcement");
+        if self.announcement.take().is_none() {
+            return false;
+        }
+        tracing::trace!(
+            target: "alacer::announce",
+            "cleared: the region's content is removed, the node re-emits"
+        );
+        self.announcement_dirty = true;
+        true
     }
 
     /// The focused node, if any (pass 3 output).
@@ -4099,6 +4140,18 @@ impl PassPipeline {
                 continue;
             }
             if self.arena.root().is_some() {
+                if self.announcement.as_ref() == Some(&pending) {
+                    // The M287 dedup at the drain: the region already
+                    // speaks this pair, so the survivor changes nothing
+                    // and the AT is not made to repeat itself. No masks,
+                    // no second fact.
+                    tracing::trace!(
+                        target: "alacer::announce",
+                        politeness = pending.politeness.name(),
+                        "unchanged at the drain: the region already speaks it"
+                    );
+                    continue;
+                }
                 let politeness = pending.politeness;
                 self.announcement = Some(pending);
                 self.announcement_dirty = true;

@@ -82,12 +82,10 @@ class CheckBudgetsTest(unittest.TestCase):
         data: dict,
         needle: str,
         *,
-        strict_host: bool = False,
-        rig_fingerprint: str | None = None,
+        strict: bool = False,
+        host: str | None = None,
     ) -> None:
-        errors = check_budgets.check(
-            data, strict_host=strict_host, rig_fingerprint=rig_fingerprint
-        )
+        errors = check_budgets.check(data, strict=strict, host=host)
         self.assertTrue(errors, "expected the tamper to be refused")
         self.assertTrue(
             any(needle in error for error in errors),
@@ -99,7 +97,7 @@ class CheckBudgetsTest(unittest.TestCase):
 
     def test_the_committed_ledger_is_valid(self) -> None:
         data = json.loads(LEDGER.read_text(encoding="utf-8"))
-        self.assertEqual(check_budgets.check(data, rig_fingerprint=RIG), [])
+        self.assertEqual(check_budgets.check(data, host=RIG), [])
 
     def test_duplicate_id_refused(self) -> None:
         data = valid()
@@ -150,23 +148,32 @@ class CheckBudgetsTest(unittest.TestCase):
             valid(row("cold_build_counter", reason="why?")), "must not carry a reason"
         )
 
-    def test_over_target_hard_budget_fails_on_the_declared_rig(self) -> None:
+    def test_over_target_hard_budget_fails_in_strict_mode_on_the_declared_host(self) -> None:
         data = valid(row("cold_build_counter", target=60, value=113))
-        self.assert_refused(data, "exceeds", rig_fingerprint=HOST)
-        self.assert_refused(data, "exceeds", strict_host=True)
+        self.assert_refused(data, "exceeds", strict=True, host=HOST)
 
-    def test_over_target_hard_budget_is_advisory_on_a_foreign_host(self) -> None:
+    def test_over_target_hard_budget_is_advisory_without_strict(self) -> None:
         data = valid(row("cold_build_counter", target=60, value=113))
-        self.assertEqual(check_budgets.check(data, rig_fingerprint=RIG), [])
-        errors, advisories = check_budgets.evaluate(data, rig_fingerprint=RIG)
+        self.assertEqual(check_budgets.check(data, host=HOST), [])
+        errors, advisories = check_budgets.evaluate(data, host=HOST)
         self.assertEqual(errors, [])
         self.assertTrue(any("advisory" in note for note in advisories))
 
+    def test_over_target_hard_budget_is_advisory_on_a_foreign_host(self) -> None:
+        data = valid(row("cold_build_counter", target=60, value=113))
+        self.assertEqual(check_budgets.check(data, strict=True, host=RIG), [])
+        errors, advisories = check_budgets.evaluate(data, strict=True, host=RIG)
+        self.assertEqual(errors, [])
+        self.assertTrue(any("foreign host" in note for note in advisories))
+
+    def test_host_selector_decides_which_targets_bind(self) -> None:
+        data = valid(row("cold_build_counter", target=60, value=113))
+        self.assert_refused(data, "exceeds", strict=True, host=HOST)
+        self.assertEqual(check_budgets.check(data, strict=True, host=RIG), [])
+
     def test_anchor_over_target_never_fails(self) -> None:
         data = valid(row("example_gallery_counter_loc", target=30, value=43))
-        self.assertEqual(
-            check_budgets.check(data, strict_host=True, rig_fingerprint=HOST), []
-        )
+        self.assertEqual(check_budgets.check(data, strict=True, host=HOST), [])
 
     def test_wrong_unit_refused(self) -> None:
         self.assert_refused(valid(row("idle_rss", unit="s")), "unit must be 'MB'")
@@ -197,6 +204,36 @@ class CheckBudgetsTest(unittest.TestCase):
 
     def test_negative_target_refused(self) -> None:
         self.assert_refused(valid(row("cold_build_counter", target=-1)), "positive number")
+
+    def test_cli_strict_binds_only_the_selected_host(self) -> None:
+        import subprocess
+        import tempfile
+
+        data = valid(row("cold_build_counter", target=60, value=113))
+        script = Path(check_budgets.__file__)
+        with tempfile.NamedTemporaryFile(
+            "w", suffix=".json", delete=False, encoding="utf-8"
+        ) as handle:
+            json.dump(data, handle)
+            ledger_path = handle.name
+        try:
+            def run(*args: str) -> subprocess.CompletedProcess[str]:
+                return subprocess.run(
+                    [sys.executable, str(script), "--budgets", ledger_path, *args],
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                )
+
+            # Same host + strict is the only failing combination.
+            self.assertEqual(run("--host", HOST).returncode, 0)
+            self.assertEqual(run("--host", RIG, "--strict").returncode, 0)
+            strict_same = run("--host", HOST, "--strict")
+            self.assertEqual(strict_same.returncode, 1)
+            self.assertIn("OVER", strict_same.stdout)
+            self.assertIn("exceeds", strict_same.stderr)
+        finally:
+            Path(ledger_path).unlink()
 
     def test_unknown_id_is_advisory_not_a_failure(self) -> None:
         data = valid()

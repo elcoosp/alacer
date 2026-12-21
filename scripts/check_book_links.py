@@ -14,6 +14,11 @@ The book is `docs/book` (mdBook). Two rules are enforced:
    the whole set is checked in one throwaway cargo project that depends on
    the workspace crates by path. A fence marked ```rust,ignore is skipped
    only when its first line is a comment documenting why: `// ignore: <reason>`.
+3. **Expected output.** A line of the form `// => <text>` inside a ```rust
+   fence marks the block runnable: it is built as a binary and run, and
+   `<text>` must match one of its stdout lines (trimmed). Only deterministic
+   output may be marked; anything a clock, a GPU or a thread order decides is
+   left unasserted.
 
 Run from the repo root: ``python3 scripts/check_book_links.py``.
 """
@@ -37,6 +42,8 @@ LINK = re.compile(r"!?\[[^\]]*\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)")
 FENCE = re.compile(r"^(\s*)```(.*)$")
 SCHEME = re.compile(r"^[a-zA-Z][a-zA-Z0-9+.-]*:")
 IGNORE_REASON = re.compile(r"^//\s*ignore:\s*\S")
+# The doc-extracted output convention: `// => expected stdout line`.
+EXPECTED = re.compile(r"^\s*//\s*=>\s?(.*)$")
 
 
 def display(path: Path) -> str:
@@ -111,6 +118,16 @@ def rust_blocks(src: Path = SRC):
             index += 1
 
 
+def expected_outputs(body: list[str]) -> list[str]:
+    """The stdout lines a fence asserts, from its `// => <text>` markers."""
+    found: list[str] = []
+    for line in body:
+        match = EXPECTED.match(line)
+        if match and match.group(1).strip():
+            found.append(match.group(1).strip())
+    return found
+
+
 def prepare(body: list[str]) -> str:
     """Turn a fence body into a doctest-equivalent compilation unit.
 
@@ -145,13 +162,16 @@ def prepare(body: list[str]) -> str:
     return "\n".join([*inner, "", unit, ""])
 
 
-def plan_code_blocks(src: Path = SRC) -> tuple[list[tuple[Path, int, str]], list[str]]:
+def plan_code_blocks(
+    src: Path = SRC,
+) -> tuple[list[tuple[Path, int, str, list[str]]], list[str]]:
     """Split the Rust fences into compilable units and `ignore` diagnostics.
 
-    Returns `(units, errors)` where a unit is `(path, line, code)`. An
-    ignored fence is allowed only with a documented reason.
+    Returns `(units, errors)` where a unit is `(path, line, code, expected)`:
+    `expected` is the stdout lines the fence asserts (empty when unmarked).
+    An ignored fence is allowed only with a documented reason.
     """
-    units: list[tuple[Path, int, str]] = []
+    units: list[tuple[Path, int, str, list[str]]] = []
     errors: list[str] = []
     for path, line, info, body in rust_blocks(src):
         attributes = {part.strip() for part in info.split(",")}
@@ -163,17 +183,25 @@ def plan_code_blocks(src: Path = SRC) -> tuple[list[tuple[Path, int, str]], list
                     "reason (first line must read `// ignore: <reason>`)"
                 )
             continue
-        units.append((path, line, prepare(body)))
+        units.append((path, line, prepare(body), expected_outputs(body)))
     return units, errors
 
 
-def cargo_project(units: list[tuple[Path, int, str]], project: Path) -> None:
-    """Write one integration-test file per unit into a throwaway crate."""
+def cargo_project(units: list[tuple[Path, int, str, list[str]]], project: Path) -> None:
+    """Write one integration-test file per unit into a throwaway crate.
+
+    A unit with expected output is also written as a binary, so it can be run
+    and its stdout compared with the book's `// =>` markers.
+    """
     (project / "src").mkdir(parents=True)
     (project / "src" / "lib.rs").write_text("", encoding="utf-8")
     (project / "tests").mkdir()
-    for index, (_, _, code) in enumerate(units):
+    for index, (_, _, code, expected) in enumerate(units):
         (project / "tests" / f"block_{index:03}.rs").write_text(code, encoding="utf-8")
+        if expected:
+            binaries = project / "src" / "bin"
+            binaries.mkdir(exist_ok=True)
+            (binaries / f"block_{index:03}.rs").write_text(code, encoding="utf-8")
     (project / "Cargo.toml").write_text(
         "\n".join(
             [
@@ -196,8 +224,40 @@ def cargo_project(units: list[tuple[Path, int, str]], project: Path) -> None:
     )
 
 
+def run_expected(
+    units: list[tuple[Path, int, str, list[str]]], project: Path, cargo: str
+) -> list[str]:
+    """Run every fence with `// =>` markers and assert its stdout lines."""
+    errors: list[str] = []
+    for index, (path, line, _, expected) in enumerate(units):
+        if not expected:
+            continue
+        result = subprocess.run(  # noqa: S603 - fixed argv, no shell
+            [cargo, "run", "--quiet", "--bin", f"block_{index:03}"],
+            cwd=project,
+            capture_output=True,
+            text=True,
+            check=False,
+            env={**os.environ, "CARGO_TARGET_DIR": str(ROOT / "target")},
+        )
+        if result.returncode != 0:
+            errors.append(
+                f"{display(path)}:{line}: the marked block does not run:\n"
+                f"{result.stderr.strip()}"
+            )
+            continue
+        actual = [row.strip() for row in result.stdout.splitlines()]
+        for want in expected:
+            if want not in actual:
+                errors.append(
+                    f"{display(path)}:{line}: expected output {want!r} "
+                    f"was not printed; stdout was {actual!r}"
+                )
+    return errors
+
+
 def check_code(src: Path = SRC, cargo: str = "cargo") -> list[str]:
-    """Compile every non-ignored Rust fence in one cargo check."""
+    """Compile every non-ignored Rust fence, and run the marked ones."""
     units, errors = plan_code_blocks(src)
     if not units:
         return errors
@@ -206,7 +266,7 @@ def check_code(src: Path = SRC, cargo: str = "cargo") -> list[str]:
         cargo_project(units, project)
         manifest = "\n".join(
             f"  block_{index:03}.rs -> {display(path)}:{line}"
-            for index, (path, line, _) in enumerate(units)
+            for index, (path, line, _, _) in enumerate(units)
         )
         result = subprocess.run(  # noqa: S603 - fixed argv, no shell
             [cargo, "check", "--tests", "--quiet"],
@@ -221,6 +281,8 @@ def check_code(src: Path = SRC, cargo: str = "cargo") -> list[str]:
                 "the book's Rust blocks do not compile:\n"
                 f"{manifest}\n{result.stderr.strip()}"
             )
+        else:
+            errors += run_expected(units, project, cargo)
     return errors
 
 

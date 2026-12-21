@@ -1,15 +1,23 @@
 # Todo
 
-The todo app is where the view DSL, keyed reconciliation, and the a11y tree
-meet. This chapter is a compact version of
-`crates/alacer/examples/todo.rs`; the full example adds the footer memo,
-the clear-completed door, and the patch channel that re-renders in a window.
+**Goal:** grow the counter into a list app: a view DSL, keyed reconciliation,
+and an accessibility tree that carries the app's state. This chapter is a
+compact version of `crates/alacer/examples/todo.rs`; the full example adds
+the footer memo, the clear-completed door, and the patch channel that
+re-renders in a window.
+
+Run it:
 
 ```sh
 cargo run -p alacer --example todo
 ```
 
-## The view
+## The code
+
+A marked subset of `crates/alacer/examples/todo.rs`: the wake seam, the
+delete button, the empty-state branch, the clear-completed door and the
+windowed driver are left to the full example (linked above), which is the
+same view with every door wired.
 
 ```rust
 use alacer::core::flux::Flux;
@@ -107,7 +115,7 @@ fn main() {
 }
 ```
 
-## What to notice
+## What happened in the pipeline
 
 - **One write batch per interaction.** Submit, toggle, and filter all wrap
   their writes in `Flux::batch_of`, so each interaction is one scoped
@@ -115,10 +123,20 @@ fn main() {
 - **Keys are identity.** The rows are keyed by original index, so a filter
   change moves survivors and never rewrites them. The handler carries the
   list index, not the display index.
+- **The view is rebuilt, the tree is reconciled.** `todo_view` returns a
+  fresh tree from the signal state every time; the reconciler diffs it
+  against the mounted tree by key and mounts, moves, or removes exactly the
+  difference.
 - **The tree is the test API.** Every control is reachable, named, and
   stateful in the a11y tree: the checkbox announces `Toggled`, and the
   filter buttons name themselves.
 
-In a windowed app the patch channel fires after each batch and the view
-updates in place; the full example wires that part. Next:
-[Dashboard](dashboard.md).
+## Exercise
+
+Give each row a delete button that removes `next[index]` inside a
+`batch_of` (the full example does exactly this), then check with a filter
+active that deleting a *filtered* row removes the right item. Why does the
+handler need the original index?
+
+Next: [Dashboard](dashboard.md), or [views and identity](../concepts/views-and-identity.md)
+for the reconciler's contract.

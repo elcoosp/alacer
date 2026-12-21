@@ -40,6 +40,7 @@
 - [Counter](tutorials/counter.md)
 - [Todo](tutorials/todo.md)
 - [Dashboard](tutorials/dashboard.md)
+- [Shipping](tutorials/shipping.md)
 
 # Migrating
 

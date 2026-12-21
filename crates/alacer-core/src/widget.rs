@@ -2239,6 +2239,13 @@ pub trait Widget: 'static {
     /// text the AT voiced before the tier, never a guessed tag. The
     /// text widgets override this; every other role inherits the
     /// default.
+    ///
+    /// The declared word is a *scope* (M250, ADR-0203): it overrides the
+    /// document's language (the message seam's active locale, or `en`) for
+    /// this node and every descendant that declares none, exactly
+    /// AccessKit's `Language` contract ("only set this when it differs
+    /// from the parent"). A node that declares nothing carries nothing and
+    /// is voiced in its nearest declaring ancestor's language.
     fn language(&self) -> Option<&str> {
         None
     }

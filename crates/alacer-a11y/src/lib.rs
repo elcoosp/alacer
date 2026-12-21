@@ -414,14 +414,24 @@ impl AccessKitSink {
                 .root
                 .map(|root| TreeInfo::new(accesskit_node_id(root)));
         }
+        // The document language (M250, ADR-0203): the locale the message
+        // seam carries, or `en` when none is installed. It rides the root
+        // node's `Language` property, the node AccessKit's own contract
+        // names as the document's language ("only set this when it differs
+        // from the parent" — the root has none, so the document tag is the
+        // one it says). A root widget that declared its own language keeps
+        // it: the app's word is the document's word.
+        let document_language = alacer_core::l10n::active_locale().unwrap_or_default();
         for node in &snapshot.nodes {
             if !force_full && !delta.updated.contains(&node.id) {
                 continue;
             }
             ids.insert(node.id);
-            update
-                .nodes
-                .push((accesskit_node_id(node.id), Self::access_node(node)));
+            let mut access_node = Self::access_node(node);
+            if Some(node.id) == snapshot.root && node.language.is_none() {
+                access_node.set_language(document_language.as_str());
+            }
+            update.nodes.push((accesskit_node_id(node.id), access_node));
         }
         update
     }
@@ -593,6 +603,15 @@ impl AccessKitSink {
         // that declared no language sets nothing, never a guessed tag.
         // The property rides the same node-only delta as every other
         // property — a language write re-announces exactly that node.
+        //
+        // Since M250 (ADR-0203) the word is the *declared* tag, and the
+        // tree inherits it the way AccessKit's own contract reads: "only
+        // set this when it differs from the parent". A node that declares
+        // nothing sets nothing and is voiced in its nearest declaring
+        // ancestor's language; the document's language rides the root
+        // ([`AccessKitSink::build_update`]). Materializing the inherited tag
+        // onto every descendant would go stale on a delta that re-emits only
+        // the ancestor, the property's own reason for the rule.
         if let Some(language) = &node.language {
             access_node.set_language(language.as_str());
         }

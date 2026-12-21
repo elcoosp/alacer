@@ -52,6 +52,16 @@ pub fn default_registry() -> WidgetRegistry {
     registry.register("toolbar", toolbar_create, toolbar_patch);
     registry.register("switch", switch_create, switch_patch);
     registry.register("tab_panel", tab_panel_create, tab_panel_patch);
+    // The disclosure tier (M271, ADR-0239): the header, the region it
+    // opens, and the group. The accordion's member wiring rides the shared
+    // handle (the `SplitHandle` precedent), which the DSL cannot carry.
+    registry.register("disclosure", disclosure_create, disclosure_patch);
+    registry.register(
+        "disclosure_panel",
+        disclosure_panel_create,
+        disclosure_panel_patch,
+    );
+    registry.register("accordion", accordion_create, accordion_patch);
     registry.register("dialog", dialog_create, dialog_patch);
     registry.register("tree", tree_create, tree_patch);
     registry.register("tree_item", tree_item_create, tree_item_patch);
@@ -246,6 +256,24 @@ impl StyleMut for crate::List {
 }
 
 impl StyleMut for crate::RadioGroup {
+    fn style_mut(&mut self) -> &mut Style {
+        self.style_mut()
+    }
+}
+
+impl StyleMut for crate::Disclosure {
+    fn style_mut(&mut self) -> &mut Style {
+        self.style_mut()
+    }
+}
+
+impl StyleMut for crate::Accordion {
+    fn style_mut(&mut self) -> &mut Style {
+        self.style_mut()
+    }
+}
+
+impl StyleMut for crate::DisclosurePanel {
     fn style_mut(&mut self) -> &mut Style {
         self.style_mut()
     }
@@ -1097,6 +1125,96 @@ fn tab_panel_patch(pane: &mut crate::TabPanel, props: &ElementProps<'_>) -> bool
         pane.set_description(Some(description.to_string()));
     }
     style_apply(pane.style_mut(), props);
+    style_visual_diff(props) || visual
+}
+
+/// The disclosure element (`disclosure { name: …, expanded: … }` — M271):
+/// the header that opens a region. The member wiring of an accordion rides
+/// the shared handle, which the DSL cannot carry; the standalone header is
+/// its own tab stop.
+fn disclosure_create(props: &ElementProps<'_>) -> crate::Disclosure {
+    let mut section = crate::Disclosure::new(props.text("name").unwrap_or_default());
+    if let Some(expanded) = props.flag("expanded") {
+        section = section.expanded(expanded);
+    }
+    if let Some(animated) = props.flag("animated") {
+        section = section.animated(animated);
+    }
+    if let Some(description) = props.text("description") {
+        section = section.description(description);
+    }
+    if let Some(handler) = props.flag_handler("on_toggle") {
+        section = section.on_toggle(handler);
+    }
+    style_apply(section.style_mut(), props);
+    section
+}
+
+fn disclosure_patch(section: &mut crate::Disclosure, props: &ElementProps<'_>) -> bool {
+    let mut visual = false;
+    if let Some(name) = props.text("name") {
+        section.set_name(name);
+        visual = true;
+    }
+    if let Some(expanded) = props.flag("expanded") {
+        visual |= section.set_expanded(expanded);
+    }
+    if let Some(description) = props.text("description") {
+        visual |= section.set_description(Some(description.to_string()));
+    }
+    if let Some(handler) = props.flag_handler("on_toggle") {
+        section.set_on_toggle(Some(handler));
+    }
+    style_apply(section.style_mut(), props);
+    style_visual_diff(props) || visual
+}
+
+/// The disclosure region element (`disclosure_panel { name: … }` — M271):
+/// the named content region the header labels.
+fn disclosure_panel_create(props: &ElementProps<'_>) -> crate::DisclosurePanel {
+    let mut panel = crate::DisclosurePanel::new(props.text("name").unwrap_or_default());
+    if let Some(description) = props.text("description") {
+        panel = panel.description(description);
+    }
+    style_apply(panel.style_mut(), props);
+    panel
+}
+
+fn disclosure_panel_patch(panel: &mut crate::DisclosurePanel, props: &ElementProps<'_>) -> bool {
+    let mut visual = false;
+    if let Some(name) = props.text("name") {
+        panel.set_name(name);
+        visual = true;
+    }
+    if let Some(description) = props.text("description") {
+        visual |= panel.set_description(Some(description.to_string()));
+    }
+    style_apply(panel.style_mut(), props);
+    style_visual_diff(props) || visual
+}
+
+/// The accordion element (`accordion { name: … }` — M271): the group a set
+/// of disclosures reads as. The members register through the shared handle
+/// programmatically (the `SplitHandle` precedent).
+fn accordion_create(props: &ElementProps<'_>) -> crate::Accordion {
+    let mut group = crate::Accordion::new(props.text("name").unwrap_or_default());
+    if let Some(description) = props.text("description") {
+        group = group.description(description);
+    }
+    style_apply(group.style_mut(), props);
+    group
+}
+
+fn accordion_patch(group: &mut crate::Accordion, props: &ElementProps<'_>) -> bool {
+    let mut visual = false;
+    if let Some(name) = props.text("name") {
+        group.set_name(name);
+        visual = true;
+    }
+    if let Some(description) = props.text("description") {
+        visual |= group.set_description(Some(description.to_string()));
+    }
+    style_apply(group.style_mut(), props);
     style_visual_diff(props) || visual
 }
 

@@ -39,12 +39,154 @@
 //! redundant ask streaming nothing (one fact per trail, the M39 rule
 //! at the activation tier).
 
+use std::sync::{Arc, Mutex, MutexGuard};
+use std::time::Duration;
+
+use alacer_core::animation::{AnimatedProperty, AnimatedValue, Animation, Timeline};
 use alacer_core::color::Color;
-use alacer_core::events::{EventCtx, KeyEvent, PointerEvent};
+use alacer_core::events::{EventCtx, Key, KeyEvent, KeyState, PointerEvent};
 use alacer_core::geom::Point;
 use alacer_core::scene::PaintCtx;
 use alacer_core::style::{MeasureSpec, Style, TextSpec};
+use alacer_core::time::TimeSeam;
 use alacer_core::widget::{A11yAction, EventResponse, LabelSource, Role, Widget};
+
+/// The default duration of the tab indicator's optional motion (M271).
+pub const DEFAULT_INDICATOR_DURATION: Duration = Duration::from_millis(140);
+
+/// The shared state of a [`TabList`] and its [`Tab`]s (M271): one active
+/// page, one selection, and the names the strip walks. The strip is the
+/// composite's one tab stop, so the active page is a handle fact - the
+/// `aria-activedescendant` shape the frozen tree has no node word for
+/// (M188, ADR-0193).
+#[derive(Debug, Default)]
+struct TabStripState {
+    names: Vec<String>,
+    active: usize,
+    selected: Option<usize>,
+}
+
+/// The shared handle a [`TabList`] and its [`Tab`]s read (the
+/// [`crate::SplitHandle`] precedent): the roving active page and the
+/// selection it activates.
+#[derive(Debug, Clone, Default)]
+pub struct TabStripHandle(Arc<Mutex<TabStripState>>);
+
+impl TabStripHandle {
+    /// An empty strip handle.
+    #[must_use]
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    fn lock(&self) -> MutexGuard<'_, TabStripState> {
+        match self.0.lock() {
+            Ok(guard) => guard,
+            Err(poisoned) => poisoned.into_inner(),
+        }
+    }
+
+    /// Registers a tab at `index` with its name. Idempotent: a second
+    /// registration keeps the recorded name and state.
+    pub fn register(&self, index: usize, name: impl Into<String>) {
+        let mut state = self.lock();
+        if state.names.len() <= index {
+            state.names.resize(index + 1, String::new());
+        }
+        if state.names[index].is_empty() {
+            state.names[index] = name.into();
+        }
+    }
+
+    /// How many pages the strip has registered.
+    #[must_use]
+    pub fn count(&self) -> usize {
+        self.lock().names.len()
+    }
+
+    /// The active page's index (the header the arrows stand on).
+    #[must_use]
+    pub fn active(&self) -> usize {
+        self.lock().active
+    }
+
+    /// The selected page's index, if any.
+    #[must_use]
+    pub fn selected(&self) -> Option<usize> {
+        self.lock().selected
+    }
+
+    /// Whether the page at `index` is the selection.
+    #[must_use]
+    pub fn is_selected(&self, index: usize) -> bool {
+        self.lock().selected == Some(index)
+    }
+
+    /// The page's registered name, if it has one.
+    #[must_use]
+    pub fn name(&self, index: usize) -> Option<String> {
+        self.lock()
+            .names
+            .get(index)
+            .filter(|name| !name.is_empty())
+            .cloned()
+    }
+
+    /// Selects `index` and makes it active. Answers whether the selection
+    /// moved (an out-of-range index or the current page answers `false`).
+    #[must_use]
+    pub fn select(&self, index: usize) -> bool {
+        let mut state = self.lock();
+        if index >= state.names.len() || state.selected == Some(index) {
+            return false;
+        }
+        state.selected = Some(index);
+        state.active = index;
+        true
+    }
+
+    /// Clears the selection (the programmatic deselect door). Answers
+    /// whether it moved.
+    #[must_use]
+    pub fn clear_selection(&self) -> bool {
+        let mut state = self.lock();
+        if state.selected.is_none() {
+            return false;
+        }
+        state.selected = None;
+        true
+    }
+
+    /// Moves the active page by `delta`, clamped to the ends (arrows do
+    /// not wrap). Answers whether it moved.
+    #[must_use]
+    pub fn move_active(&self, delta: isize) -> bool {
+        let mut state = self.lock();
+        if state.names.is_empty() {
+            return false;
+        }
+        let next = state
+            .active
+            .saturating_add_signed(delta)
+            .min(state.names.len() - 1);
+        if next == state.active {
+            return false;
+        }
+        state.active = next;
+        true
+    }
+
+    /// Stands on `index`. Answers whether the active page moved.
+    #[must_use]
+    pub fn set_active(&self, index: usize) -> bool {
+        let mut state = self.lock();
+        if index >= state.names.len() || index == state.active {
+            return false;
+        }
+        state.active = index;
+        true
+    }
+}
 
 /// A page selector with a mandatory name (ADR-5: an unnamed tab is a
 /// bare mark) and the selection the a11y tree announces — the page the
@@ -80,6 +222,10 @@ use alacer_core::widget::{A11yAction, EventResponse, LabelSource, Role, Widget};
 ///
 /// Space selects the focused tab on key press; a redundant ask (already
 /// selected) moves nothing.
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "the tab holds independent one-bit facts the doors answer - selected, enabled, focused, and the indicator's animation flag; a bundle or state machine would trade every direct read for nothing (the PaintCtx precedent)"
+)]
 pub struct Tab {
     name: String,
     /// The help text the a11y tree carries beside the name (M95,
@@ -96,6 +242,21 @@ pub struct Tab {
     /// role at paint time (ADR-0079).
     text_color: Option<Color>,
     font_size: f32,
+    /// The strip this page belongs to, if any: the handle owns the
+    /// selection and the roving active page (M271).
+    strip: Option<(TabStripHandle, usize)>,
+    /// Whether the selected underline animates (M271).
+    indicator_animated: bool,
+    /// The underline's motion duration.
+    indicator_duration: Duration,
+    /// The underline's sampled progress, `0.0` to `1.0`.
+    indicator_progress: f32,
+    /// The M251 timeline the underline rides.
+    indicator_timeline: Timeline,
+    /// The running underline animation's id.
+    indicator_animation: Option<alacer_core::animation::AnimationId>,
+    /// Intermediate underline frames painted (zero under reduced motion).
+    indicator_frames: u32,
     style: Style,
 }
 
@@ -113,8 +274,132 @@ impl Tab {
             accent: None,
             text_color: None,
             font_size: crate::theme::Typography::CANON.body,
+            strip: None,
+            indicator_animated: false,
+            indicator_duration: DEFAULT_INDICATOR_DURATION,
+            indicator_progress: 1.0,
+            indicator_timeline: Timeline::new(),
+            indicator_animation: None,
+            indicator_frames: 0,
             style: Style::default(),
         }
+    }
+
+    /// Joins the page to a strip at `index` (M271): the handle owns the
+    /// selection from then on and the strip, not the page, is the tab
+    /// stop. An initially selected page becomes the handle's selection.
+    #[must_use]
+    pub fn in_strip(mut self, strip: TabStripHandle, index: usize) -> Self {
+        strip.register(index, self.name.clone());
+        if self.selected {
+            let _ = strip.select(index);
+        }
+        self.strip = Some((strip, index));
+        self
+    }
+
+    /// Enables the selected underline's motion (M271), driven by the M251
+    /// timeline.
+    #[must_use]
+    pub fn animated_indicator(mut self, animated: bool) -> Self {
+        self.indicator_animated = animated;
+        if animated {
+            self.indicator_progress = 0.0;
+            self.start_indicator();
+        }
+        self
+    }
+
+    /// The underline motion's duration.
+    #[must_use]
+    pub fn indicator_duration(mut self, duration: Duration) -> Self {
+        self.indicator_duration = duration;
+        self
+    }
+
+    /// The underline's current progress, `0.0` to `1.0` (a tab with no
+    /// motion answers `1.0`).
+    #[must_use]
+    pub fn indicator_progress(&self) -> f32 {
+        if self.indicator_animated {
+            self.indicator_progress
+        } else {
+            1.0
+        }
+    }
+
+    /// Intermediate underline frames painted. Reduced motion keeps this at
+    /// zero: the motion completes without a frame.
+    #[must_use]
+    pub const fn indicator_frames(&self) -> u32 {
+        self.indicator_frames
+    }
+
+    /// Advances the underline motion one frame from `clock`.
+    pub fn tick_indicator(&mut self, clock: &dyn TimeSeam) -> alacer_core::Change {
+        let Some(id) = self.indicator_animation else {
+            return alacer_core::Change::empty();
+        };
+        let frame = self.indicator_timeline.tick(clock);
+        let mut changed = alacer_core::Change::empty();
+        for report in &frame.reports {
+            if report.id == id
+                && let AnimatedValue::Scalar(value) = report.value
+            {
+                self.indicator_progress = value;
+                changed |= report.mask;
+            }
+        }
+        if !frame.is_idle() {
+            self.indicator_frames = self.indicator_frames.saturating_add(1);
+        }
+        if self.indicator_timeline.is_idle() {
+            self.indicator_progress = 1.0;
+            self.indicator_animation = None;
+        }
+        changed
+    }
+
+    /// The fact-aware underline frame: with reduced motion on the motion
+    /// completes at once and counts no frame.
+    pub fn tick_indicator_with_reduced_motion(
+        &mut self,
+        clock: &dyn TimeSeam,
+        reduced_motion: bool,
+    ) -> alacer_core::Change {
+        if reduced_motion {
+            let changed = self.indicator_animation.is_some()
+                && self.indicator_progress.total_cmp(&1.0) != std::cmp::Ordering::Equal;
+            self.indicator_progress = 1.0;
+            self.indicator_timeline.clear();
+            self.indicator_animation = None;
+            return if changed {
+                alacer_core::Change::PAINT
+            } else {
+                alacer_core::Change::empty()
+            };
+        }
+        self.tick_indicator(clock)
+    }
+
+    /// Starts the underline tween from the current progress to full.
+    fn start_indicator(&mut self) {
+        if !self.indicator_animated {
+            self.indicator_progress = 1.0;
+            return;
+        }
+        if !self.is_selected() {
+            self.indicator_progress = 0.0;
+            return;
+        }
+        self.indicator_timeline.clear();
+        self.indicator_animation = Some(
+            self.indicator_timeline.play(
+                AnimatedProperty::Opacity,
+                Animation::tween_f32(self.indicator_progress, 1.0, self.indicator_duration)
+                    .with_easing(alacer_core::animation::Easing::EaseOutCubic),
+            ),
+        );
     }
 
     /// Initial availability (M22, ADR-0028). An unavailable tab paints
@@ -130,7 +415,17 @@ impl Tab {
     /// selection — the page the strip's content shows.
     #[must_use]
     pub fn selected(mut self, selected: bool) -> Self {
-        self.selected = selected;
+        match &self.strip {
+            Some((strip, index)) => {
+                if selected {
+                    let _ = strip.select(*index);
+                }
+            }
+            None => self.selected = selected,
+        }
+        if selected {
+            self.start_indicator();
+        }
         self
     }
 
@@ -176,10 +471,14 @@ impl Tab {
         self
     }
 
-    /// Current selection state (test introspection).
+    /// Current selection state (test introspection): the strip's answer
+    /// when the page belongs to one, its own otherwise.
     #[must_use]
-    pub const fn is_selected(&self) -> bool {
-        self.selected
+    pub fn is_selected(&self) -> bool {
+        match &self.strip {
+            Some((strip, index)) => strip.is_selected(*index),
+            None => self.selected,
+        }
     }
 
     /// The availability the widget reports — the same flag the M22
@@ -206,7 +505,19 @@ impl Tab {
     /// write is how the app's wiring clears a tab when another becomes
     /// the selection.
     pub fn set_selected(&mut self, selected: bool) {
-        self.selected = selected;
+        match &self.strip {
+            Some((strip, index)) => {
+                if selected {
+                    let _ = strip.select(*index);
+                } else if strip.selected() == Some(*index) {
+                    let _ = strip.clear_selection();
+                }
+            }
+            None => self.selected = selected,
+        }
+        if selected {
+            self.start_indicator();
+        }
     }
 
     /// Replaces the accessible name in place (view reconciliation).
@@ -241,10 +552,16 @@ impl Tab {
     /// guards the funnel's single entry (M22, ADR-0028): an
     /// unavailable tab refuses, never munges (the M11 rule).
     fn select(&mut self, ctx: Option<&mut EventCtx>) -> bool {
-        if !self.enabled || self.selected {
+        if !self.enabled || self.is_selected() {
             return false;
         }
-        self.selected = true;
+        match &self.strip {
+            Some((strip, index)) => {
+                let _ = strip.select(*index);
+            }
+            None => self.selected = true,
+        }
+        self.start_indicator();
         if let Some(ctx) = ctx {
             ctx.request(alacer_core::Change::PAINT.union(alacer_core::Change::A11Y));
         }
@@ -302,7 +619,7 @@ impl Widget for Tab {
     /// the fact the tree carries — the page the strip's content shows,
     /// the word the AT announces as "selected".
     fn selected(&self) -> Option<bool> {
-        Some(self.selected)
+        Some(self.is_selected())
     }
 
     /// The availability tier (M22, ADR-0028): the flag the a11y tree
@@ -310,6 +627,12 @@ impl Widget for Tab {
     /// the select it will refuse.
     fn enabled(&self) -> bool {
         self.enabled
+    }
+
+    /// A tab is a stop on its own; inside a strip the strip is the one tab
+    /// stop and the roving active page rides the handle (M271).
+    fn focusable(&self) -> bool {
+        self.enabled && self.strip.is_none()
     }
 
     fn paint(&self, ctx: &mut PaintCtx<'_>) {
@@ -320,8 +643,9 @@ impl Widget for Tab {
         // selected tab paints the accent — the page the strip shows
         // reads as the page it is.
         let palette = ctx.palette();
+        let selected = self.is_selected();
         let label_color = if self.enabled {
-            if self.selected {
+            if selected {
                 self.accent.unwrap_or(palette.accent)
             } else {
                 self.text_color.unwrap_or(palette.text)
@@ -361,12 +685,18 @@ impl Widget for Tab {
             // The selected page's underline: the accent fact the
             // glyphs sit on — deterministic pixels with no glyph
             // dependency (the snapshot corpus stays font-free).
-            if self.selected && self.enabled {
-                let accent = self.accent.unwrap_or(palette.accent);
+            if selected && self.enabled {
+                let progress = self.indicator_progress().clamp(0.0, 1.0);
+                let accent =
+                    self.accent
+                        .unwrap_or(palette.accent)
+                        .with_alpha(alacer_core::num::f32_to_u8(
+                            f32::from(self.accent.unwrap_or(palette.accent).a) * progress,
+                        ));
                 ctx.push_quad(alacer_core::scene::Quad::filled(
                     alacer_core::geom::Rect::new(
                         Point::new(0.0, size.height - 2.0),
-                        alacer_core::geom::Size::new(layout.width.max(size.width), 2.0),
+                        alacer_core::geom::Size::new(layout.width.max(size.width) * progress, 2.0),
                     ),
                     accent,
                 ));
@@ -497,6 +827,9 @@ impl Widget for Tab {
 /// None: it is not focusable (the tabs hold the focus).
 pub struct TabList {
     name: String,
+    /// The shared roving handle, when the strip is a composite (M271).
+    strip: Option<TabStripHandle>,
+    focused: bool,
     style: Style,
 }
 
@@ -507,8 +840,25 @@ impl TabList {
     pub fn new(name: impl Into<String>) -> Self {
         Self {
             name: name.into(),
+            strip: None,
+            focused: false,
             style: Style::row(),
         }
+    }
+
+    /// Makes the strip a composite tab stop over `handle` (M271): the
+    /// arrows rove the active page and activate it. Without a handle the
+    /// strip is the plain layout it always was.
+    #[must_use]
+    pub fn strip(mut self, handle: TabStripHandle) -> Self {
+        self.strip = Some(handle);
+        self
+    }
+
+    /// The shared handle, if the strip is a composite.
+    #[must_use]
+    pub fn handle(&self) -> Option<TabStripHandle> {
+        self.strip.clone()
     }
 
     /// Gap between the pages.
@@ -583,18 +933,79 @@ impl Widget for TabList {
         self.style.clone()
     }
 
-    fn on_pointer_event(&mut self, _ctx: &mut EventCtx, _event: &PointerEvent) -> EventResponse {
-        EventResponse::Ignored
+    /// The composite's one tab stop: a strip with a roving handle holds the
+    /// focus; the plain layout holds none.
+    fn focusable(&self) -> bool {
+        self.strip.is_some()
+    }
+
+    fn set_focused(&mut self, focused: bool) {
+        self.focused = focused;
+    }
+
+    fn paint(&self, ctx: &mut PaintCtx<'_>) {
+        if self.focused && self.strip.is_some() {
+            crate::paint_focus_ring(
+                ctx,
+                (ctx.size().width, ctx.size().height),
+                crate::theme::Radius::CANON.sm,
+                ctx.palette().accent,
+            );
+        }
+    }
+
+    fn on_pointer_event(&mut self, ctx: &mut EventCtx, event: &PointerEvent) -> EventResponse {
+        match event {
+            PointerEvent::Down { .. } if self.strip.is_some() => {
+                ctx.request(alacer_core::Change::PAINT.union(alacer_core::Change::FOCUS));
+                EventResponse::Handled
+            }
+            PointerEvent::Down { .. }
+            | PointerEvent::Up { .. }
+            | PointerEvent::Move { .. }
+            | PointerEvent::Wheel { .. }
+            | PointerEvent::Leave => EventResponse::Ignored,
+        }
+    }
+
+    fn on_key_event(&mut self, ctx: &mut EventCtx, event: &KeyEvent) -> EventResponse {
+        if event.state != KeyState::Pressed {
+            return EventResponse::Ignored;
+        }
+        let Some(strip) = &self.strip else {
+            return EventResponse::Ignored;
+        };
+        let moved = match event.key {
+            Key::ArrowLeft => strip.move_active(-1),
+            Key::ArrowRight => strip.move_active(1),
+            Key::Home => strip.set_active(0),
+            Key::End => {
+                let last = strip.count().saturating_sub(1);
+                strip.set_active(last)
+            }
+            Key::Enter | Key::Space => false,
+            _ => return EventResponse::Ignored,
+        };
+        // Automatic activation: the active page becomes the selection (the
+        // documented roving rule), even when Home/End landed where the
+        // active index already was - the selection may still be elsewhere.
+        let selected = strip.select(strip.active());
+        if moved || selected {
+            ctx.request(alacer_core::Change::PAINT.union(alacer_core::Change::A11Y));
+        }
+        EventResponse::Handled
     }
 }
 
 #[cfg(test)]
 mod tests {
-    use super::{Tab, TabList};
+    use super::{Tab, TabList, TabStripHandle};
     use alacer_core::events::{EventCtx, Key, KeyEvent, KeyState, Modifiers, PointerEvent};
     use alacer_core::geom::Point;
     use alacer_core::mask::Change;
+    use alacer_core::time::ManualClock;
     use alacer_core::widget::{A11yAction, EventResponse, Role, Widget};
+    use std::time::Duration;
 
     fn space() -> KeyEvent {
         KeyEvent {
@@ -790,5 +1201,79 @@ mod tests {
         assert!(!tab.is_selected());
         tab.set_name("Junk");
         assert_eq!(tab.label().resolve(), "Junk");
+    }
+
+    fn left() -> KeyEvent {
+        KeyEvent::pressed(Key::ArrowLeft)
+    }
+
+    fn right() -> KeyEvent {
+        KeyEvent::pressed(Key::ArrowRight)
+    }
+
+    #[test]
+    fn the_strip_roves_with_arrows_and_home_end() {
+        let handle = TabStripHandle::new();
+        let first = Tab::new("General").in_strip(handle.clone(), 0);
+        let second = Tab::new("Editor").in_strip(handle.clone(), 1);
+        let third = Tab::new("Terminal").in_strip(handle.clone(), 2);
+        assert!(!first.focusable(), "the strip is the one tab stop");
+        let mut strip = TabList::new("Pages").strip(handle.clone());
+        assert!(strip.focusable(), "the composite holds the focus");
+
+        let mut ctx = EventCtx::new();
+        assert_eq!(
+            strip.on_key_event(&mut ctx, &right()),
+            EventResponse::Handled
+        );
+        assert_eq!(handle.active(), 1);
+        assert_eq!(handle.selected(), Some(1), "automatic activation");
+        assert!(second.is_selected());
+        assert!(!first.is_selected());
+        assert!(
+            ctx.take().contains(Change::A11Y),
+            "the selection re-announces"
+        );
+
+        let mut ctx = EventCtx::new();
+        let _ = strip.on_key_event(&mut ctx, &KeyEvent::pressed(Key::End));
+        assert_eq!(handle.active(), 2);
+        assert!(third.is_selected());
+        let mut ctx = EventCtx::new();
+        let _ = strip.on_key_event(&mut ctx, &KeyEvent::pressed(Key::Home));
+        assert_eq!(handle.active(), 0);
+        assert!(first.is_selected());
+        let mut ctx = EventCtx::new();
+        let _ = strip.on_key_event(&mut ctx, &left());
+        assert_eq!(handle.active(), 0, "arrows clamp, they do not wrap");
+    }
+
+    #[test]
+    fn reduced_motion_completes_the_indicator_without_a_frame() {
+        let clock = ManualClock::new();
+        let mut tab = Tab::new("General")
+            .animated_indicator(true)
+            .indicator_duration(Duration::from_millis(100));
+        tab.set_selected(true);
+        assert!(tab.indicator_progress() < 1.0, "the motion started");
+        let changed = tab.tick_indicator_with_reduced_motion(&clock, true);
+        assert!(changed.contains(Change::PAINT));
+        assert_eq!(tab.indicator_frames(), 0, "zero frames under the fact");
+        assert_eq!(tab.indicator_progress(), 1.0);
+    }
+
+    #[test]
+    fn the_indicator_advances_under_a_clock() {
+        let clock = ManualClock::new();
+        let mut tab = Tab::new("General")
+            .animated_indicator(true)
+            .indicator_duration(Duration::from_millis(100));
+        tab.set_selected(true);
+        let _ = tab.tick_indicator(&clock); // baseline
+        clock.advance(Duration::from_millis(50));
+        let changed = tab.tick_indicator(&clock);
+        assert!(changed.contains(Change::PAINT));
+        assert!(tab.indicator_frames() > 0);
+        assert!(tab.indicator_progress() > 0.0 && tab.indicator_progress() < 1.0);
     }
 }

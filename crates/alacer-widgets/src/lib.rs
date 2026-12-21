@@ -24,6 +24,7 @@ mod checkbox;
 mod column;
 mod combo;
 mod dialog;
+mod disclosure;
 mod heading;
 mod icon;
 mod image;
@@ -57,6 +58,10 @@ pub use checkbox::Checkbox;
 pub use column::{Column, Row, Spacer};
 pub use combo::{ComboBox, ComboHandle, ListBox, OptionItem, Select};
 pub use dialog::Dialog;
+pub use disclosure::{
+    Accordion, AccordionHandle, AccordionPolicy, DEFAULT_DISCLOSURE_DURATION, Disclosure,
+    DisclosurePanel,
+};
 pub use heading::Heading;
 pub use icon::{
     DEFAULT_ICON_CACHE_CAPACITY, DEFAULT_ICON_SIZE, Icon, IconCache, IconCacheStats, IconError,
@@ -77,7 +82,7 @@ pub use slider::Slider;
 pub use spin_button::SpinButton;
 pub use split::{Orientation, SplitHandle, SplitPane, SplitPaneChild, Splitter};
 pub use switch::Switch;
-pub use tab::{Tab, TabList};
+pub use tab::{DEFAULT_INDICATOR_DURATION, Tab, TabList, TabStripHandle};
 pub use tab_panel::TabPanel;
 pub use table::{ColumnHeader, Table, TableCell, TableRow};
 pub use text_input::TextInput;

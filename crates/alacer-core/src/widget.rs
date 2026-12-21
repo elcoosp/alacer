@@ -431,6 +431,23 @@ pub enum Role {
     /// (`increment` / `decrement`). An unnamed splitter reads as a bare
     /// mark — the ADR-5 rule the named roles carry.
     Splitter,
+    /// A header that opens and closes a content region (the disclosure
+    /// tier, M271, ADR-0239): the "opens a region" fact AccessKit's own
+    /// `DisclosureTriangle` role spells. Not a button wearing the wrong
+    /// word (a button's activation is a press with no after-state; a
+    /// disclosure's activation *sets the expanded state* the AT reads) and
+    /// not a tree item (a tree item stands in parentage; a disclosure is a
+    /// section's own header). The open state rides the M110 expanded word,
+    /// never a second vocabulary.
+    Disclosure,
+    /// The named group a set of disclosures reads as (the disclosure
+    /// tier's container half, M271, ADR-0239): the group word the AT
+    /// announces before it walks the headers. AccessKit spells no
+    /// accordion role, so the word maps onto its group role - the
+    /// structure is a group, and the members carry the disclosure words.
+    /// An unnamed group reads as a bare box - the ADR-5 rule the named
+    /// roles carry.
+    Accordion,
 }
 
 impl Role {
@@ -526,6 +543,10 @@ impl Role {
                 // splitter reads as a bare mark — the ADR-5 rule the
                 // named roles carry.
                 | Self::Splitter
+                // The disclosure tier (M271, ADR-0239): an unnamed header
+                // reads as a bare mark and an unnamed group a bare box.
+                | Self::Disclosure
+                | Self::Accordion
         )
     }
 
@@ -581,6 +602,8 @@ impl Role {
             Self::ListBox => "list_box",
             Self::Option => "option",
             Self::Splitter => "splitter",
+            Self::Disclosure => "disclosure",
+            Self::Accordion => "accordion",
         }
     }
 
@@ -644,6 +667,8 @@ impl Role {
             "list_box" => Some(Self::ListBox),
             "option" => Some(Self::Option),
             "splitter" => Some(Self::Splitter),
+            "disclosure" => Some(Self::Disclosure),
+            "accordion" => Some(Self::Accordion),
             _ => None,
         }
     }
@@ -2430,6 +2455,7 @@ pub trait Widget: 'static {
                 | Role::SpinButton
                 | Role::Switch
                 | Role::MenuItem
+                | Role::Disclosure
         ) && self.enabled()
     }
 

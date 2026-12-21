@@ -11,6 +11,7 @@
 
 pub mod clipboard;
 pub mod keys;
+pub mod platform;
 // The backend features are true (M34, ADR-0040): each present path's
 // module compiles only when its feature rides — a single-backend build
 // (no wgpu, no softbuffer, or either alone) is a supported shape, not a
@@ -28,6 +29,7 @@ pub mod wgpu_backend;
 pub mod wgpu_headless;
 
 pub use keys::{ime_cursor_utf16, map_ime_event, map_key, map_logical_key};
+pub use platform::{Platform, PlatformDriver, PlatformWindow};
 #[cfg(feature = "backend-softbuffer")]
 pub use softbuffer::{SoftbufferPresenter, pixmap_to_argb};
 #[cfg(feature = "backend-wgpu")]
@@ -37,23 +39,24 @@ pub use wgpu_headless::HeadlessRenderer;
 
 use accesskit_winit::{Adapter, Event as AccessKitEvent, WindowEvent as AccessKitWindowEvent};
 use alacer_a11y::AccessKitSink;
-use alacer_core::events::{ImeEvent, KeyEvent, PointerEvent};
+use alacer_core::events::{ImeEvent, KeyEvent, MouseButton, PointerEvent};
 // The frame tier's fact rides every backend shape and the no-backend
 // one: the note site lives in the shared `render_frame` (the layout
 // refusal is the tick's, not a backend's), so the imports are not
 // feature-gated — the no-backend matrix compiles the same record
 // (ADR-0077).
 use alacer_core::frame_refusal::note_frame_refusal;
-use alacer_core::geom::{Point, Size};
+use alacer_core::geom::{Point, Rect, Size, Vector};
 use alacer_core::inspect::{FrameRefusalRecord, FrameRefusalSpecies};
 use alacer_core::passes::{FrameReport, ImeRequest, PassPipeline};
 use alacer_core::widget::EventResponse;
-#[cfg(any(feature = "backend-wgpu", feature = "backend-softbuffer"))]
-use alacer_text::ThreadLocalGlyphSource;
-use alacer_text::ThreadLocalTextSeam;
+use alacer_text::{ThreadLocalGlyphSource, ThreadLocalTextSeam};
+use raw_window_handle::{
+    HandleError, HasDisplayHandle, HasWindowHandle, RawDisplayHandle, RawWindowHandle,
+};
 use std::sync::Arc;
 use winit::application::ApplicationHandler;
-use winit::event::{ElementState, MouseButton, MouseScrollDelta, StartCause, WindowEvent};
+use winit::event::{ElementState, MouseScrollDelta, WindowEvent};
 use winit::event_loop::{ActiveEventLoop, ControlFlow, EventLoop, EventLoopProxy};
 use winit::window::{Theme, Window, WindowId, WindowLevel};
 
@@ -517,12 +520,35 @@ impl AppBuilder {
         self
     }
 
-    /// Runs the app until its window closes.
+    /// Runs the app on the default platform (stock winit) until its window
+    /// closes.
     ///
     /// # Errors
     ///
     /// [`PlatformError`] from the window, backend, or event loop.
     pub fn run(mut self) -> Result<(), PlatformError> {
+        let window = self.take_window();
+        let platform = WinitPlatform::new(window.clone(), self.backend);
+        self.run_with(window, platform)
+    }
+
+    /// Runs the app on `platform` until the platform's loop exits (M186).
+    ///
+    /// The custom-platform door: a headless mock, an embedder's own loop, a
+    /// future display-link-paced platform. The winit path is
+    /// [`run`](Self::run); this one is what proves the loop is not
+    /// winit-shaped.
+    ///
+    /// # Errors
+    ///
+    /// [`PlatformError`] from the window, backend, or event loop.
+    pub fn run_on<P: Platform>(mut self, platform: P) -> Result<(), PlatformError> {
+        let window = self.take_window();
+        self.run_with(window, platform)
+    }
+
+    /// Pops the first configured window, warning about the rest (M213).
+    fn take_window(&mut self) -> WindowConfig {
         let mut windows = std::mem::take(&mut self.windows).into_iter();
         let window = windows.next().unwrap_or_default();
         let extra = windows.count();
@@ -533,14 +559,23 @@ impl AppBuilder {
                 "multi-window lands at M213; only the first WindowConfig opens"
             );
         }
+        window
+    }
+
+    /// Mounts the root and runs the assembled app on `platform`.
+    fn run_with<P: Platform>(
+        mut self,
+        window: WindowConfig,
+        platform: P,
+    ) -> Result<(), PlatformError> {
         if let Some(root) = self.root.take() {
             root.mount(&mut self.pipeline);
         }
-        let app = AlacerApp::with_window_config(self.pipeline, window, self.backend);
-        let app = match self.patch_channel {
-            Some(channel) => app.with_patch_channel(channel),
-            None => app,
-        };
+        let mut app = AlacerApp::with_platform(self.pipeline, platform);
+        app.window_config = window;
+        if let Some(channel) = self.patch_channel {
+            app = app.with_patch_channel(channel);
+        }
         app.run()
     }
 
@@ -694,39 +729,34 @@ struct WgpuBackend {
     renderer: WgpuRenderer,
 }
 
-/// The running app: pipeline + window + backend, driven by winit.
-pub struct AlacerApp {
+/// The running app: pipeline + the platform it drives (M186).
+///
+/// Generic over the platform, defaulting to [`WinitPlatform`] so the common
+/// `AlacerApp::new(..).run()` keeps its signature and type. The app owns the
+/// pipeline and input state; the platform owns the window, the present
+/// target, and the event loop. [`PlatformDriver`] is the app's side of the
+/// seam.
+pub struct AlacerApp<P: Platform = WinitPlatform> {
     pipeline: PassPipeline,
-    backend_preference: BackendPreference,
+    /// The platform, taken out while its loop runs (the driver borrows the
+    /// app, so the platform cannot stay inside it) and put back after.
+    platform: Option<P>,
     window_config: WindowConfig,
-    window: Option<Arc<Window>>,
-    backend: Option<Backend>,
-    adapter: Option<Adapter>,
-    proxy: Option<EventLoopProxy<PlatformEvent>>,
     cursor: Point,
     needs_present: bool,
     /// The frame's glyph source (the text seam's rasterizer side): the
-    /// present paths' last rendering argument — compiled with the
-    /// backends that consume it (M34, ADR-0040).
-    #[cfg(any(feature = "backend-wgpu", feature = "backend-softbuffer"))]
+    /// present paths' last rendering argument.
     glyph_source: ThreadLocalGlyphSource,
-    /// Tracked keyboard modifiers (winit delivers them via
-    /// `ModifiersChanged`, not on key events).
-    modifiers: alacer_core::events::Modifiers,
     /// The click chain behind every `Down`'s click count (ADR-0019): the
     /// platform owns the clock, the widget never does.
     clicks: ClickCounter,
     /// The last IME request applied to the window — the platform only acts
     /// on the delta frame over frame (§10.3).
     applied_ime: Option<ImeRequest>,
-    /// The last cursor icon applied to the window — the platform only acts
+    /// The last cursor shape applied to the window — the platform only acts
     /// on the delta frame over frame (M152, ADR-0156, §10.3's own rule):
     /// the hover resolves per frame, the window hears only the moves.
-    applied_cursor: Option<winit::window::CursorIcon>,
-    /// The softbuffer path's persistent framebuffer: partial paint repaints
-    /// damage regions onto this instead of re-rasterizing everything (§9.3).
-    #[cfg(feature = "backend-softbuffer")]
-    framebuffer: Option<tiny_skia::Pixmap>,
+    applied_cursor: Option<alacer_core::cursor::CursorStyle>,
     /// The hot-reload patch channel: `Patch` user events wake the loop for
     /// the patch hook (§13.2). `None` in every default path.
     patch_channel: Option<PatchChannel>,
@@ -776,7 +806,7 @@ impl PatchChannel {
     }
 }
 
-impl AlacerApp {
+impl AlacerApp<WinitPlatform> {
     /// Assembles the app around a fully-wired [`PassPipeline`] (root mounted,
     /// bindings installed by the caller before `run`).
     ///
@@ -808,34 +838,34 @@ impl AlacerApp {
         window_config: WindowConfig,
         backend: BackendPreference,
     ) -> Self {
+        let platform = WinitPlatform::new(window_config.clone(), backend);
+        let mut app = Self::with_platform(pipeline, platform);
+        app.window_config = window_config;
+        app
+    }
+}
+
+impl<P: Platform> AlacerApp<P> {
+    /// Assembles the app around a fully-wired [`PassPipeline`] and any
+    /// [`Platform`] (M186).
+    ///
+    /// Installs this thread's text seam and the platform's clipboard engine
+    /// into the core seams (ADR-9/ADR-0020): the assembly site's job, not a
+    /// widget's.
+    #[must_use]
+    pub fn with_platform(pipeline: PassPipeline, platform: P) -> Self {
         alacer_core::text_seam::install(std::rc::Rc::new(ThreadLocalTextSeam));
-        // The clipboard seam's engine rides here (ADR-0020): the platform
-        // owns the arboard adapter dependency (ADR-9), widgets only ever
-        // see the seam in core.
-        let clipboard = std::rc::Rc::new(crate::clipboard::ArboardClipboard::new());
-        alacer_core::clipboard::install(clipboard);
+        alacer_core::clipboard::install(platform.clipboard());
         Self {
             pipeline,
-            // The env's own override (the docs' `ALACER_SOFTWARE=1`, now
-            // the platform's own): the caller's preference stands unless
-            // the env names the software path.
-            backend_preference: backend
-                .software_env(std::env::var_os("ALACER_SOFTWARE").as_deref()),
-            window_config,
-            window: None,
-            backend: None,
-            adapter: None,
-            proxy: None,
+            platform: Some(platform),
+            window_config: WindowConfig::default(),
             cursor: Point::zero(),
             needs_present: true,
-            #[cfg(any(feature = "backend-wgpu", feature = "backend-softbuffer"))]
             glyph_source: ThreadLocalGlyphSource,
-            modifiers: alacer_core::events::Modifiers::default(),
             clicks: ClickCounter::default(),
             applied_ime: None,
             applied_cursor: None,
-            #[cfg(feature = "backend-softbuffer")]
-            framebuffer: None,
             patch_channel: None,
             patch_hook: None,
         }
@@ -856,88 +886,32 @@ impl AlacerApp {
         self.patch_hook = Some(hook);
     }
 
-    /// Runs until the window closes.
+    /// Runs on this app's platform until its loop exits.
+    ///
+    /// The platform is taken out for the loop's duration: the driver
+    /// callback borrows the app, so the platform cannot remain inside it.
+    /// It is put back when the loop returns.
     ///
     /// # Errors
     ///
     /// [`PlatformError`] for loop, window, or backend startup failures.
     pub fn run(mut self) -> Result<(), PlatformError> {
-        let event_loop = EventLoop::with_user_event()
-            .build()
-            .map_err(PlatformError::Loop)?;
-        event_loop.set_control_flow(ControlFlow::Wait);
-        let proxy = event_loop.create_proxy();
+        let Some(mut platform) = self.platform.take() else {
+            return Ok(());
+        };
+        platform.open_window(&self.window_config)?;
         if let Some(channel) = self.patch_channel.take() {
-            channel.attach(proxy.clone());
+            platform.attach_patch_channel(channel);
         }
-        self.proxy = Some(proxy);
-        event_loop.run_app(&mut self).map_err(PlatformError::Loop)
+        let result = platform.run(&mut self);
+        self.platform = Some(platform);
+        result
     }
 
-    fn ensure_backend(&mut self, _event_loop: &ActiveEventLoop) -> Result<(), PlatformError> {
-        if self.backend.is_some() {
-            return Ok(());
-        }
-        match self.backend_preference {
-            #[cfg(feature = "backend-wgpu")]
-            BackendPreference::Wgpu => self.build_wgpu_backend(),
-            #[cfg(feature = "backend-softbuffer")]
-            BackendPreference::Softbuffer => self.build_softbuffer_backend(),
-            // The build compiled this preference's backend out (M34,
-            // ADR-0040): the refusal is typed and names the preference —
-            // a fact about the build, never a panic, never a munged
-            // fallback to a backend the consumer did not ask for.
-            #[cfg(not(all(feature = "backend-wgpu", feature = "backend-softbuffer")))]
-            other => Err(PlatformError::BackendUnavailable {
-                requested: other.name(),
-            }),
-        }
-    }
-
-    /// Builds the wgpu present path (the window's surface + the renderer)
-    /// — the preference's arm, compiled with the feature that owns it
-    /// (M34, ADR-0040).
-    #[cfg(feature = "backend-wgpu")]
-    fn build_wgpu_backend(&mut self) -> Result<(), PlatformError> {
-        let Some(window) = self.window.clone() else {
-            return Ok(());
-        };
-        let surface = wgpu::Instance::new(instance_descriptor())
-            .create_surface(window.clone())
-            .map_err(BackendError::SurfaceCreation)
-            .map_err(PlatformError::Backend)?;
-        let (width, height) = self.window_config.size();
-        let (renderer, _config) = WgpuRenderer::new(&surface, (size_px(width), size_px(height)))
-            .map_err(PlatformError::Backend)?;
-        self.backend = Some(Backend::Wgpu(Box::new(WgpuBackend { surface, renderer })));
-        Ok(())
-    }
-
-    /// Builds the softbuffer present path (the presenter over the
-    /// window's raw handles) — the preference's arm, compiled with the
-    /// feature that owns it (M34, ADR-0040).
-    #[cfg(feature = "backend-softbuffer")]
-    fn build_softbuffer_backend(&mut self) -> Result<(), PlatformError> {
-        let Some(window) = self.window.clone() else {
-            return Ok(());
-        };
-        let display: Arc<dyn raw_window_handle::HasDisplayHandle> = Arc::new(window.clone());
-        let window_handle: Arc<dyn raw_window_handle::HasWindowHandle> = Arc::new(window);
-        let mut presenter =
-            SoftbufferPresenter::new(display, window_handle).map_err(PlatformError::Softbuffer)?;
-        let (width, height) = self.window_config.size();
-        presenter
-            .resize(size_px(width), size_px(height))
-            .map_err(PlatformError::Softbuffer)?;
-        self.backend = Some(Backend::Softbuffer(presenter));
-        Ok(())
-    }
-
-    fn render_frame(&mut self) {
-        let viewport = self.viewport_size();
-        if self.backend.is_none() {
-            return;
-        }
+    /// Renders one frame through `window` and presents it: the redraw's
+    /// whole body, shared by every platform.
+    fn render_frame(&mut self, window: &mut dyn PlatformWindow) {
+        let viewport = Self::viewport_size(window);
         let report = match self.pipeline.tick(viewport) {
             Ok(report) => report,
             Err(error) => {
@@ -953,186 +927,23 @@ impl AlacerApp {
                 return;
             }
         };
-        // The a11y frame boundary (ADR-0015): the tick produced this frame's
-        // delta — dirty nodes only — and the sink holds its `TreeUpdate`.
-        // Drain now, while the pass that built it is still this frame.
-        self.push_pending_a11y();
         // Apply this frame's IME request to the window (§10.3): attach or
         // detach the IME, move the candidate window to the caret. Only the
         // delta acts — platform calls are not free.
-        self.apply_ime_request();
+        self.apply_ime_request(window);
         // Apply this frame's cursor answer to the window (M152, ADR-0156):
         // the hover's declared shape, delta-only — the same discipline.
-        self.apply_cursor_request();
+        self.apply_cursor_request(window);
         let width = size_px(viewport.width).max(1);
         let height = size_px(viewport.height).max(1);
-        self.present(&report, width, height);
+        window.present(&report, width, height, &mut self.glyph_source);
         self.needs_present = false;
-    }
-
-    /// The damage ladder (§9.3): a NONE frame skips the present entirely —
-    /// zero fill rate for zero change — a FULL frame re-rasterizes, a partial
-    /// frame repaints only the damage regions. Each compiled backend
-    /// answers its own variant (M34, ADR-0040); a no-backend build never
-    /// reaches the ladder — `ensure_backend` refused at startup.
-    fn present(&mut self, report: &FrameReport, width: u32, height: u32) {
-        #[cfg(feature = "backend-wgpu")]
-        self.present_wgpu(report);
-        #[cfg(feature = "backend-softbuffer")]
-        self.present_softbuffer(report, width, height);
-        #[cfg(not(feature = "backend-softbuffer"))]
-        let _ = (width, height);
-        #[cfg(not(feature = "backend-wgpu"))]
-        let _ = report;
-    }
-
-    /// The wgpu ladder: a NONE frame skips, a FULL frame re-renders, a
-    /// partial frame re-renders the damage regions on the GPU path.
-    #[cfg(feature = "backend-wgpu")]
-    fn present_wgpu(&mut self, report: &FrameReport) {
-        let Some(Backend::Wgpu(backend)) = &mut self.backend else {
-            return;
-        };
-        let scene = &report.scene;
-        let damage = &report.damage;
-        let result = if damage.is_empty() {
-            Ok(()) // nothing changed; the last presented frame stands
-        } else if damage.is_full() {
-            backend
-                .renderer
-                .render(scene, &mut self.glyph_source, &backend.surface)
-        } else {
-            backend
-                .renderer
-                .render_partial(scene, damage, &mut self.glyph_source, &backend.surface)
-        };
-        if let Err(error) = result {
-            tracing::error!("wgpu render failed: {error}");
-            // The frame tier's fact (ADR-0077): the stage that refused
-            // names itself — the full path's draw or the partial
-            // repaint, the record beside the log line, never a munge
-            // of the two into one collapsed species.
-            let species = if damage.is_full() {
-                FrameRefusalSpecies::RenderFailed
-            } else {
-                FrameRefusalSpecies::PartialRepaintFailed
-            };
-            note_frame_refusal(FrameRefusalRecord {
-                species,
-                node: None,
-            });
-        }
-    }
-
-    /// The softbuffer ladder: a NONE frame skips, a FULL frame
-    /// re-rasterizes, a partial frame repaints only the damage regions
-    /// onto the persistent framebuffer (§9.3).
-    #[cfg(feature = "backend-softbuffer")]
-    fn present_softbuffer(&mut self, report: &FrameReport, width: u32, height: u32) {
-        let Some(Backend::Softbuffer(presenter)) = &mut self.backend else {
-            return;
-        };
-        let scene = &report.scene;
-        let damage = &report.damage;
-        // The persistent framebuffer (§9.3): partial frames repaint
-        // damage regions onto the previous frame instead of
-        // re-rasterizing the whole scene.
-        if damage.is_empty() {
-            return;
-        }
-        let size_changed = self
-            .framebuffer
-            .as_ref()
-            .is_none_or(|frame| frame.width() != width || frame.height() != height);
-        if size_changed {
-            self.framebuffer = None;
-        }
-        let Some(frame) = self.framebuffer.as_mut() else {
-            let mut renderer = alacer_render::SoftwareRenderer::new();
-            let Some(pixmap) = renderer.render(
-                scene,
-                width,
-                height,
-                alacer_core::theme::Palette::CANON.surface,
-                &mut self.glyph_source,
-            ) else {
-                tracing::error!("framebuffer allocation failed");
-                // The frame tier's fact (ADR-0077): no backing store,
-                // no frame — the ladder's own stage names the loss.
-                note_frame_refusal(FrameRefusalRecord {
-                    species: FrameRefusalSpecies::FramebufferLost,
-                    node: None,
-                });
-                return;
-            };
-            self.framebuffer = Some(pixmap);
-            let Some(frame) = self.framebuffer.as_mut() else {
-                return;
-            };
-            if let Err(error) = presenter.present(frame) {
-                tracing::error!("present failed: {error}");
-                note_frame_refusal(FrameRefusalRecord {
-                    species: FrameRefusalSpecies::PresentFailed,
-                    node: None,
-                });
-            }
-            return;
-        };
-        let mut renderer = alacer_render::SoftwareRenderer::new();
-        if damage.is_full() {
-            let fresh = renderer.render(
-                scene,
-                width,
-                height,
-                alacer_core::theme::Palette::CANON.surface,
-                &mut self.glyph_source,
-            );
-            if let Some(pixmap) = fresh {
-                *frame = pixmap;
-            } else {
-                // The frame tier's fact (ADR-0077): the full
-                // re-rasterization refused — the stale framebuffer
-                // stands, the refused draw named, never swallowed
-                // silently (the ladder's one silent arm, named at
-                // the same cut).
-                tracing::error!("full re-rasterization failed");
-                note_frame_refusal(FrameRefusalRecord {
-                    species: FrameRefusalSpecies::RenderFailed,
-                    node: None,
-                });
-            }
-        } else if renderer
-            .render_partial(
-                scene,
-                frame,
-                damage,
-                alacer_core::theme::Palette::CANON.surface,
-                &mut self.glyph_source,
-            )
-            .is_none()
-        {
-            tracing::error!("partial repaint failed");
-            note_frame_refusal(FrameRefusalRecord {
-                species: FrameRefusalSpecies::PartialRepaintFailed,
-                node: None,
-            });
-        }
-        if let Err(error) = presenter.present(frame) {
-            tracing::error!("present failed: {error}");
-            note_frame_refusal(FrameRefusalRecord {
-                species: FrameRefusalSpecies::PresentFailed,
-                node: None,
-            });
-        }
     }
 
     /// Applies the pipeline's IME request delta to the window (§10.3):
     /// `set_ime_allowed` when the purpose set changes, `set_ime_cursor_area`
     /// when the caret moves. The fcitx5/ibus seam.
-    fn apply_ime_request(&mut self) {
-        let Some(window) = &self.window else {
-            return;
-        };
+    fn apply_ime_request(&mut self, window: &mut dyn PlatformWindow) {
         let request = self.pipeline.ime_request().cloned();
         if request == self.applied_ime {
             return;
@@ -1148,16 +959,7 @@ impl AlacerApp {
                     window.set_ime_allowed(enabled);
                 }
                 if let Some(caret) = request.caret {
-                    window.set_ime_cursor_area(
-                        winit::dpi::Position::Logical(winit::dpi::LogicalPosition::new(
-                            f64::from(caret.origin.x),
-                            f64::from(caret.origin.y),
-                        )),
-                        winit::dpi::Size::Logical(winit::dpi::LogicalSize::new(
-                            f64::from(caret.size.width),
-                            f64::from(caret.size.height),
-                        )),
-                    );
+                    window.set_ime_cursor_area(caret);
                 }
             }
             (None, Some(_)) => {
@@ -1177,13 +979,9 @@ impl AlacerApp {
     /// still tree owes the OS nothing. The resolved fact traces at debug
     /// — the observability idiom's target — so a stuck shape names the
     /// style it is stuck on.
-    fn apply_cursor_request(&mut self) {
-        let Some(window) = &self.window else {
-            return;
-        };
+    fn apply_cursor_request(&mut self, window: &mut dyn PlatformWindow) {
         let style = self.pipeline.cursor_at(self.cursor);
-        let icon = cursor_icon_of(style);
-        if Some(icon) == self.applied_cursor {
+        if Some(style) == self.applied_cursor {
             return;
         }
         tracing::debug!(
@@ -1191,8 +989,8 @@ impl AlacerApp {
             style = style.name(),
             "the pointer hover's cursor applied to the window"
         );
-        window.set_cursor(icon);
-        self.applied_cursor = Some(icon);
+        window.set_cursor(style);
+        self.applied_cursor = Some(style);
     }
 
     /// Queues one raw pointer event into the pipeline's frame-batched input
@@ -1217,50 +1015,154 @@ impl AlacerApp {
         }
     }
 
-    fn viewport_size(&self) -> Size {
-        let (width, height) = self.window_config.size();
-        self.window
-            .as_ref()
-            .map_or(Size::new(width, height), |window| {
-                let size = window.inner_size();
-                Size::new(
-                    f32::from(u16::try_from(size.width).unwrap_or(u16::MAX)),
-                    f32::from(u16::try_from(size.height).unwrap_or(u16::MAX)),
-                )
-            })
+    fn viewport_size(window: &dyn PlatformWindow) -> Size {
+        let (width, height) = window.inner_size();
+        Size::new(
+            f32::from(u16::try_from(width).unwrap_or(u16::MAX)),
+            f32::from(u16::try_from(height).unwrap_or(u16::MAX)),
+        )
+    }
+}
+
+/// The app's side of the platform seam (M186): normalized events in, the
+/// pipeline's work out. The winit path and the mock both drive this.
+impl<P: Platform> PlatformDriver for AlacerApp<P> {
+    fn resumed(&mut self, window: &mut dyn PlatformWindow) {
+        // ADR-0080: the OS's opening fact rides the setting seam. A
+        // platform that reports no fact installs nothing: the canon light
+        // resolves, the corpus's own.
+        if let Some(dark) = window.theme() {
+            self.pipeline.set_settings(Box::new(WinitSettings { dark }));
+        }
+        window.request_redraw();
     }
 
-    /// The steady-state a11y frame boundary (ADR-0015): drain the updates
-    /// the pipeline's own sink produced during the last tick and hand each
-    /// to the adapter. The adapter forwards while an assistive technology is
-    /// connected and drops otherwise — correctness is re-established at
-    /// connect time by [`Self::push_initial_tree`], so a dropped delta is
-    /// never a lost tree. The platform builds no `TreeUpdate` of its own.
-    fn push_pending_a11y(&mut self) {
-        let updates = drain_a11y_updates(&mut self.pipeline);
-        if updates.is_empty() {
-            return;
+    fn resized(&mut self, _window: &mut dyn PlatformWindow, _width: u32, _height: u32) {
+        self.needs_present = true;
+    }
+
+    fn redraw(&mut self, window: &mut dyn PlatformWindow) {
+        self.render_frame(window);
+    }
+
+    fn theme_changed(&mut self, dark: bool) {
+        // ADR-0080: the OS moved the fact — the adapter pushes it through
+        // the door, the broadcast repaints the tree, the record streams the
+        // tick after the door answered.
+        let landed = self.pipeline.set_settings(Box::new(WinitSettings { dark }));
+        tracing::debug!(
+            target: "alacer::settings",
+            dark,
+            landed,
+            "the OS's theme change routed through the setting door"
+        );
+    }
+
+    fn cursor_moved(&mut self, position: Point) {
+        self.cursor = position;
+        self.queue_pointer(PointerEvent::Move { position });
+    }
+
+    fn cursor_left(&mut self, window: &mut dyn PlatformWindow) {
+        self.queue_pointer(PointerEvent::Leave);
+        // The pointer left the window (M152, ADR-0156): the default stands
+        // again — the hover the frame resolves rides the stale position, so
+        // the leave resets the applied shape itself, the delta discipline's
+        // own bookkeeping.
+        if self.applied_cursor != Some(alacer_core::cursor::CursorStyle::Default) {
+            window.set_cursor(alacer_core::cursor::CursorStyle::Default);
+            self.applied_cursor = Some(alacer_core::cursor::CursorStyle::Default);
         }
-        if let Some(adapter) = &mut self.adapter {
-            for update in updates {
-                adapter.update_if_active(|| update);
+    }
+
+    fn mouse_input(&mut self, pressed: bool, button: MouseButton) {
+        let event = match (pressed, button) {
+            (true, MouseButton::Left) => PointerEvent::Down {
+                position: self.cursor,
+                button: MouseButton::Left,
+                click_count: self.clicks.on_down(self.cursor),
+            },
+            (false, MouseButton::Left) => PointerEvent::Up {
+                position: self.cursor,
+                button: MouseButton::Left,
+            },
+            (true, MouseButton::Right) => PointerEvent::Down {
+                position: self.cursor,
+                button: MouseButton::Right,
+                click_count: self.clicks.on_down(self.cursor),
+            },
+            (false, MouseButton::Right) => PointerEvent::Up {
+                position: self.cursor,
+                button: MouseButton::Right,
+            },
+            (true, MouseButton::Middle) => PointerEvent::Down {
+                position: self.cursor,
+                button: MouseButton::Middle,
+                click_count: self.clicks.on_down(self.cursor),
+            },
+            (false, MouseButton::Middle) => PointerEvent::Up {
+                position: self.cursor,
+                button: MouseButton::Middle,
+            },
+        };
+        self.queue_pointer(event);
+    }
+
+    fn wheel(&mut self, delta: Vector) {
+        self.queue_pointer(PointerEvent::Wheel {
+            delta,
+            position: self.cursor,
+        });
+    }
+
+    fn key(&mut self, event: KeyEvent) {
+        self.route_key(&event);
+    }
+
+    fn ime(&mut self, event: ImeEvent) {
+        self.route_ime(&event);
+    }
+
+    fn user_event(&mut self, event: PlatformEvent) {
+        // §13.2: the patch lands, the hook re-renders scoped — one
+        // regenerate per patch event, then one layout+paint cycle.
+        if let PlatformEvent::Patch = event {
+            if let Some(hook) = self.patch_hook.as_mut() {
+                hook(&mut self.pipeline);
             }
+            self.needs_present = true;
         }
     }
 
-    /// The adapter-activation response (ADR-0015): one full-tree
-    /// `TreeUpdate` built by the sink — the same builder the deltas use,
-    /// full vocabulary included — so an assistive technology that connects
-    /// (or reconnects) sees the whole resolved tree, not a platform-side
-    /// summary of it. Before the first tick there is no resolved tree; the
-    /// first frame's init delta covers the gap.
-    fn push_initial_tree(&mut self) {
-        let update = a11y_sink_of(&mut self.pipeline).and_then(|sink| sink.full_tree_update());
-        if let Some(adapter) = &mut self.adapter
-            && let Some(update) = update
-        {
-            adapter.update_if_active(|| update);
+    fn about_to_wait(&mut self, window: &mut dyn PlatformWindow) {
+        if self.needs_present {
+            window.request_redraw();
         }
+    }
+
+    fn initial_tree(&mut self) -> Option<accesskit::TreeUpdate> {
+        // The adapter-activation response (ADR-0015): one full-tree
+        // `TreeUpdate` built by the sink, so an AT that connects sees the
+        // whole resolved tree. Before the first tick there is no resolved
+        // tree; the first frame's init delta covers the gap.
+        a11y_sink_of(&mut self.pipeline).and_then(|sink| sink.full_tree_update())
+    }
+
+    fn a11y_action(&mut self, request: &accesskit::ActionRequest) {
+        // M10 (ADR-0016): the request's own action is the contract — map it
+        // faithfully onto the core vocabulary and let the widget refuse what
+        // it does not implement.
+        if let Some(action) = map_action_request(request)
+            && self
+                .pipeline
+                .dispatch_a11y_action(request.target_node.0, action)
+        {
+            self.needs_present = true;
+        }
+    }
+
+    fn a11y_updates(&mut self) -> Vec<accesskit::TreeUpdate> {
+        drain_a11y_updates(&mut self.pipeline)
     }
 }
 
@@ -1538,9 +1440,88 @@ impl alacer_core::settings::SettingSeam for WinitSettings {
     }
 }
 
-impl ApplicationHandler<PlatformEvent> for AlacerApp {
+/// The winit platform (M186): stock winit behind the [`Platform`] seam.
+///
+/// The default platform every `AlacerApp` gets. It owns the event loop, the
+/// window (with its present target), the AccessKit adapter, and the hot-reload
+/// proxy; the app owns what the events mean.
+pub struct WinitPlatform {
+    config: WindowConfig,
+    backend_preference: BackendPreference,
+    window: Option<WinitWindow>,
+    adapter: Option<Adapter>,
+    proxy: Option<EventLoopProxy<PlatformEvent>>,
+    patch_channel: Option<PatchChannel>,
+    modifiers: alacer_core::events::Modifiers,
+}
+
+impl WinitPlatform {
+    /// A platform that will open `config`'s window with `backend`'s present
+    /// path (the env override still applies, [`BackendPreference::software_env`]).
+    #[must_use]
+    pub fn new(config: WindowConfig, backend: BackendPreference) -> Self {
+        Self {
+            config,
+            // The env's own override (the docs' `ALACER_SOFTWARE=1`, now
+            // the platform's own): the caller's preference stands unless
+            // the env names the software path.
+            backend_preference: backend
+                .software_env(std::env::var_os("ALACER_SOFTWARE").as_deref()),
+            window: None,
+            adapter: None,
+            proxy: None,
+            patch_channel: None,
+            modifiers: alacer_core::events::Modifiers::default(),
+        }
+    }
+}
+
+impl Platform for WinitPlatform {
+    fn open_window(&mut self, config: &WindowConfig) -> Result<(), PlatformError> {
+        // winit creates the window in `resumed`, where the ActiveEventLoop
+        // exists; recording the config is the whole pre-loop step.
+        self.config = config.clone();
+        Ok(())
+    }
+
+    fn run(&mut self, driver: &mut dyn PlatformDriver) -> Result<(), PlatformError> {
+        let event_loop = EventLoop::with_user_event()
+            .build()
+            .map_err(PlatformError::Loop)?;
+        event_loop.set_control_flow(ControlFlow::Wait);
+        let proxy = event_loop.create_proxy();
+        if let Some(channel) = self.patch_channel.take() {
+            channel.attach(proxy.clone());
+        }
+        self.proxy = Some(proxy);
+        let mut handler = WinitHandler {
+            platform: self,
+            driver,
+        };
+        event_loop
+            .run_app(&mut handler)
+            .map_err(PlatformError::Loop)
+    }
+
+    fn clipboard(&self) -> std::rc::Rc<dyn alacer_core::clipboard::ClipboardSeam> {
+        std::rc::Rc::new(crate::clipboard::ArboardClipboard::new())
+    }
+
+    fn attach_patch_channel(&mut self, channel: PatchChannel) {
+        self.patch_channel = Some(channel);
+    }
+}
+
+/// The winit event-loop adapter (M186): translates winit's events into the
+/// seam's normalized [`PlatformDriver`] calls.
+struct WinitHandler<'a> {
+    platform: &'a mut WinitPlatform,
+    driver: &'a mut dyn PlatformDriver,
+}
+
+impl ApplicationHandler<PlatformEvent> for WinitHandler<'_> {
     fn resumed(&mut self, event_loop: &ActiveEventLoop) {
-        let attrs = self.window_config.attributes();
+        let attrs = self.platform.config.attributes();
         let window = match event_loop.create_window(attrs) {
             Ok(window) => Arc::new(window),
             Err(error) => {
@@ -1551,160 +1532,93 @@ impl ApplicationHandler<PlatformEvent> for AlacerApp {
 
         // ADR-5 + accesskit contract: the adapter must exist before the window
         // is shown for the first time.
-        if let Some(proxy) = self.proxy.clone() {
-            self.adapter = Some(Adapter::with_event_loop_proxy::<PlatformEvent>(
+        if let Some(proxy) = self.platform.proxy.clone() {
+            self.platform.adapter = Some(Adapter::with_event_loop_proxy::<PlatformEvent>(
                 event_loop, &window, proxy,
             ));
         }
         window.set_visible(true);
-        self.window = Some(window);
-        // ADR-0080: the OS's opening fact rides the setting seam — the
-        // adapter the platform owns, pushed through the door before the
-        // first frame resolves it. A platform that reports no fact
-        // installs nothing: the canon light resolves, the corpus's own.
-        if let Some(settings) = self
-            .window
-            .as_deref()
-            .and_then(|window| WinitSettings::from_theme(window.theme()))
-        {
-            self.pipeline.set_settings(Box::new(settings));
-        }
-        if let Err(error) = self.ensure_backend(event_loop) {
+        let mut winit_window = WinitWindow {
+            window,
+            backend: None,
+            #[cfg(feature = "backend-softbuffer")]
+            framebuffer: None,
+        };
+        if let Err(error) = winit_window.ensure_backend(
+            self.platform.backend_preference,
+            self.platform.config.size(),
+        ) {
             tracing::error!("backend startup failed: {error}");
             return;
         }
-        #[expect(
-            clippy::expect_used,
-            reason = "the window was stored on the line above; the redraw request is the first frame's trigger (ADR-0172)"
-        )]
-        self.window.as_ref().expect("just stored").request_redraw();
+        self.platform.window = Some(winit_window);
+        if let Some(window) = self.platform.window.as_mut() {
+            self.driver.resumed(window);
+        }
     }
 
-    #[expect(
-        clippy::too_many_lines,
-        reason = "the winit event match is one flat dispatch table; splitting it would hide which events the loop answers"
-    )]
     fn window_event(
         &mut self,
         event_loop: &ActiveEventLoop,
         window_id: WindowId,
         event: WindowEvent,
     ) {
-        let Some(window) = self.window.clone() else {
+        let Some(window) = self.platform.window.as_mut() else {
             return;
         };
-        if window.id() != window_id {
+        if window.window.id() != window_id {
             return;
         }
         // AccessKit observes every platform event.
-        if let Some(adapter) = &mut self.adapter {
-            adapter.process_event(&window, &event);
+        if let Some(adapter) = &mut self.platform.adapter {
+            adapter.process_event(&window.window, &event);
         }
 
         match event {
             WindowEvent::Resized(size) => {
                 let width = size.width.max(1);
                 let height = size.height.max(1);
-                #[cfg(feature = "backend-wgpu")]
-                if let Some(Backend::Wgpu(backend)) = &mut self.backend {
-                    backend.renderer.resize(width, height, &backend.surface);
-                }
-                #[cfg(feature = "backend-softbuffer")]
-                if let Some(Backend::Softbuffer(presenter)) = &mut self.backend
-                    && let Err(error) = presenter.resize(width, height)
-                {
-                    tracing::error!("softbuffer resize failed: {error}");
-                }
-                #[cfg(not(any(feature = "backend-wgpu", feature = "backend-softbuffer")))]
-                let _ = (width, height);
-                self.needs_present = true;
+                window.resize(width, height);
+                self.driver.resized(window, width, height);
             }
             WindowEvent::RedrawRequested => {
-                self.render_frame();
-            }
-            WindowEvent::ThemeChanged(theme) => {
-                // ADR-0080: the OS moved the fact — the adapter pushes
-                // it through the door, the broadcast repaints the tree,
-                // the record streams the tick after the door answered.
-                let dark = theme == Theme::Dark;
-                let landed = self.pipeline.set_settings(Box::new(WinitSettings { dark }));
-                tracing::debug!(
-                    target: "alacer::settings",
-                    dark,
-                    landed,
-                    "the OS's theme change routed through the setting door"
-                );
-            }
-            WindowEvent::CursorMoved { position, .. } => {
-                self.cursor = Point::new(
-                    alacer_core::num::i32_to_f32(f64_to_i32(position.x)),
-                    alacer_core::num::i32_to_f32(f64_to_i32(position.y)),
-                );
-                self.queue_pointer(PointerEvent::Move {
-                    position: self.cursor,
-                });
-            }
-            WindowEvent::CursorLeft { .. } => {
-                self.queue_pointer(PointerEvent::Leave);
-                // The pointer left the window (M152, ADR-0156): the
-                // default stands again — the hover the frame resolves
-                // rides the stale position, so the leave resets the
-                // applied shape itself, the delta discipline's own
-                // bookkeeping.
-                if self.applied_cursor != Some(winit::window::CursorIcon::Default) {
-                    if let Some(window) = &self.window {
-                        window.set_cursor(winit::window::CursorIcon::Default);
+                self.driver.redraw(window);
+                // The a11y frame boundary (ADR-0015): the tick produced this
+                // frame's delta and the sink holds its `TreeUpdate`; drain it
+                // now, while the pass that built it is still this frame.
+                for update in self.driver.a11y_updates() {
+                    if let Some(adapter) = &mut self.platform.adapter {
+                        adapter.update_if_active(|| update);
                     }
-                    self.applied_cursor = Some(winit::window::CursorIcon::Default);
                 }
             }
+            WindowEvent::ThemeChanged(theme) => {
+                self.driver.theme_changed(theme == Theme::Dark);
+            }
+            WindowEvent::CursorMoved { position, .. } => {
+                self.driver.cursor_moved(Point::new(
+                    alacer_core::num::i32_to_f32(f64_to_i32(position.x)),
+                    alacer_core::num::i32_to_f32(f64_to_i32(position.y)),
+                ));
+            }
+            WindowEvent::CursorLeft { .. } => {
+                self.driver.cursor_left(window);
+            }
             WindowEvent::MouseInput { state, button, .. } => {
-                let event = match (state, button) {
-                    (ElementState::Pressed, MouseButton::Left) => PointerEvent::Down {
-                        position: self.cursor,
-                        button: alacer_core::events::MouseButton::Left,
-                        click_count: self.clicks.on_down(self.cursor),
-                    },
-                    (ElementState::Released, MouseButton::Left) => PointerEvent::Up {
-                        position: self.cursor,
-                        button: alacer_core::events::MouseButton::Left,
-                    },
-                    (ElementState::Pressed, MouseButton::Right) => PointerEvent::Down {
-                        position: self.cursor,
-                        button: alacer_core::events::MouseButton::Right,
-                        click_count: self.clicks.on_down(self.cursor),
-                    },
-                    (ElementState::Released, MouseButton::Right) => PointerEvent::Up {
-                        position: self.cursor,
-                        button: alacer_core::events::MouseButton::Right,
-                    },
-                    (ElementState::Pressed, MouseButton::Middle) => PointerEvent::Down {
-                        position: self.cursor,
-                        button: alacer_core::events::MouseButton::Middle,
-                        click_count: self.clicks.on_down(self.cursor),
-                    },
-                    (ElementState::Released, MouseButton::Middle) => PointerEvent::Up {
-                        position: self.cursor,
-                        button: alacer_core::events::MouseButton::Middle,
-                    },
-                    _ => PointerEvent::Move {
-                        position: self.cursor,
-                    },
-                };
-                self.queue_pointer(event);
+                if let Some(button) = mouse_button(button) {
+                    self.driver
+                        .mouse_input(state == ElementState::Pressed, button);
+                }
             }
             WindowEvent::MouseWheel { delta, .. } => {
-                self.queue_pointer(PointerEvent::Wheel {
-                    delta: wheel_delta(delta),
-                    position: self.cursor,
-                });
+                self.driver.wheel(wheel_delta(delta));
             }
             WindowEvent::ModifiersChanged(modifiers) => {
                 let state = modifiers.state();
-                self.modifiers.shift = state.shift_key();
-                self.modifiers.control = state.control_key();
-                self.modifiers.alt = state.alt_key();
-                self.modifiers.meta = state.super_key();
+                self.platform.modifiers.shift = state.shift_key();
+                self.platform.modifiers.control = state.control_key();
+                self.platform.modifiers.alt = state.alt_key();
+                self.platform.modifiers.meta = state.super_key();
             }
             // Keyboard routes to the focused widget (§10.3) — focus-routed,
             // never hit-tested. Editing acts on presses; releases pass too
@@ -1714,16 +1628,16 @@ impl ApplicationHandler<PlatformEvent> for AlacerApp {
                     &event.logical_key,
                     event.text.as_deref(),
                     event.state,
-                    self.modifiers,
+                    self.platform.modifiers,
                 );
-                self.route_key(&mapped);
+                self.driver.key(mapped);
             }
             // IME composition (§10.3): preedit is composing input; commit is
             // final text. Enabled/Disabled carry no widget-level meaning —
             // the pipeline's ImeRequest owns the attachment decision.
             WindowEvent::Ime(ime) => {
                 if let Some(mapped) = keys::map_ime_event(&ime) {
-                    self.route_ime(&mapped);
+                    self.driver.ime(mapped);
                 }
             }
             WindowEvent::CloseRequested => {
@@ -1731,65 +1645,337 @@ impl ApplicationHandler<PlatformEvent> for AlacerApp {
             }
             _ => {}
         }
-
-        // Frame-batched input (§10.2, ADR-0014): the pipeline queue owns the
-        // batch now — the tick drains it, so one redraw covers the storm.
-        if self.needs_present {
-            window.request_redraw();
-        }
     }
 
     fn user_event(&mut self, _event_loop: &ActiveEventLoop, event: PlatformEvent) {
         match event {
             PlatformEvent::AccessKit(access) => match access.window_event {
                 AccessKitWindowEvent::InitialTreeRequested => {
-                    self.push_initial_tree();
+                    if let Some(update) = self.driver.initial_tree()
+                        && let Some(adapter) = &mut self.platform.adapter
+                    {
+                        adapter.update_if_active(|| update);
+                    }
                 }
                 AccessKitWindowEvent::ActionRequested(request) => {
-                    // M10 (ADR-0016): the request's own action is the
-                    // contract — map it faithfully onto the core vocabulary
-                    // and let the widget refuse what it does not implement.
-                    // The pre-M10 blanket press (every request munged to
-                    // `DefaultPress`) turned a braille display's Increment
-                    // into a click; that class of munging is the bug this
-                    // mapping deletes.
-                    if let Some(action) = map_action_request(&request)
-                        && self
-                            .pipeline
-                            .dispatch_a11y_action(request.target_node.0, action)
-                    {
-                        self.needs_present = true;
-                        if let Some(window) = &self.window {
-                            window.request_redraw();
-                        }
-                    }
+                    self.driver.a11y_action(&request);
                 }
                 AccessKitWindowEvent::AccessibilityDeactivated => {}
             },
-            PlatformEvent::Patch => {
-                // §13.2: the patch lands, the hook re-renders scoped — one
-                // regenerate per patch event, then one layout+paint cycle.
-                if let Some(hook) = self.patch_hook.as_mut() {
-                    hook(&mut self.pipeline);
-                }
-                self.needs_present = true;
-                if let Some(window) = &self.window {
-                    window.request_redraw();
-                }
-            }
+            PlatformEvent::Patch => self.driver.user_event(PlatformEvent::Patch),
         }
     }
 
     fn about_to_wait(&mut self, _event_loop: &ActiveEventLoop) {
-        if self.needs_present
-            && let Some(window) = &self.window
-        {
-            window.request_redraw();
+        if let Some(window) = self.platform.window.as_mut() {
+            self.driver.about_to_wait(window);
+        }
+    }
+}
+
+/// The winit window and its present target (M186): the [`PlatformWindow`]
+/// implementation the driver drives.
+struct WinitWindow {
+    window: Arc<Window>,
+    backend: Option<Backend>,
+    /// The softbuffer path's persistent framebuffer: partial paint repaints
+    /// damage regions onto this instead of re-rasterizing everything (§9.3).
+    #[cfg(feature = "backend-softbuffer")]
+    framebuffer: Option<tiny_skia::Pixmap>,
+}
+
+impl WinitWindow {
+    fn ensure_backend(
+        &mut self,
+        preference: BackendPreference,
+        size: (f32, f32),
+    ) -> Result<(), PlatformError> {
+        #[cfg(not(any(feature = "backend-wgpu", feature = "backend-softbuffer")))]
+        let _ = size;
+        if self.backend.is_some() {
+            return Ok(());
+        }
+        match preference {
+            #[cfg(feature = "backend-wgpu")]
+            BackendPreference::Wgpu => self.build_wgpu_backend(size),
+            #[cfg(feature = "backend-softbuffer")]
+            BackendPreference::Softbuffer => self.build_softbuffer_backend(size),
+            // The build compiled this preference's backend out (M34,
+            // ADR-0040): the refusal is typed and names the preference.
+            #[cfg(not(all(feature = "backend-wgpu", feature = "backend-softbuffer")))]
+            other => Err(PlatformError::BackendUnavailable {
+                requested: other.name(),
+            }),
         }
     }
 
-    fn new_events(&mut self, _event_loop: &ActiveEventLoop, cause: StartCause) {
-        let _ = cause;
+    /// Builds the wgpu present path (the window's surface + the renderer).
+    #[cfg(feature = "backend-wgpu")]
+    fn build_wgpu_backend(&mut self, size: (f32, f32)) -> Result<(), PlatformError> {
+        let surface = wgpu::Instance::new(instance_descriptor())
+            .create_surface(self.window.clone())
+            .map_err(BackendError::SurfaceCreation)
+            .map_err(PlatformError::Backend)?;
+        let (width, height) = size;
+        let (renderer, _config) = WgpuRenderer::new(&surface, (size_px(width), size_px(height)))
+            .map_err(PlatformError::Backend)?;
+        self.backend = Some(Backend::Wgpu(Box::new(WgpuBackend { surface, renderer })));
+        Ok(())
+    }
+
+    /// Builds the softbuffer present path (the presenter over the window's
+    /// raw handles).
+    #[cfg(feature = "backend-softbuffer")]
+    fn build_softbuffer_backend(&mut self, size: (f32, f32)) -> Result<(), PlatformError> {
+        let display: Arc<dyn HasDisplayHandle> = Arc::new(self.window.clone());
+        let window_handle: Arc<dyn HasWindowHandle> = Arc::new(self.window.clone());
+        let mut presenter =
+            SoftbufferPresenter::new(display, window_handle).map_err(PlatformError::Softbuffer)?;
+        let (width, height) = size;
+        presenter
+            .resize(size_px(width), size_px(height))
+            .map_err(PlatformError::Softbuffer)?;
+        self.backend = Some(Backend::Softbuffer(presenter));
+        Ok(())
+    }
+
+    /// The wgpu ladder: a NONE frame skips, a FULL frame re-renders, a
+    /// partial frame re-renders the damage regions on the GPU path.
+    #[cfg(feature = "backend-wgpu")]
+    fn present_wgpu(&mut self, report: &FrameReport, glyph_source: &mut ThreadLocalGlyphSource) {
+        let Some(Backend::Wgpu(backend)) = &mut self.backend else {
+            return;
+        };
+        let scene = &report.scene;
+        let damage = &report.damage;
+        let result = if damage.is_empty() {
+            Ok(()) // nothing changed; the last presented frame stands
+        } else if damage.is_full() {
+            backend
+                .renderer
+                .render(scene, glyph_source, &backend.surface)
+        } else {
+            backend
+                .renderer
+                .render_partial(scene, damage, glyph_source, &backend.surface)
+        };
+        if let Err(error) = result {
+            tracing::error!("wgpu render failed: {error}");
+            // The frame tier's fact (ADR-0077): the stage that refused
+            // names itself — the full path's draw or the partial repaint.
+            let species = if damage.is_full() {
+                FrameRefusalSpecies::RenderFailed
+            } else {
+                FrameRefusalSpecies::PartialRepaintFailed
+            };
+            note_frame_refusal(FrameRefusalRecord {
+                species,
+                node: None,
+            });
+        }
+    }
+
+    /// The softbuffer ladder: a NONE frame skips, a FULL frame
+    /// re-rasterizes, a partial frame repaints only the damage regions
+    /// onto the persistent framebuffer (§9.3).
+    #[cfg(feature = "backend-softbuffer")]
+    fn present_softbuffer(
+        &mut self,
+        report: &FrameReport,
+        width: u32,
+        height: u32,
+        glyph_source: &mut ThreadLocalGlyphSource,
+    ) {
+        let Some(Backend::Softbuffer(presenter)) = &mut self.backend else {
+            return;
+        };
+        let scene = &report.scene;
+        let damage = &report.damage;
+        // The persistent framebuffer (§9.3): partial frames repaint
+        // damage regions onto the previous frame instead of
+        // re-rasterizing the whole scene.
+        if damage.is_empty() {
+            return;
+        }
+        let size_changed = self
+            .framebuffer
+            .as_ref()
+            .is_none_or(|frame| frame.width() != width || frame.height() != height);
+        if size_changed {
+            self.framebuffer = None;
+        }
+        let Some(frame) = self.framebuffer.as_mut() else {
+            let mut renderer = alacer_render::SoftwareRenderer::new();
+            let Some(pixmap) = renderer.render(
+                scene,
+                width,
+                height,
+                alacer_core::theme::Palette::CANON.surface,
+                glyph_source,
+            ) else {
+                tracing::error!("framebuffer allocation failed");
+                // The frame tier's fact (ADR-0077): no backing store,
+                // no frame — the ladder's own stage names the loss.
+                note_frame_refusal(FrameRefusalRecord {
+                    species: FrameRefusalSpecies::FramebufferLost,
+                    node: None,
+                });
+                return;
+            };
+            self.framebuffer = Some(pixmap);
+            let Some(frame) = self.framebuffer.as_mut() else {
+                return;
+            };
+            if let Err(error) = presenter.present(frame) {
+                tracing::error!("present failed: {error}");
+                note_frame_refusal(FrameRefusalRecord {
+                    species: FrameRefusalSpecies::PresentFailed,
+                    node: None,
+                });
+            }
+            return;
+        };
+        let mut renderer = alacer_render::SoftwareRenderer::new();
+        if damage.is_full() {
+            let fresh = renderer.render(
+                scene,
+                width,
+                height,
+                alacer_core::theme::Palette::CANON.surface,
+                glyph_source,
+            );
+            if let Some(pixmap) = fresh {
+                *frame = pixmap;
+            } else {
+                // The frame tier's fact (ADR-0077): the full
+                // re-rasterization refused — the stale framebuffer
+                // stands, the refused draw named, never swallowed
+                // silently.
+                tracing::error!("full re-rasterization failed");
+                note_frame_refusal(FrameRefusalRecord {
+                    species: FrameRefusalSpecies::RenderFailed,
+                    node: None,
+                });
+            }
+        } else if renderer
+            .render_partial(
+                scene,
+                frame,
+                damage,
+                alacer_core::theme::Palette::CANON.surface,
+                glyph_source,
+            )
+            .is_none()
+        {
+            tracing::error!("partial repaint failed");
+            note_frame_refusal(FrameRefusalRecord {
+                species: FrameRefusalSpecies::PartialRepaintFailed,
+                node: None,
+            });
+        }
+        if let Err(error) = presenter.present(frame) {
+            tracing::error!("present failed: {error}");
+            note_frame_refusal(FrameRefusalRecord {
+                species: FrameRefusalSpecies::PresentFailed,
+                node: None,
+            });
+        }
+    }
+}
+
+impl PlatformWindow for WinitWindow {
+    fn request_redraw(&self) {
+        self.window.request_redraw();
+    }
+
+    fn inner_size(&self) -> (u32, u32) {
+        let size = self.window.inner_size();
+        (size.width, size.height)
+    }
+
+    fn scale_factor(&self) -> f64 {
+        self.window.scale_factor()
+    }
+
+    fn theme(&self) -> Option<bool> {
+        self.window.theme().map(|theme| theme == Theme::Dark)
+    }
+
+    fn set_visible(&self, visible: bool) {
+        self.window.set_visible(visible);
+    }
+
+    fn set_ime_allowed(&self, allowed: bool) {
+        self.window.set_ime_allowed(allowed);
+    }
+
+    fn set_ime_cursor_area(&self, caret: Rect) {
+        self.window.set_ime_cursor_area(
+            winit::dpi::Position::Logical(winit::dpi::LogicalPosition::new(
+                f64::from(caret.origin.x),
+                f64::from(caret.origin.y),
+            )),
+            winit::dpi::Size::Logical(winit::dpi::LogicalSize::new(
+                f64::from(caret.size.width),
+                f64::from(caret.size.height),
+            )),
+        );
+    }
+
+    fn set_cursor(&self, style: alacer_core::cursor::CursorStyle) {
+        self.window.set_cursor(cursor_icon_of(style));
+    }
+
+    fn resize(&mut self, width: u32, height: u32) {
+        #[cfg(feature = "backend-wgpu")]
+        if let Some(Backend::Wgpu(backend)) = &mut self.backend {
+            backend.renderer.resize(width, height, &backend.surface);
+        }
+        #[cfg(feature = "backend-softbuffer")]
+        if let Some(Backend::Softbuffer(presenter)) = &mut self.backend
+            && let Err(error) = presenter.resize(width, height)
+        {
+            tracing::error!("softbuffer resize failed: {error}");
+        }
+        #[cfg(not(any(feature = "backend-wgpu", feature = "backend-softbuffer")))]
+        let _ = (width, height);
+    }
+
+    fn present(
+        &mut self,
+        report: &FrameReport,
+        width: u32,
+        height: u32,
+        glyph_source: &mut ThreadLocalGlyphSource,
+    ) {
+        #[cfg(feature = "backend-wgpu")]
+        self.present_wgpu(report, glyph_source);
+        #[cfg(feature = "backend-softbuffer")]
+        self.present_softbuffer(report, width, height, glyph_source);
+        #[cfg(not(feature = "backend-softbuffer"))]
+        let _ = (width, height);
+        #[cfg(not(feature = "backend-wgpu"))]
+        let _ = (report, glyph_source);
+    }
+
+    fn window_handle(&self) -> Result<RawWindowHandle, HandleError> {
+        self.window.window_handle().map(|handle| handle.as_raw())
+    }
+
+    fn display_handle(&self) -> Result<RawDisplayHandle, HandleError> {
+        self.window.display_handle().map(|handle| handle.as_raw())
+    }
+}
+
+/// The seam's mouse-button vocabulary from winit's: the three buttons the
+/// pointer contract names; the extra buttons answer `None` (no widget
+/// contract).
+fn mouse_button(button: winit::event::MouseButton) -> Option<MouseButton> {
+    match button {
+        winit::event::MouseButton::Left => Some(MouseButton::Left),
+        winit::event::MouseButton::Right => Some(MouseButton::Right),
+        winit::event::MouseButton::Middle => Some(MouseButton::Middle),
+        _ => None,
     }
 }
 

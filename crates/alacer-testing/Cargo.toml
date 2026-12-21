@@ -51,6 +51,8 @@ proptest.workspace = true
 # headless wgpu readback twin; the dev-dep's default features carry
 # backend-wgpu.
 alacer-platform.workspace = true
+# The M186 mock platform names the seam's raw-handle escape-hatch types.
+raw-window-handle.workspace = true
 # The M182 seal's compile-fail corpus (G17's runner shape, the macro's
 # precedent): an external impl of a sealed trait and an external
 # exhaustive match on a #[non_exhaustive] enum must both fail.

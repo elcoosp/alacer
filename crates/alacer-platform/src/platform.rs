@@ -1,0 +1,191 @@
+//! The platform seam (M186, architecture §12, ADR-0197): the thin trait the
+//! frame loop needs from the OS, with stock winit as one implementation.
+//!
+//! Three traits divide the seam:
+//!
+//! - [`Platform`] — the loop's own operations: open the window, run the
+//!   event loop with a driver callback, hand out the clipboard, attach the
+//!   hot-reload wake channel.
+//! - [`PlatformWindow`] — the window the loop drives: request a redraw,
+//!   answer its extent and scale factor (the DPI query), apply the IME and
+//!   cursor deltas, resize the present target, and present a frame.
+//! - [`PlatformDriver`] — the app's side: normalized events in, frame work
+//!   out. [`crate::AlacerApp`] implements it; a mock platform drives it
+//!   headlessly, proving the loop is not winit-shaped.
+//!
+//! The winit implementation ([`crate::WinitPlatform`]) is the default, so
+//! `AlacerApp::new(..).run()` keeps its old signature. Reaching the native
+//! window/handle for embedding rides [`PlatformWindow::window_handle`] and
+//! [`PlatformWindow::display_handle`] (the `raw-window-handle` escape
+//! hatch, documented in ADR-0197).
+
+use crate::{PatchChannel, PlatformError, PlatformEvent, WindowConfig};
+use alacer_core::clipboard::ClipboardSeam;
+use alacer_core::cursor::CursorStyle;
+use alacer_core::events::{ImeEvent, KeyEvent, MouseButton};
+use alacer_core::geom::{Point, Rect, Vector};
+use alacer_core::passes::FrameReport;
+use alacer_text::ThreadLocalGlyphSource;
+use raw_window_handle::{HandleError, RawDisplayHandle, RawWindowHandle};
+use std::rc::Rc;
+
+/// The OS operations the frame loop needs (architecture §12).
+///
+/// The trait is object-safe: a consumer can hold a `Box<dyn Platform>` (or,
+/// as [`crate::AlacerApp`] does, be generic over a concrete one with
+/// [`crate::WinitPlatform`] as the default). Methods are deliberately few:
+/// every one is an operation the current loop performs, not a guess at what
+/// a future platform might want.
+pub trait Platform {
+    /// Opens (or reconfigures) the platform's window for `config`.
+    ///
+    /// winit can only create a window from inside the event loop's
+    /// `resumed`, so [`crate::WinitPlatform`] records the config here and
+    /// creates the window when the loop starts. A mock creates it eagerly.
+    ///
+    /// # Errors
+    ///
+    /// [`PlatformError`] when the window cannot be opened or its present
+    /// target cannot be built.
+    fn open_window(&mut self, config: &WindowConfig) -> Result<(), PlatformError>;
+
+    /// Runs the event loop, driving `driver` until the loop exits.
+    ///
+    /// This is the whole callback contract: the platform owns when events
+    /// arrive, the driver owns what they mean. winit runs its
+    /// `ApplicationHandler`; a mock runs a scripted sequence.
+    ///
+    /// # Errors
+    ///
+    /// [`PlatformError`] when the loop fails to start or run.
+    fn run(&mut self, driver: &mut dyn PlatformDriver) -> Result<(), PlatformError>;
+
+    /// The clipboard engine this platform provides.
+    ///
+    /// The app installs it into the core clipboard seam at assembly
+    /// (ADR-0020): widgets never depend on the platform, only on the seam.
+    fn clipboard(&self) -> Rc<dyn ClipboardSeam>;
+
+    /// Attaches the hot-reload patch channel (§13.2, ADR-0010).
+    ///
+    /// The default ignores it: a platform with no wake-up channel (a mock,
+    /// a single-threaded embedder) simply never receives patch events.
+    fn attach_patch_channel(&mut self, _channel: PatchChannel) {}
+}
+
+/// The window the loop drives: the OS-facing half of the seam.
+///
+/// [`PlatformWindow::window_handle`] and [`PlatformWindow::display_handle`]
+/// are the escape hatch: a consumer that needs the native window (embedding,
+/// a custom surface, a platform integration the trait does not name) reads
+/// the `raw-window-handle` values rather than downcasting to winit.
+pub trait PlatformWindow {
+    /// Asks the OS to deliver a redraw.
+    fn request_redraw(&self);
+
+    /// The window's inner extent in physical pixels.
+    fn inner_size(&self) -> (u32, u32);
+
+    /// The windowing system's scale factor (the DPI query): logical pixels
+    /// times this are physical.
+    fn scale_factor(&self) -> f64;
+
+    /// The OS's appearance fact for the window: `Some(true)` is dark,
+    /// `Some(false)` light, `None` when the platform reports none.
+    fn theme(&self) -> Option<bool>;
+
+    /// Shows or hides the window.
+    fn set_visible(&self, visible: bool);
+
+    /// Enables or disables IME composition.
+    fn set_ime_allowed(&self, allowed: bool);
+
+    /// Anchors the IME candidate window at `caret` (window coordinates).
+    fn set_ime_cursor_area(&self, caret: Rect);
+
+    /// Applies the resolved cursor shape.
+    fn set_cursor(&self, style: CursorStyle);
+
+    /// Resizes the present target (the surface / framebuffer).
+    fn resize(&mut self, width: u32, height: u32);
+
+    /// Presents one frame of `report` at `width` × `height`.
+    ///
+    /// The damage ladder (§9.3) lives behind this method: a NONE frame
+    /// presents nothing, a FULL frame re-renders, a partial frame repaints
+    /// the damage. `glyph_source` is the text seam's rasterizer side.
+    fn present(
+        &mut self,
+        report: &FrameReport,
+        width: u32,
+        height: u32,
+        glyph_source: &mut ThreadLocalGlyphSource,
+    );
+
+    /// The native window handle (the `raw-window-handle` escape hatch).
+    ///
+    /// # Errors
+    ///
+    /// [`HandleError`] when the platform has no handle to give.
+    fn window_handle(&self) -> Result<RawWindowHandle, HandleError>;
+
+    /// The native display handle (the `raw-window-handle` escape hatch).
+    ///
+    /// # Errors
+    ///
+    /// [`HandleError`] when the platform has no handle to give.
+    fn display_handle(&self) -> Result<RawDisplayHandle, HandleError>;
+}
+
+/// The app's side of the seam: normalized events in, frame work out.
+///
+/// [`crate::AlacerApp`] is the one production implementation. The methods
+/// carry only `alacer-core` vocabulary (no winit types), so a custom
+/// platform never has to know the windowing library.
+pub trait PlatformDriver {
+    /// The window exists and is visible: install opening facts and ask for
+    /// the first frame.
+    fn resumed(&mut self, window: &mut dyn PlatformWindow);
+
+    /// The window's extent changed (the present target is already resized).
+    fn resized(&mut self, window: &mut dyn PlatformWindow, width: u32, height: u32);
+
+    /// Render and present one frame.
+    fn redraw(&mut self, window: &mut dyn PlatformWindow);
+
+    /// The OS appearance flipped.
+    fn theme_changed(&mut self, dark: bool);
+
+    /// The pointer moved to `position` (physical pixels).
+    fn cursor_moved(&mut self, position: Point);
+
+    /// The pointer left the window.
+    fn cursor_left(&mut self, window: &mut dyn PlatformWindow);
+
+    /// A mouse button changed state.
+    fn mouse_input(&mut self, pressed: bool, button: MouseButton);
+
+    /// The wheel scrolled by `delta` pixels.
+    fn wheel(&mut self, delta: Vector);
+
+    /// A mapped key event.
+    fn key(&mut self, event: KeyEvent);
+
+    /// A mapped IME event.
+    fn ime(&mut self, event: ImeEvent);
+
+    /// A user event from the loop (the hot-reload patch today).
+    fn user_event(&mut self, event: PlatformEvent);
+
+    /// The loop is idle: ask for a redraw if the app owes one.
+    fn about_to_wait(&mut self, window: &mut dyn PlatformWindow);
+
+    /// The full accessibility tree an assistive technology asked for.
+    fn initial_tree(&mut self) -> Option<accesskit::TreeUpdate>;
+
+    /// One accessibility action request.
+    fn a11y_action(&mut self, request: &accesskit::ActionRequest);
+
+    /// The accessibility updates produced since the last frame.
+    fn a11y_updates(&mut self) -> Vec<accesskit::TreeUpdate>;
+}

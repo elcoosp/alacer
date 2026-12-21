@@ -6,6 +6,7 @@
 
 use crate::cache::Lru;
 use alacer_core::scene::GlyphBitmap;
+use parley::FontData;
 use std::sync::Arc;
 use swash::scale::{ScaleContext, Scaler};
 use swash::{FontRef, GlyphId};
@@ -57,6 +58,41 @@ impl GlyphRasterizer {
         size: f32,
         resolve: &dyn Fn(u64) -> Option<(Arc<[u8]>, u32)>,
     ) -> Option<GlyphBitmap> {
+        self.cached(font_tag, glyph_id, size, &|this| {
+            let (data, index) = resolve(font_tag)?;
+            let font_ref = FontRef::from_index(&data, usize::try_from(index).ok()?)?;
+            this.render(font_ref, glyph_id, size)
+        })
+    }
+
+    /// Rasterizes one glyph at `size` from a shared [`FontData`] handle,
+    /// resolving font tags through `resolve`. The bytes are borrowed from
+    /// the blob, never copied (M258).
+    pub(crate) fn rasterize_font(
+        &mut self,
+        font_tag: u64,
+        glyph_id: u32,
+        size: f32,
+        resolve: &dyn Fn(u64) -> Option<FontData>,
+    ) -> Option<GlyphBitmap> {
+        self.cached(font_tag, glyph_id, size, &|this| {
+            let font = resolve(font_tag)?;
+            let font_ref =
+                FontRef::from_index(font.data.as_ref(), usize::try_from(font.index).ok()?)?;
+            this.render(font_ref, glyph_id, size)
+        })
+    }
+
+    /// The shared cache bookkeeping: a hit refreshes the stamp; a miss
+    /// renders through `render`, inserts, and evicts the least-recently-used
+    /// placement past [`RASTER_CACHE_CAP`].
+    fn cached(
+        &mut self,
+        font_tag: u64,
+        glyph_id: u32,
+        size: f32,
+        render: &dyn Fn(&mut Self) -> Option<GlyphBitmap>,
+    ) -> Option<GlyphBitmap> {
         let key = RasterKey {
             font_tag,
             glyph_id,
@@ -77,7 +113,7 @@ impl GlyphRasterizer {
         }
         self.misses += 1;
 
-        let outcome = self.rasterize_uncached(font_tag, glyph_id, size, resolve);
+        let outcome = render(self);
         self.cache.insert(
             key,
             outcome
@@ -94,15 +130,8 @@ impl GlyphRasterizer {
         outcome
     }
 
-    fn rasterize_uncached(
-        &mut self,
-        font_tag: u64,
-        glyph_id: u32,
-        size: f32,
-        resolve: &dyn Fn(u64) -> Option<(Arc<[u8]>, u32)>,
-    ) -> Option<GlyphBitmap> {
-        let (data, index) = resolve(font_tag)?;
-        let font_ref = FontRef::from_index(&data, usize::try_from(index).ok()?)?;
+    /// Scales and rasterizes one glyph from an already-resolved font.
+    fn render(&mut self, font_ref: FontRef<'_>, glyph_id: u32, size: f32) -> Option<GlyphBitmap> {
         let mut scaler: Scaler<'_> = self.context.builder(font_ref).size(size).hint(true).build();
 
         let glyph_id = u16::try_from(glyph_id).ok()?;

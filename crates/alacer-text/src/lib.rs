@@ -657,7 +657,7 @@ impl alacer_core::scene::GlyphSource for ThreadLocalGlyphSource {
         with_text(|ctx| {
             let registry = &ctx.registry;
             let raster = &mut ctx.raster;
-            raster.rasterize(font_id, glyph_id, size, &|tag| registry.font_data(tag))
+            raster.rasterize_font(font_id, glyph_id, size, &|tag| registry.font(tag))
         })
     }
 }

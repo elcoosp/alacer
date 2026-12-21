@@ -152,6 +152,10 @@ pub fn pipeline_default() -> PassPipeline {
     // (ADR-0200): core owns the vocabulary, the assembly installs the
     // CLDR-backed implementation widgets format messages through.
     alacer_core::l10n::install_plural_rules(Rc::new(alacer_text::l10n::IcuPluralRules));
+    // The numeric half of the same seam (M246, ADR-0202): the value
+    // widgets format their words through ICU's CLDR decimal data for the
+    // thread's locale (English until an app sets one).
+    alacer_core::l10n::install_decimal_formatting(Rc::new(alacer_text::l10n::IcuDecimalFormatting));
     // The clipboard seam's engine rides the adopted arboard core (ADR-0020):
     // the platform owns the adapter dependency; the assembly installs it so
     // headless pipelines answer the clipboard chords with the same escape

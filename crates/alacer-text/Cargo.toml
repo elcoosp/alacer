@@ -25,6 +25,10 @@ rustc-hash.workspace = true
 icu_segmenter = { version = "2.4.0", default-features = false, features = ["auto", "compiled_data"] }
 # CLDR plural rules (M245, ADR-0200): the localization seam's ICU adapter.
 icu_plurals.workspace = true
+# Locale-aware numerics and dates (M246, ADR-0202): the ICU adapters for the
+# decimal seam and the date helper.
+icu_decimal.workspace = true
+icu_datetime.workspace = true
 icu_locale_core.workspace = true
 fixed_decimal.workspace = true
 # UAX #9 bidirectional resolution (M239, ADR-0189): the resolved levels and

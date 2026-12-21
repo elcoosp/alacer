@@ -119,6 +119,9 @@ impl TestHarness {
         // core owns the vocabulary, the harness installs ICU's CLDR rules
         // so a plural message formats in a headless test (ADR-0200).
         alacer_core::l10n::install_plural_rules(Rc::new(alacer_text::l10n::IcuPluralRules));
+        alacer_core::l10n::install_decimal_formatting(Rc::new(
+            alacer_text::l10n::IcuDecimalFormatting,
+        ));
         let flux = Flux::new();
         let journal = SceneJournalImpl::new();
         let a11y = AccessKitSink::new();

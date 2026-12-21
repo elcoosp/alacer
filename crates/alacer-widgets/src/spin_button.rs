@@ -450,9 +450,13 @@ impl Widget for SpinButton {
     }
 
     /// The M3 value contract: the AT reads the bounded scalar, not just
-    /// the name.
+    /// the name. The word is formatted through the localization seam
+    /// (M246, ADR-0202) for the thread's locale; the numeric tier beside
+    /// it stays the machine number.
     fn value(&self) -> Option<String> {
-        Some(self.value.to_string())
+        Some(alacer_core::l10n::format_number_for_current_locale(
+            f64::from(self.value),
+        ))
     }
 
     /// The range tier (M97, ADR-0101): the span every door — arrows,
@@ -518,8 +522,9 @@ impl Widget for SpinButton {
             }
 
             // The value word, the field's own number — the word the
-            // tree carries, painted where the user reads it.
-            let word = self.value.to_string();
+            // tree carries, painted where the user reads it, formatted
+            // through the localization seam (M246, ADR-0202).
+            let word = alacer_core::l10n::format_number_for_current_locale(f64::from(self.value));
             let word_layout = seam.layout_glyphs(&word, self.font_size, None);
             let word_origin = Point::new(
                 0.0,

@@ -10,6 +10,7 @@
 //! between interactions (A7).
 
 pub mod clipboard;
+pub mod dialogs;
 pub mod keys;
 pub mod menu;
 // The macOS system menubar (M220, ADR-0241): the native adapter exists only
@@ -18,6 +19,9 @@ pub mod menu;
 #[cfg(all(feature = "native-menu", target_os = "macos"))]
 pub mod native_menu;
 pub mod platform;
+// The tray seam (M221, ADR-0242): the status item's model is this crate's,
+// the `tray-icon` engine rides the `tray` feature.
+pub mod tray;
 // The backend features are true (M34, ADR-0040): each present path's
 // module compiles only when its feature rides — a single-backend build
 // (no wgpu, no softbuffer, or either alone) is a supported shape, not a
@@ -34,11 +38,19 @@ pub mod wgpu_backend;
 #[cfg(feature = "backend-wgpu")]
 pub mod wgpu_headless;
 
+pub use dialogs::{
+    Confirm, DialogAnswer, DialogBackend, DialogError, DialogOutcome, DialogRequest, FileFilter,
+    Message, MessageButtons, MessageLevel, NativeDialogs, OpenFile, PickFolder, SaveFile,
+};
 pub use keys::{ime_cursor_utf16, map_ime_event, map_key, map_logical_key};
 pub use menu::{MenuAction, MenuDispatcher, MenuEntry, MenuItemModel, MenuModel, SubmenuModel};
 pub use platform::{Platform, PlatformDriver, PlatformWindow};
 #[cfg(feature = "backend-softbuffer")]
 pub use softbuffer::{SoftbufferPresenter, pixmap_to_argb};
+pub use tray::{
+    TrayBackend, TrayConfig, TrayEntry, TrayError, TrayEvent, TrayHost, TrayIcon, TrayItemId,
+    TrayMenu,
+};
 #[cfg(feature = "backend-wgpu")]
 pub use wgpu_backend::{BackendError, WgpuRenderer};
 #[cfg(feature = "backend-wgpu")]

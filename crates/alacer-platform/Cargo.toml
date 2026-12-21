@@ -22,6 +22,10 @@ backend-softbuffer = ["dep:softbuffer"]
 # adds the `muda` integration that maps them onto NSMenu. On non-macOS
 # targets the native module is gated off and the feature is inert.
 native-menu = ["dep:muda"]
+# Native dialogs (M221, ADR-0242): rfd's OS panels and alerts.
+dialogs = ["dep:rfd"]
+# The tray icon (M221, ADR-0242): tray-icon's status item and menu.
+tray = ["dep:tray-icon"]
 
 [dependencies]
 alacer-core.workspace = true
@@ -39,6 +43,10 @@ muda = { workspace = true, optional = true }
 # The clipboard seam's engine (ADR-0020): the adopted core, owned here —
 # ADR-9 keeps adapter dependencies in the platform crate.
 arboard.workspace = true
+# Native dialogs and tray (M221, ADR-0242): the adopted cores, each behind
+# its own feature so the default build stays winit-only.
+rfd = { workspace = true, optional = true }
+tray-icon = { workspace = true, optional = true }
 wgpu = { workspace = true, optional = true }
 softbuffer = { workspace = true, optional = true }
 tracing.workspace = true

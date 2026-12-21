@@ -1063,6 +1063,27 @@ The rows tell a panel reading a replay burst which trails are complete
 Additive at version 1: a new event kind, clients that ignore unknown
 kinds are unaffected.
 
+### `trace` — the frame journal as a Chrome Trace document (M262)
+
+```json
+{"kind":"trace","trace":{"traceEvents":[{"name":"process_name","ph":"M","pid":1,"tid":1,"args":{"name":"alacer"}},{"name":"frame","cat":"frame","ph":"X","ts":0.0,"dur":420.0,"pid":1,"tid":1,"args":{"number":1,"layout_ran":true,"paint_ran":true,"a11y_ran":true,"focus_changed":false,"degradation_step":"none","dirty_nodes":3,"dirty_truncated":0,"a11y_updated":3,"a11y_removed":0}},{"name":"layout","cat":"pass","ph":"X","ts":12.0,"dur":180.0,"pid":1,"tid":1,"args":{"pass":"layout","ran":true}}],"displayTimeUnit":"ms"}}
+```
+
+The answer to the `trace` control (M262, ADR-0190): the recorded frame
+journal in the Chrome Trace Event Format, so it opens in
+`chrome://tracing` or Perfetto. `traceEvents` carries metadata (`ph`
+`"M"`) events naming the process and thread, one complete (`ph` `"X"`)
+event per frame, and one complete event per pass nested inside its
+frame in ledger order. Timestamps (`ts`) and durations (`dur`) are
+microseconds on a synthetic monotonic timeline (the journal records
+durations, not absolute instants), and every event carries `pid`/`tid`
+on one thread lane. Pass events name the pass in `name` and in
+`args.pass`, with `args.ran` beside it; frame events carry the summary's
+verdicts. The look reads without disturbing (the `stats` ask's own
+rule): no ring drains, the broadcast queue is untouched. Additive at
+version 1: a new event kind, clients that ignore unknown kinds are
+unaffected.
+
 ### `tree` — the resolved tree's shape (the dump ask's answer)
 
 ```json
@@ -1381,6 +1402,17 @@ reading a replay burst knows what the history *cannot* carry. The look
 reads without disturbing (the replay ask's own rule at the stats tier):
 no ring drains, the broadcast queue is untouched, the live stream beside
 the answer continues untouched. Additive at version 1 (the `Replay`
+ask's precedent): a server older than the ask closes the session on the
+unknown control, the documented unknown-frame behavior.
+
+```json
+{"kind":"trace"}
+```
+Asks the server to export the recorded frame journal as a Chrome Trace
+Event Format document (M262, ADR-0190): the answer is one `trace` event
+carrying the JSON that opens in `chrome://tracing` or Perfetto. The look
+reads without disturbing (the `stats` ask's own rule): no ring drains,
+the broadcast queue is untouched. Additive at version 1 (the `Replay`
 ask's precedent): a server older than the ask closes the session on the
 unknown control, the documented unknown-frame behavior.
 

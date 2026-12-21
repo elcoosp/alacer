@@ -41,6 +41,9 @@ fast-arena = ["alacer-core/fast-arena"]
 [dev-dependencies]
 criterion.workspace = true
 accesskit.workspace = true
+# The m262 exit suite's span collector: the same `tracing` the pipeline emits
+# through, read by a subscriber that records span names and fields.
+tracing.workspace = true
 # Property-based tests (M161, ADR-0166): shrinking is the point, so the
 # default fork/timeout features stay on.
 proptest.workspace = true

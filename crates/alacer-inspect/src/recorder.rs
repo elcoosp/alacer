@@ -405,6 +405,14 @@ impl CausalRecorder {
             .unwrap_or_default()
     }
 
+    /// The recorded frame journal as a Chrome Trace Event Format document
+    /// (M262, ADR-0190): the frames and their pass ledgers on one nested
+    /// timeline, ready for `chrome://tracing` or Perfetto.
+    #[must_use]
+    pub fn chrome_trace(&self) -> serde_json::Value {
+        crate::trace::chrome_trace(&self.frames())
+    }
+
     /// The recorded edge activations, oldest first.
     #[must_use]
     pub fn edges(&self) -> Vec<EdgeActivation> {

@@ -107,6 +107,15 @@ pub enum ClientMessage {
     /// without disturbing (the replay ask's own rule at the stats
     /// tier): no ring drains, the broadcast queue is untouched.
     Stats,
+    /// Ask the server to export the recorded frame journal as a Chrome
+    /// Trace Event Format document (M262, ADR-0190): the answer is one
+    /// [`WireEvent::Trace`] event carrying the JSON that opens in
+    /// `chrome://tracing` or Perfetto. The look reads without disturbing
+    /// (the replay and stats asks' own rule): no ring drains, the
+    /// broadcast queue is untouched. Additive at version 1 (the `Replay`
+    /// ask's precedent): a server older than the ask closes the session
+    /// on the unknown control.
+    Trace,
     /// Ask the server to gate this session's live stream to the named
     /// tiers (M142): the facts whose ring the ask names answer the
     /// session's fan-out, the unasked tiers staying silent. The ask is
@@ -1219,6 +1228,16 @@ pub enum WireEvent {
         /// `frames` last.
         rings: Vec<RingStat>,
     },
+    /// The frame journal exported as a Chrome Trace Event Format
+    /// document (M262, ADR-0190) — the `trace` control's answer: the
+    /// `traceEvents` array (complete `X` events per frame and pass,
+    /// metadata `M` events naming the process and thread) with
+    /// microsecond timestamps. Like `Stats` and `Tree`, the event prices
+    /// no ring: it is the ask's answer, never a captured fact.
+    Trace {
+        /// The trace document, verbatim (`alacer_inspect::chrome_trace`).
+        trace: serde_json::Value,
+    },
     /// The resolved tree's shape — the `tree_dump` ask's answer. The
     /// response carries what a panel walks: the roles, the resolved
     /// names, the bounds, the availability, and the parentage the
@@ -1406,6 +1425,7 @@ impl WireEvent {
             // the dump ask's answer name no ring tier — they are the
             // asks' answers, never captured facts.
             Self::Stats { .. }
+            | Self::Trace { .. }
             | Self::Tree { .. }
             | Self::Hit { .. }
             | Self::Find { .. }

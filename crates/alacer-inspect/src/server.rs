@@ -474,6 +474,21 @@ fn handle_control(
                 serde_json::to_string(&answer).map_err(|error| serialize_error("stats", error))?;
             send_text(stream, &payload)?;
         }
+        ClientMessage::Trace => {
+            // The frame journal as a Chrome Trace document (M262,
+            // ADR-0190): the rings' frames, read without disturbing
+            // (the stats ask's own rule).
+            let answer = crate::wire::WireEvent::Trace {
+                trace: recorder.chrome_trace(),
+            };
+            tracing::debug!(
+                target: "alacer::inspect",
+                "inspector client asked for the frame-journal trace"
+            );
+            let payload =
+                serde_json::to_string(&answer).map_err(|error| serialize_error("trace", error))?;
+            send_text(stream, &payload)?;
+        }
         ClientMessage::TreeDump => {
             // The resolved tree's shape as one event (the dump ask):
             // the state the observer's tree door retained, read without

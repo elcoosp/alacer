@@ -2,21 +2,29 @@
 //! the scene journal.
 //!
 //! A glyph carries a `font_id: u64`; renderers resolve it to actual bytes
-//! here. Interning deduplicates by blob identity so each font file is copied
+//! here. Interning deduplicates by blob identity so each font file is held
 //! exactly once.
+//!
+//! The registry keeps the shared [`FontData`] handle, not a private copy of
+//! its bytes (M258): a font blob is already an `Arc`-backed resource, so a
+//! clone is a refcount bump. Copying the bytes (the pre-M258 shape) doubled
+//! the resident cost of the system UI font, ~7.9 MB on macOS. The legacy
+//! [`FontRegistry::font_data`] accessor still answers owned bytes, but only
+//! when a caller asks for them; the render path resolves through
+//! [`FontRegistry::font`].
 
 use parley::FontData;
 use rustc_hash::FxHashMap;
 use std::sync::Arc;
 
-/// Interned font storage: tag → (bytes, collection index).
+/// Interned font storage: tag → shared font handle (bytes + collection index).
 ///
 /// Deduplication uses the blob's own unique id (linebender resource handles
-/// carry one) — no pointer arithmetic, no byte copying for repeats.
+/// carry one) — no pointer arithmetic, no byte copying.
 #[derive(Debug, Default)]
 pub struct FontRegistry {
     by_blob: FxHashMap<u64, u64>,
-    fonts: Vec<(u64, Arc<[u8]>, u32)>,
+    fonts: Vec<(u64, FontData)>,
 }
 
 impl FontRegistry {
@@ -28,35 +36,48 @@ impl FontRegistry {
 
     /// Interns a parley font, returning its stable tag.
     ///
+    /// The registry keeps a clone of the shared handle; the bytes are not
+    /// copied.
+    ///
     /// # Panics
     ///
-    /// If the font blob's bytes cannot be read as a `&[u8]` — never for
-    /// real font data (the conversion is total for memory-backed blobs).
+    /// Never for real input: the registry cannot hold more than `usize::MAX`
+    /// fonts, which fits `u64` on every supported target (ADR-0172).
     #[must_use]
     pub fn intern(&mut self, font: &FontData) -> u64 {
         let blob_id = font.data.id();
         if let Some(&id) = self.by_blob.get(&blob_id) {
             return id;
         }
-        let bytes: &[u8] = font.data.as_ref();
         #[expect(
             clippy::expect_used,
             reason = "a registry of at most usize::MAX fonts fits u64 on every supported target (ADR-0172)"
         )]
         let id = u64::try_from(self.fonts.len()).expect("font registry fits u64");
         self.by_blob.insert(blob_id, id);
-        self.fonts
-            .push((id, Arc::from(bytes.to_vec().into_boxed_slice()), font.index));
+        self.fonts.push((id, font.clone()));
         id
     }
 
-    /// Resolves a font tag to its bytes and collection index.
+    /// Resolves a font tag to owned bytes and its collection index.
+    ///
+    /// This copies the blob's bytes; the render path uses [`Self::font`],
+    /// which shares them.
     #[must_use]
     pub fn font_data(&self, id: u64) -> Option<(Arc<[u8]>, u32)> {
+        self.font(id).map(|font| {
+            let bytes: Arc<[u8]> = Arc::from(font.data.as_ref());
+            (bytes, font.index)
+        })
+    }
+
+    /// Resolves a font tag to the shared font handle, without copying bytes.
+    #[must_use]
+    pub(crate) fn font(&self, id: u64) -> Option<FontData> {
         self.fonts
             .iter()
-            .find(|(tag, _, _)| *tag == id)
-            .map(|(_, data, index)| (Arc::clone(data), *index))
+            .find(|(tag, _)| *tag == id)
+            .map(|(_, font)| font.clone())
     }
 
     /// Number of interned fonts.

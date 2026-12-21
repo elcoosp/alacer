@@ -236,6 +236,14 @@ pub fn map_role(role: Role) -> AccessKitRole {
         // orientation the M98 property, and the AT's steps the action
         // tier's increment/decrement word.
         Role::Splitter => AccessKitRole::Splitter,
+        // The disclosure tier (M271, ADR-0239): the header maps AccessKit's
+        // own disclosure-triangle role - the "opens a region" fact, its
+        // expanded state riding the M110 property. The group has no
+        // AccessKit role of its own (ARIA spells accordion as a pattern, not
+        // a role), so its word maps onto AccessKit's group role - the set
+        // the members are grouped inside.
+        Role::Disclosure => AccessKitRole::DisclosureTriangle,
+        Role::Accordion => AccessKitRole::Group,
     }
 }
 

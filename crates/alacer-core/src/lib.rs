@@ -90,6 +90,7 @@
 
 pub mod a11y_echo;
 pub mod action;
+pub mod animation;
 pub mod announce;
 pub mod arena;
 pub mod clipboard;
@@ -131,6 +132,10 @@ pub mod widget;
 
 pub use a11y_echo::A11Y_ECHO_TRAIL_CAP;
 pub use action::ACTION_TRAIL_CAP;
+pub use animation::{
+    AnimatedProperty, AnimatedValue, Animation, AnimationId, AnimationReport, Easing, Lerp, Spring,
+    Timeline, TimelineFrame, Tween,
+};
 pub use announce::{ANNOUNCEMENT_NODE_HASH, Announcement, Politeness};
 pub use arena::{Arena, NodeId, WidgetMut};
 pub use clipboard::CLIPBOARD_TRAIL_CAP;

@@ -993,8 +993,10 @@ pub struct ImeRequest {
     pub node: u64,
     /// The requested IME flavor.
     pub purpose: ImePurpose,
-    /// The caret/preedit anchor region in window coordinates — where platform
-    /// candidate windows anchor. `None` when the widget reports no caret yet.
+    /// The caret/preedit anchor region in **logical** window coordinates
+    /// (M247, ADR-0232) — where platform candidate windows anchor. The
+    /// platform converts it to the window's physical space at its boundary
+    /// (ADR-0225). `None` when the focused widget reports no caret.
     pub caret: Option<Rect>,
 }
 
@@ -4495,31 +4497,49 @@ impl PassPipeline {
         }
 
         // The IME request (§10.3): derived from the focused widget after
-        // layout — the caret anchor is the widget's resolved bounds. `None`
-        // when no editable widget holds focus (platform detaches the IME).
+        // layout — the caret anchor is the widget's own caret rect inside
+        // its resolved bounds (M247, ADR-0232). `None` when no editable
+        // widget holds focus (the platform detaches the IME).
         //
-        // The derivation is a pure function of the focused node and its
-        // caret anchor between structure and mutation frames (A7, M84,
-        // ADR-0088 — the instrument's find-and-fix shape): a warm focused
-        // tick re-derives nothing, the `id_hash` walk's chain vector no
-        // longer allocated-and-freed by every idle frame. The key names
-        // every input the request reads — the focused node (the walk's
-        // root and the purpose's owner), the caret anchor (the bounds),
-        // and the frame's structure/mutation flags (a reparent or a
-        // widget mutation can move the path or the purpose without moving
-        // the anchor) — so any change re-derives exactly once.
-        let focused_caret = self.focused.and_then(|focused| self.arena.bounds(focused));
-        let ime_key = (self.focused, focused_caret);
-        if structure_changed || !mutated.is_empty() || self.ime_cache != Some(ime_key) {
+        // The derivation is a pure function of the focused node, its
+        // resolved frame, and the widget's own caret state between
+        // structure and mutation frames (A7, M84, ADR-0088): a warm
+        // focused tick re-derives nothing, the `id_hash` walk's chain
+        // vector no longer allocated-and-freed by every idle frame. The
+        // key names the focused node (the walk's root and the purpose's
+        // owner) and its bounds; the frame's structure/mutation flags and
+        // the focused widget's own PAINT/A11Y request (M247, ADR-0232:
+        // typing, arrow keys, selection and preedit all repaint the caret)
+        // re-derive when they say the widget changed without moving the
+        // frame. Any change re-derives exactly once.
+        let focused_bounds = self.focused.and_then(|focused| self.arena.bounds(focused));
+        let focused_painted = self.focused.is_some_and(|focused| {
+            dirty
+                .get(&focused)
+                .is_some_and(|mask| mask.intersects(Change::PAINT | Change::A11Y))
+        });
+        let ime_key = (self.focused, focused_bounds);
+        if structure_changed
+            || !mutated.is_empty()
+            || focused_painted
+            || self.ime_cache != Some(ime_key)
+        {
             self.ime_request = self.focused.and_then(|focused| {
                 let purpose = self.arena.widget(focused).ime_purpose();
                 if !purpose.enabled() {
                     return None;
                 }
+                // The anchor is the widget's own caret rect (M247,
+                // ADR-0232), offset by the node's resolved absolute frame;
+                // a widget that reports no caret keeps the honest absence.
+                let caret = self
+                    .arena
+                    .bounds(focused)
+                    .and_then(|bounds| self.arena.widget(focused).ime_caret_area(bounds));
                 Some(ImeRequest {
                     node: self.id_hash(focused),
                     purpose,
-                    caret: self.arena.bounds(focused),
+                    caret,
                 })
             });
             self.ime_cache = Some(ime_key);

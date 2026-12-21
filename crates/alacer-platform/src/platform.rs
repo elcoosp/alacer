@@ -100,7 +100,10 @@ pub trait PlatformWindow {
     /// Enables or disables IME composition.
     fn set_ime_allowed(&self, allowed: bool);
 
-    /// Anchors the IME candidate window at `caret` (window coordinates).
+    /// Anchors the IME candidate window at `caret`, in **logical** window
+    /// coordinates (the pipeline's space, ADR-0225). The implementation
+    /// converts to the window's physical pixels at this boundary (M247,
+    /// ADR-0232).
     fn set_ime_cursor_area(&self, caret: Rect);
 
     /// Applies the resolved cursor shape.

@@ -14,7 +14,7 @@
 
 use alacer_core::color::Color;
 use alacer_core::events::{EventCtx, ImeEvent, KeyEvent, PointerEvent};
-use alacer_core::geom::Point;
+use alacer_core::geom::{Point, Rect, Size};
 use alacer_core::history::EditHistory;
 use alacer_core::passes::ImePurpose;
 use alacer_core::scene::PaintCtx;
@@ -1488,6 +1488,29 @@ impl TextInput {
         let run_x = local_x - TEXT_INSET;
         alacer_core::text_seam::with_seam(|seam| seam.hit_test(&self.text, self.font_size, run_x))
     }
+
+    /// The caret bar's x from the field's left edge, exactly as paint draws
+    /// it (M247): the glyph inset plus the committed caret's bidi-mapped x
+    /// (ADR-0189), and the preedit's own prefix while composing (the
+    /// platform cursor sits inside the preedit, in UTF-16 units). An empty
+    /// painted run parks the caret at the inset instead of measuring
+    /// nothing. One arithmetic for the pixels and the IME anchor, so the
+    /// candidate window can never point somewhere the caret is not.
+    fn caret_x(&self, seam: &dyn alacer_core::text_seam::TextSeam) -> f32 {
+        let empty = self.text.is_empty() && self.preedit.is_none();
+        let caret_x = if empty {
+            TEXT_INSET
+        } else {
+            let committed = seam.caret_x(&self.text, self.font_size, self.caret_utf16);
+            let preedit_prefix = self.preedit.as_ref().map_or(0.0, |(preedit, cursor)| {
+                let at = utf16::byte_offset(preedit, cursor.unwrap_or(0));
+                seam.layout_glyphs(&preedit[..at], self.font_size, None)
+                    .width
+            });
+            committed + preedit_prefix
+        };
+        TEXT_INSET + caret_x
+    }
 }
 
 impl Widget for TextInput {
@@ -1630,6 +1653,24 @@ impl Widget for TextInput {
 
     fn ime_purpose(&self) -> ImePurpose {
         self.purpose
+    }
+
+    /// The caret anchor the platform's candidate window follows (M247,
+    /// ADR-0232): the painted caret bar in **logical** window coordinates.
+    /// `bounds` is the field's absolute logical frame, so the bar is the
+    /// field-local caret x plus the resolved origin and the same vertically
+    /// centered line box paint draws. Unfocused is the honest absence: no
+    /// caret, no anchor.
+    fn ime_caret_area(&self, bounds: Rect) -> Option<Rect> {
+        if !self.focused {
+            return None;
+        }
+        let x = alacer_core::text_seam::with_seam(|seam| self.caret_x(seam));
+        let top = (bounds.size.height - self.font_size) * 0.5;
+        Some(Rect::new(
+            Point::new(bounds.origin.x + x, bounds.origin.y + top),
+            Size::new(2.0, self.font_size),
+        ))
     }
 
     fn set_focused(&mut self, focused: bool) {
@@ -1877,23 +1918,14 @@ impl Widget for TextInput {
             // while focused (§10.3: the caret is focus's visible half).
             if self.focused {
                 // The committed caret's visual x through the bidi seam
-                // (ADR-0189), then the preedit's own prefix while composing.
+                // (ADR-0189), then the preedit's own prefix while composing
+                // (M247: the one arithmetic the IME anchor shares).
+                let caret_x = self.caret_x(seam);
                 let committed_caret_x = seam.caret_x(&self.text, self.font_size, self.caret_utf16);
-                let caret_x = if empty {
-                    TEXT_INSET
-                } else {
-                    let preedit_prefix = self.preedit.as_ref().map_or(0.0, |(p, cursor)| {
-                        // During composition the caret sits at the IME's own
-                        // cursor within the preedit (UTF-16 units of it).
-                        let at = utf16::byte_offset(p, cursor.unwrap_or(0));
-                        seam.layout_glyphs(&p[..at], self.font_size, None).width
-                    });
-                    committed_caret_x + preedit_prefix
-                };
                 let caret_top = (height - self.font_size) * 0.5;
                 ctx.push_quad(alacer_core::scene::Quad::filled(
                     alacer_core::geom::Rect::new(
-                        Point::new(TEXT_INSET + caret_x, caret_top),
+                        Point::new(caret_x, caret_top),
                         alacer_core::geom::Size::new(2.0, self.font_size),
                     ),
                     palette.accent,

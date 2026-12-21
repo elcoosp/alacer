@@ -110,6 +110,7 @@ fn describe_chord(chord: Chord) -> String {
         Key::ArrowDown => "ArrowDown".to_string(),
         Key::Home => "Home".to_string(),
         Key::End => "End".to_string(),
+        Key::ContextMenu => "ContextMenu".to_string(),
         Key::Unknown => "Unknown".to_string(),
     };
     if shape.is_empty() {

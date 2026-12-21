@@ -84,6 +84,59 @@ impl NativeMenu {
     }
 }
 
+/// A native context menu built from the shared [`MenuModel`] (M265,
+/// ADR-0248): the same command vocabulary, the same ids and accelerators,
+/// flattened into one popup list with a separator between submenus.
+///
+/// The model half is safe and headless. *Showing* it is the OS call
+/// [`muda::ContextMenu::show_context_menu_for_nsview`], which is `unsafe`
+/// (it takes a raw `NSView` pointer) and therefore outside this crate's
+/// `unsafe_code = "deny"` contract. The app's platform loop owns that call;
+/// this stands as the documented native route, the in-app popup the
+/// verifiable one. The tradeoff is in ADR-0248.
+pub struct NativeContextMenu {
+    menu: Menu,
+}
+
+impl NativeContextMenu {
+    /// Builds the flat native menu from every item in `model`, grouped by
+    /// submenu with separators. Every item keeps its [`MenuAction::id`], so a
+    /// click routes through the same `MenuEvent` handler the menubar uses.
+    ///
+    /// # Errors
+    ///
+    /// [`NativeMenuError`] when `muda` refuses an item or an append.
+    pub fn build(model: &MenuModel) -> Result<Self, NativeMenuError> {
+        let menu = Menu::new();
+        for (index, submenu_model) in model.submenus().iter().enumerate() {
+            if index > 0 {
+                menu.append(&PredefinedMenuItem::separator())?;
+            }
+            for entry in submenu_model.entries() {
+                match entry {
+                    MenuEntry::Separator => {
+                        menu.append(&PredefinedMenuItem::separator())?;
+                    }
+                    MenuEntry::Item(item) => {
+                        let action = item.action();
+                        let menu_item =
+                            MenuItem::with_id(action.id(), action.label(), item.enabled(), None);
+                        menu_item.set_key_accelerator(accelerator_of(action))?;
+                        menu.append(&menu_item)?;
+                    }
+                }
+            }
+        }
+        Ok(Self { menu })
+    }
+
+    /// The underlying `muda` menu, for the platform loop's presentation.
+    #[must_use]
+    pub const fn menu(&self) -> &Menu {
+        &self.menu
+    }
+}
+
 /// Builds one submenu: its separator and command rows, in model order.
 fn build_submenu(model: &SubmenuModel) -> Result<Submenu, NativeMenuError> {
     let submenu = Submenu::new(model.title(), true);
@@ -135,6 +188,7 @@ fn muda_key(key: alacer_core::events::Key) -> Option<MudaKey> {
         Key::ArrowDown => MudaKey::Named(NamedKey::ArrowDown),
         Key::Home => MudaKey::Named(NamedKey::Home),
         Key::End => MudaKey::Named(NamedKey::End),
+        Key::ContextMenu => MudaKey::Named(NamedKey::ContextMenu),
         Key::Unknown => return None,
     })
 }

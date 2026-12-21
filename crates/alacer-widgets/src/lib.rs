@@ -23,6 +23,7 @@ mod canvas;
 mod checkbox;
 mod column;
 mod combo;
+mod context_menu;
 mod dialog;
 mod disclosure;
 mod form;
@@ -62,6 +63,10 @@ pub use canvas::Canvas;
 pub use checkbox::Checkbox;
 pub use column::{Column, Row, Spacer};
 pub use combo::{ComboBox, ComboHandle, ListBox, OptionItem, Select};
+pub use context_menu::{
+    ContextMenuAnchor, ContextMenuController, ContextMenuEntry, ContextMenuHandle, ContextMenuItem,
+    ContextMenuPopup, ContextMenuTarget,
+};
 pub use dialog::Dialog;
 pub use disclosure::{
     Accordion, AccordionHandle, AccordionPolicy, DEFAULT_DISCLOSURE_DURATION, Disclosure,

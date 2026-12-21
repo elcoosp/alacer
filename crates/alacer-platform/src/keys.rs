@@ -30,8 +30,16 @@ pub fn map_key(
         ElementState::Released => KeyState::Released,
     };
     let synthesis = text.and_then(|t| t.chars().next()).map(String::from);
+    // Shift+F10 is the context-menu key on keyboards that have no dedicated
+    // Menu key (the Windows/Linux convention); normalize it onto the one
+    // logical key beside `NamedKey::ContextMenu` (M265).
+    let key = if modifiers.shift && matches!(logical_key, WinitKey::Named(NamedKey::F10)) {
+        Key::ContextMenu
+    } else {
+        map_logical_key(logical_key, synthesis.as_deref())
+    };
     KeyEvent {
-        key: map_logical_key(logical_key, synthesis.as_deref()),
+        key,
         state: key_state,
         modifiers,
         // Editing acts on presses only; releases carry no text.
@@ -72,6 +80,7 @@ fn map_named_key(named: NamedKey) -> Key {
         NamedKey::ArrowDown => Key::ArrowDown,
         NamedKey::Home => Key::Home,
         NamedKey::End => Key::End,
+        NamedKey::ContextMenu => Key::ContextMenu,
         _ => Key::Unknown,
     }
 }
@@ -174,6 +183,42 @@ mod tests {
     fn logical_key_falls_back_without_text() {
         let key = map_logical_key(&WinitKey::Character(SmolStr::new("é")), None);
         assert_eq!(key, Key::Unknown, "no text synthesis, no character");
+    }
+
+    #[test]
+    fn the_menu_key_normalizes_from_both_gestures() {
+        let dedicated = map_key(
+            &WinitKey::Named(NamedKey::ContextMenu),
+            None,
+            ElementState::Pressed,
+            Modifiers::default(),
+        );
+        assert!(
+            dedicated.presses(&Key::ContextMenu),
+            "the dedicated Menu key maps onto the logical key"
+        );
+
+        let shift_f10 = map_key(
+            &WinitKey::Named(NamedKey::F10),
+            None,
+            ElementState::Pressed,
+            Modifiers {
+                shift: true,
+                ..Modifiers::default()
+            },
+        );
+        assert!(
+            shift_f10.presses(&Key::ContextMenu),
+            "Shift+F10 is the same logical key on keyboards without a Menu key"
+        );
+
+        let plain_f10 = map_key(
+            &WinitKey::Named(NamedKey::F10),
+            None,
+            ElementState::Pressed,
+            Modifiers::default(),
+        );
+        assert_eq!(plain_f10.key, Key::Unknown, "F10 alone is not the menu key");
     }
 
     #[test]

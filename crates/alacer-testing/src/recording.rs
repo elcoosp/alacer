@@ -452,6 +452,7 @@ pub fn key_name(key: &Key) -> String {
         Key::ArrowDown => "arrow_down".to_string(),
         Key::Home => "home".to_string(),
         Key::End => "end".to_string(),
+        Key::ContextMenu => "context_menu".to_string(),
         Key::Unknown => "unknown".to_string(),
     }
 }
@@ -472,6 +473,7 @@ pub fn key_from_name(name: &str) -> Option<Key> {
         "arrow_down" => Some(Key::ArrowDown),
         "home" => Some(Key::Home),
         "end" => Some(Key::End),
+        "context_menu" => Some(Key::ContextMenu),
         "unknown" => Some(Key::Unknown),
         other => {
             let mut chars = other.chars();
@@ -548,6 +550,7 @@ mod tests {
             Key::ArrowDown,
             Key::Home,
             Key::End,
+            Key::ContextMenu,
             Key::Char('x'),
             Key::Char('é'),
             Key::Unknown,

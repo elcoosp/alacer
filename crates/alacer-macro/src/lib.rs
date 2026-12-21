@@ -69,6 +69,14 @@ pub fn rsx(input: TokenStream) -> TokenStream {
 /// as the hand-written one beside it — reachable, named, and refused by the
 /// same answers.
 ///
+/// # Attribute surface (frozen at 1.0, M188, ADR-0193)
+///
+/// The derive accepts exactly the entries in [`WIDGET_ATTRIBUTES`] — `role`
+/// and `label` today. An unknown entry is a compile error that names the
+/// entry and the accepted surface; the surface's documentation lives in
+/// `docs/production/custom-widgets.md`, and the m188 exit-criteria suite
+/// keeps the table, the documentation and the example in step.
+///
 /// # Panics
 ///
 /// Never panics: malformed input is reported as a compile error at the
@@ -82,6 +90,14 @@ pub fn widget(input: TokenStream) -> TokenStream {
         .unwrap_or_else(syn::Error::into_compile_error);
     expanded.into()
 }
+
+/// The derive's attribute surface, frozen (M188, ADR-0193): the entries
+/// `#[widget(...)]` accepts, one table read by the parser's match arms, the
+/// unknown-entry error's help text, and the parity test that walks it. A new
+/// entry is a coordinated change: the parser, this table, the documentation
+/// (`docs/production/custom-widgets.md`) and the m188 suite's example check
+/// all speak it, or none does.
+const WIDGET_ATTRIBUTES: &[&str] = &["role", "label"];
 
 /// One `#[widget(...)]` attribute's parsed answer: the role word and the
 /// name form, carried with the spans the errors quote.
@@ -165,7 +181,12 @@ impl Parse for WidgetArgs {
                         key.span(),
                         format!(
                             "unknown `#[widget]` entry `{other}`; \
-                             help: the attribute takes `role` and `label`"
+                             help: the attribute takes {}",
+                            WIDGET_ATTRIBUTES
+                                .iter()
+                                .map(|entry| format!("`{entry}`"))
+                                .collect::<Vec<String>>()
+                                .join(" and ")
                         ),
                     ));
                 }
@@ -1041,6 +1062,23 @@ mod derive_tests {
             error.contains("one `role`"),
             "the duplicate is named: {error}"
         );
+    }
+
+    #[test]
+    fn the_attribute_surface_is_the_frozen_table() {
+        // M188, ADR-0193: the surface is one table, and the unknown-entry
+        // error's help text is built from it — a word in the table rides
+        // the error, a word outside it is refused.
+        assert_eq!(super::WIDGET_ATTRIBUTES, &["role", "label"]);
+        let error = expect_err(expand(
+            "#[widget(role = \"button\", label = \"x\", paint = \"y\")] struct W;",
+        ));
+        for entry in super::WIDGET_ATTRIBUTES {
+            assert!(
+                error.contains(&format!("`{entry}`")),
+                "the help text names the table entry `{entry}`: {error}"
+            );
+        }
     }
 
     #[test]

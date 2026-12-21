@@ -2390,9 +2390,18 @@ impl PassPipeline {
         let viewport_height = container_abs.size.height;
         let visible_top = content_top - current_y;
         let visible_bottom = content_bottom - current_y;
-        let content_left = child_abs.origin.x - container_abs.origin.x;
-        let content_right = content_left + child_abs.size.width;
+        let raw_left = child_abs.origin.x - container_abs.origin.x;
+        let raw_right = raw_left + child_abs.size.width;
         let viewport_width = container_abs.size.width;
+        // The horizontal offset counts from the inline start edge (M240,
+        // ADR-0194): in RTL that edge is the right, so price the node in
+        // start-relative coordinates (distance from the right edge) and
+        // answer the offset in the same space the widget's clamp holds.
+        let (content_left, content_right) = if self.arena.layout_direction(container).is_rtl() {
+            (viewport_width - raw_right, viewport_width - raw_left)
+        } else {
+            (raw_left, raw_right)
+        };
         let visible_left = content_left - current_x;
         let visible_right = content_right - current_x;
         if visible_top >= 0.0
@@ -4845,6 +4854,16 @@ impl PassPipeline {
             if delta == Vector::zero() {
                 continue;
             }
+            // The scroll origin is the inline start edge (M240, ADR-0194):
+            // in RTL a growing offset moves the content right (toward the
+            // end), the mirror of LTR's leftward translation. Hit-testing
+            // reads the same translated bounds, so the two agree by
+            // construction.
+            let delta = if self.arena.layout_direction(container).is_rtl() {
+                Vector::new(-delta.x, delta.y)
+            } else {
+                delta
+            };
             let mut descendants = Vec::new();
             self.collect_subtree(container, &mut descendants);
             for id in descendants {

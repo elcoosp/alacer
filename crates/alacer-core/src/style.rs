@@ -13,6 +13,82 @@ pub enum Display {
     None,
 }
 
+/// The inline base direction of a subtree (M240, ADR-0194).
+///
+/// It mirrors the inline axis: a row lays its children out from the start
+/// edge (left in [`Direction::Ltr`], right in [`Direction::Rtl`]), and the
+/// logical side names below (`*_start` / `*_end`) resolve against it. The
+/// value is a layout input only; text shaping resolves its own bidi runs
+/// (ADR-0189).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum Direction {
+    /// Left-to-right: start is the left edge, end the right edge.
+    #[default]
+    Ltr,
+    /// Right-to-left: start is the right edge, end the left edge.
+    Rtl,
+}
+
+impl Direction {
+    /// Whether this is [`Direction::Rtl`].
+    #[must_use]
+    pub const fn is_rtl(self) -> bool {
+        matches!(self, Self::Rtl)
+    }
+}
+
+/// Four physical edges, in the order a box model reads them.
+///
+/// The resolution of a logical declaration ([`Style::padding_edges`] and
+/// its margin/border siblings): start/end have already been mapped onto the
+/// physical sides the subtree's [`Direction`] selects.
+#[derive(Debug, Clone, Copy, PartialEq, Default)]
+pub struct Edges {
+    /// The top edge.
+    pub top: f32,
+    /// The right edge.
+    pub right: f32,
+    /// The bottom edge.
+    pub bottom: f32,
+    /// The left edge.
+    pub left: f32,
+}
+
+impl Edges {
+    /// The same value on all four edges.
+    #[must_use]
+    pub const fn uniform(value: f32) -> Self {
+        Self {
+            top: value,
+            right: value,
+            bottom: value,
+            left: value,
+        }
+    }
+}
+
+/// Resolves a physical base plus logical start/end declarations against
+/// `direction` (M240, ADR-0194).
+///
+/// The physical base fills all four edges; a declared logical side then
+/// overrides exactly its resolved physical edge. In LTR start is left and
+/// end is right; in RTL start is right and end is left. An undeclared
+/// logical side leaves the physical value in place.
+fn resolve_edges(base: f32, start: Option<f32>, end: Option<f32>, direction: Direction) -> Edges {
+    let mut edges = Edges::uniform(base);
+    let (start_edge, end_edge) = match direction {
+        Direction::Ltr => (&mut edges.left, &mut edges.right),
+        Direction::Rtl => (&mut edges.right, &mut edges.left),
+    };
+    if let Some(value) = start {
+        *start_edge = value;
+    }
+    if let Some(value) = end {
+        *end_edge = value;
+    }
+    edges
+}
+
 /// Main-axis direction of a flex container.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum FlexDirection {
@@ -57,6 +133,10 @@ pub enum CrossAxisAlignment {
 pub struct Style {
     /// Display mode; [`Display::None`] removes the node from layout and paint.
     pub display: Display,
+    /// The inline base direction this subtree declares, or `None` to inherit
+    /// the nearest declared ancestor (the root starts [`Direction::Ltr`]) —
+    /// M240, ADR-0194.
+    pub direction: Option<Direction>,
     /// Main-axis direction for children.
     pub flex_direction: FlexDirection,
     /// How much this node grows into free space along the parent main axis.
@@ -70,7 +150,29 @@ pub struct Style {
     /// Upper bounds per axis.
     pub max_size: Size2,
     /// Uniform padding inset, applied to all four edges.
+    ///
+    /// This is the physical base (M240, ADR-0194): it lands on every edge
+    /// regardless of direction. [`Self::padding_start`] and
+    /// [`Self::padding_end`] override its resolved logical sides.
     pub padding: f32,
+    /// Logical start padding (`None` keeps the physical base) — the left
+    /// edge in LTR, the right in RTL.
+    pub padding_start: Option<f32>,
+    /// Logical end padding (`None` keeps the physical base) — the right
+    /// edge in LTR, the left in RTL.
+    pub padding_end: Option<f32>,
+    /// Uniform physical margin, the same base rule as [`Self::padding`].
+    pub margin: f32,
+    /// Logical start margin (`None` keeps the physical base).
+    pub margin_start: Option<f32>,
+    /// Logical end margin (`None` keeps the physical base).
+    pub margin_end: Option<f32>,
+    /// Uniform physical border width, the same base rule as [`Self::padding`].
+    pub border: f32,
+    /// Logical start border (`None` keeps the physical base).
+    pub border_start: Option<f32>,
+    /// Logical end border (`None` keeps the physical base).
+    pub border_end: Option<f32>,
     /// Gap between children along the main axis.
     pub gap: f32,
     /// Main-axis alignment of children.
@@ -127,6 +229,33 @@ impl Style {
             flex_direction: FlexDirection::Row,
             ..Self::default()
         }
+    }
+
+    /// The physical padding edges this style resolves to under `direction`
+    /// (M240, ADR-0194): the uniform physical base, with the declared
+    /// logical start/end overriding their resolved sides.
+    #[must_use]
+    pub fn padding_edges(&self, direction: Direction) -> Edges {
+        resolve_edges(
+            self.padding,
+            self.padding_start,
+            self.padding_end,
+            direction,
+        )
+    }
+
+    /// The physical margin edges under `direction`, resolved exactly as
+    /// [`Self::padding_edges`] resolves padding.
+    #[must_use]
+    pub fn margin_edges(&self, direction: Direction) -> Edges {
+        resolve_edges(self.margin, self.margin_start, self.margin_end, direction)
+    }
+
+    /// The physical border edges under `direction`, resolved exactly as
+    /// [`Self::padding_edges`] resolves padding.
+    #[must_use]
+    pub fn border_edges(&self, direction: Direction) -> Edges {
+        resolve_edges(self.border, self.border_start, self.border_end, direction)
     }
 }
 
@@ -202,5 +331,55 @@ mod tests {
     #[test]
     fn row_builder_sets_direction_only() {
         assert_eq!(Style::row().flex_direction, FlexDirection::Row);
+    }
+
+    /// M240 (ADR-0194): logical start/end resolve onto the physical sides
+    /// the direction selects; the physical base stays everywhere else.
+    #[test]
+    fn logical_edges_mirror_with_direction() {
+        use super::Direction;
+
+        let style = Style {
+            padding: 4.0,
+            padding_start: Some(10.0),
+            padding_end: Some(20.0),
+            margin: 1.0,
+            margin_start: Some(2.0),
+            margin_end: Some(3.0),
+            border: 5.0,
+            border_start: Some(6.0),
+            border_end: Some(7.0),
+            ..Style::default()
+        };
+
+        let ltr = style.padding_edges(Direction::Ltr);
+        assert_eq!((ltr.left, ltr.right), (10.0, 20.0));
+        assert_eq!((ltr.top, ltr.bottom), (4.0, 4.0), "physical base holds");
+
+        let rtl = style.padding_edges(Direction::Rtl);
+        assert_eq!((rtl.left, rtl.right), (20.0, 10.0), "start is the right");
+        assert_eq!((rtl.top, rtl.bottom), (4.0, 4.0));
+
+        let margin = style.margin_edges(Direction::Rtl);
+        assert_eq!((margin.left, margin.right), (3.0, 2.0));
+        assert_eq!((margin.top, margin.bottom), (1.0, 1.0));
+
+        let border = style.border_edges(Direction::Rtl);
+        assert_eq!((border.left, border.right), (7.0, 6.0));
+        assert_eq!((border.top, border.bottom), (5.0, 5.0));
+    }
+
+    /// An undeclared logical side leaves the physical base on both edges.
+    #[test]
+    fn undeclared_logical_edges_keep_the_physical_base() {
+        use super::Direction;
+
+        let style = Style {
+            padding: 8.0,
+            ..Style::default()
+        };
+        for direction in [Direction::Ltr, Direction::Rtl] {
+            assert_eq!(style.padding_edges(direction), super::Edges::uniform(8.0));
+        }
     }
 }

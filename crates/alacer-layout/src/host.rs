@@ -7,7 +7,7 @@ use alacer_core::arena::{Arena, NodeId};
 use alacer_core::geom::{Point, Rect, Size};
 use alacer_core::mask::Change;
 use alacer_core::passes::{LayoutEngine, LayoutError};
-use alacer_core::style::{MeasureFn, MeasureSpec};
+use alacer_core::style::{Direction, MeasureFn, MeasureSpec};
 use rustc_hash::{FxHashMap, FxHashSet};
 use std::sync::{Arc, RwLock};
 
@@ -77,6 +77,10 @@ pub struct LayoutHost {
     /// compute root's location, so the engine keeps its own record for
     /// candidate seeding (ADR-0008 item 1).
     loc_cache: FxHashMap<NodeId, Point>,
+    /// Each node's effective inline direction (M240, ADR-0194): the nearest
+    /// declared ancestor's `Direction`, or `Ltr` at the root. Kept so a
+    /// direction change can tell which descendants it must re-map.
+    direction_cache: FxHashMap<NodeId, Direction>,
     /// The installed text-scale multiplier (ADR-0160): the flip hands it
     /// here so the measure cache keys it — the stale unscaled size never
     /// serves a frame the multiplier moved, and a flip back to a known
@@ -104,6 +108,7 @@ impl LayoutHost {
             pending_region: None,
             last_viewport: None,
             loc_cache: FxHashMap::default(),
+            direction_cache: FxHashMap::default(),
             text_scale: 1.0,
         }
     }
@@ -139,7 +144,15 @@ impl LayoutHost {
             if self.nodes.contains_key(&id) {
                 return;
             }
-            let style = mapped_style(&slot.widget().style(), id == root);
+            // The pre-order walk visits the parent first, so its effective
+            // direction is already cached (M240, ADR-0194).
+            let inherited = slot
+                .parent
+                .and_then(|parent| self.direction_cache.get(&parent).copied())
+                .unwrap_or(Direction::Ltr);
+            let direction = slot.widget().style().direction.unwrap_or(inherited);
+            self.direction_cache.insert(id, direction);
+            let style = mapped_style(&slot.widget().style(), id == root, direction);
             let spec = slot.widget().measure_spec();
             let cell = SpecCell::default();
             cell.set(spec);
@@ -189,6 +202,29 @@ impl LayoutHost {
                 let _ = self.tree.remove(taffy_id);
             }
             self.children_cache.remove(&id);
+            self.direction_cache.remove(&id);
+        }
+        // A structural frame can move a subtree under a different direction
+        // (a reparent) without any style mask on the moved nodes: re-fold the
+        // live tree in pre-order and re-map exactly the nodes whose effective
+        // direction changed (M240, ADR-0194).
+        let mut reoriented: Vec<(NodeId, Direction)> = Vec::new();
+        arena.for_each_pre_order(&mut |id, slot| {
+            let inherited = slot
+                .parent
+                .and_then(|parent| self.direction_cache.get(&parent).copied())
+                .unwrap_or(Direction::Ltr);
+            let direction = slot.widget().style().direction.unwrap_or(inherited);
+            if self.direction_cache.insert(id, direction) != Some(direction) {
+                reoriented.push((id, direction));
+            }
+        });
+        for (id, direction) in reoriented {
+            if let Some(taffy_id) = self.nodes.get(&id).copied() {
+                let style = mapped_style(&arena.widget(id).style(), id == root, direction);
+                self.tree.set_style(taffy_id, style).expect("node is live");
+                let _ = self.tree.mark_dirty(taffy_id);
+            }
         }
         if !live.contains(&root) {
             self.fill_attached = None;
@@ -202,15 +238,52 @@ impl LayoutHost {
                 continue;
             };
             if change.contains(Change::LAYOUT) {
-                let style = mapped_style(&arena.widget(*id).style(), *id == root);
-                self.tree.set_style(taffy_id, style).expect("node is live");
-                self.tree.mark_dirty(taffy_id).expect("node is live");
+                let direction = arena.layout_direction(*id);
+                if self.direction_cache.get(id).copied() == Some(direction) {
+                    let style = mapped_style(&arena.widget(*id).style(), *id == root, direction);
+                    self.tree.set_style(taffy_id, style).expect("node is live");
+                    self.tree.mark_dirty(taffy_id).expect("node is live");
+                } else {
+                    // A direction change re-resolves every descendant that
+                    // inherits it (M240, ADR-0194), so re-map the subtree.
+                    self.remap_direction_subtree(arena, *id, direction, root);
+                }
             }
             if change.intersects(Change::LAYOUT.union(Change::STRUCTURE)) {
                 let spec = arena.widget(*id).measure_spec();
                 if let Some(cell) = self.tree.get_node_context(taffy_id) {
                     cell.set(spec);
                 }
+            }
+        }
+    }
+
+    /// Re-maps the taffy styles of `node` and every descendant whose
+    /// effective direction inherits the change (M240, ADR-0194). A
+    /// descendant that declares its own direction bounds the walk: its
+    /// subtree resolves the same as before.
+    fn remap_direction_subtree(
+        &mut self,
+        arena: &Arena,
+        node: NodeId,
+        direction: Direction,
+        root: NodeId,
+    ) {
+        self.direction_cache.insert(node, direction);
+        if let Some(taffy_id) = self.nodes.get(&node).copied() {
+            let style = mapped_style(&arena.widget(node).style(), node == root, direction);
+            self.tree.set_style(taffy_id, style).expect("node is live");
+            let _ = self.tree.mark_dirty(taffy_id);
+        }
+        for child in arena.children(node).to_vec() {
+            let own = arena.widget(child).style().direction;
+            if let Some(declared) = own {
+                if self.direction_cache.get(&child).copied() == Some(declared) {
+                    continue;
+                }
+                self.remap_direction_subtree(arena, child, declared, root);
+            } else {
+                self.remap_direction_subtree(arena, child, direction, root);
             }
         }
     }
@@ -573,8 +646,12 @@ fn definite_available(size: Size) -> taffy::Size<taffy::AvailableSpace> {
 /// Maps a widget style to Taffy; the arena root additionally grows into the
 /// synthetic fill root's main axis so the app fills the window both ways
 /// (cross-axis stretch covers width; `flex_grow` covers height).
-fn mapped_style(style: &alacer_core::style::Style, is_root: bool) -> taffy::Style {
-    let mut mapped = to_taffy(style);
+fn mapped_style(
+    style: &alacer_core::style::Style,
+    is_root: bool,
+    direction: Direction,
+) -> taffy::Style {
+    let mut mapped = to_taffy(style, direction);
     if is_root {
         mapped.flex_grow = 1.0;
     }
@@ -919,6 +996,42 @@ mod tests {
             "tree persisted, not rebuilt"
         );
         assert!(engine.taffy_node(b).is_some());
+    }
+
+    /// M240 (ADR-0194): a direction change re-maps the inheriting subtree.
+    #[test]
+    fn direction_change_remirrors_the_inheriting_subtree() {
+        let mut arena = Arena::new();
+        let (root_widget, cell) = TestBox::churnable(Style::row());
+        let root = arena.set_root(Box::new(root_widget));
+        let a = arena.add_child(root, Box::new(TestBox::fixed(100.0, 30.0)));
+        let b = arena.add_child(root, Box::new(TestBox::fixed(50.0, 20.0)));
+
+        let mut dirty = FxHashMap::default();
+        dirty.insert(root, Change::STRUCTURE);
+        dirty.insert(a, Change::STRUCTURE);
+        dirty.insert(b, Change::STRUCTURE);
+        let mut engine = host();
+        engine
+            .sync_and_layout(&mut arena, root, &dirty, viewport())
+            .expect("layout");
+        assert_eq!(arena.bounds(a).expect("bounds").origin.x, 0.0);
+
+        *cell.lock().expect("style cell") = Style {
+            direction: Some(alacer_core::style::Direction::Rtl),
+            ..Style::row()
+        };
+        let mut flipped = FxHashMap::default();
+        flipped.insert(root, Change::LAYOUT);
+        engine
+            .sync_and_layout(&mut arena, root, &flipped, viewport())
+            .expect("rtl layout");
+        assert_eq!(
+            arena.bounds(a).expect("bounds").origin.x,
+            300.0,
+            "the first child mirrors to the right edge (400 - 100)"
+        );
+        assert_eq!(arena.bounds(b).expect("bounds").origin.x, 250.0);
     }
 
     #[test]

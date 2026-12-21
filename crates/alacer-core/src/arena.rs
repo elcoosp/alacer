@@ -671,6 +671,32 @@ impl Arena {
         self.slot(node).parent
     }
 
+    /// The inline base direction in effect at `node` (M240, ADR-0194):
+    /// walk the root path folding each node's declaration, starting from
+    /// [`crate::style::Direction::Ltr`]. A node whose style declares no
+    /// direction inherits the nearest ancestor's.
+    ///
+    /// # Panics
+    ///
+    /// Panics if `node` is not live.
+    #[must_use]
+    #[track_caller]
+    pub fn layout_direction(&self, node: NodeId) -> crate::style::Direction {
+        let mut path = vec![node];
+        let mut cursor = node;
+        while let Some(parent) = self.parent(cursor) {
+            path.push(parent);
+            cursor = parent;
+        }
+        let mut direction = crate::style::Direction::Ltr;
+        for id in path.into_iter().rev() {
+            if let Some(declared) = self.widget(id).style().direction {
+                direction = declared;
+            }
+        }
+        direction
+    }
+
     /// The merged mask of a live node.
     ///
     /// # Panics

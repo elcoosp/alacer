@@ -26,6 +26,15 @@
 //!
 //! A violation is a real bug, not a flake: the audit panics with the seed,
 //! the event index, the event kind and every violation it found.
+//!
+//! [`MonkeyMode::Keyboard`] (M286, ADR-0209) keeps the same seed, PRNG and
+//! audit but draws only from the keyboard vocabulary: Tab/Shift-Tab, the
+//! arrows, Enter, Space, Escape, Home, End, Backspace, Delete and typing.
+//! The storm also engages and releases a modal focus scope (the dialog in
+//! the mounted app) and adds three invariants: the focused node is a stop
+//! of the Tab cycle from the root, a non-modal window's cycle covers every
+//! enabled focusable node (fully traversable), and an engaged scope never
+//! leaks (focus stays in the modal's subtree, whose own cycle is complete).
 
 use crate::TestHarness;
 use alacer_core::arena::{Arena, NodeId};
@@ -36,11 +45,13 @@ use alacer_core::events::{
 use alacer_core::geom::{Point, Vector};
 use alacer_core::inspect::{FrameSummary, InspectEvent};
 use alacer_core::mask::Change;
+use alacer_core::passes::FocusMove;
 use alacer_core::settings::SettingSeam;
 use alacer_core::trail::TrailLog;
 use alacer_core::widget::{A11yAction, A11yActions, ScrollUnit, TextSelection};
 use alacer_widgets::{
-    BoxedWidget as _, Button, Checkbox, Column, Label, List, Panel, Slider, Switch, TextInput,
+    BoxedWidget as _, Button, Checkbox, Column, Dialog, Label, List, Panel, Slider, Switch,
+    TextInput,
 };
 
 /// The corpus's first seed: the corpus is `SEED_BASE + index`.
@@ -58,6 +69,19 @@ const SETTLE_LIMIT: u32 = 64;
 /// The viewport the monkey mounts into.
 const VIEWPORT: (f32, f32) = (480.0, 640.0);
 
+/// The monkey's event vocabulary (M286, ADR-0209).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum MonkeyMode {
+    /// The full storm: pointer, key, IME, a11y asks and OS-setting flips
+    /// (M176, ADR-0187).
+    Full,
+    /// Keyboard only: key events from the keyboard vocabulary (Tab,
+    /// Shift-Tab, arrows, Enter, Space, Escape, Home, End, Backspace,
+    /// Delete and typing), with the modal focus scope engaged and
+    /// released by the seed. No pointer event is ever drawn.
+    Keyboard,
+}
+
 /// The monkey's run parameters.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct MonkeyConfig {
@@ -65,6 +89,8 @@ pub struct MonkeyConfig {
     pub seeds: u32,
     /// How many events each seed dispatches.
     pub events: u32,
+    /// Which event vocabulary the storm draws from.
+    pub mode: MonkeyMode,
 }
 
 impl Default for MonkeyConfig {
@@ -72,20 +98,35 @@ impl Default for MonkeyConfig {
         Self {
             seeds: DEFAULT_SEEDS,
             events: DEFAULT_EVENTS,
+            mode: MonkeyMode::Full,
         }
     }
 }
 
 impl MonkeyConfig {
+    /// The M286 keyboard-only configuration: the default corpus size and
+    /// storm length, drawing only keyboard events.
+    #[must_use]
+    pub const fn keyboard() -> Self {
+        Self {
+            seeds: DEFAULT_SEEDS,
+            events: DEFAULT_EVENTS,
+            mode: MonkeyMode::Keyboard,
+        }
+    }
+
     /// The configuration from the environment: `ALACER_MONKEY_SEEDS` and
     /// `ALACER_MONKEY_EVENTS` override the defaults when they parse as a
-    /// positive count; a malformed or zero value keeps the default.
+    /// positive count; a malformed or zero value keeps the default. The
+    /// mode stays [`MonkeyMode::Full`]; callers wanting the keyboard
+    /// vocabulary start from [`Self::keyboard`].
     #[must_use]
     pub fn from_env() -> Self {
         let default = Self::default();
         Self {
             seeds: env_count("ALACER_MONKEY_SEEDS").unwrap_or(default.seeds),
             events: env_count("ALACER_MONKEY_EVENTS").unwrap_or(default.events),
+            mode: default.mode,
         }
     }
 }
@@ -119,6 +160,14 @@ pub struct MonkeyReport {
     pub setting_flips: u64,
     /// OS-setting flips the pipeline landed (a no-op flip answers `false`).
     pub landed_setting_flips: u64,
+    /// Tab / Shift-Tab presses dispatched (M286).
+    pub tab_events: u64,
+    /// Arrow presses dispatched (M286).
+    pub arrow_events: u64,
+    /// Character presses that carried text (M286).
+    pub typed_events: u64,
+    /// Times the modal focus scope was engaged (M286).
+    pub trap_engagements: u64,
     /// A hash of the final state (a11y tree, focus, arena size), so two runs
     /// of one seed can be compared without a tree dump.
     pub fingerprint: u64,
@@ -128,7 +177,7 @@ pub struct MonkeyReport {
 #[must_use]
 pub fn run(config: MonkeyConfig) -> Vec<MonkeyReport> {
     (0..config.seeds)
-        .map(|index| run_seed(SEED_BASE + u64::from(index), config.events))
+        .map(|index| run_seed_with(SEED_BASE + u64::from(index), config.events, config.mode))
         .collect()
 }
 
@@ -141,7 +190,20 @@ pub fn run(config: MonkeyConfig) -> Vec<MonkeyReport> {
 /// invariant breaks, when the tree fails to settle, or when layout refuses.
 #[must_use]
 pub fn run_seed(seed: u64, events: u32) -> MonkeyReport {
-    let mut monkey = Monkey::new(seed);
+    run_seed_with(seed, events, MonkeyMode::Full)
+}
+
+/// Runs one seed's storm with an explicit vocabulary (M286): the same
+/// seeded PRNG and the same invariant audit, drawing from `mode`'s event
+/// set.
+///
+/// # Panics
+///
+/// Panics with the seed, the event index and the violation when an
+/// invariant breaks, when the tree fails to settle, or when layout refuses.
+#[must_use]
+pub fn run_seed_with(seed: u64, events: u32, mode: MonkeyMode) -> MonkeyReport {
+    let mut monkey = Monkey::new(seed, mode);
     for index in 0..events {
         let event = monkey.next_event();
         monkey.apply(&event);
@@ -281,6 +343,13 @@ struct Monkey {
     trail: TrailLog,
     rng: MonkeyRng,
     seed: u64,
+    mode: MonkeyMode,
+    /// The subtree whose focus scope the modal trap bounds (M286): the
+    /// dialog's node, the scope the scoped Tab/arrow beats walk.
+    modal: NodeId,
+    /// The engaged trap, when the modal is up. `None` is the non-modal
+    /// window: Tab walks the whole tree.
+    trap: Option<NodeId>,
     settings: MonkeySettings,
     pointer_events: u64,
     key_events: u64,
@@ -288,12 +357,37 @@ struct Monkey {
     a11y_asks: u64,
     setting_flips: u64,
     landed_setting_flips: u64,
+    tab_events: u64,
+    arrow_events: u64,
+    typed_events: u64,
+    trap_engagements: u64,
     ticks: u64,
 }
 
 /// The text palette the IME and key storms draw from: ASCII, a combining
 /// sequence, CJK, an astral emoji and an empty string (the cancel).
 const TEXT_PALETTE: [&str; 8] = ["a", "ab", "é", "e\u{301}", "にほ", "日本", "🙂", ""];
+
+/// The keyboard-only vocabulary (M286, ADR-0209): the navigation keys, the
+/// activation keys, the editing keys and typing. No pointer event exists in
+/// this set, and no key outside it is pressed.
+const KEYBOARD_KEYS: [Key; 15] = [
+    Key::Char('a'),
+    Key::Char('b'),
+    Key::Char(' '),
+    Key::Enter,
+    Key::Tab,
+    Key::Space,
+    Key::Escape,
+    Key::ArrowLeft,
+    Key::ArrowRight,
+    Key::ArrowUp,
+    Key::ArrowDown,
+    Key::Home,
+    Key::End,
+    Key::Backspace,
+    Key::Delete,
+];
 
 /// The keys the storm presses.
 const KEYS: [Key; 15] = [
@@ -354,15 +448,18 @@ const KINDS: [A11yActions; 10] = [
 ];
 
 impl Monkey {
-    fn new(seed: u64) -> Self {
+    fn new(seed: u64, mode: MonkeyMode) -> Self {
         let mut harness = TestHarness::new(VIEWPORT.0, VIEWPORT.1);
-        mount_app(&mut harness);
+        let modal = mount_app(&mut harness);
         let trail = harness.trail_with_cap(8192);
         let mut monkey = Self {
             harness,
             trail,
             rng: MonkeyRng::new(seed),
             seed,
+            mode,
+            modal,
+            trap: None,
             settings: MonkeySettings {
                 dark: false,
                 reduced_motion: false,
@@ -377,6 +474,10 @@ impl Monkey {
             a11y_asks: 0,
             setting_flips: 0,
             landed_setting_flips: 0,
+            tab_events: 0,
+            arrow_events: 0,
+            typed_events: 0,
+            trap_engagements: 0,
             ticks: 0,
         };
         monkey.settle(0);
@@ -395,6 +496,10 @@ impl Monkey {
             a11y_asks: self.a11y_asks,
             setting_flips: self.setting_flips,
             landed_setting_flips: self.landed_setting_flips,
+            tab_events: self.tab_events,
+            arrow_events: self.arrow_events,
+            typed_events: self.typed_events,
+            trap_engagements: self.trap_engagements,
             fingerprint: self.fingerprint(),
         }
     }
@@ -440,6 +545,12 @@ impl Monkey {
     }
 
     fn next_event(&mut self) -> MonkeyEvent {
+        // The keyboard-only mode draws from the keyboard vocabulary alone:
+        // no pointer, IME, a11y or settings event exists in its stream
+        // (M286, ADR-0209).
+        if self.mode == MonkeyMode::Keyboard {
+            return MonkeyEvent::Key(self.key_event());
+        }
         let roll = self.rng.below(100);
         if roll < 40 {
             MonkeyEvent::Pointer(self.pointer_event())
@@ -498,7 +609,11 @@ impl Monkey {
     }
 
     fn key_event(&mut self) -> KeyEvent {
-        let key = self.rng.pick(&KEYS);
+        let key = if self.mode == MonkeyMode::Keyboard {
+            self.rng.pick(&KEYBOARD_KEYS)
+        } else {
+            self.rng.pick(&KEYS)
+        };
         let state = if self.rng.chance(70) {
             KeyState::Pressed
         } else {
@@ -613,7 +728,28 @@ impl Monkey {
             }
             MonkeyEvent::Key(key) => {
                 self.key_events += 1;
-                let _ = self.harness.pipeline_mut().dispatch_key(key);
+                match key.key {
+                    Key::Tab => self.tab_events += 1,
+                    Key::ArrowLeft | Key::ArrowRight | Key::ArrowUp | Key::ArrowDown => {
+                        self.arrow_events += 1;
+                    }
+                    _ => {}
+                }
+                if key.text.is_some() {
+                    self.typed_events += 1;
+                }
+                // The trap is the app's door (ADR-0031): while the modal is
+                // up, the navigation keys ride the scoped walk instead of the
+                // unscoped Tab/ring fallback, so the scope bounds every move
+                // the keyboard makes.
+                if let (Some(scope), Some(movement)) = (self.trap, scoped_movement(key)) {
+                    let _ = self.harness.pipeline_mut().focus_move_in(scope, movement);
+                } else {
+                    let _ = self.harness.pipeline_mut().dispatch_key(key);
+                }
+                if self.mode == MonkeyMode::Keyboard {
+                    self.after_key(key);
+                }
             }
             MonkeyEvent::Ime(ime) => {
                 self.ime_events += 1;
@@ -634,6 +770,30 @@ impl Monkey {
                     self.landed_setting_flips += 1;
                 }
             }
+        }
+    }
+
+    /// The modal lifecycle the keyboard storm draws (M286): Escape always
+    /// dismisses the dialog, and otherwise the seed flips it on a 6% roll.
+    /// Engaging enters the trap through the scoped door, so the first move
+    /// after the modal is up is already inside its scope.
+    fn after_key(&mut self, key: &KeyEvent) {
+        if key.presses(&Key::Escape) {
+            self.trap = None;
+            return;
+        }
+        if !self.rng.chance(6) {
+            return;
+        }
+        if self.trap.is_some() {
+            self.trap = None;
+        } else {
+            self.trap = Some(self.modal);
+            self.trap_engagements += 1;
+            let _ = self
+                .harness
+                .pipeline_mut()
+                .focus_move_in(self.modal, FocusMove::Next);
         }
     }
 
@@ -718,7 +878,74 @@ impl Monkey {
         Self::arena_violations(arena, &mut out);
         self.focus_violations(arena, &mut out);
         self.a11y_violations(&mut out);
+        if self.mode == MonkeyMode::Keyboard {
+            self.keyboard_violations(arena, &mut out);
+        }
         out
+    }
+
+    /// The keyboard-only invariants (M286, ADR-0209), a pure read of the
+    /// settled state:
+    ///
+    /// - the focused node, when there is one, is a stop of the Tab cycle
+    ///   from the root (the enabled candidates in pre-order);
+    /// - a non-modal window is fully traversable: the Tab cycle covers
+    ///   every enabled focusable node in the arena, so nothing is
+    ///   unreachable from the root;
+    /// - an engaged modal never leaks: focus stays in its subtree, and the
+    ///   trap's own cycle covers every enabled candidate in the scope.
+    fn keyboard_violations(&self, arena: &Arena, out: &mut Vec<String>) {
+        let pipeline = self.harness.pipeline();
+        let cycle: Vec<NodeId> = pipeline
+            .focusables()
+            .iter()
+            .copied()
+            .filter(|id| arena.widget(*id).enabled())
+            .collect();
+        let mut seen: Vec<NodeId> = Vec::new();
+        for candidate in &cycle {
+            if seen.contains(candidate) {
+                out.push(format!("the Tab cycle lists {candidate} twice"));
+            }
+            seen.push(*candidate);
+        }
+        let arena_stops = enabled_focusables(arena);
+        if self.trap.is_none() && cycle.len() != arena_stops.len() {
+            out.push(format!(
+                "the non-modal Tab cycle has {} stops but the arena has {} enabled focusable nodes \
+                 (unreachable from the root)",
+                cycle.len(),
+                arena_stops.len()
+            ));
+        }
+        if let Some(focus) = pipeline.focus() {
+            if !cycle.contains(&focus) {
+                out.push(format!(
+                    "focus {focus} is not reachable by Tab from the root"
+                ));
+            }
+            if let Some(scope) = self.trap {
+                if !in_scope(arena, focus, scope) {
+                    out.push(format!(
+                        "focus {focus} leaked out of the modal scope {scope}"
+                    ));
+                }
+                let in_trap = arena_stops
+                    .iter()
+                    .filter(|id| in_scope(arena, **id, scope))
+                    .count();
+                let trap_cycle = cycle
+                    .iter()
+                    .filter(|id| in_scope(arena, **id, scope))
+                    .count();
+                if trap_cycle != in_trap {
+                    out.push(format!(
+                        "the trap's Tab cycle has {trap_cycle} stops but its scope holds \
+                         {in_trap} enabled focusable nodes"
+                    ));
+                }
+            }
+        }
     }
 
     fn arena_violations(arena: &Arena, out: &mut Vec<String>) {
@@ -883,8 +1110,10 @@ impl Monkey {
 
 /// The app under the storm: a canon of controls whose doors answer the
 /// whole ask vocabulary, a text field (single and multiline) for the key
-/// and IME storms, a scrollable list, and reports that answer nothing.
-fn mount_app(harness: &mut TestHarness) {
+/// and IME storms, a scrollable list, a modal dialog (the focus-trap scope
+/// the keyboard storm engages), and reports that answer nothing. Returns
+/// the dialog's node.
+fn mount_app(harness: &mut TestHarness) -> NodeId {
     let root = harness.mount(Column::new().gap(6.0).boxed());
     let _ = harness.add_child(root, Button::new("Save").boxed());
     let _ = harness.add_child(root, Checkbox::new("Bold").boxed());
@@ -897,6 +1126,64 @@ fn mount_app(harness: &mut TestHarness) {
         let _ = harness.add_child(list, Panel::new(24.0, Color::rgb(59, 130, 246)).boxed());
     }
     let _ = harness.add_child(root, Label::new("Monkey").boxed());
+    // The modal's subtree is the trap's scope: its controls are ordinary
+    // candidates of the unscoped walk, bounded away only while the dialog
+    // is up.
+    let modal = harness.add_child(root, Dialog::new("Modal").gap(4.0).boxed());
+    let _ = harness.add_child(modal, TextInput::new("Recipient").boxed());
+    let _ = harness.add_child(modal, Checkbox::new("Notify").boxed());
+    let _ = harness.add_child(modal, Button::new("Send").boxed());
+    modal
+}
+
+/// The navigation move a key names while the modal trap is up, or `None`
+/// when the key belongs to the focused widget instead.
+///
+/// Tab is the trap's key in every modifier state: a modal that let
+/// `Ctrl+Tab` fall through to the unscoped cycle would leak on exactly the
+/// chord a window manager or the app also uses. The arrows are the walk's
+/// only when they are plain or Shift-held (caret selection and word hops
+/// stay the widget's vocabulary).
+fn scoped_movement(event: &KeyEvent) -> Option<FocusMove> {
+    if event.state != KeyState::Pressed {
+        return None;
+    }
+    let chord = event.modifiers.shift
+        || event.modifiers.control
+        || event.modifiers.alt
+        || event.modifiers.meta;
+    match event.key {
+        Key::Tab if event.modifiers.shift => Some(FocusMove::Prev),
+        Key::Tab => Some(FocusMove::Next),
+        Key::ArrowLeft if !chord => Some(FocusMove::Left),
+        Key::ArrowRight if !chord => Some(FocusMove::Right),
+        Key::ArrowUp if !chord => Some(FocusMove::Up),
+        Key::ArrowDown if !chord => Some(FocusMove::Down),
+        _ => None,
+    }
+}
+
+/// `node` is in the subtree rooted at `scope`.
+fn in_scope(arena: &Arena, node: NodeId, scope: NodeId) -> bool {
+    let mut up = Some(node);
+    while let Some(current) = up {
+        if current == scope {
+            return true;
+        }
+        up = arena.parent(current);
+    }
+    false
+}
+
+/// Every enabled focusable node in the reachable tree, in pre-order.
+fn enabled_focusables(arena: &Arena) -> Vec<NodeId> {
+    let mut out = Vec::new();
+    arena.for_each_pre_order(&mut |id, slot| {
+        if slot.widget().focusable() && slot.widget().enabled() {
+            out.push(id);
+        }
+    });
+    out
 }
 
 /// Every non-empty mask in the reachable tree, in paint order.

@@ -266,6 +266,98 @@ pub fn attach_inspector(
     })
 }
 
+/// A shared read handle on a [`LazyInspector`]'s initialization count.
+///
+/// Cloned before the lazy attach owns its state, so a caller can ask
+/// whether the inspector has initialized without asking the inspector
+/// (which would be a use, and a use initializes it).
+#[derive(Debug, Clone, Default)]
+pub struct InspectorProbe {
+    count: std::rc::Rc<std::cell::Cell<u64>>,
+}
+
+impl InspectorProbe {
+    /// `0` while the attach is deferred, `1` once it bound.
+    #[must_use]
+    pub fn count(&self) -> u64 {
+        self.count.get()
+    }
+}
+
+/// A deferred inspector attach (M256, ADR-0216): the options are held and
+/// nothing binds or spawns until the app first reaches for the handle or
+/// URL.
+///
+/// [`attach_inspector`] is already opt-in per call; this seam moves the
+/// decision to first use, so an app can hold an inspector configuration
+/// through startup (a settings read, an env check) and pay the listener
+/// and accept thread only when a developer actually opens the panel.
+#[derive(Debug)]
+pub struct LazyInspector {
+    options: InspectorOptions,
+    handle: std::cell::OnceCell<InspectorHandle>,
+    probe: InspectorProbe,
+}
+
+impl LazyInspector {
+    /// A deferred attach for `options`.
+    #[must_use]
+    pub fn new(options: InspectorOptions) -> Self {
+        Self {
+            options,
+            handle: std::cell::OnceCell::new(),
+            probe: InspectorProbe::default(),
+        }
+    }
+
+    /// The probe this attach reports through.
+    #[must_use]
+    pub fn probe(&self) -> InspectorProbe {
+        self.probe.clone()
+    }
+
+    /// Whether the server has been bound yet.
+    #[must_use]
+    pub fn is_attached(&self) -> bool {
+        self.handle.get().is_some()
+    }
+
+    /// How many times this attach has initialized.
+    #[must_use]
+    pub fn initializations(&self) -> u64 {
+        self.probe.count.get()
+    }
+
+    /// The handle, binding the server on the first call.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`InspectorAttachError`] when the first bind fails; the
+    /// pipeline is left untouched and a later call may retry.
+    pub fn attach(
+        &mut self,
+        pipeline: &mut PassPipeline,
+    ) -> Result<&InspectorHandle, InspectorAttachError> {
+        if let Some(handle) = self.handle.get() {
+            return Ok(handle);
+        }
+        let handle = attach_inspector(pipeline, self.options.clone())?;
+        self.probe
+            .count
+            .set(self.probe.count.get().saturating_add(1));
+        Ok(self.handle.get_or_init(|| handle))
+    }
+
+    /// The client URL, binding the server on the first call.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`InspectorAttachError`] when the first bind fails.
+    pub fn url(&mut self, pipeline: &mut PassPipeline) -> Result<String, InspectorAttachError> {
+        Ok(self.attach(pipeline)?.url())
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::InspectorHandle;

@@ -141,7 +141,8 @@ use std::rc::Rc;
 use std::sync::Arc;
 
 /// Assembles the default pipeline: persistent-Taffy layout over the
-/// thread-local text measurer, the scene journal, and the AccessKit sink.
+/// thread-local text measurer, the scene journal, and the lazy AccessKit
+/// sink (the adapter builds on first read, ADR-0216).
 ///
 /// The facade is an assembly site: it installs this thread's text seam so
 /// widgets (core-only dependencies) can shape and measure text (ADR-9).
@@ -168,7 +169,7 @@ pub fn pipeline_default() -> PassPipeline {
             alacer_text::ThreadLocalMeasurer,
         ))),
         Box::new(alacer_render::SceneJournalImpl::new()),
-        Box::new(alacer_a11y::AccessKitSink::new()),
+        Box::new(alacer_a11y::LazyAccessKitSink::new()),
     )
 }
 

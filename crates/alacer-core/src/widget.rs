@@ -390,6 +390,34 @@ pub enum Role {
     /// carry — and the strip holds no focus and answers no activation
     /// (the M126/M129 container rule, at the landmark tier).
     Search,
+    /// A control that opens a popup and carries one chosen value (the
+    /// combo-box tier, M266, ADR-0228): the "picks one of a list"
+    /// fact AccessKit's own `ComboBox` role spells (its editable
+    /// sibling `EditableComboBox` when the control's text is typed,
+    /// the auto-complete field's shape). Not a button wearing a label
+    /// (a button *fires an action*; a combo box *holds a choice* and
+    /// the popup is where the choice is made) and not a bare text
+    /// field (a text field has no set to pick from). The chosen value
+    /// rides the M3 `value()` contract, the popup's presence the
+    /// expanded word (M110) beside the has-popup target (M115), the
+    /// popup's own members the option roles below.
+    ComboBox,
+    /// The popup a combo box opens (the combo-box tier, M266,
+    /// ADR-0228): the "reads as a list to pick from" fact AccessKit's
+    /// own `ListBox` role spells. The members are [`Role::Option`]
+    /// nodes carrying their pick and their place; the list carries the
+    /// set's span word. It holds no focus and answers no activation —
+    /// the active-descendant pattern keeps the focus on the combo box
+    /// (the M126/M129 container rule, at the popup tier).
+    ListBox,
+    /// One choice in a list box (the combo-box tier, M266, ADR-0228):
+    /// the "one of the set" fact AccessKit's own `ListBoxOption` role
+    /// spells. The pick rides the selected word (M108), the place the
+    /// set tier's position word (M119), the name its option text. It
+    /// holds no focus: the option the keyboard stands on is the combo
+    /// box's active option, a state the model carries on the control
+    /// (ARIA's `aria-activedescendant` has no node word here).
+    Option,
 }
 
 impl Role {
@@ -475,6 +503,12 @@ impl Role {
                 | Self::Form
                 | Self::Region
                 | Self::Search
+                // The combo-box tier (M266, ADR-0228): an unnamed opener
+                // is a bare box and an unnamed popup a set the AT cannot
+                // walk — the ADR-5 rule the named roles carry. The option
+                // keeps the `ListItem` shape (its name is its content).
+                | Self::ComboBox
+                | Self::ListBox
         )
     }
 
@@ -526,6 +560,9 @@ impl Role {
             Self::Form => "form",
             Self::Region => "region",
             Self::Search => "search",
+            Self::ComboBox => "combo_box",
+            Self::ListBox => "list_box",
+            Self::Option => "option",
         }
     }
 
@@ -585,6 +622,9 @@ impl Role {
             "form" => Some(Self::Form),
             "region" => Some(Self::Region),
             "search" => Some(Self::Search),
+            "combo_box" => Some(Self::ComboBox),
+            "list_box" => Some(Self::ListBox),
+            "option" => Some(Self::Option),
             _ => None,
         }
     }

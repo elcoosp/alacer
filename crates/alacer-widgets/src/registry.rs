@@ -71,6 +71,12 @@ pub fn default_registry() -> WidgetRegistry {
     registry.register("form", form_create, landmark_patch);
     registry.register("region", region_create, landmark_patch);
     registry.register("search", search_create, landmark_patch);
+    // The combo-box tier (M266, ADR-0228): the opener and the typed field.
+    // The popup and its options share the control's handle, a prop the DSL
+    // vocabulary cannot carry (the `ListHandle` precedent) — the app mounts
+    // them programmatically.
+    registry.register("combo_box", combo_box_create, combo_box_patch);
+    registry.register("auto_complete", auto_complete_create, auto_complete_patch);
     registry
 }
 
@@ -1421,6 +1427,76 @@ fn landmark_patch(region: &mut crate::Landmark, props: &ElementProps<'_>) -> boo
     }
     style_apply(region.style_mut(), props);
     style_visual_diff(props) || visual
+}
+
+/// The comma-separated list a text prop carries (the DSL's only shape for a
+/// set of words: the prop vocabulary is text/number/color/flag).
+fn words(text: &str) -> impl Iterator<Item = &str> {
+    text.split(',')
+        .map(str::trim)
+        .filter(|word| !word.is_empty())
+}
+
+#[allow(
+    clippy::cast_possible_truncation,
+    clippy::cast_sign_loss,
+    reason = "the selected prop is a small non-negative option index; the clamp makes the cast lossless for every honest value"
+)]
+fn combo_box_create(props: &ElementProps<'_>) -> crate::ComboBox {
+    let mut combo = crate::ComboBox::new(props.text("name").unwrap_or_default());
+    if let Some(options) = props.text("options") {
+        combo = combo.options(words(options));
+    }
+    if let Some(selected) = props.number("selected") {
+        combo = combo.selected(selected.max(0.0) as usize);
+    }
+    combo
+}
+
+#[allow(
+    clippy::cast_possible_truncation,
+    clippy::cast_sign_loss,
+    reason = "the selected prop is a small non-negative option index; the clamp makes the cast lossless for every honest value"
+)]
+fn combo_box_patch(combo: &mut crate::ComboBox, props: &ElementProps<'_>) -> bool {
+    let mut visual = false;
+    if let Some(name) = props.text("name") {
+        combo.set_name(name);
+        visual = true;
+    }
+    if let Some(options) = props.text("options") {
+        visual |= combo.set_options(words(options));
+    }
+    if let Some(selected) = props.number("selected") {
+        visual |= combo.set_selected(selected.max(0.0) as usize);
+    }
+    visual
+}
+
+fn auto_complete_create(props: &ElementProps<'_>) -> crate::AutoComplete {
+    let mut field = crate::AutoComplete::new(props.text("name").unwrap_or_default());
+    if let Some(suggestions) = props.text("suggestions") {
+        field = field.suggestions(words(suggestions));
+    }
+    if let Some(placeholder) = props.text("placeholder") {
+        field = field.placeholder(placeholder);
+    }
+    field
+}
+
+fn auto_complete_patch(field: &mut crate::AutoComplete, props: &ElementProps<'_>) -> bool {
+    let mut visual = false;
+    if let Some(name) = props.text("name") {
+        field.set_name(name);
+        visual = true;
+    }
+    if let Some(suggestions) = props.text("suggestions") {
+        visual |= field.set_suggestions(words(suggestions));
+    }
+    if let Some(placeholder) = props.text("placeholder") {
+        visual |= field.set_placeholder(placeholder);
+    }
+    visual
 }
 
 #[cfg(test)]

@@ -16,11 +16,13 @@
 //! `on_pointer_event` + `EventCtx` mask requests. Every widget carries a
 //! required role and label (ADR-5).
 
+mod auto_complete;
 mod button;
 mod canon;
 mod canvas;
 mod checkbox;
 mod column;
+mod combo;
 mod dialog;
 mod heading;
 mod image;
@@ -45,11 +47,13 @@ mod toolbar;
 mod tooltip;
 mod tree;
 
+pub use auto_complete::AutoComplete;
 pub use button::Button;
 pub use canon::{DataTableHandles, TodoFilter, TodoHandles, TodoItem, data_table_app, todo_app};
 pub use canvas::Canvas;
 pub use checkbox::Checkbox;
 pub use column::{Column, Row, Spacer};
+pub use combo::{ComboBox, ComboHandle, ListBox, OptionItem, Select};
 pub use dialog::Dialog;
 pub use heading::Heading;
 pub use image::Image;

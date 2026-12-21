@@ -309,7 +309,7 @@ fn m19_the_living_documents_re_agree() {
     for fragment in [
         "ADR-0025",
         "The captured drag",
-        "a hundred and ninety-one decision records",
+        "a hundred and ninety-six decision records",
         "implicitly holds its deepest accepting hit",
     ] {
         assert!(

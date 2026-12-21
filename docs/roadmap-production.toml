@@ -412,10 +412,10 @@ crates = ["alacer/platform"]
 deps = ["M181"]
 agent_days = 4
 kind = "agent"
-status = "pending"
-evidence = []
+status = "done"
+evidence = ["crates/alacer/examples/window_config.rs", "crates/alacer-testing/tests/m185_exit_criteria.rs"]
 corpus_added = 0
-adr = ""
+adr = "ADR-0191"
 block = ""
 
 [[milestone]]
@@ -440,10 +440,10 @@ crates = ["widgets/core"]
 deps = ["M181"]
 agent_days = 3
 kind = "agent"
-status = "pending"
-evidence = []
+status = "done"
+evidence = ["crates/alacer-core/src/theme.rs", "crates/alacer-testing/tests/m187_exit_criteria.rs"]
 corpus_added = 0
-adr = ""
+adr = "ADR-0192"
 block = ""
 
 [[milestone]]
@@ -454,10 +454,10 @@ crates = ["core/widgets/macro"]
 deps = ["M181"]
 agent_days = 3
 kind = "agent"
-status = "pending"
-evidence = []
+status = "done"
+evidence = ["docs/production/custom-widgets.md", "crates/alacer-testing/tests/m188_exit_criteria.rs"]
 corpus_added = 0
-adr = ""
+adr = "ADR-0193"
 block = ""
 
 [[milestone]]
@@ -1182,10 +1182,10 @@ crates = ["layout/core"]
 deps = ["M239"]
 agent_days = 4
 kind = "agent"
-status = "pending"
-evidence = []
+status = "done"
+evidence = ["crates/alacer-testing/tests/m240_exit_criteria.rs", "crates/alacer-testing/blessed/m240_rtl_row.png"]
 corpus_added = 0
-adr = ""
+adr = "ADR-0194"
 block = ""
 
 [[milestone]]
@@ -1196,10 +1196,10 @@ crates = ["text"]
 deps = ["M239"]
 agent_days = 4
 kind = "agent"
-status = "pending"
-evidence = []
+status = "done"
+evidence = ["crates/alacer-text/src/fallback.rs", "crates/alacer-testing/tests/m241_exit_criteria.rs"]
 corpus_added = 0
-adr = ""
+adr = "ADR-0195"
 block = ""
 
 [[milestone]]

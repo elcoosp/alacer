@@ -52,7 +52,7 @@ use alacer_a11y::AccessKitSink;
 use alacer_core::arena::NodeId;
 use alacer_core::events::{EventCtx, MouseButton, PointerEvent};
 use alacer_core::flux::Flux;
-use alacer_core::geom::{Point, Rect, Size};
+use alacer_core::geom::{Point, Rect, ScaleFactor, Size};
 use alacer_core::passes::{LayoutEngine, PassPipeline};
 use alacer_core::trail::TrailLog;
 use alacer_core::widget::{A11yAction, EventResponse, Role, Widget};
@@ -67,6 +67,12 @@ use std::sync::Arc;
 pub struct TestHarness {
     pipeline: PassPipeline,
     viewport: Size,
+    /// The simulated window DPI factor (M205, ADR-0225). The viewport above is
+    /// the **logical** one: layout, hit-testing and a11y never see this value.
+    /// Only the present side does, where the pixmap is the physical extent
+    /// (`viewport × scale`) and the scene is scaled into it. `ONE` is the
+    /// byte-identical baseline every pre-M205 test runs at.
+    scale: ScaleFactor,
     renderer: SoftwareRenderer,
     glyph_source: ThreadLocalGlyphSource,
     clipboard: Rc<alacer_core::clipboard::MemoryClipboard>,
@@ -135,6 +141,7 @@ impl TestHarness {
         Self {
             pipeline: PassPipeline::new(flux, layout, Box::new(journal), Box::new(a11y)),
             viewport: Size::new(width, height),
+            scale: ScaleFactor::ONE,
             renderer: SoftwareRenderer::new(),
             glyph_source: ThreadLocalGlyphSource,
             clipboard,
@@ -226,15 +233,34 @@ impl TestHarness {
             .tick(self.viewport)
             .expect("harness layout must succeed")
             .scene;
+        if self.scale.is_one() {
+            // The pre-M205 path, untouched: at 1.0 the physical extent is the
+            // logical one and the scene needs no conversion, so every
+            // existing snapshot stays byte-identical.
+            return self
+                .renderer
+                .render(
+                    &scene,
+                    u32_width(self.viewport.width),
+                    u32_height(self.viewport.height),
+                    alacer_core::theme::Palette::CANON.surface,
+                    &mut self.glyph_source,
+                )
+                .expect("viewport pixmap");
+        }
+        // The simulated physical present (M205): the window is bigger, the
+        // scene is the same logical layout scaled into it.
+        let (width, height) = self.physical_viewport();
+        let physical = alacer_core::scene::scale_scene(&scene, self.scale);
         self.renderer
             .render(
-                &scene,
-                u32_width(self.viewport.width),
-                u32_height(self.viewport.height),
+                &physical,
+                width,
+                height,
                 alacer_core::theme::Palette::CANON.surface,
                 &mut self.glyph_source,
             )
-            .expect("viewport pixmap")
+            .expect("physical viewport pixmap")
     }
 
     /// Dispatches a click: press + release at `position`, then settle.
@@ -659,10 +685,64 @@ impl TestHarness {
             .unwrap_or_else(|| panic!("{node} has no bounds — tick first"))
     }
 
-    /// The viewport size.
+    /// The viewport size, in logical pixels (the layout space).
     #[must_use]
     pub const fn viewport(&self) -> Size {
         self.viewport
+    }
+
+    /// The simulated window DPI factor (M205, ADR-0225).
+    #[must_use]
+    pub const fn scale_factor(&self) -> ScaleFactor {
+        self.scale
+    }
+
+    /// Sets the simulated window DPI factor. Layout and a11y are untouched
+    /// (they are logical); the next [`Self::pixels`] presents at
+    /// `viewport × scale`.
+    pub fn set_scale_factor(&mut self, scale: ScaleFactor) {
+        self.scale = scale;
+    }
+
+    /// The builder form of [`Self::set_scale_factor`].
+    #[must_use]
+    pub fn with_scale_factor(mut self, scale: ScaleFactor) -> Self {
+        self.scale = scale;
+        self
+    }
+
+    /// The physical present extent: the logical viewport rounded onto the
+    /// window's pixel grid at the current scale.
+    #[must_use]
+    pub fn physical_viewport(&self) -> (u32, u32) {
+        (
+            self.scale.physical_px(self.viewport.width).max(1),
+            self.scale.physical_px(self.viewport.height).max(1),
+        )
+    }
+
+    /// A logical point in physical pixels (the present side of the boundary).
+    #[must_use]
+    pub fn to_physical(&self, point: Point) -> Point {
+        self.scale.point_to_physical(point)
+    }
+
+    /// A physical point in logical pixels (the input side of the boundary:
+    /// what the window's pointer coordinates become before hit-testing).
+    #[must_use]
+    pub fn to_logical(&self, point: Point) -> Point {
+        self.scale.point_to_logical(point)
+    }
+
+    /// Clicks at a **physical** position, converting at the boundary first:
+    /// the pointer arrives in device pixels, the app hit-tests in logical
+    /// ones.
+    ///
+    /// # Panics
+    ///
+    /// Panics if layout fails.
+    pub fn click_physical(&mut self, position: Point) {
+        self.click(self.to_logical(position));
     }
 }
 

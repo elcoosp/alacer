@@ -13,7 +13,7 @@
 //! is GPL/commercial, so only the ALGO travels — `audit/LICENSES.md`
 //! classifies it IDEA/ALGO-only).
 
-use crate::geom::{Rect, Size};
+use crate::geom::{Rect, ScaleFactor, Size};
 
 /// The region budget: at most three boxes per frame (§9.3).
 pub const DAMAGE_REGION_BUDGET: usize = 3;
@@ -59,6 +59,34 @@ impl Damage {
     #[must_use]
     pub fn is_empty(&self) -> bool {
         !self.full && self.regions.iter().all(Option::is_none)
+    }
+
+    /// This damage mapped from logical into physical pixels (M205,
+    /// ADR-0225): the paint half of the boundary's conversion, beside
+    /// [`crate::scene::scale_scene`].
+    ///
+    /// `viewport` is the **logical** viewport the regions were clamped to
+    /// when the pipeline built them; the answer's regions are physical,
+    /// clamped to the physical viewport `viewport × scale`. The full-frame
+    /// fallback stays full (it names every pixel already), and the identity
+    /// scale returns a clone, so the 1.0 path is byte-identical.
+    ///
+    /// Rebuilding through [`DamageBuilder`] can only merge regions, never
+    /// shrink one: the physical repaint covers at least the scaled logical
+    /// damage (over-paint is safe, under-paint is the bug the damage model
+    /// refuses).
+    #[must_use]
+    pub fn scaled(&self, scale: ScaleFactor, viewport: Size) -> Damage {
+        if scale.is_one() || self.full {
+            return self.clone();
+        }
+        let mut builder = DamageBuilder::new();
+        builder.extend(
+            self.regions(viewport)
+                .into_iter()
+                .map(|region| scale.rect_to_physical(region)),
+        );
+        builder.finish(scale.size_to_physical(viewport))
     }
 
     /// The merged region boxes, clamped to `viewport`, in merge order.
@@ -373,6 +401,31 @@ mod tests {
             let damage = builder.finish(Size::new(100.0, 100.0));
             assert!(damage.is_full(), "{bad:?} must poison the frame");
         }
+    }
+
+    /// M205 (ADR-0225): damage scales with the window's factor, the
+    /// identity is unchanged, and the physical regions cover the scaled
+    /// logical ones.
+    #[test]
+    fn damage_scales_into_physical_space() {
+        use crate::geom::ScaleFactor;
+        let viewport = Size::new(100.0, 100.0);
+        let mut builder = DamageBuilder::new();
+        builder.add(rect(10.0, 20.0, 5.0, 6.0));
+        let damage = builder.finish(viewport);
+        assert_eq!(
+            damage.scaled(ScaleFactor::ONE, viewport),
+            damage,
+            "the identity scale is the same damage"
+        );
+        let physical = damage.scaled(ScaleFactor::new(2.0), viewport);
+        let regions = physical.regions(Size::new(200.0, 200.0));
+        assert_eq!(regions, vec![rect(20.0, 40.0, 10.0, 12.0)]);
+        assert_eq!(
+            Damage::FULL.scaled(ScaleFactor::new(1.25), viewport),
+            Damage::FULL,
+            "the full-frame fallback stays full"
+        );
     }
 
     /// M169 (ADR-0173): a non-finite viewport is no honest clamp target,

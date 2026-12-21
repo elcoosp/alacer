@@ -3,11 +3,150 @@
 //! Layout computes in `f32` end to end; there is exactly one rounding point at
 //! compose, per axis, in device pixels (architecture §8.3). All types are tagged
 //! with the [`Px`] unit so that logical and physical values cannot mix silently.
+//!
+//! Since M205 the logical/physical split has a currency: [`ScaleFactor`] is the
+//! window's DPI ratio, and the app's coordinates ([`Point`], [`Size`],
+//! [`Rect`], [`Vector`]) stay **logical** everywhere inside the pipeline
+//! (layout, hit-testing, a11y bounds). Only the platform boundary converts, and
+//! it converts through `ScaleFactor`'s methods (ADR-0225).
 
-/// The pixel unit tag. M0 assumes a 1:1 logical-to-physical scale; the tag keeps
-/// the door open for a `ScaleFactor` conversion without changing call sites.
+/// The pixel unit tag. The app's geometry is logical pixels; a window's
+/// physical pixels are `logical × ScaleFactor`. The tag keeps the two spaces
+/// from mixing silently.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Hash)]
 pub struct Px;
+
+/// The logical-to-physical pixel ratio: a window's DPI factor, where `1.0` is
+/// 96 DPI and `2.0` is a `HiDPI` (Retina) window.
+///
+/// The app's coordinates are logical ([`Px`]); the window's framebuffer is
+/// physical. The platform boundary is the one conversion point (ADR-0225):
+/// physical input divides by the factor on the way in, and the logical scene
+/// multiplies by it on the way out. Layout, hit-testing, and a11y bounds never
+/// see the factor at all.
+///
+/// The constructor is total: a non-finite or non-positive factor is not a
+/// scale, and answers [`ScaleFactor::ONE`] (the honest default, never a NaN
+/// that would poison every coordinate it touched).
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct ScaleFactor(f64);
+
+impl Default for ScaleFactor {
+    fn default() -> Self {
+        Self::ONE
+    }
+}
+
+impl ScaleFactor {
+    /// The identity: one logical pixel is one physical pixel.
+    pub const ONE: Self = Self(1.0);
+
+    /// A scale from the windowing system's `f64` factor (winit's
+    /// `scale_factor`). Non-finite or non-positive answers [`Self::ONE`].
+    #[must_use]
+    pub fn new(factor: f64) -> Self {
+        if factor.is_finite() && factor > 0.0 {
+            Self(factor)
+        } else {
+            Self::ONE
+        }
+    }
+
+    /// A scale from an `f32` factor (the pipeline's currency).
+    #[must_use]
+    pub fn from_f32(factor: f32) -> Self {
+        Self::new(f64::from(factor))
+    }
+
+    /// The raw factor.
+    #[must_use]
+    pub const fn get(self) -> f64 {
+        self.0
+    }
+
+    /// Whether this is the identity (`1.0`): the byte-identical baseline.
+    ///
+    /// The compare is the bit pattern, not a margin: the identity is the
+    /// exact constant (the `Compose::is_identity` rule), so a factor that
+    /// merely rounds to one never takes the byte-identical path.
+    #[must_use]
+    pub fn is_one(self) -> bool {
+        self.0.to_bits() == 1.0_f64.to_bits()
+    }
+
+    /// One logical length in physical pixels.
+    #[must_use]
+    pub fn to_physical(self, logical: f32) -> f32 {
+        crate::num::f64_to_f32(f64::from(logical) * self.0)
+    }
+
+    /// One physical length in logical pixels.
+    #[must_use]
+    pub fn to_logical(self, physical: f32) -> f32 {
+        crate::num::f64_to_f32(f64::from(physical) / self.0)
+    }
+
+    /// A physical pixel extent (the present target's) in logical pixels.
+    #[must_use]
+    pub fn size_to_logical(self, size: Size) -> Size {
+        Size::new(self.to_logical(size.width), self.to_logical(size.height))
+    }
+
+    /// A logical extent in physical pixels.
+    #[must_use]
+    pub fn size_to_physical(self, size: Size) -> Size {
+        Size::new(self.to_physical(size.width), self.to_physical(size.height))
+    }
+
+    /// A physical point (the pointer's) in logical coordinates.
+    #[must_use]
+    pub fn point_to_logical(self, point: Point) -> Point {
+        Point::new(self.to_logical(point.x), self.to_logical(point.y))
+    }
+
+    /// A logical point in physical coordinates.
+    #[must_use]
+    pub fn point_to_physical(self, point: Point) -> Point {
+        Point::new(self.to_physical(point.x), self.to_physical(point.y))
+    }
+
+    /// A logical rect (an a11y bound, a damage region) in physical pixels.
+    #[must_use]
+    pub fn rect_to_physical(self, rect: Rect) -> Rect {
+        Rect::new(
+            self.point_to_physical(rect.origin),
+            self.size_to_physical(rect.size),
+        )
+    }
+
+    /// A physical rect in logical coordinates.
+    #[must_use]
+    pub fn rect_to_logical(self, rect: Rect) -> Rect {
+        Rect::new(
+            self.point_to_logical(rect.origin),
+            self.size_to_logical(rect.size),
+        )
+    }
+
+    /// A logical displacement in physical pixels.
+    #[must_use]
+    pub fn vector_to_physical(self, vector: Vector) -> Vector {
+        Vector::new(self.to_physical(vector.x), self.to_physical(vector.y))
+    }
+
+    /// A physical displacement (a scroll delta) in logical pixels.
+    #[must_use]
+    pub fn vector_to_logical(self, vector: Vector) -> Vector {
+        Vector::new(self.to_logical(vector.x), self.to_logical(vector.y))
+    }
+
+    /// A logical extent rounded to the physical pixel grid (the present
+    /// target's integer size).
+    #[must_use]
+    pub fn physical_px(self, logical: f32) -> u32 {
+        crate::num::f32_to_u32(self.to_physical(logical))
+    }
+}
 
 /// A 2D point in pixels.
 pub type Point = euclid::Point2D<f32, Px>;
@@ -137,9 +276,46 @@ pub fn snap_region_to_pixels(region: &Rect, width: u32, height: u32) -> Option<R
 mod tests {
     use super::snap_region_to_pixels;
     use super::{
-        Point, Rect, Size, Vector, rect_is_finite, sanitize_rect, sanitize_size, sanitize_vector,
-        size_is_finite,
+        Point, Rect, ScaleFactor, Size, Vector, rect_is_finite, sanitize_rect, sanitize_size,
+        sanitize_vector, size_is_finite,
     };
+
+    /// M205 (ADR-0225): the conversion table is exact at 1.0, the linear
+    /// map at fractional scales, and round-trips through logical space.
+    #[test]
+    fn scale_converts_the_geometry_table_both_ways() {
+        let logical = Rect::new(Point::new(10.0, 20.0), Size::new(30.0, 40.0));
+        for (factor, origin, size) in [
+            (1.0, Point::new(10.0, 20.0), Size::new(30.0, 40.0)),
+            (1.25, Point::new(12.5, 25.0), Size::new(37.5, 50.0)),
+            (2.0, Point::new(20.0, 40.0), Size::new(60.0, 80.0)),
+        ] {
+            let scale = ScaleFactor::new(factor);
+            let physical = scale.rect_to_physical(logical);
+            assert_eq!(physical.origin, origin, "origin at {factor}");
+            assert_eq!(physical.size, size, "size at {factor}");
+            assert_eq!(
+                scale.rect_to_logical(physical),
+                logical,
+                "physical maps back to the same logical rect at {factor}"
+            );
+        }
+        assert_eq!(
+            ScaleFactor::new(2.0).physical_px(320.0),
+            640,
+            "the present target is the logical extent on the physical grid"
+        );
+    }
+
+    /// M205 (ADR-0225): a factor that is not a scale is the identity,
+    /// never a NaN.
+    #[test]
+    fn a_malformed_scale_is_the_identity() {
+        for factor in [f64::NAN, f64::INFINITY, 0.0, -2.0] {
+            assert_eq!(ScaleFactor::new(factor), ScaleFactor::ONE);
+        }
+        assert!(ScaleFactor::ONE.is_one());
+    }
 
     #[test]
     fn rect_helpers_round_trip() {

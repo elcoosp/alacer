@@ -148,7 +148,7 @@ pub use events::{
 };
 pub use flux::{Flux, FluxCounters, FluxRwSignal, FluxWriter, RenderBinding};
 pub use frame_refusal::FRAME_REFUSAL_TRAIL_CAP;
-pub use geom::{Point, Rect, Size, Vector};
+pub use geom::{Point, Rect, ScaleFactor, Size, Vector};
 pub use gesture::GESTURE_TRAIL_CAP;
 pub use history::EDIT_TRAIL_CAP;
 pub use input::EventCoalescer;
@@ -217,7 +217,7 @@ pub mod prelude {
         EventPhase, ImeEvent, Key, KeyEvent, KeyState, Modifiers, MouseButton, PointerEvent,
     };
     pub use crate::flux::{Flux, RenderBinding};
-    pub use crate::geom::{Point, Rect, Size, Vector};
+    pub use crate::geom::{Point, Rect, ScaleFactor, Size, Vector};
     pub use crate::inspect::{
         ActionRecord, ClipboardRecord, CursorRecord, GestureRecord, HorizontalScrollFact,
         InspectEvent, InspectObserver, KeyEditOutcome, KeyEditRecord, KeyEditRefusal, KeyRecord,

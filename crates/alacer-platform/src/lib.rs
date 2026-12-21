@@ -45,10 +45,12 @@ use alacer_core::events::{ImeEvent, KeyEvent, MouseButton, PointerEvent};
 // refusal is the tick's, not a backend's), so the imports are not
 // feature-gated — the no-backend matrix compiles the same record
 // (ADR-0077).
+use alacer_core::damage::Damage;
 use alacer_core::frame_refusal::note_frame_refusal;
-use alacer_core::geom::{Point, Rect, Size, Vector};
+use alacer_core::geom::{Point, Rect, ScaleFactor, Size, Vector};
 use alacer_core::inspect::{FrameRefusalRecord, FrameRefusalSpecies};
 use alacer_core::passes::{FrameReport, ImeRequest, PassPipeline};
+use alacer_core::scene::SceneSnapshot;
 use alacer_core::widget::EventResponse;
 use alacer_text::{ThreadLocalGlyphSource, ThreadLocalTextSeam};
 use raw_window_handle::{
@@ -934,9 +936,10 @@ impl<P: Platform> AlacerApp<P> {
         // Apply this frame's cursor answer to the window (M152, ADR-0156):
         // the hover's declared shape, delta-only — the same discipline.
         self.apply_cursor_request(window);
-        let width = size_px(viewport.width).max(1);
-        let height = size_px(viewport.height).max(1);
-        window.present(&report, width, height, &mut self.glyph_source);
+        // The present target is the window's own: physical pixels (M205).
+        // The scene and damage stay logical; the platform window converts.
+        let (width, height) = window.inner_size();
+        window.present(&report, width.max(1), height.max(1), &mut self.glyph_source);
         self.needs_present = false;
     }
 
@@ -1015,12 +1018,17 @@ impl<P: Platform> AlacerApp<P> {
         }
     }
 
+    /// The layout viewport, in **logical** pixels (M205, ADR-0225): the
+    /// window's physical extent divided by its scale factor. This is the one
+    /// place physical window size becomes app coordinates; every pass
+    /// (layout, paint, hit-testing, a11y) then works in logical space.
     fn viewport_size(window: &dyn PlatformWindow) -> Size {
         let (width, height) = window.inner_size();
-        Size::new(
+        let physical = Size::new(
             f32::from(u16::try_from(width).unwrap_or(u16::MAX)),
             f32::from(u16::try_from(height).unwrap_or(u16::MAX)),
-        )
+        );
+        ScaleFactor::new(window.scale_factor()).size_to_logical(physical)
     }
 }
 
@@ -1538,16 +1546,32 @@ impl ApplicationHandler<PlatformEvent> for WinitHandler<'_> {
             ));
         }
         window.set_visible(true);
+        // The present target is the window's physical extent (M205): the
+        // config's size is logical, winit already scaled it by the
+        // monitor's factor when it created the window. A window the OS has
+        // not mapped yet may report a zero extent; the configured logical
+        // size, scaled, is the honest fallback.
+        let scale = ScaleFactor::new(window.scale_factor());
+        let size = window.inner_size();
+        let (width, height) = if size.width == 0 || size.height == 0 {
+            let (configured_width, configured_height) = self.platform.config.size();
+            (
+                scale.physical_px(configured_width).max(1),
+                scale.physical_px(configured_height).max(1),
+            )
+        } else {
+            (size.width, size.height)
+        };
         let mut winit_window = WinitWindow {
+            scale,
             window,
             backend: None,
             #[cfg(feature = "backend-softbuffer")]
             framebuffer: None,
         };
-        if let Err(error) = winit_window.ensure_backend(
-            self.platform.backend_preference,
-            self.platform.config.size(),
-        ) {
+        if let Err(error) =
+            winit_window.ensure_backend(self.platform.backend_preference, (width, height))
+        {
             tracing::error!("backend startup failed: {error}");
             return;
         }
@@ -1576,10 +1600,32 @@ impl ApplicationHandler<PlatformEvent> for WinitHandler<'_> {
 
         match event {
             WindowEvent::Resized(size) => {
+                // Per-monitor DPI (M205): the window's scale is the
+                // monitor's, and winit keeps it current across a move.
+                // Re-read it here so a resize racing the scale event
+                // never lays out against a stale factor.
+                window.sync_scale();
                 let width = size.width.max(1);
                 let height = size.height.max(1);
                 window.resize(width, height);
                 self.driver.resized(window, width, height);
+            }
+            // A scale change is a resize in physical space (M205,
+            // ADR-0225): the same logical layout maps onto a different
+            // pixel grid. Re-read the factor, re-size the present target,
+            // and drive the resize path (which marks the frame dirty), so
+            // the next redraw re-renders at the new scale with no lost
+            // damage. The OS's suggested size is left to winit (the
+            // `inner_size_writer` handle is dropped); the `Resized` event
+            // that follows carries it.
+            WindowEvent::ScaleFactorChanged { scale_factor, .. } => {
+                window.set_scale(ScaleFactor::new(scale_factor));
+                let (width, height) = window.inner_size();
+                let width = width.max(1);
+                let height = height.max(1);
+                window.resize(width, height);
+                self.driver.resized(window, width, height);
+                window.request_redraw();
             }
             WindowEvent::RedrawRequested => {
                 self.driver.redraw(window);
@@ -1596,10 +1642,16 @@ impl ApplicationHandler<PlatformEvent> for WinitHandler<'_> {
                 self.driver.theme_changed(theme == Theme::Dark);
             }
             WindowEvent::CursorMoved { position, .. } => {
-                self.driver.cursor_moved(Point::new(
+                // The pointer arrives in physical pixels; the app hit-tests
+                // in logical ones (M205, ADR-0225). Quantize the physical
+                // coordinate exactly as before, then divide at this one
+                // boundary point.
+                let physical = Point::new(
                     alacer_core::num::i32_to_f32(f64_to_i32(position.x)),
                     alacer_core::num::i32_to_f32(f64_to_i32(position.y)),
-                ));
+                );
+                self.driver
+                    .cursor_moved(window.scale().point_to_logical(physical));
             }
             WindowEvent::CursorLeft { .. } => {
                 self.driver.cursor_left(window);
@@ -1611,7 +1663,9 @@ impl ApplicationHandler<PlatformEvent> for WinitHandler<'_> {
                 }
             }
             WindowEvent::MouseWheel { delta, .. } => {
-                self.driver.wheel(wheel_delta(delta));
+                // Pixel deltas are physical; line deltas are already
+                // logical lines (M205, ADR-0225).
+                self.driver.wheel(wheel_delta(delta, window.scale()));
             }
             WindowEvent::ModifiersChanged(modifiers) => {
                 let state = modifiers.state();
@@ -1677,6 +1731,11 @@ impl ApplicationHandler<PlatformEvent> for WinitHandler<'_> {
 /// implementation the driver drives.
 struct WinitWindow {
     window: Arc<Window>,
+    /// The window's current DPI factor (M205): the monitor's, carried on the
+    /// window so a frame converts with the factor it was laid out under and
+    /// [`WindowEvent::ScaleFactorChanged`] is one field write, not a
+    /// re-query through every seam.
+    scale: ScaleFactor,
     backend: Option<Backend>,
     /// The softbuffer path's persistent framebuffer: partial paint repaints
     /// damage regions onto this instead of re-rasterizing everything (§9.3).
@@ -1685,10 +1744,36 @@ struct WinitWindow {
 }
 
 impl WinitWindow {
+    /// The window's carried DPI factor.
+    fn scale(&self) -> ScaleFactor {
+        self.scale
+    }
+
+    /// Records a scale the platform reported.
+    fn set_scale(&mut self, scale: ScaleFactor) {
+        if self.scale != scale {
+            tracing::debug!(
+                target: "alacer::platform",
+                from = self.scale.get(),
+                to = scale.get(),
+                "the window's DPI factor moved (per-monitor scale)"
+            );
+            self.scale = scale;
+        }
+    }
+
+    /// Re-reads the scale winit reports (the monitor's): the per-monitor DPI
+    /// query, synced on resize so the carried fact never goes stale.
+    fn sync_scale(&mut self) {
+        self.set_scale(ScaleFactor::new(self.window.scale_factor()));
+    }
+
+    /// Builds the present target at `size`, in **physical** pixels (M205:
+    /// the window's extent, never the logical config size).
     fn ensure_backend(
         &mut self,
         preference: BackendPreference,
-        size: (f32, f32),
+        size: (u32, u32),
     ) -> Result<(), PlatformError> {
         #[cfg(not(any(feature = "backend-wgpu", feature = "backend-softbuffer")))]
         let _ = size;
@@ -1711,14 +1796,13 @@ impl WinitWindow {
 
     /// Builds the wgpu present path (the window's surface + the renderer).
     #[cfg(feature = "backend-wgpu")]
-    fn build_wgpu_backend(&mut self, size: (f32, f32)) -> Result<(), PlatformError> {
+    fn build_wgpu_backend(&mut self, size: (u32, u32)) -> Result<(), PlatformError> {
         let surface = wgpu::Instance::new(instance_descriptor())
             .create_surface(self.window.clone())
             .map_err(BackendError::SurfaceCreation)
             .map_err(PlatformError::Backend)?;
-        let (width, height) = size;
-        let (renderer, _config) = WgpuRenderer::new(&surface, (size_px(width), size_px(height)))
-            .map_err(PlatformError::Backend)?;
+        let (renderer, _config) =
+            WgpuRenderer::new(&surface, size).map_err(PlatformError::Backend)?;
         self.backend = Some(Backend::Wgpu(Box::new(WgpuBackend { surface, renderer })));
         Ok(())
     }
@@ -1726,14 +1810,13 @@ impl WinitWindow {
     /// Builds the softbuffer present path (the presenter over the window's
     /// raw handles).
     #[cfg(feature = "backend-softbuffer")]
-    fn build_softbuffer_backend(&mut self, size: (f32, f32)) -> Result<(), PlatformError> {
+    fn build_softbuffer_backend(&mut self, size: (u32, u32)) -> Result<(), PlatformError> {
         let display: Arc<dyn HasDisplayHandle> = Arc::new(self.window.clone());
         let window_handle: Arc<dyn HasWindowHandle> = Arc::new(self.window.clone());
         let mut presenter =
             SoftbufferPresenter::new(display, window_handle).map_err(PlatformError::Softbuffer)?;
-        let (width, height) = size;
         presenter
-            .resize(size_px(width), size_px(height))
+            .resize(size.0, size.1)
             .map_err(PlatformError::Softbuffer)?;
         self.backend = Some(Backend::Softbuffer(presenter));
         Ok(())
@@ -1742,12 +1825,15 @@ impl WinitWindow {
     /// The wgpu ladder: a NONE frame skips, a FULL frame re-renders, a
     /// partial frame re-renders the damage regions on the GPU path.
     #[cfg(feature = "backend-wgpu")]
-    fn present_wgpu(&mut self, report: &FrameReport, glyph_source: &mut ThreadLocalGlyphSource) {
+    fn present_wgpu(
+        &mut self,
+        scene: &SceneSnapshot,
+        damage: &Damage,
+        glyph_source: &mut ThreadLocalGlyphSource,
+    ) {
         let Some(Backend::Wgpu(backend)) = &mut self.backend else {
             return;
         };
-        let scene = &report.scene;
-        let damage = &report.damage;
         let result = if damage.is_empty() {
             Ok(()) // nothing changed; the last presented frame stands
         } else if damage.is_full() {
@@ -1781,7 +1867,8 @@ impl WinitWindow {
     #[cfg(feature = "backend-softbuffer")]
     fn present_softbuffer(
         &mut self,
-        report: &FrameReport,
+        scene: &SceneSnapshot,
+        damage: &Damage,
         width: u32,
         height: u32,
         glyph_source: &mut ThreadLocalGlyphSource,
@@ -1789,8 +1876,6 @@ impl WinitWindow {
         let Some(Backend::Softbuffer(presenter)) = &mut self.backend else {
             return;
         };
-        let scene = &report.scene;
-        let damage = &report.damage;
         // The persistent framebuffer (§9.3): partial frames repaint
         // damage regions onto the previous frame instead of
         // re-rasterizing the whole scene.
@@ -1948,14 +2033,32 @@ impl PlatformWindow for WinitWindow {
         height: u32,
         glyph_source: &mut ThreadLocalGlyphSource,
     ) {
+        // The one logical-to-physical conversion on the paint side (M205,
+        // ADR-0225): the scene and its damage leave the pipeline logical
+        // and reach the renderer in the window's physical pixels. At 1.0
+        // both borrows are the exact baseline values, byte for byte.
+        let scene = if self.scale.is_one() {
+            std::borrow::Cow::Borrowed(report.scene.as_ref())
+        } else {
+            std::borrow::Cow::Owned(alacer_core::scene::scale_scene(&report.scene, self.scale))
+        };
+        let damage = if self.scale.is_one() {
+            std::borrow::Cow::Borrowed(&report.damage)
+        } else {
+            let logical = self.scale.size_to_logical(Size::new(
+                alacer_core::num::u32_to_f32(width),
+                alacer_core::num::u32_to_f32(height),
+            ));
+            std::borrow::Cow::Owned(report.damage.scaled(self.scale, logical))
+        };
         #[cfg(feature = "backend-wgpu")]
-        self.present_wgpu(report, glyph_source);
+        self.present_wgpu(scene.as_ref(), damage.as_ref(), glyph_source);
         #[cfg(feature = "backend-softbuffer")]
-        self.present_softbuffer(report, width, height, glyph_source);
+        self.present_softbuffer(scene.as_ref(), damage.as_ref(), width, height, glyph_source);
         #[cfg(not(feature = "backend-softbuffer"))]
         let _ = (width, height);
         #[cfg(not(feature = "backend-wgpu"))]
-        let _ = (report, glyph_source);
+        let _ = (scene, damage, glyph_source);
     }
 
     fn window_handle(&self) -> Result<RawWindowHandle, HandleError> {
@@ -1977,10 +2080,6 @@ fn mouse_button(button: winit::event::MouseButton) -> Option<MouseButton> {
         winit::event::MouseButton::Middle => Some(MouseButton::Middle),
         _ => None,
     }
-}
-
-fn size_px(v: f32) -> u32 {
-    alacer_core::num::f32_to_u32(v)
 }
 
 /// The double-click window (GTK's default press-chain interval): two
@@ -2061,15 +2160,21 @@ impl ClickCounter {
     }
 }
 
-/// Maps a winit wheel delta to the pipeline's pixel vector — both axes, no
-/// dropped component (the pre-M8 mapping dropped `x`, ADR-0014).
-fn wheel_delta(delta: MouseScrollDelta) -> alacer_core::geom::Vector {
+/// Maps a winit wheel delta to the pipeline's logical pixel vector — both
+/// axes, no dropped component (the pre-M8 mapping dropped `x`, ADR-0014).
+///
+/// Line deltas are already logical (40 logical px per line); a pixel delta is
+/// physical and divides by the window's scale (M205, ADR-0225). At 1.0 the
+/// mapping is the old one exactly.
+fn wheel_delta(delta: MouseScrollDelta, scale: ScaleFactor) -> alacer_core::geom::Vector {
     match delta {
         MouseScrollDelta::LineDelta(x, y) => alacer_core::geom::Vector::new(x * 40.0, y * 40.0),
-        MouseScrollDelta::PixelDelta(position) => alacer_core::geom::Vector::new(
-            alacer_core::num::f64_to_f32(position.x),
-            alacer_core::num::f64_to_f32(position.y),
-        ),
+        MouseScrollDelta::PixelDelta(position) => {
+            scale.vector_to_logical(alacer_core::geom::Vector::new(
+                alacer_core::num::f64_to_f32(position.x),
+                alacer_core::num::f64_to_f32(position.y),
+            ))
+        }
     }
 }
 
@@ -2104,7 +2209,7 @@ mod tests {
     use alacer_a11y::AccessKitSink;
     use alacer_core::Flux;
     use alacer_core::cursor::CursorStyle;
-    use alacer_core::geom::{Point, Vector};
+    use alacer_core::geom::{Point, ScaleFactor, Vector};
     use alacer_core::passes::{A11yDelta, A11ySink, PassPipeline};
     use alacer_core::settings::SettingSeam as _;
     use winit::event::MouseScrollDelta;
@@ -2171,7 +2276,7 @@ mod tests {
 
     #[test]
     fn line_deltas_map_both_axes_with_the_line_height() {
-        let delta = wheel_delta(MouseScrollDelta::LineDelta(2.0, -3.0));
+        let delta = wheel_delta(MouseScrollDelta::LineDelta(2.0, -3.0), ScaleFactor::ONE);
         assert_eq!(
             delta,
             Vector::new(80.0, -120.0),
@@ -2181,10 +2286,20 @@ mod tests {
 
     #[test]
     fn pixel_deltas_map_both_axes_unscaled() {
-        let delta = wheel_delta(MouseScrollDelta::PixelDelta(
-            winit::dpi::PhysicalPosition::new(12.0, -9.0),
-        ));
+        let delta = wheel_delta(
+            MouseScrollDelta::PixelDelta(winit::dpi::PhysicalPosition::new(12.0, -9.0)),
+            ScaleFactor::ONE,
+        );
         assert_eq!(delta, Vector::new(12.0, -9.0));
+        let hidpi = wheel_delta(
+            MouseScrollDelta::PixelDelta(winit::dpi::PhysicalPosition::new(12.0, -9.0)),
+            ScaleFactor::new(2.0),
+        );
+        assert_eq!(
+            hidpi,
+            Vector::new(6.0, -4.5),
+            "physical pixel deltas become logical ones at the boundary"
+        );
     }
 
     // ------------------------------------------------------------------

@@ -1493,6 +1493,14 @@ impl Platform for WinitPlatform {
     }
 
     fn run(&mut self, driver: &mut dyn PlatformDriver) -> Result<(), PlatformError> {
+        // Windows DPI awareness (M234, ADR-0244): these are the default
+        // event-loop attributes, and winit's Windows default is
+        // `dpi_aware: true`. Building the loop therefore calls winit's
+        // `become_dpi_aware()`, which requests per-monitor-v2
+        // (`SetProcessDpiAwarenessContext(PER_MONITOR_AWARE_V2)`) and falls
+        // back by OS version. Alacer never calls `with_dpi_aware(false)`:
+        // the process must be per-monitor aware before the first window, or
+        // `WM_DPICHANGED` is never delivered.
         let event_loop = EventLoop::with_user_event()
             .build()
             .map_err(PlatformError::Loop)?;
@@ -1612,13 +1620,23 @@ impl ApplicationHandler<PlatformEvent> for WinitHandler<'_> {
             }
             // A scale change is a resize in physical space (M205,
             // ADR-0225): the same logical layout maps onto a different
-            // pixel grid. Re-read the factor, re-size the present target,
-            // and drive the resize path (which marks the frame dirty), so
+            // pixel grid. On Windows this event is `WM_DPICHANGED` (M234,
+            // ADR-0244): the OS hands winit a suggested window rect for the
+            // monitor's new DPI, and winit turns it into the physical inner
+            // size that preserves the logical extent, offering it through
+            // `inner_size_writer`. The suggested rect is honored: the
+            // writer is dropped, so winit applies its default (and leaves
+            // fullscreen/maximized windows at their old physical size); the
+            // `Resized` event that follows carries the size to the present
+            // target. Applying the scale now, re-sizing the target and
+            // driving the resize path (which marks the frame dirty) means
             // the next redraw re-renders at the new scale with no lost
-            // damage. The OS's suggested size is left to winit (the
-            // `inner_size_writer` handle is dropped); the `Resized` event
-            // that follows carries it.
-            WindowEvent::ScaleFactorChanged { scale_factor, .. } => {
+            // damage.
+            WindowEvent::ScaleFactorChanged {
+                scale_factor,
+                inner_size_writer,
+            } => {
+                drop(inner_size_writer);
                 window.set_scale(ScaleFactor::new(scale_factor));
                 let (width, height) = window.inner_size();
                 let width = width.max(1);

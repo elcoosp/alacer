@@ -12,8 +12,8 @@
 //! - **The pair table** ([`canonical_pairs`]): every foreground/background
 //!   pair the canon palette paints, each classified as [`PairStatus`]:
 //!   `Required` (must meet the minimum), `Exempt` (WCAG exempts it, the
-//!   reason says why), or `AcceptedFailure` (documented below AA, the
-//!   fix proposed in ADR-0208 and tracked to M284).
+//!   reason says why), or `AcceptedFailure` (documented below AA; the
+//!   fix is proposed in ADR-0208 and M284 kept the canon, ADR-0217).
 //! - **The widget matrix** ([`MATRIX`]): one row per element in
 //!   `alacer_widgets::default_registry`, one verdict per [`Criterion`].
 //!   A verdict is never assumed: a criterion the toolkit cannot judge
@@ -289,7 +289,7 @@ fn text_pairs(palette: Palette, selection_on_surface: Color, strict: bool) -> Ve
                 // Darkening `text_muted` enough to clear 4.5:1 re-blesses the
                 // snapshot corpus, so the change is proposed, not applied.
                 PairStatus::AcceptedFailure(
-                    "4.40:1, 0.10 under AA; a token darkening re-blesses the corpus (proposed in ADR-0208, tracked to M284)",
+                    "4.40:1, 0.10 under AA; a token darkening re-blesses the corpus (proposed in ADR-0208; M284 kept the canon, ADR-0217)",
                 )
             },
         ),
@@ -368,7 +368,7 @@ fn non_text_pairs(palette: Palette, strict: bool) -> Vec<ColorPair> {
                 PairStatus::Required
             } else {
                 PairStatus::AcceptedFailure(
-                    "1.37:1; the only boundary of the unchecked box and the off switch; darkening `border` re-blesses the corpus (proposed in ADR-0208, tracked to M284)",
+                    "1.37:1; the only boundary of the unchecked box and the off switch; darkening `border` re-blesses the corpus (proposed in ADR-0208; M284 kept the canon, ADR-0217)",
                 )
             },
         ),
@@ -381,7 +381,7 @@ fn non_text_pairs(palette: Palette, strict: bool) -> Vec<ColorPair> {
                 PairStatus::Required
             } else {
                 PairStatus::AcceptedFailure(
-                    "1.48:1; the only boundary of an unfocused input; darkening `border` re-blesses the corpus (proposed in ADR-0208, tracked to M284)",
+                    "1.48:1; the only boundary of an unfocused input; darkening `border` re-blesses the corpus (proposed in ADR-0208; M284 kept the canon, ADR-0217)",
                 )
             },
         ),
@@ -394,7 +394,7 @@ fn non_text_pairs(palette: Palette, strict: bool) -> Vec<ColorPair> {
                 PairStatus::Required
             } else {
                 PairStatus::AcceptedFailure(
-                    "1.08:1; the popup menu paints no outline; an outline token is proposed in ADR-0208, tracked to M284",
+                    "1.08:1; the popup menu paints no outline; an outline token is proposed in ADR-0208; M284 kept the canon, ADR-0217",
                 )
             },
         ),
@@ -629,19 +629,7 @@ pub const MATRIX: &[WidgetRow] = &[
     },
     WidgetRow {
         element: "button",
-        verdicts: [
-            P,
-            P,
-            Verdict::Fail(
-                "no focus indicator is painted; the focused flag only arms keyboard activation",
-            ),
-            P,
-            P,
-            P,
-            U_TEXT_SPACING,
-            P,
-            P,
-        ],
+        verdicts: [P, P, P, P, P, P, U_TEXT_SPACING, P, P],
     },
     WidgetRow {
         element: "column",
@@ -885,17 +873,7 @@ pub const MATRIX: &[WidgetRow] = &[
     },
     WidgetRow {
         element: "link",
-        verdicts: [
-            P,
-            P,
-            P,
-            P,
-            Verdict::Fail("22 px tall (measured): under 24, no WCAG exception applies"),
-            P,
-            U_TEXT_SPACING,
-            P,
-            P,
-        ],
+        verdicts: [P, P, P, P, P, P, U_TEXT_SPACING, P, P],
     },
     WidgetRow {
         element: "heading",
@@ -913,17 +891,7 @@ pub const MATRIX: &[WidgetRow] = &[
     },
     WidgetRow {
         element: "tab",
-        verdicts: [
-            P,
-            P,
-            Verdict::Fail("set_focused records the flag but the paint reads no focused state"),
-            P,
-            Verdict::Fail("22 px tall (measured): under 24, no WCAG exception applies"),
-            P,
-            U_TEXT_SPACING,
-            P,
-            P,
-        ],
+        verdicts: [P, P, P, P, P, P, U_TEXT_SPACING, P, P],
     },
     WidgetRow {
         element: "tab_list",
@@ -946,7 +914,7 @@ pub const MATRIX: &[WidgetRow] = &[
             Verdict::Fail("the field outline is border on surface, 1.37:1"),
             P,
             P,
-            Verdict::Fail("the stepper sub-targets are 18x10 (STEP_WIDTH x STEP_HEIGHT)"),
+            P,
             P,
             U_TEXT_SPACING,
             P,
@@ -1083,17 +1051,7 @@ pub const MATRIX: &[WidgetRow] = &[
     },
     WidgetRow {
         element: "menu_item",
-        verdicts: [
-            P,
-            P,
-            Verdict::Fail("no focus indicator is painted"),
-            P,
-            P,
-            P,
-            U_TEXT_SPACING,
-            P,
-            P,
-        ],
+        verdicts: [P, P, P, P, P, P, U_TEXT_SPACING, P, P],
     },
     WidgetRow {
         element: "image",
@@ -1253,8 +1211,8 @@ impl TargetSize {
 /// discrete sub-target, measured through the headless harness.
 ///
 /// The G25 suite re-measures the mountable entries and fails when a
-/// verdict drifts; the entries that do not meet the minimum are pinned by
-/// count so a new one cannot hide among them.
+/// verdict drifts; since M284 every entry meets the minimum, so an
+/// undersized one is a regression, not an accepted exception.
 pub const TARGET_SIZES: &[TargetSize] = &[
     TargetSize {
         element: "button",
@@ -1295,35 +1253,29 @@ pub const TARGET_SIZES: &[TargetSize] = &[
         element: "link",
         part: "field",
         width: 38.0,
-        height: 22.0,
-        accepted_below_minimum: Some(
-            "no WCAG exception applies (a standalone link is not inline text); M284 tracks the padding fix",
-        ),
+        height: 24.0,
+        accepted_below_minimum: None,
     },
     TargetSize {
         element: "tab",
         part: "field",
         width: 36.0,
-        height: 22.0,
-        accepted_below_minimum: Some(
-            "no WCAG exception applies (tabs sit edge to edge); M284 tracks the padding fix",
-        ),
+        height: 24.0,
+        accepted_below_minimum: None,
     },
     TargetSize {
         element: "spin_button",
         part: "field",
         width: 180.0,
-        height: 46.0,
+        height: 74.0,
         accepted_below_minimum: None,
     },
     TargetSize {
         element: "spin_button",
         part: "stepper",
-        width: 18.0,
-        height: 10.0,
-        accepted_below_minimum: Some(
-            "each stacked stepper is 18x10 with a 2 px gap; M284 tracks the enlargement",
-        ),
+        width: 24.0,
+        height: 24.0,
+        accepted_below_minimum: None,
     },
     TargetSize {
         element: "switch",

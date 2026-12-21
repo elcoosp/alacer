@@ -4,7 +4,7 @@
 - **Gate:** G25 — contrast and target size (`cargo test -p alacer-testing --test m280_exit_criteria`)
 - **Code:** `alacer_testing::wcag` (contrast math, pair table, widget matrix, target-size audit)
 - **Widget set:** the 43 elements `alacer_widgets::default_registry` registers
-- **Status:** the mapping is complete; the failures the audit found are recorded below with their tracking milestone (M284 owns the remediation). Nothing is marked `pass` by default.
+- **Status:** the mapping is complete; the remaining failures the audit found are recorded below with their tracking milestone. M284 (ADR-0217) closed the focus-visible and target-size findings; the border-contrast and keyboard ones remain. Nothing is marked `pass` by default.
 
 ## What this document maps
 
@@ -49,18 +49,19 @@ Counts over the 43 matrix rows:
 | --- | --- | --- | --- | --- |
 | 1.4.3 Contrast (Minimum) | 16 | 0 | 27 | 0 |
 | 1.4.11 Non-text Contrast | 4 | 7 | 32 | 0 |
-| 2.4.7 Focus Visible | 7 | 3 | 33 | 0 |
+| 2.4.7 Focus Visible | 10 | 0 | 33 | 0 |
 | 2.4.11 Focus Not Obscured | 10 | 0 | 33 | 0 |
-| 2.5.8 Target Size (Minimum) | 7 | 3 | 33 | 0 |
+| 2.5.8 Target Size (Minimum) | 10 | 0 | 33 | 0 |
 | 1.4.10 Reflow | 35 | 0 | 8 | 0 |
 | 1.4.12 Text Spacing | 0 | 0 | 27 | 16 |
 | 2.1.1 Keyboard | 10 | 1 | 32 | 0 |
 | 4.1.2 Name, Role, Value | 41 | 0 | 2 | 0 |
 
-The 14 failures are four root causes, all recorded in the findings
-section: the `border` token's low contrast (7), missing focus indicators
-(3), and undersized targets (3), plus the list's missing keyboard scroll
-(1).
+The 8 remaining failures are two root causes, both recorded in the
+findings section: the `border` token's low contrast (7), plus the list's
+missing keyboard scroll (1). M284 closed the other two root causes in
+place: every focusable widget now paints a focus indicator (3 fixed) and
+every interactive target is at least 24×24 (3 fixed).
 
 ## Contrast audit
 
@@ -106,6 +107,40 @@ to `border_strong`. `text_muted` is used for enabled text too (placeholders,
 table headers), so its 0.10 miss is a genuine AA failure, not a disabled
 exemption.
 
+M284 (ADR-0217) keeps these four as accepted: they are visual-canon changes,
+not the focus/target slice this milestone owns, and the remedy that shipped
+without moving the canon is the high-contrast palette variant (M285). The
+G25 pin above is unchanged.
+
+## Focus indicator audit (2.4.7)
+
+M284 measures each focusable control by rendering it twice through the
+headless harness — unfocused, then focused through the pipeline's real
+`request_focus` door — and taking the best same-pixel contrast between the
+two frames. That is the WCAG 2.4.13 focus-appearance measure: the indicator
+against the pixels it replaced. The `m284_exit_criteria` suite re-runs the
+measurement and fails any widget below 3:1 or with fewer than 16 changed
+pixels.
+
+| Element | Indicator | Ratio |
+| --- | --- | --- |
+| `button` | inset 2 px ring, on-accent on accent | 5.17:1 |
+| `text_input` | 2 px accent field outline + caret | 5.17:1 |
+| `checkbox` | 2 px accent box outline | 3.85:1 |
+| `slider` | 2 px thumb outline | 4.89:1 |
+| `radio` | 2 px accent ring outline | 3.85:1 |
+| `link` | 2 px accent underline | 4.78:1 |
+| `tab` | inset 2 px accent ring | 4.78:1 |
+| `spin_button` | 2 px stepper outlines | 5.29:1 |
+| `switch` | 2 px accent track outline | 3.85:1 |
+| `menu_item` | inset 2 px accent ring | 5.17:1 |
+
+No focus-indicator exception remains. The three controls M280 found painting
+nothing (`button`, `tab`, `menu_item`) now paint an inset ring: inset one
+pixel so every ring pixel sits on the control's own fill, and colored for
+that fill (the on-accent role on the accent-filled button, the accent role
+on the panel- and surface-backed entry and tab).
+
 ## Widget matrix
 
 One row per registry element; columns are the nine criteria in the order
@@ -116,7 +151,7 @@ and the G25 suite checks that the doc and the code name the same elements.
 | element | 1.4.3 Contrast (Minimum) | 1.4.11 Non-text Contrast | 2.4.7 Focus Visible | 2.4.11 Focus Not Obscured (Minimum) | 2.5.8 Target Size (Minimum) | 1.4.10 Reflow | 1.4.12 Text Spacing | 2.1.1 Keyboard | 4.1.2 Name, Role, Value |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `label` | P | N: paints no non-text indicator or boundary | N: not a focus candidate | N: not a focus candidate: nothing to keep unobscured | N: not a pointer target | P | U: no user text-spacing override channel in a native toolkit; needs a manual audit | N: no user-operable functionality | P |
-| `button` | P | P | F: no focus indicator is painted; the focused flag only arms keyboard activation | P | P | P | U: no user text-spacing override channel in a native toolkit; needs a manual audit | P | P |
+| `button` | P | P | P | P | P | P | U: no user text-spacing override channel in a native toolkit; needs a manual audit | P | P |
 | `column` | N: paints no text of its own | N: paints no non-text indicator or boundary | N: not a focus candidate | N: not a focus candidate: nothing to keep unobscured | N: not a pointer target | P | N: no text block of its own | N: no user-operable functionality | P |
 | `row` | N: paints no text of its own | N: paints no non-text indicator or boundary | N: not a focus candidate | N: not a focus candidate: nothing to keep unobscured | N: not a pointer target | P | N: no text block of its own | N: no user-operable functionality | P |
 | `spacer` | N: paints no text of its own | N: paints no non-text indicator or boundary | N: not a focus candidate | N: not a focus candidate: nothing to keep unobscured | N: not a pointer target | P | N: no text block of its own | N: no user-operable functionality | N: decoration: no name or value to expose |
@@ -134,11 +169,11 @@ and the G25 suite checks that the doc and the code name the same elements.
 | `canvas` | N: app-owned paint: the toolkit cannot judge the content | N: app-owned paint: the toolkit cannot judge the content | N: not a focus candidate | N: not a focus candidate: nothing to keep unobscured | N: not a pointer target | N: app-owned size | N: no text block of its own | N: no user-operable functionality | P |
 | `radio` | P | F: the ring outline is border on surface, 1.37:1 | P | P | P | P | U: no user text-spacing override channel in a native toolkit; needs a manual audit | P | P |
 | `radio_group` | N: paints no text of its own | N: paints no non-text indicator or boundary | N: not a focus candidate | N: not a focus candidate: nothing to keep unobscured | N: not a pointer target | P | N: no text block of its own | N: no user-operable functionality | P |
-| `link` | P | P | P | P | F: 22 px tall (measured): under 24, no WCAG exception applies | P | U: no user text-spacing override channel in a native toolkit; needs a manual audit | P | P |
+| `link` | P | P | P | P | P | P | U: no user text-spacing override channel in a native toolkit; needs a manual audit | P | P |
 | `heading` | P | N: paints no non-text indicator or boundary | N: not a focus candidate | N: not a focus candidate: nothing to keep unobscured | N: not a pointer target | P | U: no user text-spacing override channel in a native toolkit; needs a manual audit | N: no user-operable functionality | P |
-| `tab` | P | P | F: set_focused records the flag but the paint reads no focused state | P | F: 22 px tall (measured): under 24, no WCAG exception applies | P | U: no user text-spacing override channel in a native toolkit; needs a manual audit | P | P |
+| `tab` | P | P | P | P | P | P | U: no user text-spacing override channel in a native toolkit; needs a manual audit | P | P |
 | `tab_list` | N: paints no text of its own | N: paints no non-text indicator or boundary | N: not a focus candidate | N: not a focus candidate: nothing to keep unobscured | N: not a pointer target | P | N: no text block of its own | N: no user-operable functionality | P |
-| `spin_button` | P | F: the field outline is border on surface, 1.37:1 | P | P | F: the stepper sub-targets are 18x10 (STEP_WIDTH x STEP_HEIGHT) | P | U: no user text-spacing override channel in a native toolkit; needs a manual audit | P | P |
+| `spin_button` | P | F: the field outline is border on surface, 1.37:1 | P | P | P | P | U: no user text-spacing override channel in a native toolkit; needs a manual audit | P | P |
 | `toolbar` | N: paints no text of its own | N: paints no non-text indicator or boundary | N: not a focus candidate | N: not a focus candidate: nothing to keep unobscured | N: not a pointer target | P | N: no text block of its own | N: no user-operable functionality | P |
 | `switch` | P | F: the track outline is border on surface, 1.37:1; the off track is panel on surface, 1.08:1 | P | P | P | P | U: no user text-spacing override channel in a native toolkit; needs a manual audit | P | P |
 | `tab_panel` | N: paints no text of its own | N: paints no non-text indicator or boundary | N: not a focus candidate | N: not a focus candidate: nothing to keep unobscured | N: not a pointer target | P | N: no text block of its own | N: no user-operable functionality | P |
@@ -148,7 +183,7 @@ and the G25 suite checks that the doc and the code name the same elements.
 | `tooltip` | N: paints no text of its own | N: paints no non-text indicator or boundary | N: not a focus candidate | N: not a focus candidate: nothing to keep unobscured | N: not a pointer target | P | N: no text block of its own | N: no user-operable functionality | P |
 | `menu_bar` | N: paints no text of its own | N: paints no non-text indicator or boundary | N: not a focus candidate | N: not a focus candidate: nothing to keep unobscured | N: not a pointer target | P | N: no text block of its own | N: no user-operable functionality | P |
 | `menu` | N: paints no text of its own | F: the popup surface is panel on surface, 1.08:1 with no outline | N: not a focus candidate | N: not a focus candidate: nothing to keep unobscured | N: not a pointer target | P | N: no text block of its own | N: no user-operable functionality | P |
-| `menu_item` | P | P | F: no focus indicator is painted | P | P | P | U: no user text-spacing override channel in a native toolkit; needs a manual audit | P | P |
+| `menu_item` | P | P | P | P | P | P | U: no user text-spacing override channel in a native toolkit; needs a manual audit | P | P |
 | `image` | N: app-owned paint: the toolkit cannot judge the content | N: app-owned paint: the toolkit cannot judge the content | N: not a focus candidate | N: not a focus candidate: nothing to keep unobscured | N: not a pointer target | P | N: no text block of its own | N: no user-operable functionality | P |
 | `banner` | N: paints no text of its own | N: paints no non-text indicator or boundary | N: not a focus candidate | N: not a focus candidate: nothing to keep unobscured | N: not a pointer target | P | N: no text block of its own | N: no user-operable functionality | P |
 | `navigation` | N: paints no text of its own | N: paints no non-text indicator or boundary | N: not a focus candidate | N: not a focus candidate: nothing to keep unobscured | N: not a pointer target | P | N: no text block of its own | N: no user-operable functionality | P |
@@ -165,22 +200,14 @@ and the G25 suite checks that the doc and the code name the same elements.
 - **`border` contrast (1.4.11, 7 rows).** Checkbox, radio, switch,
   slider, spin button, text input and menu paint a boundary or state with
   `border` at 1.37–1.48:1, or a popup surface at 1.08:1. The proposed
-  `border_strong` role and popup outline are above. Tracked to M284.
-- **Focus indicators (2.4.7, 3 rows).** `Button`, `Tab` and `MenuItem` paint
-  no focus indicator. `Tab` records `set_focused` but its paint never reads
-  the flag; `Button` and `MenuItem` only arm keyboard activation. The
-  remaining focusable widgets show the accent ring or underline
-  (4.78:1 on surface, above the 3:1 non-text minimum). Tracked to M284.
-- **Target size (2.5.8, 3 rows).** Measured through the harness: `Link`
-  38×22, `Tab` 36×22, and the `SpinButton` steppers 18×10. No WCAG
-  exception applies (the link is a standalone control, not inline text;
-  tabs sit edge to edge; the steppers are discrete targets). The widget
-  bodies that pass: button 60×40, text input 180×40, checkbox 78×26,
-  slider 180×40, radio 53×26, switch 77×28, menu item 64×36, spin button
-  field 180×46. Tracked to M284.
+  `border_strong` role and popup outline are above; M284 leaves them
+  accepted (ADR-0217), the high-contrast variant being the shipped remedy.
 - **Keyboard (2.1.1, 1 row).** `List` scrolls by pointer wheel and by the
   accessibility scroll action, but has no keyboard scroll handler. Tracked
   to the scroll-keyboard work.
+
+The focus-indicator and target-size findings M280 recorded here are closed:
+see the focus audit above and the target audit below.
 
 ## Target size audit (2.5.8)
 
@@ -194,15 +221,19 @@ height as a column child, intrinsic width as a row child):
 | checkbox | field | 78×26 | pass |
 | slider | field | 180×40 | pass |
 | radio | field | 53×26 | pass |
-| link | field | 38×22 | **fail** — no exception; M284 |
-| tab | field | 36×22 | **fail** — no exception; M284 |
-| spin_button | field | 180×46 | pass |
-| spin_button | stepper | 18×10 | **fail** — no exception; M284 |
+| link | field | 38×24 | pass |
+| tab | field | 36×24 | pass |
+| spin_button | field | 180×74 | pass |
+| spin_button | stepper | 24×24 | pass |
 | switch | field | 77×28 | pass |
 | menu_item | field | 64×36 | pass |
 
 The gate re-measures the ten mountable controls and fails when a documented
-verdict drifts, and pins the undersized set to exactly these three.
+verdict drifts. No exception remains: the three undersized targets M280
+found were enlarged, not exempted. The spin button's steppers are also
+probed through the pointer funnel at all four corners of their painted
+24×24 rectangles (`m284_exit_criteria`), so the hit region is proven to be
+the painted region, not a larger invisible one.
 
 ## Evidence, and what is unverified
 
@@ -240,3 +271,6 @@ milestone does not edit `.github/workflows/ci.yml`):
       - uses: dtolnay/rust-toolchain@stable
       - run: cargo test -p alacer-testing --test m280_exit_criteria
 ```
+
+M284's suite (ADR-0217) rides the same gate:
+`cargo test -p alacer-testing --test m284_exit_criteria`.

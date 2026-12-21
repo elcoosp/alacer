@@ -160,6 +160,35 @@ pub mod theme {
     pub const LINE_HEIGHT: f32 = Typography::CANON.line_height;
 }
 
+/// Paints a focus ring inside a widget's bounds (M284): a two-pixel
+/// outline inset one pixel from the edge, so every ring pixel sits on the
+/// widget's own fill instead of straddling the surrounding page. The
+/// caller picks a color that contrasts with that fill (WCAG 2.4.7 /
+/// 1.4.11: at least 3:1).
+pub(crate) fn paint_focus_ring(
+    ctx: &mut PaintCtx<'_>,
+    size: (f32, f32),
+    radius: f32,
+    color: Color,
+) {
+    let inset = 1.0;
+    let rect = alacer_core::geom::Rect::new(
+        alacer_core::geom::Point::new(inset, inset),
+        alacer_core::geom::Size::new(
+            (size.0 - inset * 2.0).max(0.0),
+            (size.1 - inset * 2.0).max(0.0),
+        ),
+    );
+    ctx.push_quad(alacer_core::scene::Quad {
+        rect,
+        color: Color::TRANSPARENT,
+        corner_radius: (radius - inset).max(0.0),
+        border_color: color,
+        border_width: 2.0,
+        clip: None,
+    });
+}
+
 /// Paints a solid background quad for a widget's full bounds.
 pub(crate) fn paint_background(
     ctx: &mut PaintCtx<'_>,

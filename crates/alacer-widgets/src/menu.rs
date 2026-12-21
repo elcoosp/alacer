@@ -255,6 +255,7 @@ pub struct MenuItem {
     corner_radius: f32,
     style: Style,
     on_click: Option<Box<dyn FnMut()>>,
+    focused: bool,
 }
 
 impl MenuItem {
@@ -270,6 +271,7 @@ impl MenuItem {
             corner_radius: crate::theme::Radius::CANON.md,
             style: Style::default(),
             on_click: None,
+            focused: false,
         }
     }
 
@@ -433,6 +435,17 @@ impl Widget for MenuItem {
             self.corner_radius,
             (Color::TRANSPARENT, 0.0),
         );
+        // The focus indicator (M284, WCAG 2.4.7): an inset ring that
+        // contrasts with whatever the entry paints behind it — the
+        // accent on the panel (5.17:1), the on-accent word while pressed.
+        if self.focused && available {
+            let ring = if self.pressed {
+                palette.on_accent
+            } else {
+                palette.accent
+            };
+            crate::paint_focus_ring(ctx, size, self.corner_radius, ring);
+        }
 
         // Left-aligned text (a menu entry's own shape — never the
         // centered button); the label wraps at the entry's laid-out
@@ -472,6 +485,12 @@ impl Widget for MenuItem {
             text_size.width + 28.0,
             text_size.height.max(24.0) + 12.0,
         )))
+    }
+
+    /// The focus flag the ring paints from (M284): the keyboard walk's
+    /// landing is the visible ring, not just the activation arming.
+    fn set_focused(&mut self, focused: bool) {
+        self.focused = focused;
     }
 
     /// The action tier (M156, ADR-0161): the press the entry's door

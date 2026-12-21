@@ -293,10 +293,9 @@ fn field_entry(element: &str) -> Option<&'static TargetSize> {
 #[test]
 fn every_interactive_widget_meets_the_target_size_or_records_an_exception() {
     let undersized: Vec<&TargetSize> = TARGET_SIZES.iter().filter(|e| !e.meets()).collect();
-    assert_eq!(
-        undersized.len(),
-        3,
-        "the undersized set is pinned: {undersized:?}"
+    assert!(
+        undersized.is_empty(),
+        "M284 fixed every undersized target; a new one must be argued in an ADR: {undersized:?}"
     );
     for entry in TARGET_SIZES {
         assert_eq!(

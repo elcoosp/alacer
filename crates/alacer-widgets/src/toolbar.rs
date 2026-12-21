@@ -30,6 +30,26 @@ use alacer_core::widget::{EventResponse, LabelSource, Role, Widget};
 /// ADR-0133): the strip word the AT announces before it walks the
 /// tools — an unnamed strip reads as a bare box, the set the AT cannot
 /// name is a set it cannot walk (ADR-5).
+///
+/// # Examples
+///
+/// ```rust
+/// use alacer_core::widget::{Role, Widget};
+/// use alacer_widgets::Toolbar;
+///
+/// let toolbar = Toolbar::new("Editor tools").gap(4.0);
+/// assert_eq!(toolbar.role(), Role::Toolbar);
+/// assert_eq!(toolbar.style().gap, 4.0);
+/// ```
+///
+/// # Accessibility
+///
+/// Role `toolbar`; the accessible name is the strip's name. It exposes no
+/// value, states or actions, and advertises nothing.
+///
+/// # Keyboard
+///
+/// None: it is not focusable (the tools hold the focus).
 pub struct Toolbar {
     name: String,
     style: Style,

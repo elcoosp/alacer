@@ -35,10 +35,42 @@ const TEXT_INSET: f32 = 2.0;
 /// A single-line editable text input (role `TextInput`, name mandatory —
 /// ADR-5; the accessible name is the constructor's, the *value* is the
 /// content).
-#[expect(
-    clippy::struct_excessive_bools,
-    reason = "five orthogonal facts the widget owns — the drag arm, the focus ring, the availability flag, M102's reveal word, and M132's purpose word; grouping them would hide the names the contract speaks"
-)]
+///
+/// # Examples
+///
+/// ```rust
+/// use alacer_core::events::{EventCtx, KeyEvent};
+/// use alacer_core::widget::Widget;
+/// use alacer_widgets::TextInput;
+///
+/// let mut input = TextInput::new("Search").placeholder("Type to filter");
+/// let mut ctx = EventCtx::new();
+/// for ch in "hello".chars() {
+///     input.on_key_event(&mut ctx, &KeyEvent::char(ch));
+/// }
+/// assert_eq!(input.value(), "hello");
+/// ```
+///
+/// # Accessibility
+///
+/// Role `text_input`; the accessible name is the constructor's name, with
+/// an optional description, and `value()` plus the UTF-16 selection are
+/// exposed. It announces required, invalid, read-only, multiline, secure
+/// and auto-complete when declared, and advertises the text tier's three
+/// asks (`set_value`, `replace_selected_text`, `set_text_selection`),
+/// answered by `on_a11y_action`.
+///
+/// # Keyboard
+///
+/// While focused and editable, on key press: printable characters insert;
+/// Backspace/Delete remove (Alt or Ctrl/Cmd removes a word); Left/Right move
+/// the caret (Shift extends, Alt or Ctrl/Cmd moves by word); Home/End jump
+/// (Shift extends to the end); Enter submits (fires the handler and clears)
+/// when one is installed.
+/// Ctrl/Cmd+A selects all, C copies, X cuts, V pastes, Z undoes, and
+/// Shift+Z or Y redoes. Tab, Escape and the vertical arrows are left to the
+/// framework.
+#[expect(clippy::struct_excessive_bools, reason = "orthogonal widget facts")]
 pub struct TextInput {
     /// The accessible name (a screen reader says "Search, edit text").
     name: String,

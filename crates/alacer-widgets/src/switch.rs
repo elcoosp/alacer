@@ -34,6 +34,36 @@ const TRACK_HEIGHT: f32 = 20.0;
 /// switch reads as a bare pill — the set the AT cannot announce is a
 /// toggle it cannot ride) and the binary pair the M6 `toggled`
 /// contract announces (M130, ADR-0134) — `On` or `Off`, never `Mixed`.
+///
+/// # Examples
+///
+/// ```rust
+/// use alacer_core::events::{EventCtx, Key, KeyEvent, KeyState, Modifiers};
+/// use alacer_core::widget::{EventResponse, Role, Widget};
+/// use alacer_widgets::Switch;
+///
+/// let mut switch = Switch::new("Wi-Fi");
+/// let mut ctx = EventCtx::new();
+/// let space = KeyEvent {
+///     key: Key::Space,
+///     state: KeyState::Pressed,
+///     modifiers: Modifiers::default(),
+///     text: None,
+/// };
+/// assert_eq!(switch.on_key_event(&mut ctx, &space), EventResponse::Handled);
+/// assert!(switch.is_on());
+/// assert_eq!(switch.role(), Role::Switch);
+/// ```
+///
+/// # Accessibility
+///
+/// Role `switch`; the accessible name is the switch's name, with an
+/// optional description. It exposes the on/off state and advertises the
+/// default press action, which toggles it.
+///
+/// # Keyboard
+///
+/// Space toggles the focused switch on key press.
 pub struct Switch {
     name: String,
     /// The help text the a11y tree carries beside the name (M95,

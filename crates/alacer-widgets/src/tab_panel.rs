@@ -38,6 +38,27 @@ use alacer_core::widget::{EventResponse, LabelSource, Role, Widget};
 /// tier, M131, ADR-0135): the pane word the AT announces before it
 /// reads the content — an unnamed pane reads as a bare box, the set the
 /// AT cannot name is a set it cannot walk (ADR-5).
+///
+/// # Examples
+///
+/// ```rust
+/// use alacer_core::widget::{Role, Widget};
+/// use alacer_widgets::TabPanel;
+///
+/// let pane = TabPanel::new("General").description("Theme and language");
+/// assert_eq!(pane.role(), Role::TabPanel);
+/// assert_eq!(Widget::description(&pane), Some("Theme and language"));
+/// ```
+///
+/// # Accessibility
+///
+/// Role `tab_panel`; the accessible name is the pane's name, with an
+/// optional description. It exposes no value, states or actions, and
+/// advertises nothing.
+///
+/// # Keyboard
+///
+/// None: it is not focusable (the controls inside the pane are).
 pub struct TabPanel {
     name: String,
     /// The help text the a11y tree carries beside the name (M95,

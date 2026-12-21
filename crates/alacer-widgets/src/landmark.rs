@@ -41,6 +41,30 @@ use alacer_core::widget::{EventResponse, LabelSource, Role, Widget};
 /// [`Landmark::main`], [`Landmark::content_info`],
 /// [`Landmark::complementary`], [`Landmark::form`], [`Landmark::region`],
 /// [`Landmark::search`].
+///
+/// # Examples
+///
+/// ```rust
+/// use alacer_core::widget::{Role, Widget};
+/// use alacer_widgets::Landmark;
+///
+/// let banner = Landmark::banner("Site header");
+/// assert_eq!(banner.role(), Role::Banner);
+///
+/// let main = Landmark::main("Content");
+/// assert_eq!(main.role(), Role::Main);
+/// ```
+///
+/// # Accessibility
+///
+/// The role is the constructor's word (`banner`, `navigation`, `main`,
+/// `content_info`, `complementary`, `form`, `region` or `search`); the
+/// accessible name is the declared region name. It exposes no value,
+/// states or actions, and advertises nothing.
+///
+/// # Keyboard
+///
+/// None: it is not focusable.
 pub struct Landmark {
     role: Role,
     name: String,

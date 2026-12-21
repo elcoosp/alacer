@@ -37,6 +37,27 @@ use alacer_core::widget::{EventResponse, LabelSource, Role, Widget};
 /// hierarchical collection" word the AT announces before it walks the
 /// branches — an unnamed collection reads as a bare box, the set the
 /// AT cannot name is a set it cannot walk (ADR-5).
+///
+/// # Examples
+///
+/// ```rust
+/// use alacer_core::widget::{Role, Widget};
+/// use alacer_widgets::Tree;
+///
+/// let tree = Tree::new("Project files").multiselectable(true);
+/// assert_eq!(tree.role(), Role::Tree);
+/// assert_eq!(tree.label().resolve(), "Project files");
+/// ```
+///
+/// # Accessibility
+///
+/// Role `tree`; the accessible name is the collection's name, with an
+/// optional description. It exposes multiselectable, busy, set size and
+/// live region when declared, and advertises no actions.
+///
+/// # Keyboard
+///
+/// None: it is not focusable (the members are the AT's walk).
 pub struct Tree {
     name: String,
     /// The help text the a11y tree carries beside the name (M95,
@@ -332,6 +353,27 @@ impl Widget for Tree {
 /// carry. The member's children ride the arena exactly a row's cells
 /// do: nested items under a branch, the app's own controls under
 /// either.
+///
+/// # Examples
+///
+/// ```rust
+/// use alacer_core::widget::{Role, Widget};
+/// use alacer_widgets::TreeItem;
+///
+/// let item = TreeItem::new("src").level(1).expanded(true).selected(true);
+/// assert_eq!(item.role(), Role::TreeItem);
+/// assert_eq!(item.label().resolve(), "src");
+/// ```
+///
+/// # Accessibility
+///
+/// Role `tree_item`; the accessible name is the member's name. It exposes
+/// the declared selection, expansion, level and set position when present,
+/// and advertises no actions.
+///
+/// # Keyboard
+///
+/// None: it is not focusable.
 pub struct TreeItem {
     name: String,
     /// The selected tier's word (M108, ADR-0112): the member's declared

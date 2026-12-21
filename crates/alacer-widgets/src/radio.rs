@@ -49,6 +49,38 @@ use alacer_core::widget::{A11yAction, EventResponse, LabelSource, Role, ToggleSt
 /// A single-choice control with a mandatory name (ADR-5: an unnamed
 /// radio is a bare mark) and the selection the a11y tree announces —
 /// the checkbox contract's selection half, at the one-of-N tier.
+///
+/// # Examples
+///
+/// ```rust
+/// use alacer_core::events::{EventCtx, Key, KeyEvent, KeyState, Modifiers};
+/// use alacer_core::widget::{EventResponse, Role, Widget};
+/// use alacer_widgets::Radio;
+///
+/// let mut radio = Radio::new("Express").position_in_set(2);
+/// let mut ctx = EventCtx::new();
+/// let space = KeyEvent {
+///     key: Key::Space,
+///     state: KeyState::Pressed,
+///     modifiers: Modifiers::default(),
+///     text: None,
+/// };
+/// assert_eq!(radio.on_key_event(&mut ctx, &space), EventResponse::Handled);
+/// assert!(radio.is_checked());
+/// assert_eq!(radio.role(), Role::Radio);
+/// ```
+///
+/// # Accessibility
+///
+/// Role `radio`; the accessible name is the radio's name, with an optional
+/// description. It exposes the selected state (and its place in the set
+/// when declared) and advertises the default press action, which selects
+/// it.
+///
+/// # Keyboard
+///
+/// Space selects the focused radio on key press; a redundant ask (already
+/// selected) moves nothing.
 pub struct Radio {
     name: String,
     /// The help text the a11y tree carries beside the name (M95,
@@ -479,6 +511,27 @@ impl Widget for Radio {
 /// ([`RadioGroup::size_of_set`]) its natural carrier. Children ride the
 /// arena exactly as a [`crate::Column`]'s do — the group is the
 /// members' layout (a vertical stack), never a second channel to them.
+///
+/// # Examples
+///
+/// ```rust
+/// use alacer_core::widget::{Role, Widget};
+/// use alacer_widgets::RadioGroup;
+///
+/// let group = RadioGroup::new("Shipping").size_of_set(3).gap(6.0);
+/// assert_eq!(group.role(), Role::RadioGroup);
+/// assert_eq!(group.style().gap, 6.0);
+/// ```
+///
+/// # Accessibility
+///
+/// Role `radio_group`; the accessible name is the group's name and the
+/// declared span is exposed as the set size. It exposes no value or
+/// selection of its own, and advertises no actions.
+///
+/// # Keyboard
+///
+/// None: it is not focusable (the member radios hold the focus).
 pub struct RadioGroup {
     name: String,
     /// The group's declared span (M119, ADR-0123); `None` the honest

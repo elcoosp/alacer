@@ -9,6 +9,27 @@ use alacer_core::style::{MeasureSpec, Style, TextSpec};
 use alacer_core::widget::{EventResponse, LabelSource, Role, Widget};
 
 /// Static text. The accessible name *is* the text.
+///
+/// # Examples
+///
+/// ```rust
+/// use alacer_core::widget::{Role, Widget};
+/// use alacer_widgets::Label;
+///
+/// let label = Label::new("Ready");
+/// assert_eq!(label.role(), Role::Label);
+/// assert_eq!(label.label().resolve(), "Ready");
+/// ```
+///
+/// # Accessibility
+///
+/// Role `label`; the accessible name is the text itself (a bound label
+/// reports the binding's current value). It exposes no value, states or
+/// actions, and advertises nothing.
+///
+/// # Keyboard
+///
+/// None: it is not focusable.
 pub struct Label {
     text: LabelText,
     /// The language tier's word (M123, ADR-0127): the language the

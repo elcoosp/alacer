@@ -34,6 +34,27 @@ use alacer_core::widget::{EventResponse, LabelSource, Role, Widget};
 /// M136, ADR-0140): the bubble word the AT announces while the bubble
 /// is up — an unnamed bubble reads as a bare box, the help the AT
 /// cannot name is a help it cannot offer on demand (ADR-5).
+///
+/// # Examples
+///
+/// ```rust
+/// use alacer_core::widget::{Role, Widget};
+/// use alacer_widgets::Tooltip;
+///
+/// let tip = Tooltip::new("Saves the file (⌘S)");
+/// assert_eq!(tip.role(), Role::Tooltip);
+/// assert_eq!(tip.label().resolve(), "Saves the file (⌘S)");
+/// ```
+///
+/// # Accessibility
+///
+/// Role `tooltip`; the accessible name is the bubble's text. It exposes no
+/// value, states or actions, and advertises nothing.
+///
+/// # Keyboard
+///
+/// None: it is not focusable (the pointer pair — enter and leave on the
+/// owner — summons and dismisses it).
 pub struct Tooltip {
     name: String,
     style: Style,

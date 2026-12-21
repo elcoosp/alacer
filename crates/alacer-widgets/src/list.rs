@@ -155,6 +155,33 @@ impl ScrollState {
 /// Children are mounted into the arena by the app; the list clips its
 /// viewport and translates children by the scroll offset during compose —
 /// zero measure calls per scroll tick (§8.2).
+///
+/// # Examples
+///
+/// ```rust
+/// use alacer_core::widget::{Role, Widget};
+/// use alacer_widgets::List;
+///
+/// let list = List::new(200.0);
+/// list.handle().set_content_height(600.0);
+/// list.handle().scroll_to(40.0);
+/// assert_eq!(list.role(), Role::ScrollArea);
+/// assert!(list.handle().offset() > 0.0);
+/// ```
+///
+/// # Accessibility
+///
+/// Role `scroll_area`, named `list`. The handle exposes the vertical and
+/// horizontal offsets the AT reads, and the widget advertises the scroll
+/// tier's six asks (the four directional scrolls plus increment and
+/// decrement, the page step of the offset), answered by `on_a11y_action`
+/// against the declared content spans.
+///
+/// # Keyboard
+///
+/// None: it is not focusable. The wheel and the AT's scroll asks route
+/// through `on_pointer_event` and `on_a11y_action`; the app's
+/// [`ListHandle`] is the programmatic door.
 pub struct List {
     state: Arc<Mutex<ScrollState>>,
     style: Style,

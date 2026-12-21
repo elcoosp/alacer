@@ -51,7 +51,7 @@ use alacer_widgets::{
 /// The suite's corpus pin: the coordinated rule's count at the M156 cut
 /// — the action tier's sink case joining the corpus the M155 cuts
 /// published (the conditional pair's gates the last to ride).
-const EXPECTED_BENCH_COUNT: usize = 208;
+const EXPECTED_BENCH_COUNT: usize = 211;
 
 /// The suite's own read door into the published corpus: the sink's
 /// ceiling case — the 1,000-node snapshot with every node advertising

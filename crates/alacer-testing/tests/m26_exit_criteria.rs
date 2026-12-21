@@ -607,19 +607,19 @@ fn m26_the_corpus_pins_moved_with_the_routes() {
             "crates/alacer-testing/tests/{suite}_exit_criteria.rs"
         ));
         assert!(
-            source.contains("const EXPECTED_BENCH_COUNT: usize = 208;"),
+            source.contains("const EXPECTED_BENCH_COUNT: usize = 211;"),
             "the {suite} suite's corpus pin moved with the routes"
         );
     }
     let m7 = read_workspace_file("crates/alacer-testing/tests/m7_exit_criteria.rs");
     assert!(
-        m7.contains("bench_count, 208,"),
+        m7.contains("bench_count, 211,"),
         "the m7 suite's corpus pin moved with the routes"
     );
     let m8 = read_workspace_file("crates/alacer-testing/tests/m8_exit_criteria.rs");
     assert!(
         m8.contains(
-            "the corpus catch-up pins 208: every shipped bench case prices under a regression gate"
+            "the corpus catch-up pins 211: every shipped bench case prices under a regression gate"
         ),
         "the m8 suite's corpus pin moved with the routes"
     );
@@ -657,7 +657,7 @@ fn m26_the_corpus_pins_moved_with_the_routes() {
     // cut (the coordinated rule: bench, gates, baseline, pins together).
     assert_eq!(
         gates.len(),
-        208,
+        211,
         "the contract set carries the corpus the pins promise"
     );
     for route in [

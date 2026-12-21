@@ -39,7 +39,7 @@ section without a row.
 
 | ID | Claim | Source | Status | Evidence |
 | --- | --- | --- | --- | --- |
-| C001 | Twelve crates, zero <code>unsafe</code>, 208 CI-gated benchmarks | README.md | verified | Cargo.toml benchmarks/baselines/baselines.json; 12 workspace members, `unsafe_code = "forbid"`, 208 recorded cases |
+| C001 | Twelve crates, zero <code>unsafe</code>, 211 CI-gated benchmarks | README.md | verified | Cargo.toml benchmarks/baselines/baselines.json; 12 workspace members, `unsafe_code = "forbid"`, 211 recorded cases |
 | C002 | proven cores — reactive_graph, taffy, parley, AccessKit, winit, wgpu — adopted as-is | README.md | verified | Cargo.toml |
 | C003 | Requires Rust **1.99+** | README.md | verified | Cargo.toml rust-toolchain.toml |
 | C004 | cargo run -p alacer --example counter | README.md | verified | crates/alacer/examples/counter.rs |
@@ -69,7 +69,7 @@ section without a row.
 | C028 | Incremental relayout — 10,000 nodes, 10% style churn | README.md | verified | crates/alacer-layout/tests/w1_gate.rs benchmarks/baselines/baselines.json |
 | C029 | 10k-node churn vs egui 0.37, same host | README.md | verified | benchmarks/comparisons/results.json |
 | C030 | 10k-node churn vs Masonry 0.4, same host | README.md | verified | benchmarks/comparisons/results.json |
-| C031 | All 208 criterion cases are published baselines with budget contracts | README.md | verified | benchmarks/baselines/baselines.json benchmarks/contracts.json |
+| C031 | All 211 criterion cases are published baselines with budget contracts | README.md | verified | benchmarks/baselines/baselines.json benchmarks/contracts.json |
 | C032 | the CI perf-contracts job fails on a same-host regression or an uncontracted bench | README.md | verified | scripts/check_perf_contracts.py .github/workflows/ci.yml |
 | C033 | Comparison rows measure Alacer's _incremental relayout_ against each framework's _full frame/pass_ | README.md | verified | benchmarks/comparisons/results.json |
 | C034 | The losses are published too: Masonry wins the text-jitter workload, and both competitors beat Alacer's full software-raster animation frame on this GPU-less rig. | README.md | verified | benchmarks/comparisons/results.json |

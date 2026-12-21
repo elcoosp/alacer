@@ -512,10 +512,7 @@ fn m50_the_living_documents_re_agree() {
     // features bullet carries the trail, and the example table carries
     // the demonstration.
     let readme = read_workspace_file("README.md");
-    for fragment in [
-        "M0 through M156",
-        "two hundred and one decision records",
-    ] {
+    for fragment in ["M0 through M156", "two hundred and one decision records"] {
         assert!(readme.contains(fragment), "the README names {fragment}");
     }
     assert!(

@@ -206,10 +206,7 @@ fn m32_the_bound_progress_keeps_the_binding_across_rebuilds() {
 #[test]
 fn m32_the_living_documents_re_agree() {
     let readme = read_workspace_file("README.md");
-    for fragment in [
-        "M0 through M156",
-        "two hundred and one decision records",
-    ] {
+    for fragment in ["M0 through M156", "two hundred and one decision records"] {
         assert!(readme.contains(fragment), "the README names {fragment}");
     }
 

@@ -68,6 +68,7 @@ pub struct Locale {
 
 /// Why a string is not a locale tag.
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
+#[non_exhaustive]
 pub enum LocaleError {
     /// The tag was empty (after trimming).
     #[error("a locale tag cannot be empty")]
@@ -440,6 +441,7 @@ impl MessageCatalog {
 
 /// The named miss a lookup answers when no locale on the chain has the id.
 #[derive(Debug, Clone, PartialEq, Eq)]
+#[non_exhaustive]
 pub struct MessageMiss {
     /// The id that resolved nowhere.
     pub id: String,

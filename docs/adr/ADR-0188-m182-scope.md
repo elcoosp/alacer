@@ -233,6 +233,7 @@ three crates. `alacer-core` and `alacer-view` are the M181 seal targets;
 | `ViewPatchRecord` | struct | keep | S2 |
 | `WordSegment` | struct | keep | S2 |
 | `A11ySink` | trait | keep-open | T3 |
+| `Argument` | enum | keep-exhaustive | E3 |
 | `ClipboardSeam` | trait | keep-open | T2 |
 | `Density` | enum | keep-exhaustive | E2 |
 | `Direction` | enum | keep-exhaustive | E2 |
@@ -241,8 +242,15 @@ three crates. `alacer-core` and `alacer-view` are the M181 seal targets;
 | `InspectObserver` | trait | keep-open | T2 |
 | `KeymapSeam` | trait | keep-open | T2 |
 | `LayoutEngine` | trait | keep-open | T3 |
+| `LocaleError` | enum | non_exhaustive | E1 |
 | `MeasureFn` | trait | keep-open | T3 |
+| `MessageMiss` | struct | non_exhaustive | S1 |
 | `PaintSink` | trait | sealed | T1 |
+| `Platform` | trait | keep-open | T2 |
+| `PlatformDriver` | trait | keep-open | T2 |
+| `PlatformWindow` | trait | keep-open | T2 |
+| `PluralCategory` | enum | keep-exhaustive | E3 |
+| `PluralRules` | trait | keep-open | T3 |
 | `Radius` | struct | keep | S2 |
 | `RadiusStep` | enum | keep-exhaustive | E2 |
 | `SceneJournal` | trait | keep-open | T3 |

@@ -23,6 +23,7 @@
 
 - [Accessibility by construction](accessibility.md)
 - [Accessibility for app authors](accessibility/app-authors.md)
+- [Accessibility statement](accessibility/statement.md)
 
 # Performance
 

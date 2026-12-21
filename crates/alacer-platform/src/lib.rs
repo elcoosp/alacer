@@ -188,7 +188,7 @@ impl Default for WindowConfig {
     /// always-on-top, no icon, no position) plus the documented title and
     /// inner size. `run_window` took the title and size from its caller;
     /// the builder's are the constants below so a bare
-    /// [`AppBuilder`](crate::AppBuilder) still opens a sane window.
+    /// [`AppBuilder`] still opens a sane window.
     fn default() -> Self {
         Self {
             title: "Alacer".to_owned(),

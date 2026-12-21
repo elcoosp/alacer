@@ -235,6 +235,7 @@ three crates. `alacer-core` and `alacer-view` are the M181 seal targets;
 | `A11ySink` | trait | keep-open | T3 |
 | `Argument` | enum | keep-exhaustive | E3 |
 | `ClipboardSeam` | trait | keep-open | T2 |
+| `DecimalFormatting` | trait | keep-open | T3 |
 | `Density` | enum | keep-exhaustive | E2 |
 | `Direction` | enum | keep-exhaustive | E2 |
 | `Edges` | struct | keep | S2 |
@@ -263,6 +264,7 @@ three crates. `alacer-core` and `alacer-view` are the M181 seal targets;
 | `ThemeTokens` | struct | keep | S2 |
 | `TimeSeam` | trait | keep-open | T2 |
 | `Typography` | struct | keep | S2 |
+| `ViewRefusal` | enum | non_exhaustive | E1 |
 | `Widget` | trait | keep-open | T2 |
 
 Counts: 94 enums (36 `non_exhaustive`, 58 exhaustive), 67 structs (14

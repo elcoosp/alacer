@@ -178,8 +178,8 @@ impl BackendRefusal {
 /// The view/mount build refusal vocabulary (M273, ADR-0204): the failures
 /// a view tree can name while it is being mounted or reconciled.
 ///
-/// The infallible [`alacer_view::ViewRoot::mount`] and
-/// [`alacer_view::ViewRoot::update`] keep their panicking contract; the
+/// The infallible `alacer_view::ViewRoot::mount` and
+/// `alacer_view::ViewRoot::update` keep their panicking contract; the
 /// `try_*` doors answer this typed refusal instead. It lives in core with
 /// the rest of the taxonomy so the umbrella [`Error`] can carry it without
 /// inverting the DAG.

@@ -52,6 +52,7 @@ mod toast;
 mod toolbar;
 mod tooltip;
 mod tree;
+mod virtual_list;
 
 pub use auto_complete::AutoComplete;
 pub use button::Button;
@@ -99,6 +100,7 @@ pub use toast::{
 pub use toolbar::Toolbar;
 pub use tooltip::Tooltip;
 pub use tree::{Tree, TreeItem};
+pub use virtual_list::{RowBuilder, VirtualList, VirtualListHandle, VirtualWindow};
 
 use alacer_core::widget::Widget;
 

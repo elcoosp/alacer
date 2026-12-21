@@ -14,7 +14,7 @@
     "cpu_count": "2",
     "fingerprint": "ee37c3efc5995352"
   },
-  "bench_count": 211,
+  "bench_count": 212,
   "benches": {
     "a11y/full_rebuild_1k": {
       "median_ns": 108989.77236079617,
@@ -1281,6 +1281,12 @@
       "mean_ns": 26065211.878333338,
       "median_abs_dev_ns": 1356281.668289937,
       "samples": 10
+    },
+    "virtual_list/scroll_100k": {
+      "median_ns": 6942.806672545561,
+      "mean_ns": 7005.814063339841,
+      "median_abs_dev_ns": 436.6872380264727,
+      "samples": 100
     }
   }
 }

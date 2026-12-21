@@ -39,6 +39,7 @@ mod panel;
 mod progress;
 mod radio;
 mod registry;
+mod shortcut_sheet;
 mod slider;
 mod spin_button;
 mod spinner;
@@ -85,6 +86,9 @@ pub use panel::Panel;
 pub use progress::Progress;
 pub use radio::{Radio, RadioGroup};
 pub use registry::default_registry;
+pub use shortcut_sheet::{
+    ShortcutEntry, ShortcutGroup, ShortcutGrouping, ShortcutSheet, ShortcutSheetHandle,
+};
 pub use slider::Slider;
 pub use spin_button::SpinButton;
 pub use spinner::Spinner;

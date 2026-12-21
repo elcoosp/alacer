@@ -141,6 +141,10 @@ pub struct TextInput {
     style: Style,
     on_changed: Option<ChangeHandler>,
     on_submit: Option<SubmitHandler>,
+    /// The form-submit handler (M270): Enter fires it with the current
+    /// value and leaves the value in place — the form's own submit
+    /// semantics, where `on_submit`'s todo canon clears the field.
+    on_enter: Option<SubmitHandler>,
 }
 
 /// The shape one edit landed (the typing door's fact, M58, ADR-0064):
@@ -199,6 +203,7 @@ impl TextInput {
             style: Style::default(),
             on_changed: None,
             on_submit: None,
+            on_enter: None,
         }
     }
 
@@ -469,6 +474,24 @@ impl TextInput {
         self
     }
 
+    /// Installs the form-submit handler (M270): invoked on Enter with the
+    /// current value and **without** clearing the field — the form's
+    /// submit seam, where the value stays for the next validation and the
+    /// user's next edit. It takes precedence over [`Self::on_submit`]
+    /// when both are installed; without it Enter behaves exactly as
+    /// before.
+    #[must_use]
+    pub fn on_enter(mut self, handler: impl FnMut(&str) + 'static) -> Self {
+        self.on_enter = Some(Box::new(handler));
+        self
+    }
+
+    /// The accessible name (the constructor's word).
+    #[must_use]
+    pub fn name(&self) -> &str {
+        &self.name
+    }
+
     /// The committed value.
     #[must_use]
     pub fn value(&self) -> &str {
@@ -605,6 +628,12 @@ impl TextInput {
     /// detaches it.
     pub fn set_on_submit(&mut self, handler: Option<SubmitHandler>) {
         self.on_submit = handler;
+    }
+
+    /// Replaces the form-submit handler in place (view reconciliation).
+    /// `None` detaches it, returning Enter to the `on_submit` behavior.
+    pub fn set_on_enter(&mut self, handler: Option<SubmitHandler>) {
+        self.on_enter = handler;
     }
 
     fn notify_changed(&mut self) {
@@ -1351,6 +1380,19 @@ impl TextInput {
                 (true, true)
             }
             alacer_core::events::Key::Enter => {
+                // The form-submit seam (M270): a form field's Enter asks the
+                // form to validate, and the value stays in place. It writes
+                // nothing, so the read-only wall below does not price it.
+                if let Some(handler) = &mut self.on_enter {
+                    let value = self.text.clone();
+                    handler(&value);
+                    ctx.request(
+                        alacer_core::Change::PAINT
+                            .union(alacer_core::Change::LAYOUT)
+                            .union(alacer_core::Change::A11Y),
+                    );
+                    return (true, true);
+                }
                 // The read-only tier (M105, ADR-0109): the submit's own
                 // shape is a value write — fire, then clear — so a
                 // read-only field answers the whole door with its wall:
@@ -2217,6 +2259,28 @@ mod tests {
         assert!(
             masks.contains(alacer_core::Change::A11Y) && masks.contains(alacer_core::Change::PAINT),
             "submit repaints the cleared field and re-announces, got {masks:?}"
+        );
+    }
+
+    #[test]
+    fn enter_fires_the_form_handler_and_keeps_the_value() {
+        let seen = std::rc::Rc::new(std::cell::RefCell::new(Vec::<String>::new()));
+        let sink = std::rc::Rc::clone(&seen);
+        let mut input = TextInput::new("Email").on_enter(move |value| {
+            sink.borrow_mut().push(value.to_string());
+        });
+        type_char(&mut input, 'a');
+        let mut ctx = EventCtx::new();
+        assert_eq!(
+            input.on_key_event(&mut ctx, &key(Key::Enter)),
+            EventResponse::Handled
+        );
+        assert_eq!(seen.borrow().as_slice(), ["a"]);
+        assert_eq!(input.value(), "a", "the form submit keeps the value");
+        let masks = ctx.take();
+        assert!(
+            masks.contains(alacer_core::Change::A11Y),
+            "the submit re-announces, got {masks:?}"
         );
     }
 

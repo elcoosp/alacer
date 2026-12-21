@@ -90,6 +90,11 @@ arboard = "3.7.0"
 # Already in the graph through parley's engine; alacer-text adopts it
 # explicitly for the word-boundary tables the seam answers with.
 icu_segmenter = { version = "2.4.0", default-features = false, features = ["auto", "compiled_data"] }
+# UAX #9 bidirectional resolution (M239, ADR-0189): parley resolves bidi for
+# its own shaping, but the editing contract needs the levels and the
+# logical/visual reorder as *data* to map UTF-16 carets and selections onto
+# painted positions. The Servo implementation is the adopted core (A2).
+unicode-bidi = "0.3.18"
 
 # Small, permissive utilities.
 # The error taxonomy (M168, ADR-0179): one Display/Error derive per seam

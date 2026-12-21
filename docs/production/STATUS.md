@@ -54,6 +54,6 @@ M280 done c6a1004 corpus=208 adr=ADR-0208 note="WCAG 2.2 AA matrix for 43 widget
 M286 done 92f295f corpus=208 adr=ADR-0209 note="keyboard-only monkey + focus-trap audit over 149 examples (101 interactive classified, 2 display-only, 48 headless); fixed a Ctrl+Tab focus-trap leak"
 M184 done a8973e5 corpus=208 adr=ADR-0210 note="19 feature powersets across facade/platform/core all compile (no mutually exclusive pairs); hot-reload off keeps subsecond out of the tree, proven both ways"
 M274 done 93c679e corpus=208 adr=ADR-0211 note="hot-reload workflow doc (no phantom dx serve), cargo-generate template prewired, before/after patch lane on the generated binaries"
-M283 done pending-sha corpus=208 adr=ADR-0212 note="scripted AT-loop fixtures (data-driven steps and facts) for form/menu/dialog/table/list patterns + findings-to-test workflow (G24)"
+M283 done 2e989f33 corpus=208 adr=ADR-0212 note="scripted AT-loop fixtures (data-driven steps and facts) for form/menu/dialog/table/list patterns + findings-to-test workflow (G24)"
 M285 done 1fed233 corpus=208 adr=ADR-0213 note="reduced motion completes animations, reduced transparency composites the selection opaque, HIGH_CONTRAST palette clears every required pair (default palette unchanged)"
 M290 done db43f85 corpus=208 adr=ADR-0214 note="24-chapter mdBook split from the spec (linked, not copied) with three tutorials and a link checker that compiles every Rust fence; mdbook build verified"

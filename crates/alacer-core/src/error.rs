@@ -52,6 +52,8 @@ pub enum Seam {
     Announce,
     /// The platform's window and present seams.
     Platform,
+    /// The view/mount build seam (M273).
+    View,
 }
 
 impl Seam {
@@ -68,6 +70,7 @@ impl Seam {
             Self::Action => "action",
             Self::Announce => "announce",
             Self::Platform => "platform",
+            Self::View => "view",
         }
     }
 }
@@ -172,6 +175,74 @@ impl BackendRefusal {
     }
 }
 
+/// The view/mount build refusal vocabulary (M273, ADR-0204): the failures
+/// a view tree can name while it is being mounted or reconciled.
+///
+/// The infallible [`alacer_view::ViewRoot::mount`] and
+/// [`alacer_view::ViewRoot::update`] keep their panicking contract; the
+/// `try_*` doors answer this typed refusal instead. It lives in core with
+/// the rest of the taxonomy so the umbrella [`Error`] can carry it without
+/// inverting the DAG.
+///
+/// Panics are **not** in this vocabulary: a panic is a bug that aborts the
+/// app, never a recoverable boundary answer (see `docs/production/errors.md`).
+#[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
+#[non_exhaustive]
+pub enum ViewRefusal {
+    /// The view named an element no registry entry backs.
+    #[error("unknown view element {element:?}")]
+    UnknownElement {
+        /// The unregistered element name.
+        element: String,
+    },
+    /// An update asked the mounted root to change its element type.
+    #[error("the root element is fixed for a mount: mounted {mounted:?}, requested {requested:?}")]
+    RootElementChanged {
+        /// The element the root was mounted as.
+        mounted: String,
+        /// The element the update requested.
+        requested: String,
+    },
+    /// A sibling list named the same key twice.
+    #[error("duplicate sibling key {key} at positions {first} and {second}")]
+    DuplicateKey {
+        /// The repeated key.
+        key: u64,
+        /// The first position the key appears at.
+        first: usize,
+        /// The second position the key appears at.
+        second: usize,
+    },
+}
+
+impl ViewRefusal {
+    /// Every variant, one representative value each.
+    pub const ALL: &[Self] = &[
+        Self::UnknownElement {
+            element: String::new(),
+        },
+        Self::RootElementChanged {
+            mounted: String::new(),
+            requested: String::new(),
+        },
+        Self::DuplicateKey {
+            key: 0,
+            first: 0,
+            second: 1,
+        },
+    ];
+
+    /// The species' stable machine-readable name.
+    #[must_use]
+    pub fn species(&self) -> &'static str {
+        match self {
+            Self::UnknownElement { .. } => "view.unknown_element",
+            Self::RootElementChanged { .. } => "view.root_element_changed",
+            Self::DuplicateKey { .. } => "view.duplicate_key",
+        }
+    }
+}
+
 /// The umbrella error (M168): one variant per seam, each forwarding the
 /// inner refusal's `Display` and `source`.
 ///
@@ -220,6 +291,9 @@ pub enum Error {
     /// The platform refused (the window or present seam).
     #[error(transparent)]
     Platform(#[from] PlatformRefusal),
+    /// The view build refused (mount or reconcile, M273).
+    #[error(transparent)]
+    View(#[from] ViewRefusal),
 }
 
 impl Error {
@@ -241,6 +315,7 @@ impl Error {
             Self::Action(refusal) => refusal.species(),
             Self::Announce(refusal) => refusal.species(),
             Self::Platform(refusal) => refusal.species(),
+            Self::View(refusal) => refusal.species(),
         }
     }
 }

@@ -137,7 +137,7 @@ pub use clipboard::CLIPBOARD_TRAIL_CAP;
 pub use color::Color;
 pub use cursor::{CURSOR_TRAIL_CAP, CursorStyle};
 pub use damage::{DAMAGE_REGION_BUDGET, Damage, DamageBuilder};
-pub use error::{BackendRefusal, Error, PlatformRefusal, Seam};
+pub use error::{BackendRefusal, Error, PlatformRefusal, Seam, ViewRefusal};
 pub use events::{
     EventPhase, ImeEvent, Key, KeyEvent, KeyState, Modifiers, MouseButton, PointerEvent,
 };

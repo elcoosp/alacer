@@ -81,6 +81,29 @@ impl ViewNode {
     }
 }
 
+/// The error-boundary pattern (M273, ADR-0204): resolves a fallible view
+/// build into a renderable tree.
+///
+/// On `Ok` the built tree is returned unchanged. On `Err` the fallback
+/// closure renders a subtree from the typed refusal: an app keys its copy on
+/// [`alacer_core::error::Error::species`] and logs the same value, so the
+/// fallback and the log never disagree about what failed.
+///
+/// The boundary is for `Err`, never for unwinding. Rust cannot safely catch
+/// every panic (`panic = "abort"`, poisoned locks, FFI, allocation failure),
+/// so a panic is a bug that aborts the app, not something the framework
+/// recovers from.
+#[must_use]
+pub fn boundary(
+    build: Result<ViewNode, alacer_core::error::Error>,
+    fallback: impl FnOnce(&alacer_core::error::Error) -> ViewNode,
+) -> ViewNode {
+    match build {
+        Ok(view) => view,
+        Err(error) => fallback(&error),
+    }
+}
+
 /// A shared text-carrying handler cell (the `PropValue::TextHandler` slot).
 pub type SharedTextHandler = Rc<RefCell<dyn FnMut(&str)>>;
 /// A shared state-carrying handler cell (the `PropValue::FlagHandler` slot).

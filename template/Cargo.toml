@@ -1,0 +1,21 @@
+[package]
+name = "{{project-name}}"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.99"
+publish = false
+
+# Standalone: the generated app is its own workspace, not a member of the
+# Alacer checkout it borrows the crates from.
+[workspace]
+
+[dependencies]
+# The local Alacer checkout, by path (the `alacer_path` template variable),
+# with hot reload already wired.
+alacer = { path = "{{alacer_path}}/crates/alacer", features = ["hot-reload"] }
+# `rsx!` expands to `::alacer_view::...`, so a consumer of the macro names
+# the view crate directly (the facade re-exports it as `alacer::view`).
+alacer-view = { path = "{{alacer_path}}/crates/alacer-view" }
+# The signal traits the view uses (`GetUntracked`, `Set`) live here; this is
+# the same reactive core Alacer builds on.
+reactive_graph = { version = "0.2.16", features = ["effects"] }

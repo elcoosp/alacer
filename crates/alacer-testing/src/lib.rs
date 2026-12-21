@@ -115,6 +115,10 @@ impl TestHarness {
         layout: Box<dyn LayoutEngine>,
         clipboard: Rc<alacer_core::clipboard::MemoryClipboard>,
     ) -> Self {
+        // The localization seam is an assembly fact like the text one:
+        // core owns the vocabulary, the harness installs ICU's CLDR rules
+        // so a plural message formats in a headless test (ADR-0200).
+        alacer_core::l10n::install_plural_rules(Rc::new(alacer_text::l10n::IcuPluralRules));
         let flux = Flux::new();
         let journal = SceneJournalImpl::new();
         let a11y = AccessKitSink::new();

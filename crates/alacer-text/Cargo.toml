@@ -23,6 +23,10 @@ rustc-hash.workspace = true
 # ICU's UAX #29 WordSegmenter — the same segmenter parley's engine adopts
 # for line breaking, dictionary-backed for Thai and friends.
 icu_segmenter = { version = "2.4.0", default-features = false, features = ["auto", "compiled_data"] }
+# CLDR plural rules (M245, ADR-0200): the localization seam's ICU adapter.
+icu_plurals.workspace = true
+icu_locale_core.workspace = true
+fixed_decimal.workspace = true
 # UAX #9 bidirectional resolution (M239, ADR-0189): the resolved levels and
 # the logical/visual run reorder the editing contract maps UTF-16 offsets
 # through.

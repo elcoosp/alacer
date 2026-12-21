@@ -97,6 +97,10 @@ use std::sync::Arc;
 #[must_use]
 pub fn pipeline_default() -> PassPipeline {
     alacer_core::text_seam::install(Rc::new(alacer_text::ThreadLocalTextSeam));
+    // The localization seam's plural rules ride the adopted ICU core
+    // (ADR-0200): core owns the vocabulary, the assembly installs the
+    // CLDR-backed implementation widgets format messages through.
+    alacer_core::l10n::install_plural_rules(Rc::new(alacer_text::l10n::IcuPluralRules));
     // The clipboard seam's engine rides the adopted arboard core (ADR-0020):
     // the platform owns the adapter dependency; the assembly installs it so
     // headless pipelines answer the clipboard chords with the same escape

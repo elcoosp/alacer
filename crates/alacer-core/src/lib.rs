@@ -108,6 +108,7 @@ pub mod input;
 pub mod inspect;
 pub mod key_edit;
 pub mod keymap;
+pub mod l10n;
 pub mod mask;
 pub mod num;
 pub mod passes;

@@ -1,0 +1,415 @@
+impl !core::marker::Freeze for alacer_text::TextContext
+impl !core::panic::unwind_safe::RefUnwindSafe for alacer_text::TextContext
+impl !core::panic::unwind_safe::UnwindSafe for alacer_text::TextContext
+impl alacer_core::l10n::DecimalFormatting for alacer_text::l10n::IcuDecimalFormatting
+impl alacer_core::l10n::PluralRules for alacer_text::l10n::IcuPluralRules
+impl alacer_core::scene::GlyphSource for alacer_text::ThreadLocalGlyphSource
+impl alacer_core::style::MeasureFn for alacer_text::ThreadLocalMeasurer
+impl alacer_core::text_seam::TextSeam for alacer_text::ThreadLocalTextSeam
+impl alacer_text::TextContext
+impl alacer_text::TextRun
+impl alacer_text::bidi::BidiParagraph
+impl alacer_text::bidi::BidiRun
+impl alacer_text::cache::CacheKey
+impl alacer_text::cache::LayoutCache
+impl alacer_text::raster::GlyphRasterizer
+impl alacer_text::registry::FontRegistry
+impl core::clone::Clone for alacer_text::PositionedGlyph
+impl core::clone::Clone for alacer_text::TextLayout
+impl core::clone::Clone for alacer_text::TextRun
+impl core::clone::Clone for alacer_text::ThreadLocalGlyphSource
+impl core::clone::Clone for alacer_text::ThreadLocalMeasurer
+impl core::clone::Clone for alacer_text::ThreadLocalTextSeam
+impl core::clone::Clone for alacer_text::bidi::BaseDirection
+impl core::clone::Clone for alacer_text::bidi::BidiParagraph
+impl core::clone::Clone for alacer_text::bidi::BidiRun
+impl core::clone::Clone for alacer_text::cache::CacheKey
+impl core::clone::Clone for alacer_text::l10n::IcuDecimalFormatting
+impl core::clone::Clone for alacer_text::l10n::IcuPluralRules
+impl core::cmp::Eq for alacer_text::TextRun
+impl core::cmp::Eq for alacer_text::bidi::BaseDirection
+impl core::cmp::Eq for alacer_text::bidi::BidiParagraph
+impl core::cmp::Eq for alacer_text::bidi::BidiRun
+impl core::cmp::Eq for alacer_text::cache::CacheKey
+impl core::cmp::Eq for alacer_text::l10n::IcuDecimalFormatting
+impl core::cmp::Eq for alacer_text::l10n::IcuPluralRules
+impl core::cmp::PartialEq for alacer_text::PositionedGlyph
+impl core::cmp::PartialEq for alacer_text::TextLayout
+impl core::cmp::PartialEq for alacer_text::TextRun
+impl core::cmp::PartialEq for alacer_text::bidi::BaseDirection
+impl core::cmp::PartialEq for alacer_text::bidi::BidiParagraph
+impl core::cmp::PartialEq for alacer_text::bidi::BidiRun
+impl core::cmp::PartialEq for alacer_text::cache::CacheKey
+impl core::cmp::PartialEq for alacer_text::l10n::IcuDecimalFormatting
+impl core::cmp::PartialEq for alacer_text::l10n::IcuPluralRules
+impl core::default::Default for alacer_text::TextContext
+impl core::default::Default for alacer_text::TextLayout
+impl core::default::Default for alacer_text::ThreadLocalGlyphSource
+impl core::default::Default for alacer_text::ThreadLocalMeasurer
+impl core::default::Default for alacer_text::ThreadLocalTextSeam
+impl core::default::Default for alacer_text::bidi::BaseDirection
+impl core::default::Default for alacer_text::l10n::IcuDecimalFormatting
+impl core::default::Default for alacer_text::l10n::IcuPluralRules
+impl core::default::Default for alacer_text::raster::GlyphRasterizer
+impl core::default::Default for alacer_text::registry::FontRegistry
+impl core::fmt::Debug for alacer_text::PositionedGlyph
+impl core::fmt::Debug for alacer_text::TextLayout
+impl core::fmt::Debug for alacer_text::TextRun
+impl core::fmt::Debug for alacer_text::ThreadLocalGlyphSource
+impl core::fmt::Debug for alacer_text::ThreadLocalMeasurer
+impl core::fmt::Debug for alacer_text::ThreadLocalTextSeam
+impl core::fmt::Debug for alacer_text::bidi::BaseDirection
+impl core::fmt::Debug for alacer_text::bidi::BidiParagraph
+impl core::fmt::Debug for alacer_text::bidi::BidiRun
+impl core::fmt::Debug for alacer_text::cache::CacheKey
+impl core::fmt::Debug for alacer_text::cache::LayoutCache
+impl core::fmt::Debug for alacer_text::l10n::IcuDecimalFormatting
+impl core::fmt::Debug for alacer_text::l10n::IcuPluralRules
+impl core::fmt::Debug for alacer_text::registry::FontRegistry
+impl core::hash::Hash for alacer_text::cache::CacheKey
+impl core::marker::Copy for alacer_text::ThreadLocalGlyphSource
+impl core::marker::Copy for alacer_text::ThreadLocalMeasurer
+impl core::marker::Copy for alacer_text::ThreadLocalTextSeam
+impl core::marker::Copy for alacer_text::bidi::BaseDirection
+impl core::marker::Copy for alacer_text::cache::CacheKey
+impl core::marker::Copy for alacer_text::l10n::IcuDecimalFormatting
+impl core::marker::Copy for alacer_text::l10n::IcuPluralRules
+impl core::marker::Forget for alacer_text::PositionedGlyph
+impl core::marker::Forget for alacer_text::TextContext
+impl core::marker::Forget for alacer_text::TextLayout
+impl core::marker::Forget for alacer_text::TextRun
+impl core::marker::Forget for alacer_text::ThreadLocalGlyphSource
+impl core::marker::Forget for alacer_text::ThreadLocalMeasurer
+impl core::marker::Forget for alacer_text::ThreadLocalTextSeam
+impl core::marker::Forget for alacer_text::bidi::BaseDirection
+impl core::marker::Forget for alacer_text::bidi::BidiParagraph
+impl core::marker::Forget for alacer_text::bidi::BidiRun
+impl core::marker::Forget for alacer_text::cache::CacheKey
+impl core::marker::Forget for alacer_text::cache::LayoutCache
+impl core::marker::Forget for alacer_text::l10n::IcuDecimalFormatting
+impl core::marker::Forget for alacer_text::l10n::IcuPluralRules
+impl core::marker::Forget for alacer_text::raster::GlyphRasterizer
+impl core::marker::Forget for alacer_text::registry::FontRegistry
+impl core::marker::Freeze for alacer_text::PositionedGlyph
+impl core::marker::Freeze for alacer_text::TextLayout
+impl core::marker::Freeze for alacer_text::TextRun
+impl core::marker::Freeze for alacer_text::ThreadLocalGlyphSource
+impl core::marker::Freeze for alacer_text::ThreadLocalMeasurer
+impl core::marker::Freeze for alacer_text::ThreadLocalTextSeam
+impl core::marker::Freeze for alacer_text::bidi::BaseDirection
+impl core::marker::Freeze for alacer_text::bidi::BidiParagraph
+impl core::marker::Freeze for alacer_text::bidi::BidiRun
+impl core::marker::Freeze for alacer_text::cache::CacheKey
+impl core::marker::Freeze for alacer_text::cache::LayoutCache
+impl core::marker::Freeze for alacer_text::l10n::IcuDecimalFormatting
+impl core::marker::Freeze for alacer_text::l10n::IcuPluralRules
+impl core::marker::Freeze for alacer_text::raster::GlyphRasterizer
+impl core::marker::Freeze for alacer_text::registry::FontRegistry
+impl core::marker::Move for alacer_text::PositionedGlyph
+impl core::marker::Move for alacer_text::TextContext
+impl core::marker::Move for alacer_text::TextLayout
+impl core::marker::Move for alacer_text::TextRun
+impl core::marker::Move for alacer_text::ThreadLocalGlyphSource
+impl core::marker::Move for alacer_text::ThreadLocalMeasurer
+impl core::marker::Move for alacer_text::ThreadLocalTextSeam
+impl core::marker::Move for alacer_text::bidi::BaseDirection
+impl core::marker::Move for alacer_text::bidi::BidiParagraph
+impl core::marker::Move for alacer_text::bidi::BidiRun
+impl core::marker::Move for alacer_text::cache::CacheKey
+impl core::marker::Move for alacer_text::cache::LayoutCache
+impl core::marker::Move for alacer_text::l10n::IcuDecimalFormatting
+impl core::marker::Move for alacer_text::l10n::IcuPluralRules
+impl core::marker::Move for alacer_text::raster::GlyphRasterizer
+impl core::marker::Move for alacer_text::registry::FontRegistry
+impl core::marker::Send for alacer_text::PositionedGlyph
+impl core::marker::Send for alacer_text::TextContext
+impl core::marker::Send for alacer_text::TextLayout
+impl core::marker::Send for alacer_text::TextRun
+impl core::marker::Send for alacer_text::ThreadLocalGlyphSource
+impl core::marker::Send for alacer_text::ThreadLocalMeasurer
+impl core::marker::Send for alacer_text::ThreadLocalTextSeam
+impl core::marker::Send for alacer_text::bidi::BaseDirection
+impl core::marker::Send for alacer_text::bidi::BidiParagraph
+impl core::marker::Send for alacer_text::bidi::BidiRun
+impl core::marker::Send for alacer_text::cache::CacheKey
+impl core::marker::Send for alacer_text::cache::LayoutCache
+impl core::marker::Send for alacer_text::l10n::IcuDecimalFormatting
+impl core::marker::Send for alacer_text::l10n::IcuPluralRules
+impl core::marker::Send for alacer_text::raster::GlyphRasterizer
+impl core::marker::Send for alacer_text::registry::FontRegistry
+impl core::marker::StructuralPartialEq for alacer_text::PositionedGlyph
+impl core::marker::StructuralPartialEq for alacer_text::TextLayout
+impl core::marker::StructuralPartialEq for alacer_text::TextRun
+impl core::marker::StructuralPartialEq for alacer_text::bidi::BaseDirection
+impl core::marker::StructuralPartialEq for alacer_text::bidi::BidiParagraph
+impl core::marker::StructuralPartialEq for alacer_text::bidi::BidiRun
+impl core::marker::StructuralPartialEq for alacer_text::cache::CacheKey
+impl core::marker::StructuralPartialEq for alacer_text::l10n::IcuDecimalFormatting
+impl core::marker::StructuralPartialEq for alacer_text::l10n::IcuPluralRules
+impl core::marker::Sync for alacer_text::PositionedGlyph
+impl core::marker::Sync for alacer_text::TextContext
+impl core::marker::Sync for alacer_text::TextLayout
+impl core::marker::Sync for alacer_text::TextRun
+impl core::marker::Sync for alacer_text::ThreadLocalGlyphSource
+impl core::marker::Sync for alacer_text::ThreadLocalMeasurer
+impl core::marker::Sync for alacer_text::ThreadLocalTextSeam
+impl core::marker::Sync for alacer_text::bidi::BaseDirection
+impl core::marker::Sync for alacer_text::bidi::BidiParagraph
+impl core::marker::Sync for alacer_text::bidi::BidiRun
+impl core::marker::Sync for alacer_text::cache::CacheKey
+impl core::marker::Sync for alacer_text::cache::LayoutCache
+impl core::marker::Sync for alacer_text::l10n::IcuDecimalFormatting
+impl core::marker::Sync for alacer_text::l10n::IcuPluralRules
+impl core::marker::Sync for alacer_text::raster::GlyphRasterizer
+impl core::marker::Sync for alacer_text::registry::FontRegistry
+impl core::marker::Unpin for alacer_text::PositionedGlyph
+impl core::marker::Unpin for alacer_text::TextContext
+impl core::marker::Unpin for alacer_text::TextLayout
+impl core::marker::Unpin for alacer_text::TextRun
+impl core::marker::Unpin for alacer_text::ThreadLocalGlyphSource
+impl core::marker::Unpin for alacer_text::ThreadLocalMeasurer
+impl core::marker::Unpin for alacer_text::ThreadLocalTextSeam
+impl core::marker::Unpin for alacer_text::bidi::BaseDirection
+impl core::marker::Unpin for alacer_text::bidi::BidiParagraph
+impl core::marker::Unpin for alacer_text::bidi::BidiRun
+impl core::marker::Unpin for alacer_text::cache::CacheKey
+impl core::marker::Unpin for alacer_text::cache::LayoutCache
+impl core::marker::Unpin for alacer_text::l10n::IcuDecimalFormatting
+impl core::marker::Unpin for alacer_text::l10n::IcuPluralRules
+impl core::marker::Unpin for alacer_text::raster::GlyphRasterizer
+impl core::marker::Unpin for alacer_text::registry::FontRegistry
+impl core::marker::UnsafeUnpin for alacer_text::PositionedGlyph
+impl core::marker::UnsafeUnpin for alacer_text::TextContext
+impl core::marker::UnsafeUnpin for alacer_text::TextLayout
+impl core::marker::UnsafeUnpin for alacer_text::TextRun
+impl core::marker::UnsafeUnpin for alacer_text::ThreadLocalGlyphSource
+impl core::marker::UnsafeUnpin for alacer_text::ThreadLocalMeasurer
+impl core::marker::UnsafeUnpin for alacer_text::ThreadLocalTextSeam
+impl core::marker::UnsafeUnpin for alacer_text::bidi::BaseDirection
+impl core::marker::UnsafeUnpin for alacer_text::bidi::BidiParagraph
+impl core::marker::UnsafeUnpin for alacer_text::bidi::BidiRun
+impl core::marker::UnsafeUnpin for alacer_text::cache::CacheKey
+impl core::marker::UnsafeUnpin for alacer_text::cache::LayoutCache
+impl core::marker::UnsafeUnpin for alacer_text::l10n::IcuDecimalFormatting
+impl core::marker::UnsafeUnpin for alacer_text::l10n::IcuPluralRules
+impl core::marker::UnsafeUnpin for alacer_text::raster::GlyphRasterizer
+impl core::marker::UnsafeUnpin for alacer_text::registry::FontRegistry
+impl core::panic::unwind_safe::RefUnwindSafe for alacer_text::PositionedGlyph
+impl core::panic::unwind_safe::RefUnwindSafe for alacer_text::TextLayout
+impl core::panic::unwind_safe::RefUnwindSafe for alacer_text::TextRun
+impl core::panic::unwind_safe::RefUnwindSafe for alacer_text::ThreadLocalGlyphSource
+impl core::panic::unwind_safe::RefUnwindSafe for alacer_text::ThreadLocalMeasurer
+impl core::panic::unwind_safe::RefUnwindSafe for alacer_text::ThreadLocalTextSeam
+impl core::panic::unwind_safe::RefUnwindSafe for alacer_text::bidi::BaseDirection
+impl core::panic::unwind_safe::RefUnwindSafe for alacer_text::bidi::BidiParagraph
+impl core::panic::unwind_safe::RefUnwindSafe for alacer_text::bidi::BidiRun
+impl core::panic::unwind_safe::RefUnwindSafe for alacer_text::cache::CacheKey
+impl core::panic::unwind_safe::RefUnwindSafe for alacer_text::cache::LayoutCache
+impl core::panic::unwind_safe::RefUnwindSafe for alacer_text::l10n::IcuDecimalFormatting
+impl core::panic::unwind_safe::RefUnwindSafe for alacer_text::l10n::IcuPluralRules
+impl core::panic::unwind_safe::RefUnwindSafe for alacer_text::raster::GlyphRasterizer
+impl core::panic::unwind_safe::RefUnwindSafe for alacer_text::registry::FontRegistry
+impl core::panic::unwind_safe::UnwindSafe for alacer_text::PositionedGlyph
+impl core::panic::unwind_safe::UnwindSafe for alacer_text::TextLayout
+impl core::panic::unwind_safe::UnwindSafe for alacer_text::TextRun
+impl core::panic::unwind_safe::UnwindSafe for alacer_text::ThreadLocalGlyphSource
+impl core::panic::unwind_safe::UnwindSafe for alacer_text::ThreadLocalMeasurer
+impl core::panic::unwind_safe::UnwindSafe for alacer_text::ThreadLocalTextSeam
+impl core::panic::unwind_safe::UnwindSafe for alacer_text::bidi::BaseDirection
+impl core::panic::unwind_safe::UnwindSafe for alacer_text::bidi::BidiParagraph
+impl core::panic::unwind_safe::UnwindSafe for alacer_text::bidi::BidiRun
+impl core::panic::unwind_safe::UnwindSafe for alacer_text::cache::CacheKey
+impl core::panic::unwind_safe::UnwindSafe for alacer_text::cache::LayoutCache
+impl core::panic::unwind_safe::UnwindSafe for alacer_text::l10n::IcuDecimalFormatting
+impl core::panic::unwind_safe::UnwindSafe for alacer_text::l10n::IcuPluralRules
+impl core::panic::unwind_safe::UnwindSafe for alacer_text::raster::GlyphRasterizer
+impl core::panic::unwind_safe::UnwindSafe for alacer_text::registry::FontRegistry
+impl<K: core::cmp::Eq + core::hash::Hash + core::marker::Copy> alacer_text::cache::Lru<K>
+impl<K: core::cmp::Eq + core::hash::Hash + core::marker::Copy> core::default::Default for alacer_text::cache::Lru<K>
+impl<K> core::marker::Forget for alacer_text::cache::Lru<K>
+impl<K> core::marker::Freeze for alacer_text::cache::Lru<K>
+impl<K> core::marker::Move for alacer_text::cache::Lru<K>
+impl<K> core::marker::Send for alacer_text::cache::Lru<K> where K: core::marker::Send
+impl<K> core::marker::Sync for alacer_text::cache::Lru<K> where K: core::marker::Sync
+impl<K> core::marker::Unpin for alacer_text::cache::Lru<K> where K: core::marker::Unpin
+impl<K> core::marker::UnsafeUnpin for alacer_text::cache::Lru<K>
+impl<K> core::panic::unwind_safe::RefUnwindSafe for alacer_text::cache::Lru<K> where K: core::panic::unwind_safe::RefUnwindSafe
+impl<K> core::panic::unwind_safe::UnwindSafe for alacer_text::cache::Lru<K> where K: core::panic::unwind_safe::UnwindSafe
+pub alacer_text::PositionedGlyph::font_id: u64
+pub alacer_text::PositionedGlyph::glyph_id: u32
+pub alacer_text::PositionedGlyph::size: f32
+pub alacer_text::PositionedGlyph::x: f32
+pub alacer_text::PositionedGlyph::y: f32
+pub alacer_text::TextLayout::glyphs: alloc::vec::Vec<alacer_text::PositionedGlyph>
+pub alacer_text::TextLayout::height: f32
+pub alacer_text::TextLayout::width: f32
+pub alacer_text::TextRun::font_family: core::option::Option<alloc::string::String>
+pub alacer_text::TextRun::font_id: u64
+pub alacer_text::TextRun::glyph_ids: alloc::vec::Vec<u32>
+pub alacer_text::TextRun::text_range: core::ops::range::Range<usize>
+pub alacer_text::bidi::BaseDirection::Auto
+pub alacer_text::bidi::BaseDirection::Ltr
+pub alacer_text::bidi::BaseDirection::Rtl
+pub alacer_text::bidi::BidiRun::level: u8
+pub alacer_text::bidi::BidiRun::logical: core::ops::range::Range<usize>
+pub const alacer_text::raster::RASTER_CACHE_CAP: usize
+pub const fn alacer_text::TextContext::cache(&self) -> &alacer_text::cache::LayoutCache
+pub const fn alacer_text::TextContext::registry(&self) -> &alacer_text::registry::FontRegistry
+pub const fn alacer_text::TextContext::scale(&self) -> f32
+pub const fn alacer_text::bidi::BidiParagraph::base_level(&self) -> u8
+pub const fn alacer_text::bidi::BidiRun::is_rtl(&self) -> bool
+pub const fn alacer_text::cache::CacheKey::width_bucket(&self) -> u32
+pub const fn alacer_text::cache::LayoutCache::capacity(&self) -> usize
+pub const fn alacer_text::raster::GlyphRasterizer::cache_capacity(&self) -> usize
+pub enum alacer_text::bidi::BaseDirection
+pub fn alacer_text::PositionedGlyph::clone(&self) -> Self
+pub fn alacer_text::PositionedGlyph::eq(&self, &Self) -> bool
+pub fn alacer_text::PositionedGlyph::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub fn alacer_text::TextContext::advance_frame(&mut self)
+pub fn alacer_text::TextContext::caret_x(&mut self, &str, f32, usize) -> f32
+pub fn alacer_text::TextContext::clear_fallback_families(&mut self) -> bool
+pub fn alacer_text::TextContext::covering_families(&mut self, char) -> alloc::vec::Vec<alloc::string::String>
+pub fn alacer_text::TextContext::covering_family(&mut self, char) -> core::option::Option<alloc::string::String>
+pub fn alacer_text::TextContext::default() -> Self
+pub fn alacer_text::TextContext::effective_fallback(&mut self, parlance::script::Script) -> alloc::vec::Vec<alloc::string::String>
+pub fn alacer_text::TextContext::fallback_families(&self) -> &[alloc::string::String]
+pub fn alacer_text::TextContext::generic_families(&mut self, parlance::generic_family::GenericFamily) -> alloc::vec::Vec<alloc::string::String>
+pub fn alacer_text::TextContext::hit_test(&mut self, &str, f32, f32) -> usize
+pub fn alacer_text::TextContext::layout_runs(&mut self, &str, f32, core::option::Option<f32>) -> alloc::vec::Vec<alacer_text::TextRun>
+pub fn alacer_text::TextContext::layout_text(&mut self, &str, f32, core::option::Option<f32>) -> alacer_text::TextLayout
+pub fn alacer_text::TextContext::line_break_opportunities(&mut self, &str, f32) -> alloc::vec::Vec<usize>
+pub fn alacer_text::TextContext::line_ranges(&mut self, &str, f32, f32) -> alloc::vec::Vec<(usize, usize)>
+pub fn alacer_text::TextContext::measure(&mut self, &alacer_core::style::TextSpec, core::option::Option<f32>) -> alacer_core::geom::Size
+pub fn alacer_text::TextContext::new() -> Self
+pub fn alacer_text::TextContext::raster_cache_capacity(&self) -> usize
+pub fn alacer_text::TextContext::raster_cache_evictions(&self) -> u64
+pub fn alacer_text::TextContext::raster_cache_len(&self) -> usize
+pub fn alacer_text::TextContext::selection_spans(&mut self, &str, f32, usize, usize) -> alloc::vec::Vec<(f32, f32)>
+pub fn alacer_text::TextContext::set_fallback_families<I, S>(&mut self, I) -> bool where I: core::iter::traits::collect::IntoIterator<Item = S>, S: core::convert::Into<alloc::string::String>
+pub fn alacer_text::TextContext::set_scale(&mut self, f32) -> bool
+pub fn alacer_text::TextContext::system_fallback(&mut self, parlance::script::Script) -> alloc::vec::Vec<alloc::string::String>
+pub fn alacer_text::TextLayout::clone(&self) -> Self
+pub fn alacer_text::TextLayout::default() -> Self
+pub fn alacer_text::TextLayout::eq(&self, &Self) -> bool
+pub fn alacer_text::TextLayout::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub fn alacer_text::TextRun::clone(&self) -> Self
+pub fn alacer_text::TextRun::eq(&self, &Self) -> bool
+pub fn alacer_text::TextRun::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub fn alacer_text::TextRun::has_notdef(&self) -> bool
+pub fn alacer_text::ThreadLocalGlyphSource::clone(&self) -> Self
+pub fn alacer_text::ThreadLocalGlyphSource::default() -> Self
+pub fn alacer_text::ThreadLocalGlyphSource::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub fn alacer_text::ThreadLocalGlyphSource::glyph_bitmap(&mut self, u64, u32, f32) -> core::option::Option<alacer_core::scene::GlyphBitmap>
+pub fn alacer_text::ThreadLocalMeasurer::clone(&self) -> Self
+pub fn alacer_text::ThreadLocalMeasurer::default() -> Self
+pub fn alacer_text::ThreadLocalMeasurer::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub fn alacer_text::ThreadLocalMeasurer::measure(&self, &alacer_core::style::TextSpec, core::option::Option<f32>) -> alacer_core::geom::Size
+pub fn alacer_text::ThreadLocalTextSeam::caret_x(&self, &str, f32, usize) -> f32
+pub fn alacer_text::ThreadLocalTextSeam::clone(&self) -> Self
+pub fn alacer_text::ThreadLocalTextSeam::default() -> Self
+pub fn alacer_text::ThreadLocalTextSeam::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub fn alacer_text::ThreadLocalTextSeam::hit_test(&self, &str, f32, f32) -> usize
+pub fn alacer_text::ThreadLocalTextSeam::layout_glyphs(&self, &str, f32, core::option::Option<f32>) -> alacer_core::text_seam::GlyphRun
+pub fn alacer_text::ThreadLocalTextSeam::measure(&self, &alacer_core::style::TextSpec, core::option::Option<f32>) -> alacer_core::geom::Size
+pub fn alacer_text::ThreadLocalTextSeam::selection_spans(&self, &str, f32, usize, usize) -> alloc::vec::Vec<(f32, f32)>
+pub fn alacer_text::ThreadLocalTextSeam::set_text_scale(&self, f32) -> bool
+pub fn alacer_text::ThreadLocalTextSeam::word_segments(&self, &str) -> alloc::vec::Vec<alacer_core::text_seam::WordSegment>
+pub fn alacer_text::bidi::BaseDirection::clone(&self) -> Self
+pub fn alacer_text::bidi::BaseDirection::default() -> Self
+pub fn alacer_text::bidi::BaseDirection::eq(&self, &Self) -> bool
+pub fn alacer_text::bidi::BaseDirection::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub fn alacer_text::bidi::BidiParagraph::caret_stops(&self) -> usize
+pub fn alacer_text::bidi::BidiParagraph::clone(&self) -> Self
+pub fn alacer_text::bidi::BidiParagraph::eq(&self, &Self) -> bool
+pub fn alacer_text::bidi::BidiParagraph::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub fn alacer_text::bidi::BidiParagraph::is_rtl(&self) -> bool
+pub fn alacer_text::bidi::BidiParagraph::level_at(&self, usize) -> core::option::Option<u8>
+pub fn alacer_text::bidi::BidiParagraph::levels(&self) -> &[u8]
+pub fn alacer_text::bidi::BidiParagraph::logical_to_visual(&self, usize) -> core::option::Option<usize>
+pub fn alacer_text::bidi::BidiParagraph::reorder(&self, &str) -> alloc::string::String
+pub fn alacer_text::bidi::BidiParagraph::resolve(&str, alacer_text::bidi::BaseDirection) -> Self
+pub fn alacer_text::bidi::BidiParagraph::runs(&self) -> &[alacer_text::bidi::BidiRun]
+pub fn alacer_text::bidi::BidiParagraph::visual_runs(&self) -> &[alacer_text::bidi::BidiRun]
+pub fn alacer_text::bidi::BidiParagraph::visual_to_logical(&self, usize) -> core::option::Option<usize>
+pub fn alacer_text::bidi::BidiParagraph::visual_x(&self, usize) -> core::option::Option<usize>
+pub fn alacer_text::bidi::BidiRun::clone(&self) -> Self
+pub fn alacer_text::bidi::BidiRun::eq(&self, &Self) -> bool
+pub fn alacer_text::bidi::BidiRun::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub fn alacer_text::bidi::BidiRun::is_empty(&self) -> bool
+pub fn alacer_text::bidi::BidiRun::len(&self) -> usize
+pub fn alacer_text::cache::CacheKey::clone(&self) -> Self
+pub fn alacer_text::cache::CacheKey::eq(&self, &Self) -> bool
+pub fn alacer_text::cache::CacheKey::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub fn alacer_text::cache::CacheKey::hash<__H: core::hash::Hasher>(&self, &mut __H)
+pub fn alacer_text::cache::CacheKey::new(&str, f32, core::option::Option<f32>) -> Self
+pub fn alacer_text::cache::LayoutCache::advance_frame(&mut self)
+pub fn alacer_text::cache::LayoutCache::clear(&mut self)
+pub fn alacer_text::cache::LayoutCache::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub fn alacer_text::cache::LayoutCache::get(&mut self, &alacer_text::cache::CacheKey) -> core::option::Option<alacer_text::TextLayout>
+pub fn alacer_text::cache::LayoutCache::hits(&self) -> u64
+pub fn alacer_text::cache::LayoutCache::is_empty(&self) -> bool
+pub fn alacer_text::cache::LayoutCache::len(&self) -> usize
+pub fn alacer_text::cache::LayoutCache::misses(&self) -> u64
+pub fn alacer_text::cache::LayoutCache::new(usize, u64) -> Self
+pub fn alacer_text::cache::LayoutCache::put(&mut self, alacer_text::cache::CacheKey, alacer_text::TextLayout)
+pub fn alacer_text::cache::Lru<K>::admit(&mut self, K)
+pub fn alacer_text::cache::Lru<K>::default() -> Self
+pub fn alacer_text::cache::Lru<K>::evict_lru(&mut self) -> core::option::Option<K>
+pub fn alacer_text::cache::Lru<K>::evictions(&self) -> u64
+pub fn alacer_text::cache::Lru<K>::is_empty(&self) -> bool
+pub fn alacer_text::cache::Lru<K>::len(&self) -> usize
+pub fn alacer_text::cache::Lru<K>::new() -> Self
+pub fn alacer_text::cache::Lru<K>::touch(&mut self, &K) -> bool
+pub fn alacer_text::cache::Lru<K>::withdraw(&mut self, &K) -> bool
+pub fn alacer_text::l10n::IcuDecimalFormatting::clone(&self) -> Self
+pub fn alacer_text::l10n::IcuDecimalFormatting::default() -> Self
+pub fn alacer_text::l10n::IcuDecimalFormatting::eq(&self, &Self) -> bool
+pub fn alacer_text::l10n::IcuDecimalFormatting::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub fn alacer_text::l10n::IcuDecimalFormatting::format(&self, &alacer_core::l10n::Locale, f64) -> core::option::Option<alloc::string::String>
+pub fn alacer_text::l10n::IcuPluralRules::category(&self, &alacer_core::l10n::Locale, f64) -> alacer_core::l10n::PluralCategory
+pub fn alacer_text::l10n::IcuPluralRules::clone(&self) -> Self
+pub fn alacer_text::l10n::IcuPluralRules::default() -> Self
+pub fn alacer_text::l10n::IcuPluralRules::eq(&self, &Self) -> bool
+pub fn alacer_text::l10n::IcuPluralRules::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub fn alacer_text::l10n::format_date(&alacer_core::l10n::Locale, i32, u8, u8) -> core::option::Option<alloc::string::String>
+pub fn alacer_text::l10n::format_date_time(&alacer_core::l10n::Locale, i32, u8, u8, u8, u8) -> core::option::Option<alloc::string::String>
+pub fn alacer_text::raster::GlyphRasterizer::cache_evictions(&self) -> u64
+pub fn alacer_text::raster::GlyphRasterizer::cache_len(&self) -> usize
+pub fn alacer_text::raster::GlyphRasterizer::default() -> Self
+pub fn alacer_text::raster::GlyphRasterizer::hits(&self) -> u64
+pub fn alacer_text::raster::GlyphRasterizer::misses(&self) -> u64
+pub fn alacer_text::raster::GlyphRasterizer::new() -> Self
+pub fn alacer_text::raster::GlyphRasterizer::rasterize(&mut self, u64, u32, f32, &dyn core::ops::function::Fn(u64) -> core::option::Option<(alloc::rcs::arc::Arc<[u8]>, u32)>) -> core::option::Option<alacer_core::scene::GlyphBitmap>
+pub fn alacer_text::registry::FontRegistry::default() -> Self
+pub fn alacer_text::registry::FontRegistry::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub fn alacer_text::registry::FontRegistry::font_data(&self, u64) -> core::option::Option<(alloc::rcs::arc::Arc<[u8]>, u32)>
+pub fn alacer_text::registry::FontRegistry::intern(&mut self, &linebender_resource_handle::font::FontData) -> u64
+pub fn alacer_text::registry::FontRegistry::is_empty(&self) -> bool
+pub fn alacer_text::registry::FontRegistry::len(&self) -> usize
+pub fn alacer_text::registry::FontRegistry::new() -> Self
+pub fn alacer_text::with_text<R>(impl core::ops::function::FnOnce(&mut alacer_text::TextContext) -> R) -> R
+pub mod alacer_text
+pub mod alacer_text::bidi
+pub mod alacer_text::cache
+pub mod alacer_text::fallback
+pub mod alacer_text::l10n
+pub mod alacer_text::raster
+pub mod alacer_text::registry
+pub struct alacer_text::PositionedGlyph
+pub struct alacer_text::TextContext
+pub struct alacer_text::TextLayout
+pub struct alacer_text::TextRun
+pub struct alacer_text::ThreadLocalGlyphSource
+pub struct alacer_text::ThreadLocalMeasurer
+pub struct alacer_text::ThreadLocalTextSeam
+pub struct alacer_text::bidi::BidiParagraph
+pub struct alacer_text::bidi::BidiRun
+pub struct alacer_text::cache::CacheKey
+pub struct alacer_text::cache::LayoutCache
+pub struct alacer_text::cache::Lru<K>
+pub struct alacer_text::l10n::IcuDecimalFormatting
+pub struct alacer_text::l10n::IcuPluralRules
+pub struct alacer_text::raster::GlyphRasterizer
+pub struct alacer_text::registry::FontRegistry
+pub use alacer_text::fallback::GenericFamily
+pub use alacer_text::fallback::Script

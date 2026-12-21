@@ -1,0 +1,1386 @@
+impl !core::marker::Send for alacer_widgets::Button
+impl !core::marker::Send for alacer_widgets::Canvas
+impl !core::marker::Send for alacer_widgets::Checkbox
+impl !core::marker::Send for alacer_widgets::DataTableHandles
+impl !core::marker::Send for alacer_widgets::Link
+impl !core::marker::Send for alacer_widgets::MenuItem
+impl !core::marker::Send for alacer_widgets::Radio
+impl !core::marker::Send for alacer_widgets::Slider
+impl !core::marker::Send for alacer_widgets::SpinButton
+impl !core::marker::Send for alacer_widgets::Switch
+impl !core::marker::Send for alacer_widgets::Tab
+impl !core::marker::Send for alacer_widgets::TextInput
+impl !core::marker::Send for alacer_widgets::TodoHandles
+impl !core::marker::Sync for alacer_widgets::Button
+impl !core::marker::Sync for alacer_widgets::Canvas
+impl !core::marker::Sync for alacer_widgets::Checkbox
+impl !core::marker::Sync for alacer_widgets::DataTableHandles
+impl !core::marker::Sync for alacer_widgets::Link
+impl !core::marker::Sync for alacer_widgets::MenuItem
+impl !core::marker::Sync for alacer_widgets::Radio
+impl !core::marker::Sync for alacer_widgets::Slider
+impl !core::marker::Sync for alacer_widgets::SpinButton
+impl !core::marker::Sync for alacer_widgets::Switch
+impl !core::marker::Sync for alacer_widgets::Tab
+impl !core::marker::Sync for alacer_widgets::TextInput
+impl !core::marker::Sync for alacer_widgets::TodoHandles
+impl !core::panic::unwind_safe::RefUnwindSafe for alacer_widgets::Button
+impl !core::panic::unwind_safe::RefUnwindSafe for alacer_widgets::Canvas
+impl !core::panic::unwind_safe::RefUnwindSafe for alacer_widgets::Checkbox
+impl !core::panic::unwind_safe::RefUnwindSafe for alacer_widgets::DataTableHandles
+impl !core::panic::unwind_safe::RefUnwindSafe for alacer_widgets::Link
+impl !core::panic::unwind_safe::RefUnwindSafe for alacer_widgets::MenuItem
+impl !core::panic::unwind_safe::RefUnwindSafe for alacer_widgets::Radio
+impl !core::panic::unwind_safe::RefUnwindSafe for alacer_widgets::Slider
+impl !core::panic::unwind_safe::RefUnwindSafe for alacer_widgets::SpinButton
+impl !core::panic::unwind_safe::RefUnwindSafe for alacer_widgets::Switch
+impl !core::panic::unwind_safe::RefUnwindSafe for alacer_widgets::Tab
+impl !core::panic::unwind_safe::RefUnwindSafe for alacer_widgets::TextInput
+impl !core::panic::unwind_safe::RefUnwindSafe for alacer_widgets::TodoHandles
+impl !core::panic::unwind_safe::UnwindSafe for alacer_widgets::Button
+impl !core::panic::unwind_safe::UnwindSafe for alacer_widgets::Canvas
+impl !core::panic::unwind_safe::UnwindSafe for alacer_widgets::Checkbox
+impl !core::panic::unwind_safe::UnwindSafe for alacer_widgets::DataTableHandles
+impl !core::panic::unwind_safe::UnwindSafe for alacer_widgets::Link
+impl !core::panic::unwind_safe::UnwindSafe for alacer_widgets::MenuItem
+impl !core::panic::unwind_safe::UnwindSafe for alacer_widgets::Radio
+impl !core::panic::unwind_safe::UnwindSafe for alacer_widgets::Slider
+impl !core::panic::unwind_safe::UnwindSafe for alacer_widgets::SpinButton
+impl !core::panic::unwind_safe::UnwindSafe for alacer_widgets::Switch
+impl !core::panic::unwind_safe::UnwindSafe for alacer_widgets::Tab
+impl !core::panic::unwind_safe::UnwindSafe for alacer_widgets::TextInput
+impl !core::panic::unwind_safe::UnwindSafe for alacer_widgets::TodoHandles
+impl alacer_core::widget::Widget for alacer_widgets::Button
+impl alacer_core::widget::Widget for alacer_widgets::Canvas
+impl alacer_core::widget::Widget for alacer_widgets::Checkbox
+impl alacer_core::widget::Widget for alacer_widgets::Column
+impl alacer_core::widget::Widget for alacer_widgets::ColumnHeader
+impl alacer_core::widget::Widget for alacer_widgets::Dialog
+impl alacer_core::widget::Widget for alacer_widgets::Heading
+impl alacer_core::widget::Widget for alacer_widgets::Image
+impl alacer_core::widget::Widget for alacer_widgets::Label
+impl alacer_core::widget::Widget for alacer_widgets::Landmark
+impl alacer_core::widget::Widget for alacer_widgets::Link
+impl alacer_core::widget::Widget for alacer_widgets::List
+impl alacer_core::widget::Widget for alacer_widgets::Menu
+impl alacer_core::widget::Widget for alacer_widgets::MenuBar
+impl alacer_core::widget::Widget for alacer_widgets::MenuItem
+impl alacer_core::widget::Widget for alacer_widgets::Meter
+impl alacer_core::widget::Widget for alacer_widgets::Panel
+impl alacer_core::widget::Widget for alacer_widgets::Progress
+impl alacer_core::widget::Widget for alacer_widgets::Radio
+impl alacer_core::widget::Widget for alacer_widgets::RadioGroup
+impl alacer_core::widget::Widget for alacer_widgets::Row
+impl alacer_core::widget::Widget for alacer_widgets::Slider
+impl alacer_core::widget::Widget for alacer_widgets::Spacer
+impl alacer_core::widget::Widget for alacer_widgets::SpinButton
+impl alacer_core::widget::Widget for alacer_widgets::Switch
+impl alacer_core::widget::Widget for alacer_widgets::Tab
+impl alacer_core::widget::Widget for alacer_widgets::TabList
+impl alacer_core::widget::Widget for alacer_widgets::TabPanel
+impl alacer_core::widget::Widget for alacer_widgets::Table
+impl alacer_core::widget::Widget for alacer_widgets::TableCell
+impl alacer_core::widget::Widget for alacer_widgets::TableRow
+impl alacer_core::widget::Widget for alacer_widgets::TextInput
+impl alacer_core::widget::Widget for alacer_widgets::Toolbar
+impl alacer_core::widget::Widget for alacer_widgets::Tooltip
+impl alacer_core::widget::Widget for alacer_widgets::Tree
+impl alacer_core::widget::Widget for alacer_widgets::TreeItem
+impl alacer_widgets::Button
+impl alacer_widgets::Canvas
+impl alacer_widgets::Checkbox
+impl alacer_widgets::Column
+impl alacer_widgets::ColumnHeader
+impl alacer_widgets::DataTableHandles
+impl alacer_widgets::Dialog
+impl alacer_widgets::Heading
+impl alacer_widgets::Image
+impl alacer_widgets::Label
+impl alacer_widgets::Landmark
+impl alacer_widgets::Link
+impl alacer_widgets::List
+impl alacer_widgets::ListHandle
+impl alacer_widgets::Menu
+impl alacer_widgets::MenuBar
+impl alacer_widgets::MenuItem
+impl alacer_widgets::Meter
+impl alacer_widgets::Panel
+impl alacer_widgets::Progress
+impl alacer_widgets::Radio
+impl alacer_widgets::RadioGroup
+impl alacer_widgets::Row
+impl alacer_widgets::Slider
+impl alacer_widgets::Spacer
+impl alacer_widgets::SpinButton
+impl alacer_widgets::Switch
+impl alacer_widgets::Tab
+impl alacer_widgets::TabList
+impl alacer_widgets::TabPanel
+impl alacer_widgets::Table
+impl alacer_widgets::TableCell
+impl alacer_widgets::TableRow
+impl alacer_widgets::TextInput
+impl alacer_widgets::TodoFilter
+impl alacer_widgets::TodoHandles
+impl alacer_widgets::Toolbar
+impl alacer_widgets::Tooltip
+impl alacer_widgets::Tree
+impl alacer_widgets::TreeItem
+impl core::clone::Clone for alacer_widgets::ListHandle
+impl core::clone::Clone for alacer_widgets::TodoFilter
+impl core::clone::Clone for alacer_widgets::TodoItem
+impl core::cmp::Eq for alacer_widgets::TodoFilter
+impl core::cmp::Eq for alacer_widgets::TodoItem
+impl core::cmp::PartialEq for alacer_widgets::TodoFilter
+impl core::cmp::PartialEq for alacer_widgets::TodoItem
+impl core::default::Default for alacer_widgets::Column
+impl core::default::Default for alacer_widgets::Row
+impl core::default::Default for alacer_widgets::TableRow
+impl core::fmt::Debug for alacer_widgets::TodoFilter
+impl core::fmt::Debug for alacer_widgets::TodoItem
+impl core::marker::Copy for alacer_widgets::TodoFilter
+impl core::marker::Forget for alacer_widgets::Button
+impl core::marker::Forget for alacer_widgets::Canvas
+impl core::marker::Forget for alacer_widgets::Checkbox
+impl core::marker::Forget for alacer_widgets::Column
+impl core::marker::Forget for alacer_widgets::ColumnHeader
+impl core::marker::Forget for alacer_widgets::DataTableHandles
+impl core::marker::Forget for alacer_widgets::Dialog
+impl core::marker::Forget for alacer_widgets::Heading
+impl core::marker::Forget for alacer_widgets::Image
+impl core::marker::Forget for alacer_widgets::Label
+impl core::marker::Forget for alacer_widgets::Landmark
+impl core::marker::Forget for alacer_widgets::Link
+impl core::marker::Forget for alacer_widgets::List
+impl core::marker::Forget for alacer_widgets::ListHandle
+impl core::marker::Forget for alacer_widgets::Menu
+impl core::marker::Forget for alacer_widgets::MenuBar
+impl core::marker::Forget for alacer_widgets::MenuItem
+impl core::marker::Forget for alacer_widgets::Meter
+impl core::marker::Forget for alacer_widgets::Panel
+impl core::marker::Forget for alacer_widgets::Progress
+impl core::marker::Forget for alacer_widgets::Radio
+impl core::marker::Forget for alacer_widgets::RadioGroup
+impl core::marker::Forget for alacer_widgets::Row
+impl core::marker::Forget for alacer_widgets::Slider
+impl core::marker::Forget for alacer_widgets::Spacer
+impl core::marker::Forget for alacer_widgets::SpinButton
+impl core::marker::Forget for alacer_widgets::Switch
+impl core::marker::Forget for alacer_widgets::Tab
+impl core::marker::Forget for alacer_widgets::TabList
+impl core::marker::Forget for alacer_widgets::TabPanel
+impl core::marker::Forget for alacer_widgets::Table
+impl core::marker::Forget for alacer_widgets::TableCell
+impl core::marker::Forget for alacer_widgets::TableRow
+impl core::marker::Forget for alacer_widgets::TextInput
+impl core::marker::Forget for alacer_widgets::TodoFilter
+impl core::marker::Forget for alacer_widgets::TodoHandles
+impl core::marker::Forget for alacer_widgets::TodoItem
+impl core::marker::Forget for alacer_widgets::Toolbar
+impl core::marker::Forget for alacer_widgets::Tooltip
+impl core::marker::Forget for alacer_widgets::Tree
+impl core::marker::Forget for alacer_widgets::TreeItem
+impl core::marker::Freeze for alacer_widgets::Button
+impl core::marker::Freeze for alacer_widgets::Canvas
+impl core::marker::Freeze for alacer_widgets::Checkbox
+impl core::marker::Freeze for alacer_widgets::Column
+impl core::marker::Freeze for alacer_widgets::ColumnHeader
+impl core::marker::Freeze for alacer_widgets::DataTableHandles
+impl core::marker::Freeze for alacer_widgets::Dialog
+impl core::marker::Freeze for alacer_widgets::Heading
+impl core::marker::Freeze for alacer_widgets::Image
+impl core::marker::Freeze for alacer_widgets::Label
+impl core::marker::Freeze for alacer_widgets::Landmark
+impl core::marker::Freeze for alacer_widgets::Link
+impl core::marker::Freeze for alacer_widgets::List
+impl core::marker::Freeze for alacer_widgets::ListHandle
+impl core::marker::Freeze for alacer_widgets::Menu
+impl core::marker::Freeze for alacer_widgets::MenuBar
+impl core::marker::Freeze for alacer_widgets::MenuItem
+impl core::marker::Freeze for alacer_widgets::Meter
+impl core::marker::Freeze for alacer_widgets::Panel
+impl core::marker::Freeze for alacer_widgets::Progress
+impl core::marker::Freeze for alacer_widgets::Radio
+impl core::marker::Freeze for alacer_widgets::RadioGroup
+impl core::marker::Freeze for alacer_widgets::Row
+impl core::marker::Freeze for alacer_widgets::Slider
+impl core::marker::Freeze for alacer_widgets::Spacer
+impl core::marker::Freeze for alacer_widgets::SpinButton
+impl core::marker::Freeze for alacer_widgets::Switch
+impl core::marker::Freeze for alacer_widgets::Tab
+impl core::marker::Freeze for alacer_widgets::TabList
+impl core::marker::Freeze for alacer_widgets::TabPanel
+impl core::marker::Freeze for alacer_widgets::Table
+impl core::marker::Freeze for alacer_widgets::TableCell
+impl core::marker::Freeze for alacer_widgets::TableRow
+impl core::marker::Freeze for alacer_widgets::TextInput
+impl core::marker::Freeze for alacer_widgets::TodoFilter
+impl core::marker::Freeze for alacer_widgets::TodoHandles
+impl core::marker::Freeze for alacer_widgets::TodoItem
+impl core::marker::Freeze for alacer_widgets::Toolbar
+impl core::marker::Freeze for alacer_widgets::Tooltip
+impl core::marker::Freeze for alacer_widgets::Tree
+impl core::marker::Freeze for alacer_widgets::TreeItem
+impl core::marker::Move for alacer_widgets::Button
+impl core::marker::Move for alacer_widgets::Canvas
+impl core::marker::Move for alacer_widgets::Checkbox
+impl core::marker::Move for alacer_widgets::Column
+impl core::marker::Move for alacer_widgets::ColumnHeader
+impl core::marker::Move for alacer_widgets::DataTableHandles
+impl core::marker::Move for alacer_widgets::Dialog
+impl core::marker::Move for alacer_widgets::Heading
+impl core::marker::Move for alacer_widgets::Image
+impl core::marker::Move for alacer_widgets::Label
+impl core::marker::Move for alacer_widgets::Landmark
+impl core::marker::Move for alacer_widgets::Link
+impl core::marker::Move for alacer_widgets::List
+impl core::marker::Move for alacer_widgets::ListHandle
+impl core::marker::Move for alacer_widgets::Menu
+impl core::marker::Move for alacer_widgets::MenuBar
+impl core::marker::Move for alacer_widgets::MenuItem
+impl core::marker::Move for alacer_widgets::Meter
+impl core::marker::Move for alacer_widgets::Panel
+impl core::marker::Move for alacer_widgets::Progress
+impl core::marker::Move for alacer_widgets::Radio
+impl core::marker::Move for alacer_widgets::RadioGroup
+impl core::marker::Move for alacer_widgets::Row
+impl core::marker::Move for alacer_widgets::Slider
+impl core::marker::Move for alacer_widgets::Spacer
+impl core::marker::Move for alacer_widgets::SpinButton
+impl core::marker::Move for alacer_widgets::Switch
+impl core::marker::Move for alacer_widgets::Tab
+impl core::marker::Move for alacer_widgets::TabList
+impl core::marker::Move for alacer_widgets::TabPanel
+impl core::marker::Move for alacer_widgets::Table
+impl core::marker::Move for alacer_widgets::TableCell
+impl core::marker::Move for alacer_widgets::TableRow
+impl core::marker::Move for alacer_widgets::TextInput
+impl core::marker::Move for alacer_widgets::TodoFilter
+impl core::marker::Move for alacer_widgets::TodoHandles
+impl core::marker::Move for alacer_widgets::TodoItem
+impl core::marker::Move for alacer_widgets::Toolbar
+impl core::marker::Move for alacer_widgets::Tooltip
+impl core::marker::Move for alacer_widgets::Tree
+impl core::marker::Move for alacer_widgets::TreeItem
+impl core::marker::Send for alacer_widgets::Column
+impl core::marker::Send for alacer_widgets::ColumnHeader
+impl core::marker::Send for alacer_widgets::Dialog
+impl core::marker::Send for alacer_widgets::Heading
+impl core::marker::Send for alacer_widgets::Image
+impl core::marker::Send for alacer_widgets::Label
+impl core::marker::Send for alacer_widgets::Landmark
+impl core::marker::Send for alacer_widgets::List
+impl core::marker::Send for alacer_widgets::ListHandle
+impl core::marker::Send for alacer_widgets::Menu
+impl core::marker::Send for alacer_widgets::MenuBar
+impl core::marker::Send for alacer_widgets::Meter
+impl core::marker::Send for alacer_widgets::Panel
+impl core::marker::Send for alacer_widgets::Progress
+impl core::marker::Send for alacer_widgets::RadioGroup
+impl core::marker::Send for alacer_widgets::Row
+impl core::marker::Send for alacer_widgets::Spacer
+impl core::marker::Send for alacer_widgets::TabList
+impl core::marker::Send for alacer_widgets::TabPanel
+impl core::marker::Send for alacer_widgets::Table
+impl core::marker::Send for alacer_widgets::TableCell
+impl core::marker::Send for alacer_widgets::TableRow
+impl core::marker::Send for alacer_widgets::TodoFilter
+impl core::marker::Send for alacer_widgets::TodoItem
+impl core::marker::Send for alacer_widgets::Toolbar
+impl core::marker::Send for alacer_widgets::Tooltip
+impl core::marker::Send for alacer_widgets::Tree
+impl core::marker::Send for alacer_widgets::TreeItem
+impl core::marker::StructuralPartialEq for alacer_widgets::TodoFilter
+impl core::marker::StructuralPartialEq for alacer_widgets::TodoItem
+impl core::marker::Sync for alacer_widgets::Column
+impl core::marker::Sync for alacer_widgets::ColumnHeader
+impl core::marker::Sync for alacer_widgets::Dialog
+impl core::marker::Sync for alacer_widgets::Heading
+impl core::marker::Sync for alacer_widgets::Image
+impl core::marker::Sync for alacer_widgets::Label
+impl core::marker::Sync for alacer_widgets::Landmark
+impl core::marker::Sync for alacer_widgets::List
+impl core::marker::Sync for alacer_widgets::ListHandle
+impl core::marker::Sync for alacer_widgets::Menu
+impl core::marker::Sync for alacer_widgets::MenuBar
+impl core::marker::Sync for alacer_widgets::Meter
+impl core::marker::Sync for alacer_widgets::Panel
+impl core::marker::Sync for alacer_widgets::Progress
+impl core::marker::Sync for alacer_widgets::RadioGroup
+impl core::marker::Sync for alacer_widgets::Row
+impl core::marker::Sync for alacer_widgets::Spacer
+impl core::marker::Sync for alacer_widgets::TabList
+impl core::marker::Sync for alacer_widgets::TabPanel
+impl core::marker::Sync for alacer_widgets::Table
+impl core::marker::Sync for alacer_widgets::TableCell
+impl core::marker::Sync for alacer_widgets::TableRow
+impl core::marker::Sync for alacer_widgets::TodoFilter
+impl core::marker::Sync for alacer_widgets::TodoItem
+impl core::marker::Sync for alacer_widgets::Toolbar
+impl core::marker::Sync for alacer_widgets::Tooltip
+impl core::marker::Sync for alacer_widgets::Tree
+impl core::marker::Sync for alacer_widgets::TreeItem
+impl core::marker::Unpin for alacer_widgets::Button
+impl core::marker::Unpin for alacer_widgets::Canvas
+impl core::marker::Unpin for alacer_widgets::Checkbox
+impl core::marker::Unpin for alacer_widgets::Column
+impl core::marker::Unpin for alacer_widgets::ColumnHeader
+impl core::marker::Unpin for alacer_widgets::DataTableHandles
+impl core::marker::Unpin for alacer_widgets::Dialog
+impl core::marker::Unpin for alacer_widgets::Heading
+impl core::marker::Unpin for alacer_widgets::Image
+impl core::marker::Unpin for alacer_widgets::Label
+impl core::marker::Unpin for alacer_widgets::Landmark
+impl core::marker::Unpin for alacer_widgets::Link
+impl core::marker::Unpin for alacer_widgets::List
+impl core::marker::Unpin for alacer_widgets::ListHandle
+impl core::marker::Unpin for alacer_widgets::Menu
+impl core::marker::Unpin for alacer_widgets::MenuBar
+impl core::marker::Unpin for alacer_widgets::MenuItem
+impl core::marker::Unpin for alacer_widgets::Meter
+impl core::marker::Unpin for alacer_widgets::Panel
+impl core::marker::Unpin for alacer_widgets::Progress
+impl core::marker::Unpin for alacer_widgets::Radio
+impl core::marker::Unpin for alacer_widgets::RadioGroup
+impl core::marker::Unpin for alacer_widgets::Row
+impl core::marker::Unpin for alacer_widgets::Slider
+impl core::marker::Unpin for alacer_widgets::Spacer
+impl core::marker::Unpin for alacer_widgets::SpinButton
+impl core::marker::Unpin for alacer_widgets::Switch
+impl core::marker::Unpin for alacer_widgets::Tab
+impl core::marker::Unpin for alacer_widgets::TabList
+impl core::marker::Unpin for alacer_widgets::TabPanel
+impl core::marker::Unpin for alacer_widgets::Table
+impl core::marker::Unpin for alacer_widgets::TableCell
+impl core::marker::Unpin for alacer_widgets::TableRow
+impl core::marker::Unpin for alacer_widgets::TextInput
+impl core::marker::Unpin for alacer_widgets::TodoFilter
+impl core::marker::Unpin for alacer_widgets::TodoHandles
+impl core::marker::Unpin for alacer_widgets::TodoItem
+impl core::marker::Unpin for alacer_widgets::Toolbar
+impl core::marker::Unpin for alacer_widgets::Tooltip
+impl core::marker::Unpin for alacer_widgets::Tree
+impl core::marker::Unpin for alacer_widgets::TreeItem
+impl core::marker::UnsafeUnpin for alacer_widgets::Button
+impl core::marker::UnsafeUnpin for alacer_widgets::Canvas
+impl core::marker::UnsafeUnpin for alacer_widgets::Checkbox
+impl core::marker::UnsafeUnpin for alacer_widgets::Column
+impl core::marker::UnsafeUnpin for alacer_widgets::ColumnHeader
+impl core::marker::UnsafeUnpin for alacer_widgets::DataTableHandles
+impl core::marker::UnsafeUnpin for alacer_widgets::Dialog
+impl core::marker::UnsafeUnpin for alacer_widgets::Heading
+impl core::marker::UnsafeUnpin for alacer_widgets::Image
+impl core::marker::UnsafeUnpin for alacer_widgets::Label
+impl core::marker::UnsafeUnpin for alacer_widgets::Landmark
+impl core::marker::UnsafeUnpin for alacer_widgets::Link
+impl core::marker::UnsafeUnpin for alacer_widgets::List
+impl core::marker::UnsafeUnpin for alacer_widgets::ListHandle
+impl core::marker::UnsafeUnpin for alacer_widgets::Menu
+impl core::marker::UnsafeUnpin for alacer_widgets::MenuBar
+impl core::marker::UnsafeUnpin for alacer_widgets::MenuItem
+impl core::marker::UnsafeUnpin for alacer_widgets::Meter
+impl core::marker::UnsafeUnpin for alacer_widgets::Panel
+impl core::marker::UnsafeUnpin for alacer_widgets::Progress
+impl core::marker::UnsafeUnpin for alacer_widgets::Radio
+impl core::marker::UnsafeUnpin for alacer_widgets::RadioGroup
+impl core::marker::UnsafeUnpin for alacer_widgets::Row
+impl core::marker::UnsafeUnpin for alacer_widgets::Slider
+impl core::marker::UnsafeUnpin for alacer_widgets::Spacer
+impl core::marker::UnsafeUnpin for alacer_widgets::SpinButton
+impl core::marker::UnsafeUnpin for alacer_widgets::Switch
+impl core::marker::UnsafeUnpin for alacer_widgets::Tab
+impl core::marker::UnsafeUnpin for alacer_widgets::TabList
+impl core::marker::UnsafeUnpin for alacer_widgets::TabPanel
+impl core::marker::UnsafeUnpin for alacer_widgets::Table
+impl core::marker::UnsafeUnpin for alacer_widgets::TableCell
+impl core::marker::UnsafeUnpin for alacer_widgets::TableRow
+impl core::marker::UnsafeUnpin for alacer_widgets::TextInput
+impl core::marker::UnsafeUnpin for alacer_widgets::TodoFilter
+impl core::marker::UnsafeUnpin for alacer_widgets::TodoHandles
+impl core::marker::UnsafeUnpin for alacer_widgets::TodoItem
+impl core::marker::UnsafeUnpin for alacer_widgets::Toolbar
+impl core::marker::UnsafeUnpin for alacer_widgets::Tooltip
+impl core::marker::UnsafeUnpin for alacer_widgets::Tree
+impl core::marker::UnsafeUnpin for alacer_widgets::TreeItem
+impl core::panic::unwind_safe::RefUnwindSafe for alacer_widgets::Column
+impl core::panic::unwind_safe::RefUnwindSafe for alacer_widgets::ColumnHeader
+impl core::panic::unwind_safe::RefUnwindSafe for alacer_widgets::Dialog
+impl core::panic::unwind_safe::RefUnwindSafe for alacer_widgets::Heading
+impl core::panic::unwind_safe::RefUnwindSafe for alacer_widgets::Image
+impl core::panic::unwind_safe::RefUnwindSafe for alacer_widgets::Label
+impl core::panic::unwind_safe::RefUnwindSafe for alacer_widgets::Landmark
+impl core::panic::unwind_safe::RefUnwindSafe for alacer_widgets::List
+impl core::panic::unwind_safe::RefUnwindSafe for alacer_widgets::ListHandle
+impl core::panic::unwind_safe::RefUnwindSafe for alacer_widgets::Menu
+impl core::panic::unwind_safe::RefUnwindSafe for alacer_widgets::MenuBar
+impl core::panic::unwind_safe::RefUnwindSafe for alacer_widgets::Meter
+impl core::panic::unwind_safe::RefUnwindSafe for alacer_widgets::Panel
+impl core::panic::unwind_safe::RefUnwindSafe for alacer_widgets::Progress
+impl core::panic::unwind_safe::RefUnwindSafe for alacer_widgets::RadioGroup
+impl core::panic::unwind_safe::RefUnwindSafe for alacer_widgets::Row
+impl core::panic::unwind_safe::RefUnwindSafe for alacer_widgets::Spacer
+impl core::panic::unwind_safe::RefUnwindSafe for alacer_widgets::TabList
+impl core::panic::unwind_safe::RefUnwindSafe for alacer_widgets::TabPanel
+impl core::panic::unwind_safe::RefUnwindSafe for alacer_widgets::Table
+impl core::panic::unwind_safe::RefUnwindSafe for alacer_widgets::TableCell
+impl core::panic::unwind_safe::RefUnwindSafe for alacer_widgets::TableRow
+impl core::panic::unwind_safe::RefUnwindSafe for alacer_widgets::TodoFilter
+impl core::panic::unwind_safe::RefUnwindSafe for alacer_widgets::TodoItem
+impl core::panic::unwind_safe::RefUnwindSafe for alacer_widgets::Toolbar
+impl core::panic::unwind_safe::RefUnwindSafe for alacer_widgets::Tooltip
+impl core::panic::unwind_safe::RefUnwindSafe for alacer_widgets::Tree
+impl core::panic::unwind_safe::RefUnwindSafe for alacer_widgets::TreeItem
+impl core::panic::unwind_safe::UnwindSafe for alacer_widgets::Column
+impl core::panic::unwind_safe::UnwindSafe for alacer_widgets::ColumnHeader
+impl core::panic::unwind_safe::UnwindSafe for alacer_widgets::Dialog
+impl core::panic::unwind_safe::UnwindSafe for alacer_widgets::Heading
+impl core::panic::unwind_safe::UnwindSafe for alacer_widgets::Image
+impl core::panic::unwind_safe::UnwindSafe for alacer_widgets::Label
+impl core::panic::unwind_safe::UnwindSafe for alacer_widgets::Landmark
+impl core::panic::unwind_safe::UnwindSafe for alacer_widgets::List
+impl core::panic::unwind_safe::UnwindSafe for alacer_widgets::ListHandle
+impl core::panic::unwind_safe::UnwindSafe for alacer_widgets::Menu
+impl core::panic::unwind_safe::UnwindSafe for alacer_widgets::MenuBar
+impl core::panic::unwind_safe::UnwindSafe for alacer_widgets::Meter
+impl core::panic::unwind_safe::UnwindSafe for alacer_widgets::Panel
+impl core::panic::unwind_safe::UnwindSafe for alacer_widgets::Progress
+impl core::panic::unwind_safe::UnwindSafe for alacer_widgets::RadioGroup
+impl core::panic::unwind_safe::UnwindSafe for alacer_widgets::Row
+impl core::panic::unwind_safe::UnwindSafe for alacer_widgets::Spacer
+impl core::panic::unwind_safe::UnwindSafe for alacer_widgets::TabList
+impl core::panic::unwind_safe::UnwindSafe for alacer_widgets::TabPanel
+impl core::panic::unwind_safe::UnwindSafe for alacer_widgets::Table
+impl core::panic::unwind_safe::UnwindSafe for alacer_widgets::TableCell
+impl core::panic::unwind_safe::UnwindSafe for alacer_widgets::TableRow
+impl core::panic::unwind_safe::UnwindSafe for alacer_widgets::TodoFilter
+impl core::panic::unwind_safe::UnwindSafe for alacer_widgets::TodoItem
+impl core::panic::unwind_safe::UnwindSafe for alacer_widgets::Toolbar
+impl core::panic::unwind_safe::UnwindSafe for alacer_widgets::Tooltip
+impl core::panic::unwind_safe::UnwindSafe for alacer_widgets::Tree
+impl core::panic::unwind_safe::UnwindSafe for alacer_widgets::TreeItem
+impl<W: alacer_core::widget::Widget> alacer_widgets::BoxedWidget for W
+pub alacer_widgets::DataTableHandles::rows: alacer_core::flux::FluxRwSignal<alloc::vec::Vec<alloc::vec::Vec<alloc::string::String>>>
+pub alacer_widgets::DataTableHandles::selected: alacer_core::flux::FluxRwSignal<core::option::Option<usize>>
+pub alacer_widgets::DataTableHandles::sort: alacer_core::flux::FluxRwSignal<core::option::Option<(usize, alacer_core::widget::SortDirection)>>
+pub alacer_widgets::TodoFilter::Active
+pub alacer_widgets::TodoFilter::All
+pub alacer_widgets::TodoFilter::Completed
+pub alacer_widgets::TodoHandles::filter: alacer_core::flux::FluxRwSignal<alacer_widgets::TodoFilter>
+pub alacer_widgets::TodoHandles::footer: alacer_core::flux::RenderBinding<alloc::string::String>
+pub alacer_widgets::TodoHandles::todos: alacer_core::flux::FluxRwSignal<alloc::vec::Vec<alacer_widgets::TodoItem>>
+pub alacer_widgets::TodoItem::done: bool
+pub alacer_widgets::TodoItem::label: alloc::string::String
+pub const alacer_widgets::theme::ACCENT: alacer_core::color::Color
+pub const alacer_widgets::theme::ACCENT_PRESSED: alacer_core::color::Color
+pub const alacer_widgets::theme::BORDER: alacer_core::color::Color
+pub const alacer_widgets::theme::FONT_SIZE: f32
+pub const alacer_widgets::theme::LINE_HEIGHT: f32
+pub const alacer_widgets::theme::PANEL: alacer_core::color::Color
+pub const alacer_widgets::theme::SELECTION: alacer_core::color::Color
+pub const alacer_widgets::theme::SURFACE: alacer_core::color::Color
+pub const alacer_widgets::theme::TEXT: alacer_core::color::Color
+pub const alacer_widgets::theme::TEXT_MUTED: alacer_core::color::Color
+pub const fn alacer_widgets::Button::is_pressed(&self) -> bool
+pub const fn alacer_widgets::Checkbox::is_checked(&self) -> bool
+pub const fn alacer_widgets::Checkbox::is_enabled(&self) -> bool
+pub const fn alacer_widgets::Checkbox::is_mixed(&self) -> bool
+pub const fn alacer_widgets::Checkbox::toggle_state(&self) -> alacer_core::widget::ToggleState
+pub const fn alacer_widgets::Column::style_mut(&mut self) -> &mut alacer_core::style::Style
+pub const fn alacer_widgets::ColumnHeader::sort_direction(&self) -> core::option::Option<alacer_core::widget::SortDirection>
+pub const fn alacer_widgets::DataTableHandles::root_node(&self) -> alacer_core::arena::NodeId
+pub const fn alacer_widgets::Dialog::style_mut(&mut self) -> &mut alacer_core::style::Style
+pub const fn alacer_widgets::Image::style_mut(&mut self) -> &mut alacer_core::style::Style
+pub const fn alacer_widgets::Landmark::style_mut(&mut self) -> &mut alacer_core::style::Style
+pub const fn alacer_widgets::Link::is_enabled(&self) -> bool
+pub const fn alacer_widgets::List::style_mut(&mut self) -> &mut alacer_core::style::Style
+pub const fn alacer_widgets::Menu::style_mut(&mut self) -> &mut alacer_core::style::Style
+pub const fn alacer_widgets::MenuBar::style_mut(&mut self) -> &mut alacer_core::style::Style
+pub const fn alacer_widgets::MenuItem::is_enabled(&self) -> bool
+pub const fn alacer_widgets::MenuItem::is_pressed(&self) -> bool
+pub const fn alacer_widgets::MenuItem::style_mut(&mut self) -> &mut alacer_core::style::Style
+pub const fn alacer_widgets::Radio::is_checked(&self) -> bool
+pub const fn alacer_widgets::Radio::is_enabled(&self) -> bool
+pub const fn alacer_widgets::RadioGroup::style_mut(&mut self) -> &mut alacer_core::style::Style
+pub const fn alacer_widgets::Row::style_mut(&mut self) -> &mut alacer_core::style::Style
+pub const fn alacer_widgets::Slider::current_value(&self) -> f32
+pub const fn alacer_widgets::Slider::is_enabled(&self) -> bool
+pub const fn alacer_widgets::SpinButton::current_value(&self) -> f32
+pub const fn alacer_widgets::SpinButton::is_enabled(&self) -> bool
+pub const fn alacer_widgets::Switch::is_enabled(&self) -> bool
+pub const fn alacer_widgets::Switch::is_on(&self) -> bool
+pub const fn alacer_widgets::Switch::style_mut(&mut self) -> &mut alacer_core::style::Style
+pub const fn alacer_widgets::Tab::is_enabled(&self) -> bool
+pub const fn alacer_widgets::Tab::is_selected(&self) -> bool
+pub const fn alacer_widgets::TabList::style_mut(&mut self) -> &mut alacer_core::style::Style
+pub const fn alacer_widgets::TabPanel::style_mut(&mut self) -> &mut alacer_core::style::Style
+pub const fn alacer_widgets::Table::column_count(&self) -> usize
+pub const fn alacer_widgets::Table::row_count(&self) -> usize
+pub const fn alacer_widgets::Table::style_mut(&mut self) -> &mut alacer_core::style::Style
+pub const fn alacer_widgets::TableCell::slot(&self) -> (usize, usize)
+pub const fn alacer_widgets::TableRow::style_mut(&mut self) -> &mut alacer_core::style::Style
+pub const fn alacer_widgets::TextInput::can_redo(&self) -> bool
+pub const fn alacer_widgets::TextInput::can_undo(&self) -> bool
+pub const fn alacer_widgets::TextInput::caret_utf16(&self) -> usize
+pub const fn alacer_widgets::TextInput::is_enabled(&self) -> bool
+pub const fn alacer_widgets::TextInput::preedit(&self) -> core::option::Option<&(alloc::string::String, core::option::Option<usize>)>
+pub const fn alacer_widgets::TodoFilter::name(self) -> &'static str
+pub const fn alacer_widgets::TodoFilter::shows(self, &alacer_widgets::TodoItem) -> bool
+pub const fn alacer_widgets::TodoHandles::root_node(&self) -> alacer_core::arena::NodeId
+pub const fn alacer_widgets::Toolbar::style_mut(&mut self) -> &mut alacer_core::style::Style
+pub const fn alacer_widgets::Tooltip::style_mut(&mut self) -> &mut alacer_core::style::Style
+pub const fn alacer_widgets::Tree::style_mut(&mut self) -> &mut alacer_core::style::Style
+pub const fn alacer_widgets::TreeItem::style_mut(&mut self) -> &mut alacer_core::style::Style
+pub enum alacer_widgets::TodoFilter
+pub fn W::boxed(self) -> alloc::boxed::Box<dyn alacer_core::widget::Widget>
+pub fn alacer_widgets::BoxedWidget::boxed(self) -> alloc::boxed::Box<dyn alacer_core::widget::Widget>
+pub fn alacer_widgets::Button::a11y_actions(&self) -> alacer_core::widget::A11yActions
+pub fn alacer_widgets::Button::as_any_mut(&mut self) -> &mut dyn core::any::Any
+pub fn alacer_widgets::Button::colors(self, alacer_core::color::Color, alacer_core::color::Color) -> Self
+pub fn alacer_widgets::Button::current(&self) -> core::option::Option<alacer_core::widget::CurrentKind>
+pub fn alacer_widgets::Button::current(self, alacer_core::widget::CurrentKind) -> Self
+pub fn alacer_widgets::Button::description(&self) -> core::option::Option<&str>
+pub fn alacer_widgets::Button::description(self, impl core::convert::Into<alloc::string::String>) -> Self
+pub fn alacer_widgets::Button::enabled(&self) -> bool
+pub fn alacer_widgets::Button::enabled(self, bool) -> Self
+pub fn alacer_widgets::Button::enabled_binding(self, alacer_core::flux::RenderBinding<bool>) -> Self
+pub fn alacer_widgets::Button::has_popup(&self) -> core::option::Option<alacer_core::widget::HasPopupKind>
+pub fn alacer_widgets::Button::has_popup(self, alacer_core::widget::HasPopupKind) -> Self
+pub fn alacer_widgets::Button::is_enabled(&self) -> bool
+pub fn alacer_widgets::Button::keyboard_shortcut(&self) -> core::option::Option<&str>
+pub fn alacer_widgets::Button::keyboard_shortcut(self, impl core::convert::Into<alloc::string::String>) -> Self
+pub fn alacer_widgets::Button::label(&self) -> alacer_core::widget::LabelSource
+pub fn alacer_widgets::Button::measure_spec(&self) -> core::option::Option<alacer_core::style::MeasureSpec>
+pub fn alacer_widgets::Button::new(impl core::convert::Into<alloc::string::String>) -> Self
+pub fn alacer_widgets::Button::on_a11y_action(&mut self, alacer_core::widget::A11yAction) -> bool
+pub fn alacer_widgets::Button::on_click(self, impl core::ops::function::FnMut() + 'static) -> Self
+pub fn alacer_widgets::Button::on_key_event(&mut self, &mut alacer_core::events::EventCtx, &alacer_core::events::KeyEvent) -> alacer_core::widget::EventResponse
+pub fn alacer_widgets::Button::on_pointer_event(&mut self, &mut alacer_core::events::EventCtx, &alacer_core::events::PointerEvent) -> alacer_core::widget::EventResponse
+pub fn alacer_widgets::Button::paint(&self, &mut alacer_core::scene::PaintCtx<'_>)
+pub fn alacer_widgets::Button::radius(self, f32) -> Self
+pub fn alacer_widgets::Button::role(&self) -> alacer_core::widget::Role
+pub fn alacer_widgets::Button::role_description(&self) -> core::option::Option<&str>
+pub fn alacer_widgets::Button::role_description(self, impl core::convert::Into<alloc::string::String>) -> Self
+pub fn alacer_widgets::Button::set_current(&mut self, core::option::Option<alacer_core::widget::CurrentKind>) -> bool
+pub fn alacer_widgets::Button::set_description(&mut self, core::option::Option<alloc::string::String>) -> bool
+pub fn alacer_widgets::Button::set_enabled(&mut self, bool) -> bool
+pub fn alacer_widgets::Button::set_fill(&mut self, alacer_core::color::Color)
+pub fn alacer_widgets::Button::set_has_popup(&mut self, core::option::Option<alacer_core::widget::HasPopupKind>) -> bool
+pub fn alacer_widgets::Button::set_keyboard_shortcut(&mut self, core::option::Option<alloc::string::String>) -> bool
+pub fn alacer_widgets::Button::set_label(&mut self, impl core::convert::Into<alloc::string::String>)
+pub fn alacer_widgets::Button::set_on_click(&mut self, core::option::Option<alloc::boxed::Box<dyn core::ops::function::FnMut()>>)
+pub fn alacer_widgets::Button::set_role_description(&mut self, core::option::Option<alloc::string::String>) -> bool
+pub fn alacer_widgets::Button::set_text_color(&mut self, alacer_core::color::Color)
+pub fn alacer_widgets::Button::style(&self) -> alacer_core::style::Style
+pub fn alacer_widgets::Button::style(self, alacer_core::style::Style) -> Self
+pub fn alacer_widgets::Button::text_color(self, alacer_core::color::Color) -> Self
+pub fn alacer_widgets::Canvas::as_any_mut(&mut self) -> &mut dyn core::any::Any
+pub fn alacer_widgets::Canvas::label(&self) -> alacer_core::widget::LabelSource
+pub fn alacer_widgets::Canvas::measure_spec(&self) -> core::option::Option<alacer_core::style::MeasureSpec>
+pub fn alacer_widgets::Canvas::new(impl core::convert::Into<alloc::string::String>) -> Self
+pub fn alacer_widgets::Canvas::on_a11y_action(&mut self, alacer_core::widget::A11yAction) -> bool
+pub fn alacer_widgets::Canvas::on_pointer_event(&mut self, &mut alacer_core::events::EventCtx, &alacer_core::events::PointerEvent) -> alacer_core::widget::EventResponse
+pub fn alacer_widgets::Canvas::paint(&self, &mut alacer_core::scene::PaintCtx<'_>)
+pub fn alacer_widgets::Canvas::painter(self, impl for<'ctx> core::ops::function::Fn(&mut alacer_core::scene::PaintCtx<'ctx>) + 'static) -> Self
+pub fn alacer_widgets::Canvas::painter_from(self, core::option::Option<alacer_view::view::SharedPainter>) -> Self
+pub fn alacer_widgets::Canvas::role(&self) -> alacer_core::widget::Role
+pub fn alacer_widgets::Canvas::set_name(&mut self, impl core::convert::Into<alloc::string::String>)
+pub fn alacer_widgets::Canvas::set_painter(&mut self, core::option::Option<alacer_view::view::SharedPainter>) -> bool
+pub fn alacer_widgets::Canvas::set_size(&mut self, f32, f32)
+pub fn alacer_widgets::Canvas::size(self, f32, f32) -> Self
+pub fn alacer_widgets::Canvas::style(&self) -> alacer_core::style::Style
+pub fn alacer_widgets::Checkbox::a11y_actions(&self) -> alacer_core::widget::A11yActions
+pub fn alacer_widgets::Checkbox::accent(self, alacer_core::color::Color) -> Self
+pub fn alacer_widgets::Checkbox::as_any_mut(&mut self) -> &mut dyn core::any::Any
+pub fn alacer_widgets::Checkbox::checked(self, bool) -> Self
+pub fn alacer_widgets::Checkbox::description(&self) -> core::option::Option<&str>
+pub fn alacer_widgets::Checkbox::description(self, impl core::convert::Into<alloc::string::String>) -> Self
+pub fn alacer_widgets::Checkbox::enabled(&self) -> bool
+pub fn alacer_widgets::Checkbox::enabled(self, bool) -> Self
+pub fn alacer_widgets::Checkbox::invalid(&self) -> core::option::Option<alacer_core::widget::InvalidKind>
+pub fn alacer_widgets::Checkbox::invalid(self, alacer_core::widget::InvalidKind) -> Self
+pub fn alacer_widgets::Checkbox::label(&self) -> alacer_core::widget::LabelSource
+pub fn alacer_widgets::Checkbox::measure_spec(&self) -> core::option::Option<alacer_core::style::MeasureSpec>
+pub fn alacer_widgets::Checkbox::new(impl core::convert::Into<alloc::string::String>) -> Self
+pub fn alacer_widgets::Checkbox::on_a11y_action(&mut self, alacer_core::widget::A11yAction) -> bool
+pub fn alacer_widgets::Checkbox::on_key_event(&mut self, &mut alacer_core::events::EventCtx, &alacer_core::events::KeyEvent) -> alacer_core::widget::EventResponse
+pub fn alacer_widgets::Checkbox::on_pointer_event(&mut self, &mut alacer_core::events::EventCtx, &alacer_core::events::PointerEvent) -> alacer_core::widget::EventResponse
+pub fn alacer_widgets::Checkbox::on_toggle(self, impl core::ops::function::FnMut(bool) + 'static) -> Self
+pub fn alacer_widgets::Checkbox::paint(&self, &mut alacer_core::scene::PaintCtx<'_>)
+pub fn alacer_widgets::Checkbox::required(&self) -> bool
+pub fn alacer_widgets::Checkbox::required(self) -> Self
+pub fn alacer_widgets::Checkbox::role(&self) -> alacer_core::widget::Role
+pub fn alacer_widgets::Checkbox::set_checked(&mut self, bool)
+pub fn alacer_widgets::Checkbox::set_description(&mut self, core::option::Option<alloc::string::String>) -> bool
+pub fn alacer_widgets::Checkbox::set_enabled(&mut self, bool) -> bool
+pub fn alacer_widgets::Checkbox::set_focused(&mut self, bool)
+pub fn alacer_widgets::Checkbox::set_name(&mut self, impl core::convert::Into<alloc::string::String>)
+pub fn alacer_widgets::Checkbox::set_on_toggle(&mut self, core::option::Option<alloc::boxed::Box<dyn core::ops::function::FnMut(bool)>>)
+pub fn alacer_widgets::Checkbox::set_state(&mut self, alacer_core::widget::ToggleState)
+pub fn alacer_widgets::Checkbox::state(self, alacer_core::widget::ToggleState) -> Self
+pub fn alacer_widgets::Checkbox::style(&self) -> alacer_core::style::Style
+pub fn alacer_widgets::Checkbox::style(self, alacer_core::style::Style) -> Self
+pub fn alacer_widgets::Checkbox::text_color(self, alacer_core::color::Color) -> Self
+pub fn alacer_widgets::Checkbox::toggled(&self) -> core::option::Option<alacer_core::widget::ToggleState>
+pub fn alacer_widgets::Column::align(self, alacer_core::style::CrossAxisAlignment) -> Self
+pub fn alacer_widgets::Column::as_any_mut(&mut self) -> &mut dyn core::any::Any
+pub fn alacer_widgets::Column::boxed(self) -> alloc::boxed::Box<dyn alacer_core::widget::Widget>
+pub fn alacer_widgets::Column::default() -> Self
+pub fn alacer_widgets::Column::gap(self, f32) -> Self
+pub fn alacer_widgets::Column::grow(self, f32) -> Self
+pub fn alacer_widgets::Column::height(self, f32) -> Self
+pub fn alacer_widgets::Column::justify(self, alacer_core::style::MainAxisAlignment) -> Self
+pub fn alacer_widgets::Column::label(&self) -> alacer_core::widget::LabelSource
+pub fn alacer_widgets::Column::new() -> Self
+pub fn alacer_widgets::Column::on_pointer_event(&mut self, &mut alacer_core::events::EventCtx, &alacer_core::events::PointerEvent) -> alacer_core::widget::EventResponse
+pub fn alacer_widgets::Column::padding(self, f32) -> Self
+pub fn alacer_widgets::Column::role(&self) -> alacer_core::widget::Role
+pub fn alacer_widgets::Column::style(&self) -> alacer_core::style::Style
+pub fn alacer_widgets::Column::width(self, f32) -> Self
+pub fn alacer_widgets::ColumnHeader::as_any_mut(&mut self) -> &mut dyn core::any::Any
+pub fn alacer_widgets::ColumnHeader::color(self, alacer_core::color::Color) -> Self
+pub fn alacer_widgets::ColumnHeader::label(&self) -> alacer_core::widget::LabelSource
+pub fn alacer_widgets::ColumnHeader::measure_spec(&self) -> core::option::Option<alacer_core::style::MeasureSpec>
+pub fn alacer_widgets::ColumnHeader::new(impl core::convert::Into<alloc::string::String>, usize) -> Self
+pub fn alacer_widgets::ColumnHeader::paint(&self, &mut alacer_core::scene::PaintCtx<'_>)
+pub fn alacer_widgets::ColumnHeader::role(&self) -> alacer_core::widget::Role
+pub fn alacer_widgets::ColumnHeader::set_sort(&mut self, core::option::Option<alacer_core::widget::SortDirection>) -> bool
+pub fn alacer_widgets::ColumnHeader::set_text(&mut self, impl core::convert::Into<alloc::string::String>)
+pub fn alacer_widgets::ColumnHeader::sort(self, alacer_core::widget::SortDirection) -> Self
+pub fn alacer_widgets::ColumnHeader::sort_direction(&self) -> core::option::Option<alacer_core::widget::SortDirection>
+pub fn alacer_widgets::ColumnHeader::style(&self) -> alacer_core::style::Style
+pub fn alacer_widgets::ColumnHeader::table_slot(&self) -> core::option::Option<alacer_core::widget::TableSlot>
+pub fn alacer_widgets::DataTableHandles::headers(&self) -> &[alloc::string::String]
+pub fn alacer_widgets::DataTableHandles::push_row(&self, alloc::vec::Vec<alloc::string::String>)
+pub fn alacer_widgets::DataTableHandles::remove_row(&self, usize)
+pub fn alacer_widgets::DataTableHandles::rerender(&mut self, &mut alacer_core::passes::PassPipeline) -> alacer_view::mount::PatchReport
+pub fn alacer_widgets::DataTableHandles::select_row(&self, core::option::Option<usize>)
+pub fn alacer_widgets::DataTableHandles::selected_row(&self) -> core::option::Option<usize>
+pub fn alacer_widgets::DataTableHandles::sort_by(&self, usize)
+pub fn alacer_widgets::DataTableHandles::sort_state(&self) -> core::option::Option<(usize, alacer_core::widget::SortDirection)>
+pub fn alacer_widgets::Dialog::as_any_mut(&mut self) -> &mut dyn core::any::Any
+pub fn alacer_widgets::Dialog::boxed(self) -> alloc::boxed::Box<dyn alacer_core::widget::Widget>
+pub fn alacer_widgets::Dialog::description(&self) -> core::option::Option<&str>
+pub fn alacer_widgets::Dialog::description(self, impl core::convert::Into<alloc::string::String>) -> Self
+pub fn alacer_widgets::Dialog::gap(self, f32) -> Self
+pub fn alacer_widgets::Dialog::grow(self, f32) -> Self
+pub fn alacer_widgets::Dialog::height(self, f32) -> Self
+pub fn alacer_widgets::Dialog::label(&self) -> alacer_core::widget::LabelSource
+pub fn alacer_widgets::Dialog::new(impl core::convert::Into<alloc::string::String>) -> Self
+pub fn alacer_widgets::Dialog::on_pointer_event(&mut self, &mut alacer_core::events::EventCtx, &alacer_core::events::PointerEvent) -> alacer_core::widget::EventResponse
+pub fn alacer_widgets::Dialog::padding(self, f32) -> Self
+pub fn alacer_widgets::Dialog::role(&self) -> alacer_core::widget::Role
+pub fn alacer_widgets::Dialog::set_description(&mut self, core::option::Option<alloc::string::String>) -> bool
+pub fn alacer_widgets::Dialog::set_name(&mut self, impl core::convert::Into<alloc::string::String>)
+pub fn alacer_widgets::Dialog::style(&self) -> alacer_core::style::Style
+pub fn alacer_widgets::Dialog::width(self, f32) -> Self
+pub fn alacer_widgets::Heading::as_any_mut(&mut self) -> &mut dyn core::any::Any
+pub fn alacer_widgets::Heading::color(self, alacer_core::color::Color) -> Self
+pub fn alacer_widgets::Heading::font_size(self, f32) -> Self
+pub fn alacer_widgets::Heading::label(&self) -> alacer_core::widget::LabelSource
+pub fn alacer_widgets::Heading::language(&self) -> core::option::Option<&str>
+pub fn alacer_widgets::Heading::language(self, impl core::convert::Into<alloc::string::String>) -> Self
+pub fn alacer_widgets::Heading::level(&self) -> core::option::Option<usize>
+pub fn alacer_widgets::Heading::level(self, usize) -> Self
+pub fn alacer_widgets::Heading::measure_spec(&self) -> core::option::Option<alacer_core::style::MeasureSpec>
+pub fn alacer_widgets::Heading::new(impl core::convert::Into<alloc::string::String>) -> Self
+pub fn alacer_widgets::Heading::on_pointer_event(&mut self, &mut alacer_core::events::EventCtx, &alacer_core::events::PointerEvent) -> alacer_core::widget::EventResponse
+pub fn alacer_widgets::Heading::paint(&self, &mut alacer_core::scene::PaintCtx<'_>)
+pub fn alacer_widgets::Heading::role(&self) -> alacer_core::widget::Role
+pub fn alacer_widgets::Heading::set_color(&mut self, alacer_core::color::Color)
+pub fn alacer_widgets::Heading::set_font_size(&mut self, f32)
+pub fn alacer_widgets::Heading::set_language(&mut self, core::option::Option<alloc::string::String>) -> bool
+pub fn alacer_widgets::Heading::set_level(&mut self, core::option::Option<usize>) -> bool
+pub fn alacer_widgets::Heading::set_name(&mut self, impl core::convert::Into<alloc::string::String>)
+pub fn alacer_widgets::Heading::style(&self) -> alacer_core::style::Style
+pub fn alacer_widgets::Heading::style(self, alacer_core::style::Style) -> Self
+pub fn alacer_widgets::Image::as_any_mut(&mut self) -> &mut dyn core::any::Any
+pub fn alacer_widgets::Image::boxed(self) -> alloc::boxed::Box<dyn alacer_core::widget::Widget>
+pub fn alacer_widgets::Image::description(&self) -> core::option::Option<&str>
+pub fn alacer_widgets::Image::description(self, impl core::convert::Into<alloc::string::String>) -> Self
+pub fn alacer_widgets::Image::grow(self, f32) -> Self
+pub fn alacer_widgets::Image::height(self, f32) -> Self
+pub fn alacer_widgets::Image::label(&self) -> alacer_core::widget::LabelSource
+pub fn alacer_widgets::Image::new(impl core::convert::Into<alloc::string::String>) -> Self
+pub fn alacer_widgets::Image::on_pointer_event(&mut self, &mut alacer_core::events::EventCtx, &alacer_core::events::PointerEvent) -> alacer_core::widget::EventResponse
+pub fn alacer_widgets::Image::padding(self, f32) -> Self
+pub fn alacer_widgets::Image::paint(&self, &mut alacer_core::scene::PaintCtx<'_>)
+pub fn alacer_widgets::Image::pixels(self, alloc::rcs::arc::Arc<[u8]>, u32, u32) -> Self
+pub fn alacer_widgets::Image::role(&self) -> alacer_core::widget::Role
+pub fn alacer_widgets::Image::sampling(self, alacer_core::scene::ImageSampling) -> Self
+pub fn alacer_widgets::Image::set_description(&mut self, core::option::Option<alloc::string::String>) -> bool
+pub fn alacer_widgets::Image::set_name(&mut self, impl core::convert::Into<alloc::string::String>)
+pub fn alacer_widgets::Image::set_pixels(&mut self, alloc::rcs::arc::Arc<[u8]>, u32, u32) -> bool
+pub fn alacer_widgets::Image::set_sampling(&mut self, alacer_core::scene::ImageSampling) -> bool
+pub fn alacer_widgets::Image::set_src(&mut self, core::option::Option<alacer_core::geom::Rect>) -> bool
+pub fn alacer_widgets::Image::src(self, alacer_core::geom::Rect) -> Self
+pub fn alacer_widgets::Image::style(&self) -> alacer_core::style::Style
+pub fn alacer_widgets::Image::width(self, f32) -> Self
+pub fn alacer_widgets::Label::as_any_mut(&mut self) -> &mut dyn core::any::Any
+pub fn alacer_widgets::Label::bound(alacer_core::flux::RenderBinding<alloc::string::String>) -> Self
+pub fn alacer_widgets::Label::color(self, alacer_core::color::Color) -> Self
+pub fn alacer_widgets::Label::compose(&self) -> alacer_core::scene::Compose
+pub fn alacer_widgets::Label::font_size(self, f32) -> Self
+pub fn alacer_widgets::Label::label(&self) -> alacer_core::widget::LabelSource
+pub fn alacer_widgets::Label::language(&self) -> core::option::Option<&str>
+pub fn alacer_widgets::Label::language(self, impl core::convert::Into<alloc::string::String>) -> Self
+pub fn alacer_widgets::Label::measure_spec(&self) -> core::option::Option<alacer_core::style::MeasureSpec>
+pub fn alacer_widgets::Label::new(impl core::convert::Into<alloc::string::String>) -> Self
+pub fn alacer_widgets::Label::on_pointer_event(&mut self, &mut alacer_core::events::EventCtx, &alacer_core::events::PointerEvent) -> alacer_core::widget::EventResponse
+pub fn alacer_widgets::Label::opacity(self, f32) -> Self
+pub fn alacer_widgets::Label::paint(&self, &mut alacer_core::scene::PaintCtx<'_>)
+pub fn alacer_widgets::Label::role(&self) -> alacer_core::widget::Role
+pub fn alacer_widgets::Label::set_color(&mut self, alacer_core::color::Color)
+pub fn alacer_widgets::Label::set_compose(&mut self, alacer_core::scene::Compose) -> bool
+pub fn alacer_widgets::Label::set_font_size(&mut self, f32)
+pub fn alacer_widgets::Label::set_language(&mut self, core::option::Option<alloc::string::String>) -> bool
+pub fn alacer_widgets::Label::set_text(&mut self, impl core::convert::Into<alloc::string::String>)
+pub fn alacer_widgets::Label::style(&self) -> alacer_core::style::Style
+pub fn alacer_widgets::Label::style(self, alacer_core::style::Style) -> Self
+pub fn alacer_widgets::Label::translate(self, alacer_core::geom::Vector) -> Self
+pub fn alacer_widgets::Landmark::as_any_mut(&mut self) -> &mut dyn core::any::Any
+pub fn alacer_widgets::Landmark::banner(impl core::convert::Into<alloc::string::String>) -> Self
+pub fn alacer_widgets::Landmark::boxed(self) -> alloc::boxed::Box<dyn alacer_core::widget::Widget>
+pub fn alacer_widgets::Landmark::complementary(impl core::convert::Into<alloc::string::String>) -> Self
+pub fn alacer_widgets::Landmark::content_info(impl core::convert::Into<alloc::string::String>) -> Self
+pub fn alacer_widgets::Landmark::form(impl core::convert::Into<alloc::string::String>) -> Self
+pub fn alacer_widgets::Landmark::gap(self, f32) -> Self
+pub fn alacer_widgets::Landmark::grow(self, f32) -> Self
+pub fn alacer_widgets::Landmark::height(self, f32) -> Self
+pub fn alacer_widgets::Landmark::label(&self) -> alacer_core::widget::LabelSource
+pub fn alacer_widgets::Landmark::main(impl core::convert::Into<alloc::string::String>) -> Self
+pub fn alacer_widgets::Landmark::navigation(impl core::convert::Into<alloc::string::String>) -> Self
+pub fn alacer_widgets::Landmark::on_pointer_event(&mut self, &mut alacer_core::events::EventCtx, &alacer_core::events::PointerEvent) -> alacer_core::widget::EventResponse
+pub fn alacer_widgets::Landmark::padding(self, f32) -> Self
+pub fn alacer_widgets::Landmark::region(impl core::convert::Into<alloc::string::String>) -> Self
+pub fn alacer_widgets::Landmark::role(&self) -> alacer_core::widget::Role
+pub fn alacer_widgets::Landmark::search(impl core::convert::Into<alloc::string::String>) -> Self
+pub fn alacer_widgets::Landmark::set_name(&mut self, impl core::convert::Into<alloc::string::String>)
+pub fn alacer_widgets::Landmark::style(&self) -> alacer_core::style::Style
+pub fn alacer_widgets::Landmark::width(self, f32) -> Self
+pub fn alacer_widgets::Link::a11y_actions(&self) -> alacer_core::widget::A11yActions
+pub fn alacer_widgets::Link::as_any_mut(&mut self) -> &mut dyn core::any::Any
+pub fn alacer_widgets::Link::cursor_style(&self) -> alacer_core::cursor::CursorStyle
+pub fn alacer_widgets::Link::description(&self) -> core::option::Option<&str>
+pub fn alacer_widgets::Link::description(self, impl core::convert::Into<alloc::string::String>) -> Self
+pub fn alacer_widgets::Link::enabled(&self) -> bool
+pub fn alacer_widgets::Link::enabled(self, bool) -> Self
+pub fn alacer_widgets::Link::label(&self) -> alacer_core::widget::LabelSource
+pub fn alacer_widgets::Link::measure_spec(&self) -> core::option::Option<alacer_core::style::MeasureSpec>
+pub fn alacer_widgets::Link::new(impl core::convert::Into<alloc::string::String>) -> Self
+pub fn alacer_widgets::Link::on_a11y_action(&mut self, alacer_core::widget::A11yAction) -> bool
+pub fn alacer_widgets::Link::on_key_event(&mut self, &mut alacer_core::events::EventCtx, &alacer_core::events::KeyEvent) -> alacer_core::widget::EventResponse
+pub fn alacer_widgets::Link::on_open(self, impl core::ops::function::FnMut() + 'static) -> Self
+pub fn alacer_widgets::Link::on_pointer_event(&mut self, &mut alacer_core::events::EventCtx, &alacer_core::events::PointerEvent) -> alacer_core::widget::EventResponse
+pub fn alacer_widgets::Link::paint(&self, &mut alacer_core::scene::PaintCtx<'_>)
+pub fn alacer_widgets::Link::role(&self) -> alacer_core::widget::Role
+pub fn alacer_widgets::Link::set_description(&mut self, core::option::Option<alloc::string::String>) -> bool
+pub fn alacer_widgets::Link::set_enabled(&mut self, bool) -> bool
+pub fn alacer_widgets::Link::set_focused(&mut self, bool)
+pub fn alacer_widgets::Link::set_name(&mut self, impl core::convert::Into<alloc::string::String>)
+pub fn alacer_widgets::Link::set_on_open(&mut self, core::option::Option<alloc::boxed::Box<dyn core::ops::function::FnMut()>>)
+pub fn alacer_widgets::Link::style(&self) -> alacer_core::style::Style
+pub fn alacer_widgets::Link::style(self, alacer_core::style::Style) -> Self
+pub fn alacer_widgets::Link::text_color(self, alacer_core::color::Color) -> Self
+pub fn alacer_widgets::List::a11y_actions(&self) -> alacer_core::widget::A11yActions
+pub fn alacer_widgets::List::as_any_mut(&mut self) -> &mut dyn core::any::Any
+pub fn alacer_widgets::List::boxed(self) -> alloc::boxed::Box<dyn alacer_core::widget::Widget>
+pub fn alacer_widgets::List::bring_into_view(&mut self, alacer_core::widget::BringIntoViewAsk) -> core::option::Option<alacer_core::widget::ScrollLanding>
+pub fn alacer_widgets::List::busy(&self) -> bool
+pub fn alacer_widgets::List::busy(self, bool) -> Self
+pub fn alacer_widgets::List::grow(self, f32) -> Self
+pub fn alacer_widgets::List::handle(&self) -> alacer_widgets::ListHandle
+pub fn alacer_widgets::List::is_scroll_container(&self) -> bool
+pub fn alacer_widgets::List::label(&self) -> alacer_core::widget::LabelSource
+pub fn alacer_widgets::List::live(&self) -> core::option::Option<alacer_core::announce::Politeness>
+pub fn alacer_widgets::List::live(self, alacer_core::announce::Politeness) -> Self
+pub fn alacer_widgets::List::new(f32) -> Self
+pub fn alacer_widgets::List::on_a11y_action(&mut self, alacer_core::widget::A11yAction) -> bool
+pub fn alacer_widgets::List::on_pointer_event(&mut self, &mut alacer_core::events::EventCtx, &alacer_core::events::PointerEvent) -> alacer_core::widget::EventResponse
+pub fn alacer_widgets::List::role(&self) -> alacer_core::widget::Role
+pub fn alacer_widgets::List::scroll_offset(&self) -> alacer_core::geom::Vector
+pub fn alacer_widgets::List::scroll_orientation(&self) -> core::option::Option<alacer_core::widget::ScrollOrientation>
+pub fn alacer_widgets::List::scroll_position(&self) -> core::option::Option<alacer_core::widget::ScrollPosition>
+pub fn alacer_widgets::List::set_busy(&mut self, bool) -> bool
+pub fn alacer_widgets::List::set_live(&mut self, core::option::Option<alacer_core::announce::Politeness>) -> bool
+pub fn alacer_widgets::List::style(&self) -> alacer_core::style::Style
+pub fn alacer_widgets::List::two_axis(f32, f32) -> Self
+pub fn alacer_widgets::ListHandle::clone(&self) -> Self
+pub fn alacer_widgets::ListHandle::offset(&self) -> f32
+pub fn alacer_widgets::ListHandle::offset_x(&self) -> f32
+pub fn alacer_widgets::ListHandle::scroll_to(&self, f32)
+pub fn alacer_widgets::ListHandle::scroll_to_x(&self, f32)
+pub fn alacer_widgets::ListHandle::set_content_height(&self, f32)
+pub fn alacer_widgets::ListHandle::set_content_width(&self, f32)
+pub fn alacer_widgets::Menu::as_any_mut(&mut self) -> &mut dyn core::any::Any
+pub fn alacer_widgets::Menu::boxed(self) -> alloc::boxed::Box<dyn alacer_core::widget::Widget>
+pub fn alacer_widgets::Menu::gap(self, f32) -> Self
+pub fn alacer_widgets::Menu::grow(self, f32) -> Self
+pub fn alacer_widgets::Menu::height(self, f32) -> Self
+pub fn alacer_widgets::Menu::label(&self) -> alacer_core::widget::LabelSource
+pub fn alacer_widgets::Menu::new(impl core::convert::Into<alloc::string::String>) -> Self
+pub fn alacer_widgets::Menu::on_pointer_event(&mut self, &mut alacer_core::events::EventCtx, &alacer_core::events::PointerEvent) -> alacer_core::widget::EventResponse
+pub fn alacer_widgets::Menu::padding(self, f32) -> Self
+pub fn alacer_widgets::Menu::role(&self) -> alacer_core::widget::Role
+pub fn alacer_widgets::Menu::set_name(&mut self, impl core::convert::Into<alloc::string::String>)
+pub fn alacer_widgets::Menu::style(&self) -> alacer_core::style::Style
+pub fn alacer_widgets::Menu::width(self, f32) -> Self
+pub fn alacer_widgets::MenuBar::as_any_mut(&mut self) -> &mut dyn core::any::Any
+pub fn alacer_widgets::MenuBar::boxed(self) -> alloc::boxed::Box<dyn alacer_core::widget::Widget>
+pub fn alacer_widgets::MenuBar::gap(self, f32) -> Self
+pub fn alacer_widgets::MenuBar::grow(self, f32) -> Self
+pub fn alacer_widgets::MenuBar::height(self, f32) -> Self
+pub fn alacer_widgets::MenuBar::label(&self) -> alacer_core::widget::LabelSource
+pub fn alacer_widgets::MenuBar::new(impl core::convert::Into<alloc::string::String>) -> Self
+pub fn alacer_widgets::MenuBar::on_pointer_event(&mut self, &mut alacer_core::events::EventCtx, &alacer_core::events::PointerEvent) -> alacer_core::widget::EventResponse
+pub fn alacer_widgets::MenuBar::padding(self, f32) -> Self
+pub fn alacer_widgets::MenuBar::role(&self) -> alacer_core::widget::Role
+pub fn alacer_widgets::MenuBar::set_name(&mut self, impl core::convert::Into<alloc::string::String>)
+pub fn alacer_widgets::MenuBar::style(&self) -> alacer_core::style::Style
+pub fn alacer_widgets::MenuBar::width(self, f32) -> Self
+pub fn alacer_widgets::MenuItem::a11y_actions(&self) -> alacer_core::widget::A11yActions
+pub fn alacer_widgets::MenuItem::as_any_mut(&mut self) -> &mut dyn core::any::Any
+pub fn alacer_widgets::MenuItem::boxed(self) -> alloc::boxed::Box<dyn alacer_core::widget::Widget>
+pub fn alacer_widgets::MenuItem::enabled(&self) -> bool
+pub fn alacer_widgets::MenuItem::enabled(self, bool) -> Self
+pub fn alacer_widgets::MenuItem::fill(self, alacer_core::color::Color) -> Self
+pub fn alacer_widgets::MenuItem::grow(self, f32) -> Self
+pub fn alacer_widgets::MenuItem::label(&self) -> alacer_core::widget::LabelSource
+pub fn alacer_widgets::MenuItem::measure_spec(&self) -> core::option::Option<alacer_core::style::MeasureSpec>
+pub fn alacer_widgets::MenuItem::new(impl core::convert::Into<alloc::string::String>) -> Self
+pub fn alacer_widgets::MenuItem::on_a11y_action(&mut self, alacer_core::widget::A11yAction) -> bool
+pub fn alacer_widgets::MenuItem::on_click(self, impl core::ops::function::FnMut() + 'static) -> Self
+pub fn alacer_widgets::MenuItem::on_key_event(&mut self, &mut alacer_core::events::EventCtx, &alacer_core::events::KeyEvent) -> alacer_core::widget::EventResponse
+pub fn alacer_widgets::MenuItem::on_pointer_event(&mut self, &mut alacer_core::events::EventCtx, &alacer_core::events::PointerEvent) -> alacer_core::widget::EventResponse
+pub fn alacer_widgets::MenuItem::padding(self, f32) -> Self
+pub fn alacer_widgets::MenuItem::paint(&self, &mut alacer_core::scene::PaintCtx<'_>)
+pub fn alacer_widgets::MenuItem::radius(self, f32) -> Self
+pub fn alacer_widgets::MenuItem::role(&self) -> alacer_core::widget::Role
+pub fn alacer_widgets::MenuItem::set_enabled(&mut self, bool) -> bool
+pub fn alacer_widgets::MenuItem::set_label(&mut self, impl core::convert::Into<alloc::string::String>)
+pub fn alacer_widgets::MenuItem::set_on_click(&mut self, core::option::Option<alloc::boxed::Box<dyn core::ops::function::FnMut()>>)
+pub fn alacer_widgets::MenuItem::style(&self) -> alacer_core::style::Style
+pub fn alacer_widgets::MenuItem::style(self, alacer_core::style::Style) -> Self
+pub fn alacer_widgets::Meter::as_any_mut(&mut self) -> &mut dyn core::any::Any
+pub fn alacer_widgets::Meter::bound(impl core::convert::Into<alloc::string::String>, f32, f32, alacer_core::flux::RenderBinding<f32>) -> Self
+pub fn alacer_widgets::Meter::current_value(&self) -> f32
+pub fn alacer_widgets::Meter::fill(self, alacer_core::color::Color) -> Self
+pub fn alacer_widgets::Meter::label(&self) -> alacer_core::widget::LabelSource
+pub fn alacer_widgets::Meter::measure_spec(&self) -> core::option::Option<alacer_core::style::MeasureSpec>
+pub fn alacer_widgets::Meter::new(impl core::convert::Into<alloc::string::String>, f32, f32) -> Self
+pub fn alacer_widgets::Meter::numeric_value(&self) -> core::option::Option<f64>
+pub fn alacer_widgets::Meter::on_a11y_action(&mut self, alacer_core::widget::A11yAction) -> bool
+pub fn alacer_widgets::Meter::on_pointer_event(&mut self, &mut alacer_core::events::EventCtx, &alacer_core::events::PointerEvent) -> alacer_core::widget::EventResponse
+pub fn alacer_widgets::Meter::paint(&self, &mut alacer_core::scene::PaintCtx<'_>)
+pub fn alacer_widgets::Meter::role(&self) -> alacer_core::widget::Role
+pub fn alacer_widgets::Meter::set_name(&mut self, impl core::convert::Into<alloc::string::String>)
+pub fn alacer_widgets::Meter::set_value(&mut self, f32) -> bool
+pub fn alacer_widgets::Meter::style(&self) -> alacer_core::style::Style
+pub fn alacer_widgets::Meter::style(self, alacer_core::style::Style) -> Self
+pub fn alacer_widgets::Meter::text_color(self, alacer_core::color::Color) -> Self
+pub fn alacer_widgets::Meter::value(&self) -> core::option::Option<alloc::string::String>
+pub fn alacer_widgets::Meter::value(self, f32) -> Self
+pub fn alacer_widgets::Meter::value_range(&self) -> core::option::Option<alacer_core::widget::ValueRange>
+pub fn alacer_widgets::Panel::as_any_mut(&mut self) -> &mut dyn core::any::Any
+pub fn alacer_widgets::Panel::boxed(self) -> alloc::boxed::Box<dyn alacer_core::widget::Widget>
+pub fn alacer_widgets::Panel::label(&self) -> alacer_core::widget::LabelSource
+pub fn alacer_widgets::Panel::measure_spec(&self) -> core::option::Option<alacer_core::style::MeasureSpec>
+pub fn alacer_widgets::Panel::new(f32, alacer_core::color::Color) -> Self
+pub fn alacer_widgets::Panel::on_pointer_event(&mut self, &mut alacer_core::events::EventCtx, &alacer_core::events::PointerEvent) -> alacer_core::widget::EventResponse
+pub fn alacer_widgets::Panel::paint(&self, &mut alacer_core::scene::PaintCtx<'_>)
+pub fn alacer_widgets::Panel::role(&self) -> alacer_core::widget::Role
+pub fn alacer_widgets::Panel::set_color(&mut self, alacer_core::color::Color)
+pub fn alacer_widgets::Panel::set_height(&mut self, f32)
+pub fn alacer_widgets::Panel::style(&self) -> alacer_core::style::Style
+pub fn alacer_widgets::Progress::as_any_mut(&mut self) -> &mut dyn core::any::Any
+pub fn alacer_widgets::Progress::bound(impl core::convert::Into<alloc::string::String>, f32, f32, alacer_core::flux::RenderBinding<f32>) -> Self
+pub fn alacer_widgets::Progress::current_value(&self) -> f32
+pub fn alacer_widgets::Progress::fill(self, alacer_core::color::Color) -> Self
+pub fn alacer_widgets::Progress::label(&self) -> alacer_core::widget::LabelSource
+pub fn alacer_widgets::Progress::measure_spec(&self) -> core::option::Option<alacer_core::style::MeasureSpec>
+pub fn alacer_widgets::Progress::new(impl core::convert::Into<alloc::string::String>, f32, f32) -> Self
+pub fn alacer_widgets::Progress::numeric_value(&self) -> core::option::Option<f64>
+pub fn alacer_widgets::Progress::on_a11y_action(&mut self, alacer_core::widget::A11yAction) -> bool
+pub fn alacer_widgets::Progress::on_pointer_event(&mut self, &mut alacer_core::events::EventCtx, &alacer_core::events::PointerEvent) -> alacer_core::widget::EventResponse
+pub fn alacer_widgets::Progress::paint(&self, &mut alacer_core::scene::PaintCtx<'_>)
+pub fn alacer_widgets::Progress::role(&self) -> alacer_core::widget::Role
+pub fn alacer_widgets::Progress::set_name(&mut self, impl core::convert::Into<alloc::string::String>)
+pub fn alacer_widgets::Progress::set_value(&mut self, f32) -> bool
+pub fn alacer_widgets::Progress::style(&self) -> alacer_core::style::Style
+pub fn alacer_widgets::Progress::style(self, alacer_core::style::Style) -> Self
+pub fn alacer_widgets::Progress::text_color(self, alacer_core::color::Color) -> Self
+pub fn alacer_widgets::Progress::value(&self) -> core::option::Option<alloc::string::String>
+pub fn alacer_widgets::Progress::value(self, f32) -> Self
+pub fn alacer_widgets::Progress::value_range(&self) -> core::option::Option<alacer_core::widget::ValueRange>
+pub fn alacer_widgets::Radio::a11y_actions(&self) -> alacer_core::widget::A11yActions
+pub fn alacer_widgets::Radio::accent(self, alacer_core::color::Color) -> Self
+pub fn alacer_widgets::Radio::as_any_mut(&mut self) -> &mut dyn core::any::Any
+pub fn alacer_widgets::Radio::checked(self, bool) -> Self
+pub fn alacer_widgets::Radio::description(&self) -> core::option::Option<&str>
+pub fn alacer_widgets::Radio::description(self, impl core::convert::Into<alloc::string::String>) -> Self
+pub fn alacer_widgets::Radio::enabled(&self) -> bool
+pub fn alacer_widgets::Radio::enabled(self, bool) -> Self
+pub fn alacer_widgets::Radio::label(&self) -> alacer_core::widget::LabelSource
+pub fn alacer_widgets::Radio::measure_spec(&self) -> core::option::Option<alacer_core::style::MeasureSpec>
+pub fn alacer_widgets::Radio::new(impl core::convert::Into<alloc::string::String>) -> Self
+pub fn alacer_widgets::Radio::on_a11y_action(&mut self, alacer_core::widget::A11yAction) -> bool
+pub fn alacer_widgets::Radio::on_key_event(&mut self, &mut alacer_core::events::EventCtx, &alacer_core::events::KeyEvent) -> alacer_core::widget::EventResponse
+pub fn alacer_widgets::Radio::on_pointer_event(&mut self, &mut alacer_core::events::EventCtx, &alacer_core::events::PointerEvent) -> alacer_core::widget::EventResponse
+pub fn alacer_widgets::Radio::on_select(self, impl core::ops::function::FnMut(bool) + 'static) -> Self
+pub fn alacer_widgets::Radio::paint(&self, &mut alacer_core::scene::PaintCtx<'_>)
+pub fn alacer_widgets::Radio::position_in_set(&self) -> core::option::Option<usize>
+pub fn alacer_widgets::Radio::position_in_set(self, usize) -> Self
+pub fn alacer_widgets::Radio::role(&self) -> alacer_core::widget::Role
+pub fn alacer_widgets::Radio::set_checked(&mut self, bool)
+pub fn alacer_widgets::Radio::set_description(&mut self, core::option::Option<alloc::string::String>) -> bool
+pub fn alacer_widgets::Radio::set_enabled(&mut self, bool) -> bool
+pub fn alacer_widgets::Radio::set_focused(&mut self, bool)
+pub fn alacer_widgets::Radio::set_name(&mut self, impl core::convert::Into<alloc::string::String>)
+pub fn alacer_widgets::Radio::set_on_select(&mut self, core::option::Option<alloc::boxed::Box<dyn core::ops::function::FnMut(bool)>>)
+pub fn alacer_widgets::Radio::set_position_in_set(&mut self, core::option::Option<usize>) -> bool
+pub fn alacer_widgets::Radio::style(&self) -> alacer_core::style::Style
+pub fn alacer_widgets::Radio::style(self, alacer_core::style::Style) -> Self
+pub fn alacer_widgets::Radio::text_color(self, alacer_core::color::Color) -> Self
+pub fn alacer_widgets::Radio::toggled(&self) -> core::option::Option<alacer_core::widget::ToggleState>
+pub fn alacer_widgets::RadioGroup::as_any_mut(&mut self) -> &mut dyn core::any::Any
+pub fn alacer_widgets::RadioGroup::boxed(self) -> alloc::boxed::Box<dyn alacer_core::widget::Widget>
+pub fn alacer_widgets::RadioGroup::gap(self, f32) -> Self
+pub fn alacer_widgets::RadioGroup::grow(self, f32) -> Self
+pub fn alacer_widgets::RadioGroup::height(self, f32) -> Self
+pub fn alacer_widgets::RadioGroup::label(&self) -> alacer_core::widget::LabelSource
+pub fn alacer_widgets::RadioGroup::new(impl core::convert::Into<alloc::string::String>) -> Self
+pub fn alacer_widgets::RadioGroup::on_pointer_event(&mut self, &mut alacer_core::events::EventCtx, &alacer_core::events::PointerEvent) -> alacer_core::widget::EventResponse
+pub fn alacer_widgets::RadioGroup::padding(self, f32) -> Self
+pub fn alacer_widgets::RadioGroup::role(&self) -> alacer_core::widget::Role
+pub fn alacer_widgets::RadioGroup::set_name(&mut self, impl core::convert::Into<alloc::string::String>)
+pub fn alacer_widgets::RadioGroup::set_size_of_set(&mut self, core::option::Option<usize>) -> bool
+pub fn alacer_widgets::RadioGroup::size_of_set(&self) -> core::option::Option<usize>
+pub fn alacer_widgets::RadioGroup::size_of_set(self, usize) -> Self
+pub fn alacer_widgets::RadioGroup::style(&self) -> alacer_core::style::Style
+pub fn alacer_widgets::RadioGroup::width(self, f32) -> Self
+pub fn alacer_widgets::Row::as_any_mut(&mut self) -> &mut dyn core::any::Any
+pub fn alacer_widgets::Row::boxed(self) -> alloc::boxed::Box<dyn alacer_core::widget::Widget>
+pub fn alacer_widgets::Row::default() -> Self
+pub fn alacer_widgets::Row::gap(self, f32) -> Self
+pub fn alacer_widgets::Row::grow(self, f32) -> Self
+pub fn alacer_widgets::Row::height(self, f32) -> Self
+pub fn alacer_widgets::Row::label(&self) -> alacer_core::widget::LabelSource
+pub fn alacer_widgets::Row::new() -> Self
+pub fn alacer_widgets::Row::on_pointer_event(&mut self, &mut alacer_core::events::EventCtx, &alacer_core::events::PointerEvent) -> alacer_core::widget::EventResponse
+pub fn alacer_widgets::Row::padding(self, f32) -> Self
+pub fn alacer_widgets::Row::role(&self) -> alacer_core::widget::Role
+pub fn alacer_widgets::Row::style(&self) -> alacer_core::style::Style
+pub fn alacer_widgets::Slider::a11y_actions(&self) -> alacer_core::widget::A11yActions
+pub fn alacer_widgets::Slider::accent(self, alacer_core::color::Color) -> Self
+pub fn alacer_widgets::Slider::as_any_mut(&mut self) -> &mut dyn core::any::Any
+pub fn alacer_widgets::Slider::enabled(&self) -> bool
+pub fn alacer_widgets::Slider::enabled(self, bool) -> Self
+pub fn alacer_widgets::Slider::invalid(&self) -> core::option::Option<alacer_core::widget::InvalidKind>
+pub fn alacer_widgets::Slider::invalid(self, alacer_core::widget::InvalidKind) -> Self
+pub fn alacer_widgets::Slider::label(&self) -> alacer_core::widget::LabelSource
+pub fn alacer_widgets::Slider::measure_spec(&self) -> core::option::Option<alacer_core::style::MeasureSpec>
+pub fn alacer_widgets::Slider::new(impl core::convert::Into<alloc::string::String>, f32, f32) -> Self
+pub fn alacer_widgets::Slider::numeric_value(&self) -> core::option::Option<f64>
+pub fn alacer_widgets::Slider::on_a11y_action(&mut self, alacer_core::widget::A11yAction) -> bool
+pub fn alacer_widgets::Slider::on_change(self, impl core::ops::function::FnMut(f32) + 'static) -> Self
+pub fn alacer_widgets::Slider::on_key_event(&mut self, &mut alacer_core::events::EventCtx, &alacer_core::events::KeyEvent) -> alacer_core::widget::EventResponse
+pub fn alacer_widgets::Slider::on_pointer_event(&mut self, &mut alacer_core::events::EventCtx, &alacer_core::events::PointerEvent) -> alacer_core::widget::EventResponse
+pub fn alacer_widgets::Slider::paint(&self, &mut alacer_core::scene::PaintCtx<'_>)
+pub fn alacer_widgets::Slider::required(&self) -> bool
+pub fn alacer_widgets::Slider::required(self) -> Self
+pub fn alacer_widgets::Slider::role(&self) -> alacer_core::widget::Role
+pub fn alacer_widgets::Slider::role_description(&self) -> core::option::Option<&str>
+pub fn alacer_widgets::Slider::role_description(self, impl core::convert::Into<alloc::string::String>) -> Self
+pub fn alacer_widgets::Slider::set_enabled(&mut self, bool) -> bool
+pub fn alacer_widgets::Slider::set_focused(&mut self, bool)
+pub fn alacer_widgets::Slider::set_name(&mut self, impl core::convert::Into<alloc::string::String>)
+pub fn alacer_widgets::Slider::set_value(&mut self, f32)
+pub fn alacer_widgets::Slider::step(self, f32) -> Self
+pub fn alacer_widgets::Slider::style(&self) -> alacer_core::style::Style
+pub fn alacer_widgets::Slider::style(self, alacer_core::style::Style) -> Self
+pub fn alacer_widgets::Slider::text_color(self, alacer_core::color::Color) -> Self
+pub fn alacer_widgets::Slider::value(&self) -> core::option::Option<alloc::string::String>
+pub fn alacer_widgets::Slider::value(self, f32) -> Self
+pub fn alacer_widgets::Slider::value_range(&self) -> core::option::Option<alacer_core::widget::ValueRange>
+pub fn alacer_widgets::Spacer::accepts_pointer(&self) -> bool
+pub fn alacer_widgets::Spacer::as_any_mut(&mut self) -> &mut dyn core::any::Any
+pub fn alacer_widgets::Spacer::boxed(self) -> alloc::boxed::Box<dyn alacer_core::widget::Widget>
+pub fn alacer_widgets::Spacer::label(&self) -> alacer_core::widget::LabelSource
+pub fn alacer_widgets::Spacer::measure_spec(&self) -> core::option::Option<alacer_core::style::MeasureSpec>
+pub fn alacer_widgets::Spacer::new(f32) -> Self
+pub fn alacer_widgets::Spacer::on_pointer_event(&mut self, &mut alacer_core::events::EventCtx, &alacer_core::events::PointerEvent) -> alacer_core::widget::EventResponse
+pub fn alacer_widgets::Spacer::role(&self) -> alacer_core::widget::Role
+pub fn alacer_widgets::Spacer::set_size(&mut self, f32)
+pub fn alacer_widgets::SpinButton::a11y_actions(&self) -> alacer_core::widget::A11yActions
+pub fn alacer_widgets::SpinButton::accent(self, alacer_core::color::Color) -> Self
+pub fn alacer_widgets::SpinButton::as_any_mut(&mut self) -> &mut dyn core::any::Any
+pub fn alacer_widgets::SpinButton::description(&self) -> core::option::Option<&str>
+pub fn alacer_widgets::SpinButton::description(self, impl core::convert::Into<alloc::string::String>) -> Self
+pub fn alacer_widgets::SpinButton::enabled(&self) -> bool
+pub fn alacer_widgets::SpinButton::enabled(self, bool) -> Self
+pub fn alacer_widgets::SpinButton::label(&self) -> alacer_core::widget::LabelSource
+pub fn alacer_widgets::SpinButton::measure_spec(&self) -> core::option::Option<alacer_core::style::MeasureSpec>
+pub fn alacer_widgets::SpinButton::new(impl core::convert::Into<alloc::string::String>, f32, f32) -> Self
+pub fn alacer_widgets::SpinButton::numeric_value(&self) -> core::option::Option<f64>
+pub fn alacer_widgets::SpinButton::on_a11y_action(&mut self, alacer_core::widget::A11yAction) -> bool
+pub fn alacer_widgets::SpinButton::on_change(self, impl core::ops::function::FnMut(f32) + 'static) -> Self
+pub fn alacer_widgets::SpinButton::on_key_event(&mut self, &mut alacer_core::events::EventCtx, &alacer_core::events::KeyEvent) -> alacer_core::widget::EventResponse
+pub fn alacer_widgets::SpinButton::on_pointer_event(&mut self, &mut alacer_core::events::EventCtx, &alacer_core::events::PointerEvent) -> alacer_core::widget::EventResponse
+pub fn alacer_widgets::SpinButton::paint(&self, &mut alacer_core::scene::PaintCtx<'_>)
+pub fn alacer_widgets::SpinButton::role(&self) -> alacer_core::widget::Role
+pub fn alacer_widgets::SpinButton::set_description(&mut self, core::option::Option<alloc::string::String>) -> bool
+pub fn alacer_widgets::SpinButton::set_enabled(&mut self, bool) -> bool
+pub fn alacer_widgets::SpinButton::set_focused(&mut self, bool)
+pub fn alacer_widgets::SpinButton::set_name(&mut self, impl core::convert::Into<alloc::string::String>)
+pub fn alacer_widgets::SpinButton::set_on_change(&mut self, core::option::Option<alloc::boxed::Box<dyn core::ops::function::FnMut(f32)>>)
+pub fn alacer_widgets::SpinButton::set_value(&mut self, f32)
+pub fn alacer_widgets::SpinButton::step(self, f32) -> Self
+pub fn alacer_widgets::SpinButton::style(&self) -> alacer_core::style::Style
+pub fn alacer_widgets::SpinButton::style(self, alacer_core::style::Style) -> Self
+pub fn alacer_widgets::SpinButton::text_color(self, alacer_core::color::Color) -> Self
+pub fn alacer_widgets::SpinButton::value(&self) -> core::option::Option<alloc::string::String>
+pub fn alacer_widgets::SpinButton::value(self, f32) -> Self
+pub fn alacer_widgets::SpinButton::value_range(&self) -> core::option::Option<alacer_core::widget::ValueRange>
+pub fn alacer_widgets::Switch::a11y_actions(&self) -> alacer_core::widget::A11yActions
+pub fn alacer_widgets::Switch::accent(self, alacer_core::color::Color) -> Self
+pub fn alacer_widgets::Switch::as_any_mut(&mut self) -> &mut dyn core::any::Any
+pub fn alacer_widgets::Switch::description(&self) -> core::option::Option<&str>
+pub fn alacer_widgets::Switch::description(self, impl core::convert::Into<alloc::string::String>) -> Self
+pub fn alacer_widgets::Switch::enabled(&self) -> bool
+pub fn alacer_widgets::Switch::enabled(self, bool) -> Self
+pub fn alacer_widgets::Switch::label(&self) -> alacer_core::widget::LabelSource
+pub fn alacer_widgets::Switch::measure_spec(&self) -> core::option::Option<alacer_core::style::MeasureSpec>
+pub fn alacer_widgets::Switch::new(impl core::convert::Into<alloc::string::String>) -> Self
+pub fn alacer_widgets::Switch::on(self, bool) -> Self
+pub fn alacer_widgets::Switch::on_a11y_action(&mut self, alacer_core::widget::A11yAction) -> bool
+pub fn alacer_widgets::Switch::on_key_event(&mut self, &mut alacer_core::events::EventCtx, &alacer_core::events::KeyEvent) -> alacer_core::widget::EventResponse
+pub fn alacer_widgets::Switch::on_pointer_event(&mut self, &mut alacer_core::events::EventCtx, &alacer_core::events::PointerEvent) -> alacer_core::widget::EventResponse
+pub fn alacer_widgets::Switch::on_toggle(self, impl core::ops::function::FnMut(bool) + 'static) -> Self
+pub fn alacer_widgets::Switch::paint(&self, &mut alacer_core::scene::PaintCtx<'_>)
+pub fn alacer_widgets::Switch::role(&self) -> alacer_core::widget::Role
+pub fn alacer_widgets::Switch::set_description(&mut self, core::option::Option<alloc::string::String>) -> bool
+pub fn alacer_widgets::Switch::set_enabled(&mut self, bool) -> bool
+pub fn alacer_widgets::Switch::set_focused(&mut self, bool)
+pub fn alacer_widgets::Switch::set_name(&mut self, impl core::convert::Into<alloc::string::String>)
+pub fn alacer_widgets::Switch::set_on(&mut self, bool) -> bool
+pub fn alacer_widgets::Switch::set_on_toggle(&mut self, core::option::Option<alloc::boxed::Box<dyn core::ops::function::FnMut(bool)>>)
+pub fn alacer_widgets::Switch::style(&self) -> alacer_core::style::Style
+pub fn alacer_widgets::Switch::style(self, alacer_core::style::Style) -> Self
+pub fn alacer_widgets::Switch::text_color(self, alacer_core::color::Color) -> Self
+pub fn alacer_widgets::Switch::toggled(&self) -> core::option::Option<alacer_core::widget::ToggleState>
+pub fn alacer_widgets::Tab::a11y_actions(&self) -> alacer_core::widget::A11yActions
+pub fn alacer_widgets::Tab::accent(self, alacer_core::color::Color) -> Self
+pub fn alacer_widgets::Tab::as_any_mut(&mut self) -> &mut dyn core::any::Any
+pub fn alacer_widgets::Tab::description(&self) -> core::option::Option<&str>
+pub fn alacer_widgets::Tab::description(self, impl core::convert::Into<alloc::string::String>) -> Self
+pub fn alacer_widgets::Tab::enabled(&self) -> bool
+pub fn alacer_widgets::Tab::enabled(self, bool) -> Self
+pub fn alacer_widgets::Tab::label(&self) -> alacer_core::widget::LabelSource
+pub fn alacer_widgets::Tab::measure_spec(&self) -> core::option::Option<alacer_core::style::MeasureSpec>
+pub fn alacer_widgets::Tab::new(impl core::convert::Into<alloc::string::String>) -> Self
+pub fn alacer_widgets::Tab::on_a11y_action(&mut self, alacer_core::widget::A11yAction) -> bool
+pub fn alacer_widgets::Tab::on_key_event(&mut self, &mut alacer_core::events::EventCtx, &alacer_core::events::KeyEvent) -> alacer_core::widget::EventResponse
+pub fn alacer_widgets::Tab::on_pointer_event(&mut self, &mut alacer_core::events::EventCtx, &alacer_core::events::PointerEvent) -> alacer_core::widget::EventResponse
+pub fn alacer_widgets::Tab::on_select(self, impl core::ops::function::FnMut(bool) + 'static) -> Self
+pub fn alacer_widgets::Tab::paint(&self, &mut alacer_core::scene::PaintCtx<'_>)
+pub fn alacer_widgets::Tab::role(&self) -> alacer_core::widget::Role
+pub fn alacer_widgets::Tab::selected(&self) -> core::option::Option<bool>
+pub fn alacer_widgets::Tab::selected(self, bool) -> Self
+pub fn alacer_widgets::Tab::set_description(&mut self, core::option::Option<alloc::string::String>) -> bool
+pub fn alacer_widgets::Tab::set_enabled(&mut self, bool) -> bool
+pub fn alacer_widgets::Tab::set_focused(&mut self, bool)
+pub fn alacer_widgets::Tab::set_name(&mut self, impl core::convert::Into<alloc::string::String>)
+pub fn alacer_widgets::Tab::set_on_select(&mut self, core::option::Option<alloc::boxed::Box<dyn core::ops::function::FnMut(bool)>>)
+pub fn alacer_widgets::Tab::set_selected(&mut self, bool)
+pub fn alacer_widgets::Tab::style(&self) -> alacer_core::style::Style
+pub fn alacer_widgets::Tab::style(self, alacer_core::style::Style) -> Self
+pub fn alacer_widgets::Tab::text_color(self, alacer_core::color::Color) -> Self
+pub fn alacer_widgets::TabList::as_any_mut(&mut self) -> &mut dyn core::any::Any
+pub fn alacer_widgets::TabList::boxed(self) -> alloc::boxed::Box<dyn alacer_core::widget::Widget>
+pub fn alacer_widgets::TabList::gap(self, f32) -> Self
+pub fn alacer_widgets::TabList::grow(self, f32) -> Self
+pub fn alacer_widgets::TabList::height(self, f32) -> Self
+pub fn alacer_widgets::TabList::label(&self) -> alacer_core::widget::LabelSource
+pub fn alacer_widgets::TabList::new(impl core::convert::Into<alloc::string::String>) -> Self
+pub fn alacer_widgets::TabList::on_pointer_event(&mut self, &mut alacer_core::events::EventCtx, &alacer_core::events::PointerEvent) -> alacer_core::widget::EventResponse
+pub fn alacer_widgets::TabList::padding(self, f32) -> Self
+pub fn alacer_widgets::TabList::role(&self) -> alacer_core::widget::Role
+pub fn alacer_widgets::TabList::set_name(&mut self, impl core::convert::Into<alloc::string::String>)
+pub fn alacer_widgets::TabList::style(&self) -> alacer_core::style::Style
+pub fn alacer_widgets::TabList::width(self, f32) -> Self
+pub fn alacer_widgets::TabPanel::as_any_mut(&mut self) -> &mut dyn core::any::Any
+pub fn alacer_widgets::TabPanel::boxed(self) -> alloc::boxed::Box<dyn alacer_core::widget::Widget>
+pub fn alacer_widgets::TabPanel::description(&self) -> core::option::Option<&str>
+pub fn alacer_widgets::TabPanel::description(self, impl core::convert::Into<alloc::string::String>) -> Self
+pub fn alacer_widgets::TabPanel::gap(self, f32) -> Self
+pub fn alacer_widgets::TabPanel::grow(self, f32) -> Self
+pub fn alacer_widgets::TabPanel::height(self, f32) -> Self
+pub fn alacer_widgets::TabPanel::label(&self) -> alacer_core::widget::LabelSource
+pub fn alacer_widgets::TabPanel::new(impl core::convert::Into<alloc::string::String>) -> Self
+pub fn alacer_widgets::TabPanel::on_pointer_event(&mut self, &mut alacer_core::events::EventCtx, &alacer_core::events::PointerEvent) -> alacer_core::widget::EventResponse
+pub fn alacer_widgets::TabPanel::padding(self, f32) -> Self
+pub fn alacer_widgets::TabPanel::role(&self) -> alacer_core::widget::Role
+pub fn alacer_widgets::TabPanel::set_description(&mut self, core::option::Option<alloc::string::String>) -> bool
+pub fn alacer_widgets::TabPanel::set_name(&mut self, impl core::convert::Into<alloc::string::String>)
+pub fn alacer_widgets::TabPanel::style(&self) -> alacer_core::style::Style
+pub fn alacer_widgets::TabPanel::width(self, f32) -> Self
+pub fn alacer_widgets::Table::as_any_mut(&mut self) -> &mut dyn core::any::Any
+pub fn alacer_widgets::Table::busy(&self) -> bool
+pub fn alacer_widgets::Table::busy(self, bool) -> Self
+pub fn alacer_widgets::Table::header_fill(self, alacer_core::color::Color) -> Self
+pub fn alacer_widgets::Table::label(&self) -> alacer_core::widget::LabelSource
+pub fn alacer_widgets::Table::live(&self) -> core::option::Option<alacer_core::announce::Politeness>
+pub fn alacer_widgets::Table::live(self, alacer_core::announce::Politeness) -> Self
+pub fn alacer_widgets::Table::multiselectable(&self) -> bool
+pub fn alacer_widgets::Table::multiselectable(self, bool) -> Self
+pub fn alacer_widgets::Table::new(impl core::convert::Into<alloc::string::String>, usize) -> Self
+pub fn alacer_widgets::Table::paint(&self, &mut alacer_core::scene::PaintCtx<'_>)
+pub fn alacer_widgets::Table::role(&self) -> alacer_core::widget::Role
+pub fn alacer_widgets::Table::set_busy(&mut self, bool) -> bool
+pub fn alacer_widgets::Table::set_column_count(&mut self, usize)
+pub fn alacer_widgets::Table::set_header_fill(&mut self, core::option::Option<alacer_core::color::Color>) -> bool
+pub fn alacer_widgets::Table::set_live(&mut self, core::option::Option<alacer_core::announce::Politeness>) -> bool
+pub fn alacer_widgets::Table::set_multiselectable(&mut self, bool) -> bool
+pub fn alacer_widgets::Table::set_name(&mut self, impl core::convert::Into<alloc::string::String>)
+pub fn alacer_widgets::Table::set_row_count(&mut self, usize)
+pub fn alacer_widgets::Table::set_size_of_set(&mut self, core::option::Option<usize>) -> bool
+pub fn alacer_widgets::Table::size_of_set(&self) -> core::option::Option<usize>
+pub fn alacer_widgets::Table::size_of_set(self, usize) -> Self
+pub fn alacer_widgets::Table::style(&self) -> alacer_core::style::Style
+pub fn alacer_widgets::Table::style(self, alacer_core::style::Style) -> Self
+pub fn alacer_widgets::Table::table_slot(&self) -> core::option::Option<alacer_core::widget::TableSlot>
+pub fn alacer_widgets::TableCell::as_any_mut(&mut self) -> &mut dyn core::any::Any
+pub fn alacer_widgets::TableCell::color(self, alacer_core::color::Color) -> Self
+pub fn alacer_widgets::TableCell::font_size(self, f32) -> Self
+pub fn alacer_widgets::TableCell::label(&self) -> alacer_core::widget::LabelSource
+pub fn alacer_widgets::TableCell::measure_spec(&self) -> core::option::Option<alacer_core::style::MeasureSpec>
+pub fn alacer_widgets::TableCell::new(impl core::convert::Into<alloc::string::String>, usize, usize) -> Self
+pub fn alacer_widgets::TableCell::paint(&self, &mut alacer_core::scene::PaintCtx<'_>)
+pub fn alacer_widgets::TableCell::role(&self) -> alacer_core::widget::Role
+pub fn alacer_widgets::TableCell::selected(&self) -> core::option::Option<bool>
+pub fn alacer_widgets::TableCell::selected(self, bool) -> Self
+pub fn alacer_widgets::TableCell::set_selected(&mut self, core::option::Option<bool>) -> bool
+pub fn alacer_widgets::TableCell::set_slot(&mut self, usize, usize)
+pub fn alacer_widgets::TableCell::set_strong(&mut self, bool) -> bool
+pub fn alacer_widgets::TableCell::set_text(&mut self, impl core::convert::Into<alloc::string::String>)
+pub fn alacer_widgets::TableCell::strong(self, bool) -> Self
+pub fn alacer_widgets::TableCell::style(&self) -> alacer_core::style::Style
+pub fn alacer_widgets::TableCell::table_slot(&self) -> core::option::Option<alacer_core::widget::TableSlot>
+pub fn alacer_widgets::TableRow::as_any_mut(&mut self) -> &mut dyn core::any::Any
+pub fn alacer_widgets::TableRow::default() -> Self
+pub fn alacer_widgets::TableRow::expanded(&self) -> core::option::Option<bool>
+pub fn alacer_widgets::TableRow::expanded(self, bool) -> Self
+pub fn alacer_widgets::TableRow::label(&self) -> alacer_core::widget::LabelSource
+pub fn alacer_widgets::TableRow::level(&self) -> core::option::Option<usize>
+pub fn alacer_widgets::TableRow::level(self, usize) -> Self
+pub fn alacer_widgets::TableRow::new() -> Self
+pub fn alacer_widgets::TableRow::position_in_set(&self) -> core::option::Option<usize>
+pub fn alacer_widgets::TableRow::position_in_set(self, usize) -> Self
+pub fn alacer_widgets::TableRow::role(&self) -> alacer_core::widget::Role
+pub fn alacer_widgets::TableRow::selected(&self) -> core::option::Option<bool>
+pub fn alacer_widgets::TableRow::selected(self, bool) -> Self
+pub fn alacer_widgets::TableRow::set_expanded(&mut self, core::option::Option<bool>) -> bool
+pub fn alacer_widgets::TableRow::set_level(&mut self, core::option::Option<usize>) -> bool
+pub fn alacer_widgets::TableRow::set_position_in_set(&mut self, core::option::Option<usize>) -> bool
+pub fn alacer_widgets::TableRow::set_selected(&mut self, core::option::Option<bool>) -> bool
+pub fn alacer_widgets::TableRow::style(&self) -> alacer_core::style::Style
+pub fn alacer_widgets::TableRow::style(self, alacer_core::style::Style) -> Self
+pub fn alacer_widgets::TextInput::a11y_actions(&self) -> alacer_core::widget::A11yActions
+pub fn alacer_widgets::TextInput::as_any_mut(&mut self) -> &mut dyn core::any::Any
+pub fn alacer_widgets::TextInput::auto_complete(&self) -> core::option::Option<alacer_core::widget::AutoCompleteKind>
+pub fn alacer_widgets::TextInput::auto_complete(self, alacer_core::widget::AutoCompleteKind) -> Self
+pub fn alacer_widgets::TextInput::cursor_style(&self) -> alacer_core::cursor::CursorStyle
+pub fn alacer_widgets::TextInput::description(&self) -> core::option::Option<&str>
+pub fn alacer_widgets::TextInput::description(self, impl core::convert::Into<alloc::string::String>) -> Self
+pub fn alacer_widgets::TextInput::enabled(&self) -> bool
+pub fn alacer_widgets::TextInput::enabled(self, bool) -> Self
+pub fn alacer_widgets::TextInput::ime_purpose(&self) -> alacer_core::passes::ImePurpose
+pub fn alacer_widgets::TextInput::invalid(&self) -> core::option::Option<alacer_core::widget::InvalidKind>
+pub fn alacer_widgets::TextInput::invalid(self, alacer_core::widget::InvalidKind) -> Self
+pub fn alacer_widgets::TextInput::label(&self) -> alacer_core::widget::LabelSource
+pub fn alacer_widgets::TextInput::measure_spec(&self) -> core::option::Option<alacer_core::style::MeasureSpec>
+pub fn alacer_widgets::TextInput::multiline(&self) -> bool
+pub fn alacer_widgets::TextInput::multiline(self) -> Self
+pub fn alacer_widgets::TextInput::new(impl core::convert::Into<alloc::string::String>) -> Self
+pub fn alacer_widgets::TextInput::on_a11y_action(&mut self, alacer_core::widget::A11yAction) -> bool
+pub fn alacer_widgets::TextInput::on_changed(self, impl core::ops::function::FnMut(&str) + 'static) -> Self
+pub fn alacer_widgets::TextInput::on_ime_event(&mut self, &mut alacer_core::events::EventCtx, &alacer_core::events::ImeEvent) -> alacer_core::widget::EventResponse
+pub fn alacer_widgets::TextInput::on_key_event(&mut self, &mut alacer_core::events::EventCtx, &alacer_core::events::KeyEvent) -> alacer_core::widget::EventResponse
+pub fn alacer_widgets::TextInput::on_pointer_event(&mut self, &mut alacer_core::events::EventCtx, &alacer_core::events::PointerEvent) -> alacer_core::widget::EventResponse
+pub fn alacer_widgets::TextInput::on_submit(self, impl core::ops::function::FnMut(&str) + 'static) -> Self
+pub fn alacer_widgets::TextInput::paint(&self, &mut alacer_core::scene::PaintCtx<'_>)
+pub fn alacer_widgets::TextInput::placeholder(&self) -> core::option::Option<&str>
+pub fn alacer_widgets::TextInput::placeholder(self, impl core::convert::Into<alloc::string::String>) -> Self
+pub fn alacer_widgets::TextInput::read_only(&self) -> bool
+pub fn alacer_widgets::TextInput::read_only(self) -> Self
+pub fn alacer_widgets::TextInput::required(&self) -> bool
+pub fn alacer_widgets::TextInput::required(self) -> Self
+pub fn alacer_widgets::TextInput::revealed(self) -> Self
+pub fn alacer_widgets::TextInput::role(&self) -> alacer_core::widget::Role
+pub fn alacer_widgets::TextInput::search_field(&self) -> bool
+pub fn alacer_widgets::TextInput::search_field(self, bool) -> Self
+pub fn alacer_widgets::TextInput::secure(self) -> Self
+pub fn alacer_widgets::TextInput::secure_entry(&self) -> bool
+pub fn alacer_widgets::TextInput::secure_revealed(&self) -> bool
+pub fn alacer_widgets::TextInput::selection(&self) -> core::option::Option<alacer_core::widget::TextSelection>
+pub fn alacer_widgets::TextInput::set_auto_complete(&mut self, core::option::Option<alacer_core::widget::AutoCompleteKind>) -> bool
+pub fn alacer_widgets::TextInput::set_description(&mut self, core::option::Option<alloc::string::String>) -> bool
+pub fn alacer_widgets::TextInput::set_enabled(&mut self, bool) -> bool
+pub fn alacer_widgets::TextInput::set_focused(&mut self, bool)
+pub fn alacer_widgets::TextInput::set_invalid(&mut self, core::option::Option<alacer_core::widget::InvalidKind>) -> bool
+pub fn alacer_widgets::TextInput::set_multiline(&mut self, bool) -> bool
+pub fn alacer_widgets::TextInput::set_name(&mut self, impl core::convert::Into<alloc::string::String>)
+pub fn alacer_widgets::TextInput::set_on_changed(&mut self, core::option::Option<alloc::boxed::Box<dyn core::ops::function::FnMut(&str)>>)
+pub fn alacer_widgets::TextInput::set_on_submit(&mut self, core::option::Option<alloc::boxed::Box<dyn core::ops::function::FnMut(&str)>>)
+pub fn alacer_widgets::TextInput::set_placeholder(&mut self, impl core::convert::Into<alloc::string::String>) -> bool
+pub fn alacer_widgets::TextInput::set_read_only(&mut self, bool) -> bool
+pub fn alacer_widgets::TextInput::set_required(&mut self, bool) -> bool
+pub fn alacer_widgets::TextInput::set_revealed(&mut self, bool)
+pub fn alacer_widgets::TextInput::set_search_field(&mut self, bool) -> bool
+pub fn alacer_widgets::TextInput::set_value(&mut self, impl core::convert::Into<alloc::string::String>)
+pub fn alacer_widgets::TextInput::style(&self) -> alacer_core::style::Style
+pub fn alacer_widgets::TextInput::value(&self) -> &str
+pub fn alacer_widgets::TextInput::value(&self) -> core::option::Option<alloc::string::String>
+pub fn alacer_widgets::TodoFilter::clone(&self) -> Self
+pub fn alacer_widgets::TodoFilter::eq(&self, &Self) -> bool
+pub fn alacer_widgets::TodoFilter::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub fn alacer_widgets::TodoHandles::add(&self, &str)
+pub fn alacer_widgets::TodoHandles::clear_completed(&self)
+pub fn alacer_widgets::TodoHandles::completed(&self) -> usize
+pub fn alacer_widgets::TodoHandles::remaining(&self) -> usize
+pub fn alacer_widgets::TodoHandles::remove(&self, usize)
+pub fn alacer_widgets::TodoHandles::rerender(&mut self, &mut alacer_core::passes::PassPipeline) -> alacer_view::mount::PatchReport
+pub fn alacer_widgets::TodoHandles::set_filter(&self, alacer_widgets::TodoFilter)
+pub fn alacer_widgets::TodoHandles::toggle(&self, usize)
+pub fn alacer_widgets::TodoHandles::with_todos<R>(&self, impl core::ops::function::FnOnce(&[alacer_widgets::TodoItem]) -> R) -> R
+pub fn alacer_widgets::TodoItem::clone(&self) -> Self
+pub fn alacer_widgets::TodoItem::eq(&self, &Self) -> bool
+pub fn alacer_widgets::TodoItem::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub fn alacer_widgets::Toolbar::as_any_mut(&mut self) -> &mut dyn core::any::Any
+pub fn alacer_widgets::Toolbar::boxed(self) -> alloc::boxed::Box<dyn alacer_core::widget::Widget>
+pub fn alacer_widgets::Toolbar::gap(self, f32) -> Self
+pub fn alacer_widgets::Toolbar::grow(self, f32) -> Self
+pub fn alacer_widgets::Toolbar::height(self, f32) -> Self
+pub fn alacer_widgets::Toolbar::label(&self) -> alacer_core::widget::LabelSource
+pub fn alacer_widgets::Toolbar::new(impl core::convert::Into<alloc::string::String>) -> Self
+pub fn alacer_widgets::Toolbar::on_pointer_event(&mut self, &mut alacer_core::events::EventCtx, &alacer_core::events::PointerEvent) -> alacer_core::widget::EventResponse
+pub fn alacer_widgets::Toolbar::padding(self, f32) -> Self
+pub fn alacer_widgets::Toolbar::role(&self) -> alacer_core::widget::Role
+pub fn alacer_widgets::Toolbar::set_name(&mut self, impl core::convert::Into<alloc::string::String>)
+pub fn alacer_widgets::Toolbar::style(&self) -> alacer_core::style::Style
+pub fn alacer_widgets::Toolbar::width(self, f32) -> Self
+pub fn alacer_widgets::Tooltip::as_any_mut(&mut self) -> &mut dyn core::any::Any
+pub fn alacer_widgets::Tooltip::boxed(self) -> alloc::boxed::Box<dyn alacer_core::widget::Widget>
+pub fn alacer_widgets::Tooltip::gap(self, f32) -> Self
+pub fn alacer_widgets::Tooltip::grow(self, f32) -> Self
+pub fn alacer_widgets::Tooltip::height(self, f32) -> Self
+pub fn alacer_widgets::Tooltip::label(&self) -> alacer_core::widget::LabelSource
+pub fn alacer_widgets::Tooltip::new(impl core::convert::Into<alloc::string::String>) -> Self
+pub fn alacer_widgets::Tooltip::on_pointer_event(&mut self, &mut alacer_core::events::EventCtx, &alacer_core::events::PointerEvent) -> alacer_core::widget::EventResponse
+pub fn alacer_widgets::Tooltip::padding(self, f32) -> Self
+pub fn alacer_widgets::Tooltip::role(&self) -> alacer_core::widget::Role
+pub fn alacer_widgets::Tooltip::set_name(&mut self, impl core::convert::Into<alloc::string::String>)
+pub fn alacer_widgets::Tooltip::style(&self) -> alacer_core::style::Style
+pub fn alacer_widgets::Tooltip::width(self, f32) -> Self
+pub fn alacer_widgets::Tree::as_any_mut(&mut self) -> &mut dyn core::any::Any
+pub fn alacer_widgets::Tree::boxed(self) -> alloc::boxed::Box<dyn alacer_core::widget::Widget>
+pub fn alacer_widgets::Tree::busy(&self) -> bool
+pub fn alacer_widgets::Tree::busy(self, bool) -> Self
+pub fn alacer_widgets::Tree::description(&self) -> core::option::Option<&str>
+pub fn alacer_widgets::Tree::description(self, impl core::convert::Into<alloc::string::String>) -> Self
+pub fn alacer_widgets::Tree::gap(self, f32) -> Self
+pub fn alacer_widgets::Tree::grow(self, f32) -> Self
+pub fn alacer_widgets::Tree::height(self, f32) -> Self
+pub fn alacer_widgets::Tree::label(&self) -> alacer_core::widget::LabelSource
+pub fn alacer_widgets::Tree::live(&self) -> core::option::Option<alacer_core::announce::Politeness>
+pub fn alacer_widgets::Tree::live(self, alacer_core::announce::Politeness) -> Self
+pub fn alacer_widgets::Tree::multiselectable(&self) -> bool
+pub fn alacer_widgets::Tree::multiselectable(self, bool) -> Self
+pub fn alacer_widgets::Tree::new(impl core::convert::Into<alloc::string::String>) -> Self
+pub fn alacer_widgets::Tree::on_pointer_event(&mut self, &mut alacer_core::events::EventCtx, &alacer_core::events::PointerEvent) -> alacer_core::widget::EventResponse
+pub fn alacer_widgets::Tree::padding(self, f32) -> Self
+pub fn alacer_widgets::Tree::role(&self) -> alacer_core::widget::Role
+pub fn alacer_widgets::Tree::set_busy(&mut self, bool) -> bool
+pub fn alacer_widgets::Tree::set_description(&mut self, core::option::Option<alloc::string::String>) -> bool
+pub fn alacer_widgets::Tree::set_live(&mut self, core::option::Option<alacer_core::announce::Politeness>) -> bool
+pub fn alacer_widgets::Tree::set_multiselectable(&mut self, bool) -> bool
+pub fn alacer_widgets::Tree::set_name(&mut self, impl core::convert::Into<alloc::string::String>)
+pub fn alacer_widgets::Tree::set_size_of_set(&mut self, core::option::Option<usize>) -> bool
+pub fn alacer_widgets::Tree::size_of_set(&self) -> core::option::Option<usize>
+pub fn alacer_widgets::Tree::size_of_set(self, usize) -> Self
+pub fn alacer_widgets::Tree::style(&self) -> alacer_core::style::Style
+pub fn alacer_widgets::Tree::width(self, f32) -> Self
+pub fn alacer_widgets::TreeItem::as_any_mut(&mut self) -> &mut dyn core::any::Any
+pub fn alacer_widgets::TreeItem::boxed(self) -> alloc::boxed::Box<dyn alacer_core::widget::Widget>
+pub fn alacer_widgets::TreeItem::expanded(&self) -> core::option::Option<bool>
+pub fn alacer_widgets::TreeItem::expanded(self, bool) -> Self
+pub fn alacer_widgets::TreeItem::label(&self) -> alacer_core::widget::LabelSource
+pub fn alacer_widgets::TreeItem::level(&self) -> core::option::Option<usize>
+pub fn alacer_widgets::TreeItem::level(self, usize) -> Self
+pub fn alacer_widgets::TreeItem::new(impl core::convert::Into<alloc::string::String>) -> Self
+pub fn alacer_widgets::TreeItem::on_pointer_event(&mut self, &mut alacer_core::events::EventCtx, &alacer_core::events::PointerEvent) -> alacer_core::widget::EventResponse
+pub fn alacer_widgets::TreeItem::position_in_set(&self) -> core::option::Option<usize>
+pub fn alacer_widgets::TreeItem::position_in_set(self, usize) -> Self
+pub fn alacer_widgets::TreeItem::role(&self) -> alacer_core::widget::Role
+pub fn alacer_widgets::TreeItem::selected(&self) -> core::option::Option<bool>
+pub fn alacer_widgets::TreeItem::selected(self, bool) -> Self
+pub fn alacer_widgets::TreeItem::set_expanded(&mut self, core::option::Option<bool>) -> bool
+pub fn alacer_widgets::TreeItem::set_level(&mut self, core::option::Option<usize>) -> bool
+pub fn alacer_widgets::TreeItem::set_name(&mut self, impl core::convert::Into<alloc::string::String>)
+pub fn alacer_widgets::TreeItem::set_position_in_set(&mut self, core::option::Option<usize>) -> bool
+pub fn alacer_widgets::TreeItem::set_selected(&mut self, core::option::Option<bool>) -> bool
+pub fn alacer_widgets::TreeItem::style(&self) -> alacer_core::style::Style
+pub fn alacer_widgets::TreeItem::style(self, alacer_core::style::Style) -> Self
+pub fn alacer_widgets::data_table_app(&mut alacer_core::passes::PassPipeline, alloc::vec::Vec<alloc::vec::Vec<alloc::string::String>>, core::option::Option<alloc::rcs::rc::Rc<dyn core::ops::function::Fn()>>) -> alacer_widgets::DataTableHandles
+pub fn alacer_widgets::default_registry() -> alacer_view::registry::WidgetRegistry
+pub fn alacer_widgets::todo_app(&mut alacer_core::passes::PassPipeline, core::option::Option<alloc::rcs::rc::Rc<dyn core::ops::function::Fn()>>) -> alacer_widgets::TodoHandles
+pub mod alacer_widgets
+pub mod alacer_widgets::theme
+pub struct alacer_widgets::Button
+pub struct alacer_widgets::Canvas
+pub struct alacer_widgets::Checkbox
+pub struct alacer_widgets::Column
+pub struct alacer_widgets::ColumnHeader
+pub struct alacer_widgets::DataTableHandles
+pub struct alacer_widgets::Dialog
+pub struct alacer_widgets::Heading
+pub struct alacer_widgets::Image
+pub struct alacer_widgets::Label
+pub struct alacer_widgets::Landmark
+pub struct alacer_widgets::Link
+pub struct alacer_widgets::List
+pub struct alacer_widgets::ListHandle
+pub struct alacer_widgets::Menu
+pub struct alacer_widgets::MenuBar
+pub struct alacer_widgets::MenuItem
+pub struct alacer_widgets::Meter
+pub struct alacer_widgets::Panel
+pub struct alacer_widgets::Progress
+pub struct alacer_widgets::Radio
+pub struct alacer_widgets::RadioGroup
+pub struct alacer_widgets::Row
+pub struct alacer_widgets::Slider
+pub struct alacer_widgets::Spacer
+pub struct alacer_widgets::SpinButton
+pub struct alacer_widgets::Switch
+pub struct alacer_widgets::Tab
+pub struct alacer_widgets::TabList
+pub struct alacer_widgets::TabPanel
+pub struct alacer_widgets::Table
+pub struct alacer_widgets::TableCell
+pub struct alacer_widgets::TableRow
+pub struct alacer_widgets::TextInput
+pub struct alacer_widgets::TodoHandles
+pub struct alacer_widgets::TodoItem
+pub struct alacer_widgets::Toolbar
+pub struct alacer_widgets::Tooltip
+pub struct alacer_widgets::Tree
+pub struct alacer_widgets::TreeItem
+pub trait alacer_widgets::BoxedWidget: alacer_core::widget::Widget + core::marker::Sized + 'static
+pub use alacer_widgets::theme::Density
+pub use alacer_widgets::theme::Palette
+pub use alacer_widgets::theme::Radius
+pub use alacer_widgets::theme::RadiusStep
+pub use alacer_widgets::theme::SpaceStep
+pub use alacer_widgets::theme::Spacing
+pub use alacer_widgets::theme::ThemeTokens
+pub use alacer_widgets::theme::Typography

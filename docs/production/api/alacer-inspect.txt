@@ -1,0 +1,1019 @@
+impl !core::panic::unwind_safe::RefUnwindSafe for alacer_inspect::attach::InspectorAttachError
+impl !core::panic::unwind_safe::RefUnwindSafe for alacer_inspect::attach::InspectorHandle
+impl !core::panic::unwind_safe::UnwindSafe for alacer_inspect::attach::InspectorAttachError
+impl !core::panic::unwind_safe::UnwindSafe for alacer_inspect::attach::InspectorHandle
+impl alacer_core::inspect::InspectObserver for alacer_inspect::recorder::RecorderHandle
+impl alacer_inspect::attach::InspectorAttachError
+impl alacer_inspect::attach::InspectorHandle
+impl alacer_inspect::attach::InspectorOptions
+impl alacer_inspect::recorder::CausalRecorder
+impl alacer_inspect::server::InspectorServer
+impl alacer_inspect::wire::ClientMessage
+impl alacer_inspect::wire::Tier
+impl alacer_inspect::wire::TierFilter
+impl alacer_inspect::wire::WireEvent
+impl core::clone::Clone for alacer_inspect::attach::InspectorOptions
+impl core::clone::Clone for alacer_inspect::recorder::CausalRecorder
+impl core::clone::Clone for alacer_inspect::recorder::RecordedFrame
+impl core::clone::Clone for alacer_inspect::recorder::RecorderHandle
+impl core::clone::Clone for alacer_inspect::server::ClientFrame
+impl core::clone::Clone for alacer_inspect::wire::ClientMessage
+impl core::clone::Clone for alacer_inspect::wire::Hello
+impl core::clone::Clone for alacer_inspect::wire::RingStat
+impl core::clone::Clone for alacer_inspect::wire::Tier
+impl core::clone::Clone for alacer_inspect::wire::TierFilter
+impl core::clone::Clone for alacer_inspect::wire::WireDirtyNode
+impl core::clone::Clone for alacer_inspect::wire::WireEdge
+impl core::clone::Clone for alacer_inspect::wire::WireEvent
+impl core::clone::Clone for alacer_inspect::wire::WirePass
+impl core::clone::Clone for alacer_inspect::wire::WireScrollAxis
+impl core::clone::Clone for alacer_inspect::wire::WireSelection
+impl core::clone::Clone for alacer_inspect::wire::WireTreeNode
+impl core::clone::Clone for alacer_inspect::wire::WireWrite
+impl core::cmp::Eq for alacer_inspect::server::ClientFrame
+impl core::cmp::Eq for alacer_inspect::wire::RingStat
+impl core::cmp::Eq for alacer_inspect::wire::Tier
+impl core::cmp::Eq for alacer_inspect::wire::TierFilter
+impl core::cmp::Eq for alacer_inspect::wire::WireEdge
+impl core::cmp::Eq for alacer_inspect::wire::WirePass
+impl core::cmp::Eq for alacer_inspect::wire::WireSelection
+impl core::cmp::Eq for alacer_inspect::wire::WireWrite
+impl core::cmp::Ord for alacer_inspect::wire::Tier
+impl core::cmp::PartialEq for alacer_inspect::server::ClientFrame
+impl core::cmp::PartialEq for alacer_inspect::wire::ClientMessage
+impl core::cmp::PartialEq for alacer_inspect::wire::Hello
+impl core::cmp::PartialEq for alacer_inspect::wire::RingStat
+impl core::cmp::PartialEq for alacer_inspect::wire::Tier
+impl core::cmp::PartialEq for alacer_inspect::wire::TierFilter
+impl core::cmp::PartialEq for alacer_inspect::wire::WireDirtyNode
+impl core::cmp::PartialEq for alacer_inspect::wire::WireEdge
+impl core::cmp::PartialEq for alacer_inspect::wire::WireEvent
+impl core::cmp::PartialEq for alacer_inspect::wire::WirePass
+impl core::cmp::PartialEq for alacer_inspect::wire::WireScrollAxis
+impl core::cmp::PartialEq for alacer_inspect::wire::WireSelection
+impl core::cmp::PartialEq for alacer_inspect::wire::WireTreeNode
+impl core::cmp::PartialEq for alacer_inspect::wire::WireWrite
+impl core::cmp::PartialOrd for alacer_inspect::wire::Tier
+impl core::default::Default for alacer_inspect::attach::InspectorOptions
+impl core::error::Error for alacer_inspect::attach::InspectorAttachError
+impl core::fmt::Debug for alacer_inspect::attach::InspectorAttachError
+impl core::fmt::Debug for alacer_inspect::attach::InspectorHandle
+impl core::fmt::Debug for alacer_inspect::attach::InspectorOptions
+impl core::fmt::Debug for alacer_inspect::recorder::CausalRecorder
+impl core::fmt::Debug for alacer_inspect::recorder::RecordedFrame
+impl core::fmt::Debug for alacer_inspect::recorder::RecorderHandle
+impl core::fmt::Debug for alacer_inspect::server::ClientFrame
+impl core::fmt::Debug for alacer_inspect::wire::ClientMessage
+impl core::fmt::Debug for alacer_inspect::wire::Hello
+impl core::fmt::Debug for alacer_inspect::wire::RingStat
+impl core::fmt::Debug for alacer_inspect::wire::Tier
+impl core::fmt::Debug for alacer_inspect::wire::TierFilter
+impl core::fmt::Debug for alacer_inspect::wire::WireDirtyNode
+impl core::fmt::Debug for alacer_inspect::wire::WireEdge
+impl core::fmt::Debug for alacer_inspect::wire::WireEvent
+impl core::fmt::Debug for alacer_inspect::wire::WirePass
+impl core::fmt::Debug for alacer_inspect::wire::WireScrollAxis
+impl core::fmt::Debug for alacer_inspect::wire::WireSelection
+impl core::fmt::Debug for alacer_inspect::wire::WireTreeNode
+impl core::fmt::Debug for alacer_inspect::wire::WireWrite
+impl core::fmt::Display for alacer_inspect::attach::InspectorAttachError
+impl core::hash::Hash for alacer_inspect::wire::Tier
+impl core::marker::Copy for alacer_inspect::wire::RingStat
+impl core::marker::Copy for alacer_inspect::wire::Tier
+impl core::marker::Copy for alacer_inspect::wire::WirePass
+impl core::marker::Copy for alacer_inspect::wire::WireSelection
+impl core::marker::Forget for alacer_inspect::attach::InspectorAttachError
+impl core::marker::Forget for alacer_inspect::attach::InspectorHandle
+impl core::marker::Forget for alacer_inspect::attach::InspectorOptions
+impl core::marker::Forget for alacer_inspect::recorder::CausalRecorder
+impl core::marker::Forget for alacer_inspect::recorder::RecordedFrame
+impl core::marker::Forget for alacer_inspect::recorder::RecorderHandle
+impl core::marker::Forget for alacer_inspect::server::ClientFrame
+impl core::marker::Forget for alacer_inspect::server::InspectorServer
+impl core::marker::Forget for alacer_inspect::wire::ClientMessage
+impl core::marker::Forget for alacer_inspect::wire::Hello
+impl core::marker::Forget for alacer_inspect::wire::RingStat
+impl core::marker::Forget for alacer_inspect::wire::Tier
+impl core::marker::Forget for alacer_inspect::wire::TierFilter
+impl core::marker::Forget for alacer_inspect::wire::WireDirtyNode
+impl core::marker::Forget for alacer_inspect::wire::WireEdge
+impl core::marker::Forget for alacer_inspect::wire::WireEvent
+impl core::marker::Forget for alacer_inspect::wire::WirePass
+impl core::marker::Forget for alacer_inspect::wire::WireScrollAxis
+impl core::marker::Forget for alacer_inspect::wire::WireSelection
+impl core::marker::Forget for alacer_inspect::wire::WireTreeNode
+impl core::marker::Forget for alacer_inspect::wire::WireWrite
+impl core::marker::Freeze for alacer_inspect::attach::InspectorAttachError
+impl core::marker::Freeze for alacer_inspect::attach::InspectorHandle
+impl core::marker::Freeze for alacer_inspect::attach::InspectorOptions
+impl core::marker::Freeze for alacer_inspect::recorder::CausalRecorder
+impl core::marker::Freeze for alacer_inspect::recorder::RecordedFrame
+impl core::marker::Freeze for alacer_inspect::recorder::RecorderHandle
+impl core::marker::Freeze for alacer_inspect::server::ClientFrame
+impl core::marker::Freeze for alacer_inspect::server::InspectorServer
+impl core::marker::Freeze for alacer_inspect::wire::ClientMessage
+impl core::marker::Freeze for alacer_inspect::wire::Hello
+impl core::marker::Freeze for alacer_inspect::wire::RingStat
+impl core::marker::Freeze for alacer_inspect::wire::Tier
+impl core::marker::Freeze for alacer_inspect::wire::TierFilter
+impl core::marker::Freeze for alacer_inspect::wire::WireDirtyNode
+impl core::marker::Freeze for alacer_inspect::wire::WireEdge
+impl core::marker::Freeze for alacer_inspect::wire::WireEvent
+impl core::marker::Freeze for alacer_inspect::wire::WirePass
+impl core::marker::Freeze for alacer_inspect::wire::WireScrollAxis
+impl core::marker::Freeze for alacer_inspect::wire::WireSelection
+impl core::marker::Freeze for alacer_inspect::wire::WireTreeNode
+impl core::marker::Freeze for alacer_inspect::wire::WireWrite
+impl core::marker::Move for alacer_inspect::attach::InspectorAttachError
+impl core::marker::Move for alacer_inspect::attach::InspectorHandle
+impl core::marker::Move for alacer_inspect::attach::InspectorOptions
+impl core::marker::Move for alacer_inspect::recorder::CausalRecorder
+impl core::marker::Move for alacer_inspect::recorder::RecordedFrame
+impl core::marker::Move for alacer_inspect::recorder::RecorderHandle
+impl core::marker::Move for alacer_inspect::server::ClientFrame
+impl core::marker::Move for alacer_inspect::server::InspectorServer
+impl core::marker::Move for alacer_inspect::wire::ClientMessage
+impl core::marker::Move for alacer_inspect::wire::Hello
+impl core::marker::Move for alacer_inspect::wire::RingStat
+impl core::marker::Move for alacer_inspect::wire::Tier
+impl core::marker::Move for alacer_inspect::wire::TierFilter
+impl core::marker::Move for alacer_inspect::wire::WireDirtyNode
+impl core::marker::Move for alacer_inspect::wire::WireEdge
+impl core::marker::Move for alacer_inspect::wire::WireEvent
+impl core::marker::Move for alacer_inspect::wire::WirePass
+impl core::marker::Move for alacer_inspect::wire::WireScrollAxis
+impl core::marker::Move for alacer_inspect::wire::WireSelection
+impl core::marker::Move for alacer_inspect::wire::WireTreeNode
+impl core::marker::Move for alacer_inspect::wire::WireWrite
+impl core::marker::Send for alacer_inspect::attach::InspectorAttachError
+impl core::marker::Send for alacer_inspect::attach::InspectorHandle
+impl core::marker::Send for alacer_inspect::attach::InspectorOptions
+impl core::marker::Send for alacer_inspect::recorder::CausalRecorder
+impl core::marker::Send for alacer_inspect::recorder::RecordedFrame
+impl core::marker::Send for alacer_inspect::recorder::RecorderHandle
+impl core::marker::Send for alacer_inspect::server::ClientFrame
+impl core::marker::Send for alacer_inspect::server::InspectorServer
+impl core::marker::Send for alacer_inspect::wire::ClientMessage
+impl core::marker::Send for alacer_inspect::wire::Hello
+impl core::marker::Send for alacer_inspect::wire::RingStat
+impl core::marker::Send for alacer_inspect::wire::Tier
+impl core::marker::Send for alacer_inspect::wire::TierFilter
+impl core::marker::Send for alacer_inspect::wire::WireDirtyNode
+impl core::marker::Send for alacer_inspect::wire::WireEdge
+impl core::marker::Send for alacer_inspect::wire::WireEvent
+impl core::marker::Send for alacer_inspect::wire::WirePass
+impl core::marker::Send for alacer_inspect::wire::WireScrollAxis
+impl core::marker::Send for alacer_inspect::wire::WireSelection
+impl core::marker::Send for alacer_inspect::wire::WireTreeNode
+impl core::marker::Send for alacer_inspect::wire::WireWrite
+impl core::marker::StructuralPartialEq for alacer_inspect::server::ClientFrame
+impl core::marker::StructuralPartialEq for alacer_inspect::wire::ClientMessage
+impl core::marker::StructuralPartialEq for alacer_inspect::wire::Hello
+impl core::marker::StructuralPartialEq for alacer_inspect::wire::RingStat
+impl core::marker::StructuralPartialEq for alacer_inspect::wire::Tier
+impl core::marker::StructuralPartialEq for alacer_inspect::wire::TierFilter
+impl core::marker::StructuralPartialEq for alacer_inspect::wire::WireDirtyNode
+impl core::marker::StructuralPartialEq for alacer_inspect::wire::WireEdge
+impl core::marker::StructuralPartialEq for alacer_inspect::wire::WireEvent
+impl core::marker::StructuralPartialEq for alacer_inspect::wire::WirePass
+impl core::marker::StructuralPartialEq for alacer_inspect::wire::WireScrollAxis
+impl core::marker::StructuralPartialEq for alacer_inspect::wire::WireSelection
+impl core::marker::StructuralPartialEq for alacer_inspect::wire::WireTreeNode
+impl core::marker::StructuralPartialEq for alacer_inspect::wire::WireWrite
+impl core::marker::Sync for alacer_inspect::attach::InspectorAttachError
+impl core::marker::Sync for alacer_inspect::attach::InspectorHandle
+impl core::marker::Sync for alacer_inspect::attach::InspectorOptions
+impl core::marker::Sync for alacer_inspect::recorder::CausalRecorder
+impl core::marker::Sync for alacer_inspect::recorder::RecordedFrame
+impl core::marker::Sync for alacer_inspect::recorder::RecorderHandle
+impl core::marker::Sync for alacer_inspect::server::ClientFrame
+impl core::marker::Sync for alacer_inspect::server::InspectorServer
+impl core::marker::Sync for alacer_inspect::wire::ClientMessage
+impl core::marker::Sync for alacer_inspect::wire::Hello
+impl core::marker::Sync for alacer_inspect::wire::RingStat
+impl core::marker::Sync for alacer_inspect::wire::Tier
+impl core::marker::Sync for alacer_inspect::wire::TierFilter
+impl core::marker::Sync for alacer_inspect::wire::WireDirtyNode
+impl core::marker::Sync for alacer_inspect::wire::WireEdge
+impl core::marker::Sync for alacer_inspect::wire::WireEvent
+impl core::marker::Sync for alacer_inspect::wire::WirePass
+impl core::marker::Sync for alacer_inspect::wire::WireScrollAxis
+impl core::marker::Sync for alacer_inspect::wire::WireSelection
+impl core::marker::Sync for alacer_inspect::wire::WireTreeNode
+impl core::marker::Sync for alacer_inspect::wire::WireWrite
+impl core::marker::Unpin for alacer_inspect::attach::InspectorAttachError
+impl core::marker::Unpin for alacer_inspect::attach::InspectorHandle
+impl core::marker::Unpin for alacer_inspect::attach::InspectorOptions
+impl core::marker::Unpin for alacer_inspect::recorder::CausalRecorder
+impl core::marker::Unpin for alacer_inspect::recorder::RecordedFrame
+impl core::marker::Unpin for alacer_inspect::recorder::RecorderHandle
+impl core::marker::Unpin for alacer_inspect::server::ClientFrame
+impl core::marker::Unpin for alacer_inspect::server::InspectorServer
+impl core::marker::Unpin for alacer_inspect::wire::ClientMessage
+impl core::marker::Unpin for alacer_inspect::wire::Hello
+impl core::marker::Unpin for alacer_inspect::wire::RingStat
+impl core::marker::Unpin for alacer_inspect::wire::Tier
+impl core::marker::Unpin for alacer_inspect::wire::TierFilter
+impl core::marker::Unpin for alacer_inspect::wire::WireDirtyNode
+impl core::marker::Unpin for alacer_inspect::wire::WireEdge
+impl core::marker::Unpin for alacer_inspect::wire::WireEvent
+impl core::marker::Unpin for alacer_inspect::wire::WirePass
+impl core::marker::Unpin for alacer_inspect::wire::WireScrollAxis
+impl core::marker::Unpin for alacer_inspect::wire::WireSelection
+impl core::marker::Unpin for alacer_inspect::wire::WireTreeNode
+impl core::marker::Unpin for alacer_inspect::wire::WireWrite
+impl core::marker::UnsafeUnpin for alacer_inspect::attach::InspectorAttachError
+impl core::marker::UnsafeUnpin for alacer_inspect::attach::InspectorHandle
+impl core::marker::UnsafeUnpin for alacer_inspect::attach::InspectorOptions
+impl core::marker::UnsafeUnpin for alacer_inspect::recorder::CausalRecorder
+impl core::marker::UnsafeUnpin for alacer_inspect::recorder::RecordedFrame
+impl core::marker::UnsafeUnpin for alacer_inspect::recorder::RecorderHandle
+impl core::marker::UnsafeUnpin for alacer_inspect::server::ClientFrame
+impl core::marker::UnsafeUnpin for alacer_inspect::server::InspectorServer
+impl core::marker::UnsafeUnpin for alacer_inspect::wire::ClientMessage
+impl core::marker::UnsafeUnpin for alacer_inspect::wire::Hello
+impl core::marker::UnsafeUnpin for alacer_inspect::wire::RingStat
+impl core::marker::UnsafeUnpin for alacer_inspect::wire::Tier
+impl core::marker::UnsafeUnpin for alacer_inspect::wire::TierFilter
+impl core::marker::UnsafeUnpin for alacer_inspect::wire::WireDirtyNode
+impl core::marker::UnsafeUnpin for alacer_inspect::wire::WireEdge
+impl core::marker::UnsafeUnpin for alacer_inspect::wire::WireEvent
+impl core::marker::UnsafeUnpin for alacer_inspect::wire::WirePass
+impl core::marker::UnsafeUnpin for alacer_inspect::wire::WireScrollAxis
+impl core::marker::UnsafeUnpin for alacer_inspect::wire::WireSelection
+impl core::marker::UnsafeUnpin for alacer_inspect::wire::WireTreeNode
+impl core::marker::UnsafeUnpin for alacer_inspect::wire::WireWrite
+impl core::panic::unwind_safe::RefUnwindSafe for alacer_inspect::attach::InspectorOptions
+impl core::panic::unwind_safe::RefUnwindSafe for alacer_inspect::recorder::CausalRecorder
+impl core::panic::unwind_safe::RefUnwindSafe for alacer_inspect::recorder::RecordedFrame
+impl core::panic::unwind_safe::RefUnwindSafe for alacer_inspect::recorder::RecorderHandle
+impl core::panic::unwind_safe::RefUnwindSafe for alacer_inspect::server::ClientFrame
+impl core::panic::unwind_safe::RefUnwindSafe for alacer_inspect::server::InspectorServer
+impl core::panic::unwind_safe::RefUnwindSafe for alacer_inspect::wire::ClientMessage
+impl core::panic::unwind_safe::RefUnwindSafe for alacer_inspect::wire::Hello
+impl core::panic::unwind_safe::RefUnwindSafe for alacer_inspect::wire::RingStat
+impl core::panic::unwind_safe::RefUnwindSafe for alacer_inspect::wire::Tier
+impl core::panic::unwind_safe::RefUnwindSafe for alacer_inspect::wire::TierFilter
+impl core::panic::unwind_safe::RefUnwindSafe for alacer_inspect::wire::WireDirtyNode
+impl core::panic::unwind_safe::RefUnwindSafe for alacer_inspect::wire::WireEdge
+impl core::panic::unwind_safe::RefUnwindSafe for alacer_inspect::wire::WireEvent
+impl core::panic::unwind_safe::RefUnwindSafe for alacer_inspect::wire::WirePass
+impl core::panic::unwind_safe::RefUnwindSafe for alacer_inspect::wire::WireScrollAxis
+impl core::panic::unwind_safe::RefUnwindSafe for alacer_inspect::wire::WireSelection
+impl core::panic::unwind_safe::RefUnwindSafe for alacer_inspect::wire::WireTreeNode
+impl core::panic::unwind_safe::RefUnwindSafe for alacer_inspect::wire::WireWrite
+impl core::panic::unwind_safe::UnwindSafe for alacer_inspect::attach::InspectorOptions
+impl core::panic::unwind_safe::UnwindSafe for alacer_inspect::recorder::CausalRecorder
+impl core::panic::unwind_safe::UnwindSafe for alacer_inspect::recorder::RecordedFrame
+impl core::panic::unwind_safe::UnwindSafe for alacer_inspect::recorder::RecorderHandle
+impl core::panic::unwind_safe::UnwindSafe for alacer_inspect::server::ClientFrame
+impl core::panic::unwind_safe::UnwindSafe for alacer_inspect::server::InspectorServer
+impl core::panic::unwind_safe::UnwindSafe for alacer_inspect::wire::ClientMessage
+impl core::panic::unwind_safe::UnwindSafe for alacer_inspect::wire::Hello
+impl core::panic::unwind_safe::UnwindSafe for alacer_inspect::wire::RingStat
+impl core::panic::unwind_safe::UnwindSafe for alacer_inspect::wire::Tier
+impl core::panic::unwind_safe::UnwindSafe for alacer_inspect::wire::TierFilter
+impl core::panic::unwind_safe::UnwindSafe for alacer_inspect::wire::WireDirtyNode
+impl core::panic::unwind_safe::UnwindSafe for alacer_inspect::wire::WireEdge
+impl core::panic::unwind_safe::UnwindSafe for alacer_inspect::wire::WireEvent
+impl core::panic::unwind_safe::UnwindSafe for alacer_inspect::wire::WirePass
+impl core::panic::unwind_safe::UnwindSafe for alacer_inspect::wire::WireScrollAxis
+impl core::panic::unwind_safe::UnwindSafe for alacer_inspect::wire::WireSelection
+impl core::panic::unwind_safe::UnwindSafe for alacer_inspect::wire::WireTreeNode
+impl core::panic::unwind_safe::UnwindSafe for alacer_inspect::wire::WireWrite
+impl serde_core::ser::Serialize for alacer_inspect::wire::ClientMessage
+impl serde_core::ser::Serialize for alacer_inspect::wire::Hello
+impl serde_core::ser::Serialize for alacer_inspect::wire::RingStat
+impl serde_core::ser::Serialize for alacer_inspect::wire::Tier
+impl serde_core::ser::Serialize for alacer_inspect::wire::WireDirtyNode
+impl serde_core::ser::Serialize for alacer_inspect::wire::WireEdge
+impl serde_core::ser::Serialize for alacer_inspect::wire::WireEvent
+impl serde_core::ser::Serialize for alacer_inspect::wire::WirePass
+impl serde_core::ser::Serialize for alacer_inspect::wire::WireScrollAxis
+impl serde_core::ser::Serialize for alacer_inspect::wire::WireSelection
+impl serde_core::ser::Serialize for alacer_inspect::wire::WireTreeNode
+impl serde_core::ser::Serialize for alacer_inspect::wire::WireWrite
+impl<'de> serde_core::de::Deserialize<'de> for alacer_inspect::wire::ClientMessage
+impl<'de> serde_core::de::Deserialize<'de> for alacer_inspect::wire::Tier
+pub alacer_inspect::InspectorAttachError::Bind
+pub alacer_inspect::InspectorAttachError::Bind::addr: alloc::string::String
+pub alacer_inspect::InspectorAttachError::Bind::source: core::io::error::Error
+pub alacer_inspect::WireEvent::A11yEcho
+pub alacer_inspect::WireEvent::A11yEcho::nodes: usize
+pub alacer_inspect::WireEvent::Action
+pub alacer_inspect::WireEvent::Action::ask: alloc::string::String
+pub alacer_inspect::WireEvent::Action::outcome: alloc::string::String
+pub alacer_inspect::WireEvent::Action::refusal: core::option::Option<alloc::string::String>
+pub alacer_inspect::WireEvent::Action::rider: alloc::string::String
+pub alacer_inspect::WireEvent::Action::target: core::option::Option<u64>
+pub alacer_inspect::WireEvent::Announce
+pub alacer_inspect::WireEvent::Announce::outcome: alloc::string::String
+pub alacer_inspect::WireEvent::Announce::politeness: alloc::string::String
+pub alacer_inspect::WireEvent::Announce::refusal: core::option::Option<alloc::string::String>
+pub alacer_inspect::WireEvent::Clipboard
+pub alacer_inspect::WireEvent::Clipboard::action: alloc::string::String
+pub alacer_inspect::WireEvent::Clipboard::chars: usize
+pub alacer_inspect::WireEvent::Clipboard::engine: core::option::Option<alloc::string::String>
+pub alacer_inspect::WireEvent::Clipboard::outcome: alloc::string::String
+pub alacer_inspect::WireEvent::Clipboard::read: core::option::Option<alloc::string::String>
+pub alacer_inspect::WireEvent::Clipboard::refusal: core::option::Option<alloc::string::String>
+pub alacer_inspect::WireEvent::Cursor
+pub alacer_inspect::WireEvent::Cursor::node: core::option::Option<u64>
+pub alacer_inspect::WireEvent::Cursor::role: core::option::Option<alloc::string::String>
+pub alacer_inspect::WireEvent::Cursor::source: alloc::string::String
+pub alacer_inspect::WireEvent::Cursor::style: alloc::string::String
+pub alacer_inspect::WireEvent::Descendants
+pub alacer_inspect::WireEvent::Descendants::asked: u64
+pub alacer_inspect::WireEvent::Descendants::beneath: alloc::vec::Vec<alacer_inspect::wire::WireTreeNode>
+pub alacer_inspect::WireEvent::Descendants::landed: bool
+pub alacer_inspect::WireEvent::Descendants::miss: core::option::Option<alloc::string::String>
+pub alacer_inspect::WireEvent::Edge
+pub alacer_inspect::WireEvent::Edge::binding: u64
+pub alacer_inspect::WireEvent::Edge::masks: alloc::string::String
+pub alacer_inspect::WireEvent::Edge::node: u64
+pub alacer_inspect::WireEvent::Edge::signal: u64
+pub alacer_inspect::WireEvent::Edit
+pub alacer_inspect::WireEvent::Edit::action: alloc::string::String
+pub alacer_inspect::WireEvent::Edit::coalesced: bool
+pub alacer_inspect::WireEvent::Edit::redo_depth: usize
+pub alacer_inspect::WireEvent::Edit::refused: bool
+pub alacer_inspect::WireEvent::Edit::target: core::option::Option<u64>
+pub alacer_inspect::WireEvent::Edit::undo_depth: usize
+pub alacer_inspect::WireEvent::Find
+pub alacer_inspect::WireEvent::Find::matches: alloc::vec::Vec<alacer_inspect::wire::WireTreeNode>
+pub alacer_inspect::WireEvent::Find::query: alloc::string::String
+pub alacer_inspect::WireEvent::Find::role: core::option::Option<alloc::string::String>
+pub alacer_inspect::WireEvent::Focus
+pub alacer_inspect::WireEvent::Focus::direction: core::option::Option<alloc::string::String>
+pub alacer_inspect::WireEvent::Focus::from: core::option::Option<u64>
+pub alacer_inspect::WireEvent::Focus::moved: bool
+pub alacer_inspect::WireEvent::Focus::movement: alloc::string::String
+pub alacer_inspect::WireEvent::Focus::node: core::option::Option<u64>
+pub alacer_inspect::WireEvent::Focus::refusal: core::option::Option<alloc::string::String>
+pub alacer_inspect::WireEvent::Focus::rider: alloc::string::String
+pub alacer_inspect::WireEvent::Focus::scope: core::option::Option<u64>
+pub alacer_inspect::WireEvent::Focus::to: core::option::Option<u64>
+pub alacer_inspect::WireEvent::Focus::wrapped: bool
+pub alacer_inspect::WireEvent::Frame
+pub alacer_inspect::WireEvent::Frame::a11y_ran: bool
+pub alacer_inspect::WireEvent::Frame::a11y_removed: usize
+pub alacer_inspect::WireEvent::Frame::a11y_updated: usize
+pub alacer_inspect::WireEvent::Frame::damage: alloc::string::String
+pub alacer_inspect::WireEvent::Frame::degradation_step: alloc::string::String
+pub alacer_inspect::WireEvent::Frame::dirty: alloc::vec::Vec<alacer_inspect::wire::WireDirtyNode>
+pub alacer_inspect::WireEvent::Frame::dirty_truncated: usize
+pub alacer_inspect::WireEvent::Frame::focus_changed: bool
+pub alacer_inspect::WireEvent::Frame::layout_ran: bool
+pub alacer_inspect::WireEvent::Frame::number: u64
+pub alacer_inspect::WireEvent::Frame::paint_ran: bool
+pub alacer_inspect::WireEvent::Frame::passes: alloc::vec::Vec<alacer_inspect::wire::WirePass>
+pub alacer_inspect::WireEvent::Frame::regions: usize
+pub alacer_inspect::WireEvent::Frame::total_nanos: u64
+pub alacer_inspect::WireEvent::Frame::viewport: [f32; 2]
+pub alacer_inspect::WireEvent::FrameRefusal
+pub alacer_inspect::WireEvent::FrameRefusal::node: core::option::Option<u64>
+pub alacer_inspect::WireEvent::FrameRefusal::species: alloc::string::String
+pub alacer_inspect::WireEvent::Gesture
+pub alacer_inspect::WireEvent::Gesture::bound: core::option::Option<alloc::string::String>
+pub alacer_inspect::WireEvent::Gesture::from: f32
+pub alacer_inspect::WireEvent::Gesture::phase: alloc::string::String
+pub alacer_inspect::WireEvent::Gesture::target: core::option::Option<u64>
+pub alacer_inspect::WireEvent::Gesture::to: core::option::Option<f32>
+pub alacer_inspect::WireEvent::Hit
+pub alacer_inspect::WireEvent::Hit::ancestry: alloc::vec::Vec<alacer_inspect::wire::WireTreeNode>
+pub alacer_inspect::WireEvent::Hit::asked: [f32; 2]
+pub alacer_inspect::WireEvent::Hit::landed: bool
+pub alacer_inspect::WireEvent::Hit::miss: core::option::Option<alloc::string::String>
+pub alacer_inspect::WireEvent::Input
+pub alacer_inspect::WireEvent::Input::input: alloc::string::String
+pub alacer_inspect::WireEvent::Input::target: core::option::Option<u64>
+pub alacer_inspect::WireEvent::Key
+pub alacer_inspect::WireEvent::Key::character: core::option::Option<alloc::string::String>
+pub alacer_inspect::WireEvent::Key::key: alloc::string::String
+pub alacer_inspect::WireEvent::Key::modifiers: alloc::string::String
+pub alacer_inspect::WireEvent::Key::name: core::option::Option<alloc::string::String>
+pub alacer_inspect::WireEvent::Key::outcome: alloc::string::String
+pub alacer_inspect::WireEvent::KeyEdit
+pub alacer_inspect::WireEvent::KeyEdit::action: alloc::string::String
+pub alacer_inspect::WireEvent::KeyEdit::coalesced: bool
+pub alacer_inspect::WireEvent::KeyEdit::driver: alloc::string::String
+pub alacer_inspect::WireEvent::KeyEdit::inserted: usize
+pub alacer_inspect::WireEvent::KeyEdit::outcome: alloc::string::String
+pub alacer_inspect::WireEvent::KeyEdit::refusal: core::option::Option<alloc::string::String>
+pub alacer_inspect::WireEvent::KeyEdit::replaced: usize
+pub alacer_inspect::WireEvent::KeyEdit::selection: alacer_inspect::wire::WireSelection
+pub alacer_inspect::WireEvent::KeyEdit::target: core::option::Option<u64>
+pub alacer_inspect::WireEvent::Path
+pub alacer_inspect::WireEvent::Path::ancestry: alloc::vec::Vec<alacer_inspect::wire::WireTreeNode>
+pub alacer_inspect::WireEvent::Path::asked: u64
+pub alacer_inspect::WireEvent::Path::landed: bool
+pub alacer_inspect::WireEvent::Path::miss: core::option::Option<alloc::string::String>
+pub alacer_inspect::WireEvent::Preedit
+pub alacer_inspect::WireEvent::Preedit::action: alloc::string::String
+pub alacer_inspect::WireEvent::Preedit::cursor: core::option::Option<usize>
+pub alacer_inspect::WireEvent::Preedit::shape: usize
+pub alacer_inspect::WireEvent::Preedit::target: core::option::Option<u64>
+pub alacer_inspect::WireEvent::Provenance
+pub alacer_inspect::WireEvent::Provenance::edges: alloc::vec::Vec<alacer_inspect::wire::WireEdge>
+pub alacer_inspect::WireEvent::Provenance::frame: core::option::Option<u64>
+pub alacer_inspect::WireEvent::Provenance::passes: alloc::vec::Vec<alacer_inspect::wire::WirePass>
+pub alacer_inspect::WireEvent::Provenance::writes: alloc::vec::Vec<alacer_inspect::wire::WireWrite>
+pub alacer_inspect::WireEvent::Region
+pub alacer_inspect::WireEvent::Region::asked: [f32; 4]
+pub alacer_inspect::WireEvent::Region::matches: alloc::vec::Vec<alacer_inspect::wire::WireTreeNode>
+pub alacer_inspect::WireEvent::RouteDrop
+pub alacer_inspect::WireEvent::RouteDrop::action: alloc::string::String
+pub alacer_inspect::WireEvent::RouteDrop::rider: alloc::string::String
+pub alacer_inspect::WireEvent::RouteDrop::species: alloc::string::String
+pub alacer_inspect::WireEvent::RouteDrop::target: core::option::Option<u64>
+pub alacer_inspect::WireEvent::Scroll
+pub alacer_inspect::WireEvent::Scroll::action: alloc::string::String
+pub alacer_inspect::WireEvent::Scroll::aimed: core::option::Option<u64>
+pub alacer_inspect::WireEvent::Scroll::horizontal: core::option::Option<alacer_inspect::wire::WireScrollAxis>
+pub alacer_inspect::WireEvent::Scroll::lines: core::option::Option<f32>
+pub alacer_inspect::WireEvent::Scroll::offset: f32
+pub alacer_inspect::WireEvent::Scroll::outcome: alloc::string::String
+pub alacer_inspect::WireEvent::Scroll::pinned: core::option::Option<alloc::string::String>
+pub alacer_inspect::WireEvent::Scroll::refusal: core::option::Option<alloc::string::String>
+pub alacer_inspect::WireEvent::Scroll::requested: core::option::Option<f32>
+pub alacer_inspect::WireEvent::Scroll::target: core::option::Option<u64>
+pub alacer_inspect::WireEvent::Scroll::unit: core::option::Option<alloc::string::String>
+pub alacer_inspect::WireEvent::Setting
+pub alacer_inspect::WireEvent::Setting::accent: core::option::Option<alloc::string::String>
+pub alacer_inspect::WireEvent::Setting::dark: bool
+pub alacer_inspect::WireEvent::Setting::high_contrast: bool
+pub alacer_inspect::WireEvent::Setting::reduced_motion: bool
+pub alacer_inspect::WireEvent::Setting::reduced_transparency: bool
+pub alacer_inspect::WireEvent::Setting::repainted: usize
+pub alacer_inspect::WireEvent::Setting::text_scale: core::option::Option<f32>
+pub alacer_inspect::WireEvent::Siblings
+pub alacer_inspect::WireEvent::Siblings::asked: u64
+pub alacer_inspect::WireEvent::Siblings::beside: alloc::vec::Vec<alacer_inspect::wire::WireTreeNode>
+pub alacer_inspect::WireEvent::Siblings::landed: bool
+pub alacer_inspect::WireEvent::Siblings::miss: core::option::Option<alloc::string::String>
+pub alacer_inspect::WireEvent::Stats
+pub alacer_inspect::WireEvent::Stats::facts: u64
+pub alacer_inspect::WireEvent::Stats::rings: alloc::vec::Vec<alacer_inspect::wire::RingStat>
+pub alacer_inspect::WireEvent::TextWrite
+pub alacer_inspect::WireEvent::TextWrite::action: alloc::string::String
+pub alacer_inspect::WireEvent::TextWrite::inserted: core::option::Option<usize>
+pub alacer_inspect::WireEvent::TextWrite::outcome: alloc::string::String
+pub alacer_inspect::WireEvent::TextWrite::refusal: core::option::Option<alloc::string::String>
+pub alacer_inspect::WireEvent::TextWrite::replaced: core::option::Option<usize>
+pub alacer_inspect::WireEvent::TextWrite::requested: core::option::Option<alacer_inspect::wire::WireSelection>
+pub alacer_inspect::WireEvent::TextWrite::selection: alacer_inspect::wire::WireSelection
+pub alacer_inspect::WireEvent::TextWrite::source: alloc::string::String
+pub alacer_inspect::WireEvent::TextWrite::target: core::option::Option<u64>
+pub alacer_inspect::WireEvent::Theme
+pub alacer_inspect::WireEvent::Theme::palette: alloc::string::String
+pub alacer_inspect::WireEvent::Theme::repainted: usize
+pub alacer_inspect::WireEvent::Trace
+pub alacer_inspect::WireEvent::Trace::trace: serde_json::value::Value
+pub alacer_inspect::WireEvent::Tree
+pub alacer_inspect::WireEvent::Tree::nodes: alloc::vec::Vec<alacer_inspect::wire::WireTreeNode>
+pub alacer_inspect::WireEvent::Tree::root: core::option::Option<u64>
+pub alacer_inspect::WireEvent::Value
+pub alacer_inspect::WireEvent::Value::action: alloc::string::String
+pub alacer_inspect::WireEvent::Value::outcome: alloc::string::String
+pub alacer_inspect::WireEvent::Value::pinned: core::option::Option<alloc::string::String>
+pub alacer_inspect::WireEvent::Value::refusal: core::option::Option<alloc::string::String>
+pub alacer_inspect::WireEvent::Value::requested: core::option::Option<f32>
+pub alacer_inspect::WireEvent::Value::target: core::option::Option<u64>
+pub alacer_inspect::WireEvent::Value::value: f32
+pub alacer_inspect::WireEvent::ViewPatch
+pub alacer_inspect::WireEvent::ViewPatch::created: usize
+pub alacer_inspect::WireEvent::ViewPatch::moved: usize
+pub alacer_inspect::WireEvent::ViewPatch::patched: usize
+pub alacer_inspect::WireEvent::ViewPatch::removed: usize
+pub alacer_inspect::WireEvent::Write
+pub alacer_inspect::WireEvent::Write::origin: alloc::string::String
+pub alacer_inspect::WireEvent::Write::sequence: u64
+pub alacer_inspect::WireEvent::Write::signal: u64
+pub alacer_inspect::attach::InspectorAttachError::Bind
+pub alacer_inspect::attach::InspectorAttachError::Bind::addr: alloc::string::String
+pub alacer_inspect::attach::InspectorAttachError::Bind::source: core::io::error::Error
+pub alacer_inspect::recorder::RecordedFrame::summary: alacer_core::inspect::FrameSummary
+pub alacer_inspect::server::ClientFrame::Close(alloc::vec::Vec<u8>)
+pub alacer_inspect::server::ClientFrame::Ignored
+pub alacer_inspect::server::ClientFrame::Ping(alloc::vec::Vec<u8>)
+pub alacer_inspect::server::ClientFrame::Pong
+pub alacer_inspect::server::ClientFrame::Text(alloc::string::String)
+pub alacer_inspect::wire::ClientMessage::Bye
+pub alacer_inspect::wire::ClientMessage::Clear
+pub alacer_inspect::wire::ClientMessage::DescendantsAsk
+pub alacer_inspect::wire::ClientMessage::DescendantsAsk::node: u64
+pub alacer_inspect::wire::ClientMessage::FindAsk
+pub alacer_inspect::wire::ClientMessage::FindAsk::query: alloc::string::String
+pub alacer_inspect::wire::ClientMessage::FindAsk::role: core::option::Option<alloc::string::String>
+pub alacer_inspect::wire::ClientMessage::HitAsk
+pub alacer_inspect::wire::ClientMessage::HitAsk::point: [f32; 2]
+pub alacer_inspect::wire::ClientMessage::PathAsk
+pub alacer_inspect::wire::ClientMessage::PathAsk::node: u64
+pub alacer_inspect::wire::ClientMessage::Provenance
+pub alacer_inspect::wire::ClientMessage::RegionAsk
+pub alacer_inspect::wire::ClientMessage::RegionAsk::rect: [f32; 4]
+pub alacer_inspect::wire::ClientMessage::Replay
+pub alacer_inspect::wire::ClientMessage::Replay::after: core::option::Option<u64>
+pub alacer_inspect::wire::ClientMessage::SiblingsAsk
+pub alacer_inspect::wire::ClientMessage::SiblingsAsk::node: u64
+pub alacer_inspect::wire::ClientMessage::Stats
+pub alacer_inspect::wire::ClientMessage::Subscribe
+pub alacer_inspect::wire::ClientMessage::Subscribe::tiers: core::option::Option<alloc::vec::Vec<alacer_inspect::wire::Tier>>
+pub alacer_inspect::wire::ClientMessage::Trace
+pub alacer_inspect::wire::ClientMessage::TreeDump
+pub alacer_inspect::wire::Hello::app: alloc::string::String
+pub alacer_inspect::wire::Hello::facts: u64
+pub alacer_inspect::wire::Hello::gate: core::option::Option<alloc::vec::Vec<alacer_inspect::wire::Tier>>
+pub alacer_inspect::wire::Hello::kind: &'static str
+pub alacer_inspect::wire::Hello::version: u32
+pub alacer_inspect::wire::RingStat::cap: usize
+pub alacer_inspect::wire::RingStat::evicted: u64
+pub alacer_inspect::wire::RingStat::held: usize
+pub alacer_inspect::wire::RingStat::name: &'static str
+pub alacer_inspect::wire::Tier::A11yEchoes
+pub alacer_inspect::wire::Tier::Actions
+pub alacer_inspect::wire::Tier::Announces
+pub alacer_inspect::wire::Tier::Clipboards
+pub alacer_inspect::wire::Tier::Cursors
+pub alacer_inspect::wire::Tier::Edges
+pub alacer_inspect::wire::Tier::Edits
+pub alacer_inspect::wire::Tier::Focus
+pub alacer_inspect::wire::Tier::FrameRefusals
+pub alacer_inspect::wire::Tier::Frames
+pub alacer_inspect::wire::Tier::Gestures
+pub alacer_inspect::wire::Tier::Inputs
+pub alacer_inspect::wire::Tier::KeyEdits
+pub alacer_inspect::wire::Tier::Keys
+pub alacer_inspect::wire::Tier::Preedits
+pub alacer_inspect::wire::Tier::RouteDrops
+pub alacer_inspect::wire::Tier::Scrolls
+pub alacer_inspect::wire::Tier::Settings
+pub alacer_inspect::wire::Tier::TextWrites
+pub alacer_inspect::wire::Tier::Themes
+pub alacer_inspect::wire::Tier::Values
+pub alacer_inspect::wire::Tier::ViewPatches
+pub alacer_inspect::wire::Tier::Writes
+pub alacer_inspect::wire::WireDirtyNode::bounds: core::option::Option<[f32; 4]>
+pub alacer_inspect::wire::WireDirtyNode::label: alloc::string::String
+pub alacer_inspect::wire::WireDirtyNode::masks: alloc::string::String
+pub alacer_inspect::wire::WireDirtyNode::node: u64
+pub alacer_inspect::wire::WireDirtyNode::role: &'static str
+pub alacer_inspect::wire::WireEdge::binding: u64
+pub alacer_inspect::wire::WireEdge::masks: alloc::string::String
+pub alacer_inspect::wire::WireEdge::node: u64
+pub alacer_inspect::wire::WireEdge::signal: u64
+pub alacer_inspect::wire::WireEvent::A11yEcho
+pub alacer_inspect::wire::WireEvent::A11yEcho::nodes: usize
+pub alacer_inspect::wire::WireEvent::Action
+pub alacer_inspect::wire::WireEvent::Action::ask: alloc::string::String
+pub alacer_inspect::wire::WireEvent::Action::outcome: alloc::string::String
+pub alacer_inspect::wire::WireEvent::Action::refusal: core::option::Option<alloc::string::String>
+pub alacer_inspect::wire::WireEvent::Action::rider: alloc::string::String
+pub alacer_inspect::wire::WireEvent::Action::target: core::option::Option<u64>
+pub alacer_inspect::wire::WireEvent::Announce
+pub alacer_inspect::wire::WireEvent::Announce::outcome: alloc::string::String
+pub alacer_inspect::wire::WireEvent::Announce::politeness: alloc::string::String
+pub alacer_inspect::wire::WireEvent::Announce::refusal: core::option::Option<alloc::string::String>
+pub alacer_inspect::wire::WireEvent::Clipboard
+pub alacer_inspect::wire::WireEvent::Clipboard::action: alloc::string::String
+pub alacer_inspect::wire::WireEvent::Clipboard::chars: usize
+pub alacer_inspect::wire::WireEvent::Clipboard::engine: core::option::Option<alloc::string::String>
+pub alacer_inspect::wire::WireEvent::Clipboard::outcome: alloc::string::String
+pub alacer_inspect::wire::WireEvent::Clipboard::read: core::option::Option<alloc::string::String>
+pub alacer_inspect::wire::WireEvent::Clipboard::refusal: core::option::Option<alloc::string::String>
+pub alacer_inspect::wire::WireEvent::Cursor
+pub alacer_inspect::wire::WireEvent::Cursor::node: core::option::Option<u64>
+pub alacer_inspect::wire::WireEvent::Cursor::role: core::option::Option<alloc::string::String>
+pub alacer_inspect::wire::WireEvent::Cursor::source: alloc::string::String
+pub alacer_inspect::wire::WireEvent::Cursor::style: alloc::string::String
+pub alacer_inspect::wire::WireEvent::Descendants
+pub alacer_inspect::wire::WireEvent::Descendants::asked: u64
+pub alacer_inspect::wire::WireEvent::Descendants::beneath: alloc::vec::Vec<alacer_inspect::wire::WireTreeNode>
+pub alacer_inspect::wire::WireEvent::Descendants::landed: bool
+pub alacer_inspect::wire::WireEvent::Descendants::miss: core::option::Option<alloc::string::String>
+pub alacer_inspect::wire::WireEvent::Edge
+pub alacer_inspect::wire::WireEvent::Edge::binding: u64
+pub alacer_inspect::wire::WireEvent::Edge::masks: alloc::string::String
+pub alacer_inspect::wire::WireEvent::Edge::node: u64
+pub alacer_inspect::wire::WireEvent::Edge::signal: u64
+pub alacer_inspect::wire::WireEvent::Edit
+pub alacer_inspect::wire::WireEvent::Edit::action: alloc::string::String
+pub alacer_inspect::wire::WireEvent::Edit::coalesced: bool
+pub alacer_inspect::wire::WireEvent::Edit::redo_depth: usize
+pub alacer_inspect::wire::WireEvent::Edit::refused: bool
+pub alacer_inspect::wire::WireEvent::Edit::target: core::option::Option<u64>
+pub alacer_inspect::wire::WireEvent::Edit::undo_depth: usize
+pub alacer_inspect::wire::WireEvent::Find
+pub alacer_inspect::wire::WireEvent::Find::matches: alloc::vec::Vec<alacer_inspect::wire::WireTreeNode>
+pub alacer_inspect::wire::WireEvent::Find::query: alloc::string::String
+pub alacer_inspect::wire::WireEvent::Find::role: core::option::Option<alloc::string::String>
+pub alacer_inspect::wire::WireEvent::Focus
+pub alacer_inspect::wire::WireEvent::Focus::direction: core::option::Option<alloc::string::String>
+pub alacer_inspect::wire::WireEvent::Focus::from: core::option::Option<u64>
+pub alacer_inspect::wire::WireEvent::Focus::moved: bool
+pub alacer_inspect::wire::WireEvent::Focus::movement: alloc::string::String
+pub alacer_inspect::wire::WireEvent::Focus::node: core::option::Option<u64>
+pub alacer_inspect::wire::WireEvent::Focus::refusal: core::option::Option<alloc::string::String>
+pub alacer_inspect::wire::WireEvent::Focus::rider: alloc::string::String
+pub alacer_inspect::wire::WireEvent::Focus::scope: core::option::Option<u64>
+pub alacer_inspect::wire::WireEvent::Focus::to: core::option::Option<u64>
+pub alacer_inspect::wire::WireEvent::Focus::wrapped: bool
+pub alacer_inspect::wire::WireEvent::Frame
+pub alacer_inspect::wire::WireEvent::Frame::a11y_ran: bool
+pub alacer_inspect::wire::WireEvent::Frame::a11y_removed: usize
+pub alacer_inspect::wire::WireEvent::Frame::a11y_updated: usize
+pub alacer_inspect::wire::WireEvent::Frame::damage: alloc::string::String
+pub alacer_inspect::wire::WireEvent::Frame::degradation_step: alloc::string::String
+pub alacer_inspect::wire::WireEvent::Frame::dirty: alloc::vec::Vec<alacer_inspect::wire::WireDirtyNode>
+pub alacer_inspect::wire::WireEvent::Frame::dirty_truncated: usize
+pub alacer_inspect::wire::WireEvent::Frame::focus_changed: bool
+pub alacer_inspect::wire::WireEvent::Frame::layout_ran: bool
+pub alacer_inspect::wire::WireEvent::Frame::number: u64
+pub alacer_inspect::wire::WireEvent::Frame::paint_ran: bool
+pub alacer_inspect::wire::WireEvent::Frame::passes: alloc::vec::Vec<alacer_inspect::wire::WirePass>
+pub alacer_inspect::wire::WireEvent::Frame::regions: usize
+pub alacer_inspect::wire::WireEvent::Frame::total_nanos: u64
+pub alacer_inspect::wire::WireEvent::Frame::viewport: [f32; 2]
+pub alacer_inspect::wire::WireEvent::FrameRefusal
+pub alacer_inspect::wire::WireEvent::FrameRefusal::node: core::option::Option<u64>
+pub alacer_inspect::wire::WireEvent::FrameRefusal::species: alloc::string::String
+pub alacer_inspect::wire::WireEvent::Gesture
+pub alacer_inspect::wire::WireEvent::Gesture::bound: core::option::Option<alloc::string::String>
+pub alacer_inspect::wire::WireEvent::Gesture::from: f32
+pub alacer_inspect::wire::WireEvent::Gesture::phase: alloc::string::String
+pub alacer_inspect::wire::WireEvent::Gesture::target: core::option::Option<u64>
+pub alacer_inspect::wire::WireEvent::Gesture::to: core::option::Option<f32>
+pub alacer_inspect::wire::WireEvent::Hit
+pub alacer_inspect::wire::WireEvent::Hit::ancestry: alloc::vec::Vec<alacer_inspect::wire::WireTreeNode>
+pub alacer_inspect::wire::WireEvent::Hit::asked: [f32; 2]
+pub alacer_inspect::wire::WireEvent::Hit::landed: bool
+pub alacer_inspect::wire::WireEvent::Hit::miss: core::option::Option<alloc::string::String>
+pub alacer_inspect::wire::WireEvent::Input
+pub alacer_inspect::wire::WireEvent::Input::input: alloc::string::String
+pub alacer_inspect::wire::WireEvent::Input::target: core::option::Option<u64>
+pub alacer_inspect::wire::WireEvent::Key
+pub alacer_inspect::wire::WireEvent::Key::character: core::option::Option<alloc::string::String>
+pub alacer_inspect::wire::WireEvent::Key::key: alloc::string::String
+pub alacer_inspect::wire::WireEvent::Key::modifiers: alloc::string::String
+pub alacer_inspect::wire::WireEvent::Key::name: core::option::Option<alloc::string::String>
+pub alacer_inspect::wire::WireEvent::Key::outcome: alloc::string::String
+pub alacer_inspect::wire::WireEvent::KeyEdit
+pub alacer_inspect::wire::WireEvent::KeyEdit::action: alloc::string::String
+pub alacer_inspect::wire::WireEvent::KeyEdit::coalesced: bool
+pub alacer_inspect::wire::WireEvent::KeyEdit::driver: alloc::string::String
+pub alacer_inspect::wire::WireEvent::KeyEdit::inserted: usize
+pub alacer_inspect::wire::WireEvent::KeyEdit::outcome: alloc::string::String
+pub alacer_inspect::wire::WireEvent::KeyEdit::refusal: core::option::Option<alloc::string::String>
+pub alacer_inspect::wire::WireEvent::KeyEdit::replaced: usize
+pub alacer_inspect::wire::WireEvent::KeyEdit::selection: alacer_inspect::wire::WireSelection
+pub alacer_inspect::wire::WireEvent::KeyEdit::target: core::option::Option<u64>
+pub alacer_inspect::wire::WireEvent::Path
+pub alacer_inspect::wire::WireEvent::Path::ancestry: alloc::vec::Vec<alacer_inspect::wire::WireTreeNode>
+pub alacer_inspect::wire::WireEvent::Path::asked: u64
+pub alacer_inspect::wire::WireEvent::Path::landed: bool
+pub alacer_inspect::wire::WireEvent::Path::miss: core::option::Option<alloc::string::String>
+pub alacer_inspect::wire::WireEvent::Preedit
+pub alacer_inspect::wire::WireEvent::Preedit::action: alloc::string::String
+pub alacer_inspect::wire::WireEvent::Preedit::cursor: core::option::Option<usize>
+pub alacer_inspect::wire::WireEvent::Preedit::shape: usize
+pub alacer_inspect::wire::WireEvent::Preedit::target: core::option::Option<u64>
+pub alacer_inspect::wire::WireEvent::Provenance
+pub alacer_inspect::wire::WireEvent::Provenance::edges: alloc::vec::Vec<alacer_inspect::wire::WireEdge>
+pub alacer_inspect::wire::WireEvent::Provenance::frame: core::option::Option<u64>
+pub alacer_inspect::wire::WireEvent::Provenance::passes: alloc::vec::Vec<alacer_inspect::wire::WirePass>
+pub alacer_inspect::wire::WireEvent::Provenance::writes: alloc::vec::Vec<alacer_inspect::wire::WireWrite>
+pub alacer_inspect::wire::WireEvent::Region
+pub alacer_inspect::wire::WireEvent::Region::asked: [f32; 4]
+pub alacer_inspect::wire::WireEvent::Region::matches: alloc::vec::Vec<alacer_inspect::wire::WireTreeNode>
+pub alacer_inspect::wire::WireEvent::RouteDrop
+pub alacer_inspect::wire::WireEvent::RouteDrop::action: alloc::string::String
+pub alacer_inspect::wire::WireEvent::RouteDrop::rider: alloc::string::String
+pub alacer_inspect::wire::WireEvent::RouteDrop::species: alloc::string::String
+pub alacer_inspect::wire::WireEvent::RouteDrop::target: core::option::Option<u64>
+pub alacer_inspect::wire::WireEvent::Scroll
+pub alacer_inspect::wire::WireEvent::Scroll::action: alloc::string::String
+pub alacer_inspect::wire::WireEvent::Scroll::aimed: core::option::Option<u64>
+pub alacer_inspect::wire::WireEvent::Scroll::horizontal: core::option::Option<alacer_inspect::wire::WireScrollAxis>
+pub alacer_inspect::wire::WireEvent::Scroll::lines: core::option::Option<f32>
+pub alacer_inspect::wire::WireEvent::Scroll::offset: f32
+pub alacer_inspect::wire::WireEvent::Scroll::outcome: alloc::string::String
+pub alacer_inspect::wire::WireEvent::Scroll::pinned: core::option::Option<alloc::string::String>
+pub alacer_inspect::wire::WireEvent::Scroll::refusal: core::option::Option<alloc::string::String>
+pub alacer_inspect::wire::WireEvent::Scroll::requested: core::option::Option<f32>
+pub alacer_inspect::wire::WireEvent::Scroll::target: core::option::Option<u64>
+pub alacer_inspect::wire::WireEvent::Scroll::unit: core::option::Option<alloc::string::String>
+pub alacer_inspect::wire::WireEvent::Setting
+pub alacer_inspect::wire::WireEvent::Setting::accent: core::option::Option<alloc::string::String>
+pub alacer_inspect::wire::WireEvent::Setting::dark: bool
+pub alacer_inspect::wire::WireEvent::Setting::high_contrast: bool
+pub alacer_inspect::wire::WireEvent::Setting::reduced_motion: bool
+pub alacer_inspect::wire::WireEvent::Setting::reduced_transparency: bool
+pub alacer_inspect::wire::WireEvent::Setting::repainted: usize
+pub alacer_inspect::wire::WireEvent::Setting::text_scale: core::option::Option<f32>
+pub alacer_inspect::wire::WireEvent::Siblings
+pub alacer_inspect::wire::WireEvent::Siblings::asked: u64
+pub alacer_inspect::wire::WireEvent::Siblings::beside: alloc::vec::Vec<alacer_inspect::wire::WireTreeNode>
+pub alacer_inspect::wire::WireEvent::Siblings::landed: bool
+pub alacer_inspect::wire::WireEvent::Siblings::miss: core::option::Option<alloc::string::String>
+pub alacer_inspect::wire::WireEvent::Stats
+pub alacer_inspect::wire::WireEvent::Stats::facts: u64
+pub alacer_inspect::wire::WireEvent::Stats::rings: alloc::vec::Vec<alacer_inspect::wire::RingStat>
+pub alacer_inspect::wire::WireEvent::TextWrite
+pub alacer_inspect::wire::WireEvent::TextWrite::action: alloc::string::String
+pub alacer_inspect::wire::WireEvent::TextWrite::inserted: core::option::Option<usize>
+pub alacer_inspect::wire::WireEvent::TextWrite::outcome: alloc::string::String
+pub alacer_inspect::wire::WireEvent::TextWrite::refusal: core::option::Option<alloc::string::String>
+pub alacer_inspect::wire::WireEvent::TextWrite::replaced: core::option::Option<usize>
+pub alacer_inspect::wire::WireEvent::TextWrite::requested: core::option::Option<alacer_inspect::wire::WireSelection>
+pub alacer_inspect::wire::WireEvent::TextWrite::selection: alacer_inspect::wire::WireSelection
+pub alacer_inspect::wire::WireEvent::TextWrite::source: alloc::string::String
+pub alacer_inspect::wire::WireEvent::TextWrite::target: core::option::Option<u64>
+pub alacer_inspect::wire::WireEvent::Theme
+pub alacer_inspect::wire::WireEvent::Theme::palette: alloc::string::String
+pub alacer_inspect::wire::WireEvent::Theme::repainted: usize
+pub alacer_inspect::wire::WireEvent::Trace
+pub alacer_inspect::wire::WireEvent::Trace::trace: serde_json::value::Value
+pub alacer_inspect::wire::WireEvent::Tree
+pub alacer_inspect::wire::WireEvent::Tree::nodes: alloc::vec::Vec<alacer_inspect::wire::WireTreeNode>
+pub alacer_inspect::wire::WireEvent::Tree::root: core::option::Option<u64>
+pub alacer_inspect::wire::WireEvent::Value
+pub alacer_inspect::wire::WireEvent::Value::action: alloc::string::String
+pub alacer_inspect::wire::WireEvent::Value::outcome: alloc::string::String
+pub alacer_inspect::wire::WireEvent::Value::pinned: core::option::Option<alloc::string::String>
+pub alacer_inspect::wire::WireEvent::Value::refusal: core::option::Option<alloc::string::String>
+pub alacer_inspect::wire::WireEvent::Value::requested: core::option::Option<f32>
+pub alacer_inspect::wire::WireEvent::Value::target: core::option::Option<u64>
+pub alacer_inspect::wire::WireEvent::Value::value: f32
+pub alacer_inspect::wire::WireEvent::ViewPatch
+pub alacer_inspect::wire::WireEvent::ViewPatch::created: usize
+pub alacer_inspect::wire::WireEvent::ViewPatch::moved: usize
+pub alacer_inspect::wire::WireEvent::ViewPatch::patched: usize
+pub alacer_inspect::wire::WireEvent::ViewPatch::removed: usize
+pub alacer_inspect::wire::WireEvent::Write
+pub alacer_inspect::wire::WireEvent::Write::origin: alloc::string::String
+pub alacer_inspect::wire::WireEvent::Write::sequence: u64
+pub alacer_inspect::wire::WireEvent::Write::signal: u64
+pub alacer_inspect::wire::WirePass::name: &'static str
+pub alacer_inspect::wire::WirePass::nanos: u64
+pub alacer_inspect::wire::WirePass::ran: bool
+pub alacer_inspect::wire::WireScrollAxis::offset: f32
+pub alacer_inspect::wire::WireScrollAxis::outcome: alloc::string::String
+pub alacer_inspect::wire::WireScrollAxis::pinned: core::option::Option<alloc::string::String>
+pub alacer_inspect::wire::WireScrollAxis::refusal: core::option::Option<alloc::string::String>
+pub alacer_inspect::wire::WireScrollAxis::requested: core::option::Option<f32>
+pub alacer_inspect::wire::WireSelection::anchor: usize
+pub alacer_inspect::wire::WireSelection::focus: usize
+pub alacer_inspect::wire::WireTreeNode::bounds: core::option::Option<[f32; 4]>
+pub alacer_inspect::wire::WireTreeNode::children: alloc::vec::Vec<u64>
+pub alacer_inspect::wire::WireTreeNode::enabled: bool
+pub alacer_inspect::wire::WireTreeNode::label: alloc::string::String
+pub alacer_inspect::wire::WireTreeNode::node: u64
+pub alacer_inspect::wire::WireTreeNode::role: &'static str
+pub alacer_inspect::wire::WireWrite::origin: alloc::string::String
+pub alacer_inspect::wire::WireWrite::sequence: u64
+pub alacer_inspect::wire::WireWrite::signal: u64
+pub const alacer_inspect::PROTOCOL_VERSION: u32
+pub const alacer_inspect::TRACE_DISPLAY_TIME_UNIT: &str
+pub const alacer_inspect::TRACE_PROCESS_ID: u64
+pub const alacer_inspect::TRACE_THREAD_ID: u64
+pub const alacer_inspect::recorder::A11Y_ECHO_RING_CAP: usize
+pub const alacer_inspect::recorder::ACTION_RING_CAP: usize
+pub const alacer_inspect::recorder::ANNOUNCE_RING_CAP: usize
+pub const alacer_inspect::recorder::BROADCAST_RING_CAP: usize
+pub const alacer_inspect::recorder::CLIPBOARD_RING_CAP: usize
+pub const alacer_inspect::recorder::CURSOR_RING_CAP: usize
+pub const alacer_inspect::recorder::EDGE_RING_CAP: usize
+pub const alacer_inspect::recorder::EDIT_RING_CAP: usize
+pub const alacer_inspect::recorder::FOCUS_RING_CAP: usize
+pub const alacer_inspect::recorder::FRAME_REFUSAL_RING_CAP: usize
+pub const alacer_inspect::recorder::FRAME_RING_CAP: usize
+pub const alacer_inspect::recorder::GESTURE_RING_CAP: usize
+pub const alacer_inspect::recorder::INPUT_RING_CAP: usize
+pub const alacer_inspect::recorder::KEY_EDIT_RING_CAP: usize
+pub const alacer_inspect::recorder::KEY_RING_CAP: usize
+pub const alacer_inspect::recorder::PREEDIT_RING_CAP: usize
+pub const alacer_inspect::recorder::ROUTE_DROP_RING_CAP: usize
+pub const alacer_inspect::recorder::SCROLL_RING_CAP: usize
+pub const alacer_inspect::recorder::SETTING_RING_CAP: usize
+pub const alacer_inspect::recorder::TEXT_WRITE_RING_CAP: usize
+pub const alacer_inspect::recorder::THEME_RING_CAP: usize
+pub const alacer_inspect::recorder::VALUE_RING_CAP: usize
+pub const alacer_inspect::recorder::VIEW_PATCH_RING_CAP: usize
+pub const alacer_inspect::recorder::WRITE_RING_CAP: usize
+pub const alacer_inspect::server::MAX_CLIENT_FRAME: usize
+pub const alacer_inspect::server::MAX_CLIENT_PAYLOAD: usize
+pub const alacer_inspect::trace::TRACE_DISPLAY_TIME_UNIT: &str
+pub const alacer_inspect::trace::TRACE_PROCESS_ID: u64
+pub const alacer_inspect::trace::TRACE_THREAD_ID: u64
+pub const alacer_inspect::wire::PROTOCOL_VERSION: u32
+pub const fn alacer_inspect::wire::Tier::name(self) -> &'static str
+pub const fn alacer_inspect::wire::clipboard_action_name(alacer_core::inspect::ClipboardAction) -> &'static str
+pub const fn alacer_inspect::wire::edit_action_name(alacer_core::history::EditAction) -> &'static str
+pub const fn alacer_inspect::wire::input_name(alacer_core::inspect::InputKind) -> &'static str
+pub const fn alacer_inspect::wire::key_name(&alacer_core::events::Key) -> &'static str
+pub const fn alacer_inspect::wire::politeness_name(alacer_core::announce::Politeness) -> &'static str
+pub const fn alacer_inspect::wire::rider_name(alacer_core::inspect::FocusRider) -> &'static str
+pub const fn alacer_inspect::wire::role_name(alacer_core::widget::Role) -> &'static str
+pub const fn alacer_inspect::wire::value_action_name(alacer_core::inspect::ValueAction) -> &'static str
+pub enum alacer_inspect::InspectorAttachError
+pub enum alacer_inspect::WireEvent
+pub enum alacer_inspect::attach::InspectorAttachError
+pub enum alacer_inspect::server::ClientFrame
+pub enum alacer_inspect::wire::ClientMessage
+pub enum alacer_inspect::wire::Tier
+pub enum alacer_inspect::wire::WireEvent
+pub fn alacer_inspect::attach::InspectorAttachError::addr(&self) -> &str
+pub fn alacer_inspect::attach::InspectorAttachError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub fn alacer_inspect::attach::InspectorAttachError::source(&self) -> core::option::Option<&(dyn core::error::Error + 'static)>
+pub fn alacer_inspect::attach::InspectorHandle::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub fn alacer_inspect::attach::InspectorHandle::join(self)
+pub fn alacer_inspect::attach::InspectorHandle::port(&self) -> u16
+pub fn alacer_inspect::attach::InspectorHandle::recorder(&self) -> &alacer_inspect::recorder::CausalRecorder
+pub fn alacer_inspect::attach::InspectorHandle::thread(&self) -> core::option::Option<&std::thread::join_handle::JoinHandle<()>>
+pub fn alacer_inspect::attach::InspectorHandle::url(&self) -> alloc::string::String
+pub fn alacer_inspect::attach::InspectorOptions::addr(self, impl core::convert::Into<alloc::string::String>) -> Self
+pub fn alacer_inspect::attach::InspectorOptions::app(self, impl core::convert::Into<alloc::string::String>) -> Self
+pub fn alacer_inspect::attach::InspectorOptions::clone(&self) -> Self
+pub fn alacer_inspect::attach::InspectorOptions::default() -> Self
+pub fn alacer_inspect::attach::InspectorOptions::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub fn alacer_inspect::attach::InspectorOptions::new() -> Self
+pub fn alacer_inspect::attach::attach_inspector(&mut alacer_core::passes::PassPipeline, alacer_inspect::attach::InspectorOptions) -> core::result::Result<alacer_inspect::attach::InspectorHandle, alacer_inspect::attach::InspectorAttachError>
+pub fn alacer_inspect::attach_inspector(&mut alacer_core::passes::PassPipeline, alacer_inspect::attach::InspectorOptions) -> core::result::Result<alacer_inspect::attach::InspectorHandle, alacer_inspect::attach::InspectorAttachError>
+pub fn alacer_inspect::chrome_trace(&[alacer_inspect::recorder::RecordedFrame]) -> serde_json::value::Value
+pub fn alacer_inspect::recorder::CausalRecorder::a11y_echoes(&self) -> alloc::vec::Vec<alacer_core::inspect::A11yEchoRecord>
+pub fn alacer_inspect::recorder::CausalRecorder::actions(&self) -> alloc::vec::Vec<alacer_core::inspect::ActionRecord>
+pub fn alacer_inspect::recorder::CausalRecorder::announces(&self) -> alloc::vec::Vec<alacer_core::inspect::AnnounceRecord>
+pub fn alacer_inspect::recorder::CausalRecorder::app(&self) -> alloc::string::String
+pub fn alacer_inspect::recorder::CausalRecorder::chrome_trace(&self) -> serde_json::value::Value
+pub fn alacer_inspect::recorder::CausalRecorder::clear(&self)
+pub fn alacer_inspect::recorder::CausalRecorder::clipboards(&self) -> alloc::vec::Vec<alacer_core::inspect::ClipboardRecord>
+pub fn alacer_inspect::recorder::CausalRecorder::clone(&self) -> Self
+pub fn alacer_inspect::recorder::CausalRecorder::clone_handle(&self) -> alacer_inspect::recorder::RecorderHandle
+pub fn alacer_inspect::recorder::CausalRecorder::dropped(&self) -> u64
+pub fn alacer_inspect::recorder::CausalRecorder::edges(&self) -> alloc::vec::Vec<alacer_core::inspect::EdgeActivation>
+pub fn alacer_inspect::recorder::CausalRecorder::edits(&self) -> alloc::vec::Vec<alacer_core::inspect::EditRecord>
+pub fn alacer_inspect::recorder::CausalRecorder::facts(&self) -> u64
+pub fn alacer_inspect::recorder::CausalRecorder::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub fn alacer_inspect::recorder::CausalRecorder::focus(&self) -> alloc::vec::Vec<alacer_core::inspect::FocusRecord>
+pub fn alacer_inspect::recorder::CausalRecorder::frame_refusals(&self) -> alloc::vec::Vec<alacer_core::inspect::FrameRefusalRecord>
+pub fn alacer_inspect::recorder::CausalRecorder::frames(&self) -> alloc::vec::Vec<alacer_inspect::recorder::RecordedFrame>
+pub fn alacer_inspect::recorder::CausalRecorder::frames_seen(&self) -> u64
+pub fn alacer_inspect::recorder::CausalRecorder::gestures(&self) -> alloc::vec::Vec<alacer_core::inspect::GestureRecord>
+pub fn alacer_inspect::recorder::CausalRecorder::inputs(&self) -> alloc::vec::Vec<(alacer_core::inspect::InputKind, core::option::Option<alacer_core::arena::NodeId>)>
+pub fn alacer_inspect::recorder::CausalRecorder::key_edits(&self) -> alloc::vec::Vec<alacer_core::inspect::KeyEditRecord>
+pub fn alacer_inspect::recorder::CausalRecorder::keys(&self) -> alloc::vec::Vec<alacer_core::inspect::KeyRecord>
+pub fn alacer_inspect::recorder::CausalRecorder::latest_frame(&self) -> core::option::Option<alacer_core::inspect::FrameSummary>
+pub fn alacer_inspect::recorder::CausalRecorder::latest_tree(&self) -> core::option::Option<alloc::rcs::arc::Arc<alacer_core::passes::TreeSnapshot>>
+pub fn alacer_inspect::recorder::CausalRecorder::new(impl core::convert::Into<alloc::string::String>) -> Self
+pub fn alacer_inspect::recorder::CausalRecorder::preedits(&self) -> alloc::vec::Vec<alacer_core::inspect::PreeditRecord>
+pub fn alacer_inspect::recorder::CausalRecorder::replay(&self) -> alloc::vec::Vec<alacer_inspect::wire::WireEvent>
+pub fn alacer_inspect::recorder::CausalRecorder::replay_after(&self, u64) -> alloc::vec::Vec<alacer_inspect::wire::WireEvent>
+pub fn alacer_inspect::recorder::CausalRecorder::route_drops(&self) -> alloc::vec::Vec<alacer_core::inspect::RouteDropRecord>
+pub fn alacer_inspect::recorder::CausalRecorder::scrolls(&self) -> alloc::vec::Vec<alacer_core::inspect::ScrollRecord>
+pub fn alacer_inspect::recorder::CausalRecorder::settings(&self) -> alloc::vec::Vec<alacer_core::inspect::SettingRecord>
+pub fn alacer_inspect::recorder::CausalRecorder::stats(&self) -> alacer_inspect::wire::WireEvent
+pub fn alacer_inspect::recorder::CausalRecorder::take_broadcast(&self) -> alloc::vec::Vec<alacer_inspect::wire::WireEvent>
+pub fn alacer_inspect::recorder::CausalRecorder::text_writes(&self) -> alloc::vec::Vec<alacer_core::inspect::TextWriteRecord>
+pub fn alacer_inspect::recorder::CausalRecorder::themes(&self) -> alloc::vec::Vec<alacer_core::inspect::ThemeRecord>
+pub fn alacer_inspect::recorder::CausalRecorder::values(&self) -> alloc::vec::Vec<alacer_core::inspect::ValueRecord>
+pub fn alacer_inspect::recorder::CausalRecorder::view_patches(&self) -> alloc::vec::Vec<alacer_core::inspect::ViewPatchRecord>
+pub fn alacer_inspect::recorder::CausalRecorder::writes(&self) -> alloc::vec::Vec<alacer_core::inspect::SignalWrite>
+pub fn alacer_inspect::recorder::RecordedFrame::clone(&self) -> Self
+pub fn alacer_inspect::recorder::RecordedFrame::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub fn alacer_inspect::recorder::RecorderHandle::clone(&self) -> Self
+pub fn alacer_inspect::recorder::RecorderHandle::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub fn alacer_inspect::recorder::RecorderHandle::observe(&mut self, alacer_core::inspect::InspectEvent)
+pub fn alacer_inspect::recorder::RecorderHandle::tree(&mut self, alloc::rcs::arc::Arc<alacer_core::passes::TreeSnapshot>)
+pub fn alacer_inspect::server::ClientFrame::clone(&self) -> Self
+pub fn alacer_inspect::server::ClientFrame::eq(&self, &Self) -> bool
+pub fn alacer_inspect::server::ClientFrame::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub fn alacer_inspect::server::InspectorServer::bind(&str, alacer_inspect::recorder::CausalRecorder, impl core::convert::Into<alloc::string::String>) -> core::io::error::Result<Self>
+pub fn alacer_inspect::server::InspectorServer::port(&self) -> u16
+pub fn alacer_inspect::server::InspectorServer::serve_forever(self)
+pub fn alacer_inspect::server::InspectorServer::serve_once(&self) -> core::io::error::Result<()>
+pub fn alacer_inspect::server::InspectorServer::url(&self) -> alloc::string::String
+pub fn alacer_inspect::server::feed_client_bytes(&mut alloc::vec::Vec<u8>, &[u8]) -> core::io::error::Result<()>
+pub fn alacer_inspect::server::inspector_html() -> alloc::string::String
+pub fn alacer_inspect::server::parse_client_frame(&mut alloc::vec::Vec<u8>) -> core::io::error::Result<core::option::Option<alacer_inspect::server::ClientFrame>>
+pub fn alacer_inspect::trace::chrome_trace(&[alacer_inspect::recorder::RecordedFrame]) -> serde_json::value::Value
+pub fn alacer_inspect::wire::ClientMessage::clone(&self) -> Self
+pub fn alacer_inspect::wire::ClientMessage::deserialize<__D>(__D) -> core::result::Result<Self, <__D as serde_core::de::Deserializer>::Error> where __D: serde_core::de::Deserializer<'de>
+pub fn alacer_inspect::wire::ClientMessage::eq(&self, &Self) -> bool
+pub fn alacer_inspect::wire::ClientMessage::finite_asks(&self) -> core::result::Result<(), &'static str>
+pub fn alacer_inspect::wire::ClientMessage::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub fn alacer_inspect::wire::ClientMessage::serialize<__S>(&self, __S) -> core::result::Result<<__S as serde_core::ser::Serializer>::Ok, <__S as serde_core::ser::Serializer>::Error> where __S: serde_core::ser::Serializer
+pub fn alacer_inspect::wire::Hello::clone(&self) -> Self
+pub fn alacer_inspect::wire::Hello::eq(&self, &Self) -> bool
+pub fn alacer_inspect::wire::Hello::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub fn alacer_inspect::wire::Hello::serialize<__S>(&self, __S) -> core::result::Result<<__S as serde_core::ser::Serializer>::Ok, <__S as serde_core::ser::Serializer>::Error> where __S: serde_core::ser::Serializer
+pub fn alacer_inspect::wire::RingStat::clone(&self) -> Self
+pub fn alacer_inspect::wire::RingStat::eq(&self, &Self) -> bool
+pub fn alacer_inspect::wire::RingStat::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub fn alacer_inspect::wire::RingStat::serialize<__S>(&self, __S) -> core::result::Result<<__S as serde_core::ser::Serializer>::Ok, <__S as serde_core::ser::Serializer>::Error> where __S: serde_core::ser::Serializer
+pub fn alacer_inspect::wire::Tier::clone(&self) -> Self
+pub fn alacer_inspect::wire::Tier::cmp(&self, &Self) -> core::cmp::Ordering
+pub fn alacer_inspect::wire::Tier::deserialize<__D>(__D) -> core::result::Result<Self, <__D as serde_core::de::Deserializer>::Error> where __D: serde_core::de::Deserializer<'de>
+pub fn alacer_inspect::wire::Tier::eq(&self, &Self) -> bool
+pub fn alacer_inspect::wire::Tier::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub fn alacer_inspect::wire::Tier::hash<__H: core::hash::Hasher>(&self, &mut __H)
+pub fn alacer_inspect::wire::Tier::partial_cmp(&self, &Self) -> core::option::Option<core::cmp::Ordering>
+pub fn alacer_inspect::wire::Tier::serialize<__S>(&self, __S) -> core::result::Result<<__S as serde_core::ser::Serializer>::Ok, <__S as serde_core::ser::Serializer>::Error> where __S: serde_core::ser::Serializer
+pub fn alacer_inspect::wire::TierFilter::admits(&self, &alacer_inspect::wire::WireEvent) -> bool
+pub fn alacer_inspect::wire::TierFilter::all() -> Self
+pub fn alacer_inspect::wire::TierFilter::ask(&self) -> core::option::Option<alloc::vec::Vec<alacer_inspect::wire::Tier>>
+pub fn alacer_inspect::wire::TierFilter::clone(&self) -> Self
+pub fn alacer_inspect::wire::TierFilter::eq(&self, &Self) -> bool
+pub fn alacer_inspect::wire::TierFilter::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub fn alacer_inspect::wire::TierFilter::from_ask(core::option::Option<alloc::vec::Vec<alacer_inspect::wire::Tier>>) -> Self
+pub fn alacer_inspect::wire::TierFilter::only(impl core::iter::traits::collect::IntoIterator<Item = alacer_inspect::wire::Tier>) -> Self
+pub fn alacer_inspect::wire::WireDirtyNode::clone(&self) -> Self
+pub fn alacer_inspect::wire::WireDirtyNode::eq(&self, &Self) -> bool
+pub fn alacer_inspect::wire::WireDirtyNode::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub fn alacer_inspect::wire::WireDirtyNode::serialize<__S>(&self, __S) -> core::result::Result<<__S as serde_core::ser::Serializer>::Ok, <__S as serde_core::ser::Serializer>::Error> where __S: serde_core::ser::Serializer
+pub fn alacer_inspect::wire::WireEdge::clone(&self) -> Self
+pub fn alacer_inspect::wire::WireEdge::eq(&self, &Self) -> bool
+pub fn alacer_inspect::wire::WireEdge::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub fn alacer_inspect::wire::WireEdge::serialize<__S>(&self, __S) -> core::result::Result<<__S as serde_core::ser::Serializer>::Ok, <__S as serde_core::ser::Serializer>::Error> where __S: serde_core::ser::Serializer
+pub fn alacer_inspect::wire::WireEvent::clone(&self) -> Self
+pub fn alacer_inspect::wire::WireEvent::eq(&self, &Self) -> bool
+pub fn alacer_inspect::wire::WireEvent::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub fn alacer_inspect::wire::WireEvent::serialize<__S>(&self, __S) -> core::result::Result<<__S as serde_core::ser::Serializer>::Ok, <__S as serde_core::ser::Serializer>::Error> where __S: serde_core::ser::Serializer
+pub fn alacer_inspect::wire::WireEvent::tier(&self) -> core::option::Option<alacer_inspect::wire::Tier>
+pub fn alacer_inspect::wire::WirePass::clone(&self) -> Self
+pub fn alacer_inspect::wire::WirePass::eq(&self, &Self) -> bool
+pub fn alacer_inspect::wire::WirePass::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub fn alacer_inspect::wire::WirePass::serialize<__S>(&self, __S) -> core::result::Result<<__S as serde_core::ser::Serializer>::Ok, <__S as serde_core::ser::Serializer>::Error> where __S: serde_core::ser::Serializer
+pub fn alacer_inspect::wire::WireScrollAxis::clone(&self) -> Self
+pub fn alacer_inspect::wire::WireScrollAxis::eq(&self, &Self) -> bool
+pub fn alacer_inspect::wire::WireScrollAxis::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub fn alacer_inspect::wire::WireScrollAxis::serialize<__S>(&self, __S) -> core::result::Result<<__S as serde_core::ser::Serializer>::Ok, <__S as serde_core::ser::Serializer>::Error> where __S: serde_core::ser::Serializer
+pub fn alacer_inspect::wire::WireSelection::clone(&self) -> Self
+pub fn alacer_inspect::wire::WireSelection::eq(&self, &Self) -> bool
+pub fn alacer_inspect::wire::WireSelection::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub fn alacer_inspect::wire::WireSelection::serialize<__S>(&self, __S) -> core::result::Result<<__S as serde_core::ser::Serializer>::Ok, <__S as serde_core::ser::Serializer>::Error> where __S: serde_core::ser::Serializer
+pub fn alacer_inspect::wire::WireTreeNode::clone(&self) -> Self
+pub fn alacer_inspect::wire::WireTreeNode::eq(&self, &Self) -> bool
+pub fn alacer_inspect::wire::WireTreeNode::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub fn alacer_inspect::wire::WireTreeNode::serialize<__S>(&self, __S) -> core::result::Result<<__S as serde_core::ser::Serializer>::Ok, <__S as serde_core::ser::Serializer>::Error> where __S: serde_core::ser::Serializer
+pub fn alacer_inspect::wire::WireWrite::clone(&self) -> Self
+pub fn alacer_inspect::wire::WireWrite::eq(&self, &Self) -> bool
+pub fn alacer_inspect::wire::WireWrite::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub fn alacer_inspect::wire::WireWrite::serialize<__S>(&self, __S) -> core::result::Result<<__S as serde_core::ser::Serializer>::Ok, <__S as serde_core::ser::Serializer>::Error> where __S: serde_core::ser::Serializer
+pub fn alacer_inspect::wire::refusal_name(&alacer_core::passes::FocusRefusal) -> &'static str
+pub fn alacer_inspect::wire::wire_a11y_echo(&alacer_core::inspect::A11yEchoRecord) -> alacer_inspect::wire::WireEvent
+pub fn alacer_inspect::wire::wire_action(&alacer_core::inspect::ActionRecord) -> alacer_inspect::wire::WireEvent
+pub fn alacer_inspect::wire::wire_announce(&alacer_core::inspect::AnnounceRecord) -> alacer_inspect::wire::WireEvent
+pub fn alacer_inspect::wire::wire_clipboard(&alacer_core::inspect::ClipboardRecord) -> alacer_inspect::wire::WireEvent
+pub fn alacer_inspect::wire::wire_cursor(&alacer_core::inspect::CursorRecord) -> alacer_inspect::wire::WireEvent
+pub fn alacer_inspect::wire::wire_descendants(core::option::Option<&alacer_core::passes::TreeSnapshot>, u64) -> alacer_inspect::wire::WireEvent
+pub fn alacer_inspect::wire::wire_edge(&alacer_core::inspect::EdgeActivation) -> alacer_inspect::wire::WireEvent
+pub fn alacer_inspect::wire::wire_edit(&alacer_core::inspect::EditRecord) -> alacer_inspect::wire::WireEvent
+pub fn alacer_inspect::wire::wire_find(core::option::Option<&alacer_core::passes::TreeSnapshot>, &str, core::option::Option<alacer_core::widget::Role>) -> alacer_inspect::wire::WireEvent
+pub fn alacer_inspect::wire::wire_focus(&alacer_core::inspect::FocusRecord) -> alacer_inspect::wire::WireEvent
+pub fn alacer_inspect::wire::wire_frame(&alacer_core::inspect::FrameSummary) -> alacer_inspect::wire::WireEvent
+pub fn alacer_inspect::wire::wire_frame_refusal(&alacer_core::inspect::FrameRefusalRecord) -> alacer_inspect::wire::WireEvent
+pub fn alacer_inspect::wire::wire_gesture(&alacer_core::inspect::GestureRecord) -> alacer_inspect::wire::WireEvent
+pub fn alacer_inspect::wire::wire_hit(core::option::Option<&alacer_core::passes::TreeSnapshot>, [f32; 2]) -> alacer_inspect::wire::WireEvent
+pub fn alacer_inspect::wire::wire_key(&alacer_core::inspect::KeyRecord) -> alacer_inspect::wire::WireEvent
+pub fn alacer_inspect::wire::wire_key_edit(&alacer_core::inspect::KeyEditRecord) -> alacer_inspect::wire::WireEvent
+pub fn alacer_inspect::wire::wire_path(core::option::Option<&alacer_core::passes::TreeSnapshot>, u64) -> alacer_inspect::wire::WireEvent
+pub fn alacer_inspect::wire::wire_preedit(&alacer_core::inspect::PreeditRecord) -> alacer_inspect::wire::WireEvent
+pub fn alacer_inspect::wire::wire_provenance(&[alacer_core::inspect::SignalWrite], &[alacer_core::inspect::EdgeActivation], core::option::Option<&alacer_core::inspect::FrameSummary>) -> alacer_inspect::wire::WireEvent
+pub fn alacer_inspect::wire::wire_region(core::option::Option<&alacer_core::passes::TreeSnapshot>, [f32; 4]) -> alacer_inspect::wire::WireEvent
+pub fn alacer_inspect::wire::wire_route_drop(&alacer_core::inspect::RouteDropRecord) -> alacer_inspect::wire::WireEvent
+pub fn alacer_inspect::wire::wire_scroll(&alacer_core::inspect::ScrollRecord) -> alacer_inspect::wire::WireEvent
+pub fn alacer_inspect::wire::wire_setting(&alacer_core::inspect::SettingRecord) -> alacer_inspect::wire::WireEvent
+pub fn alacer_inspect::wire::wire_siblings(core::option::Option<&alacer_core::passes::TreeSnapshot>, u64) -> alacer_inspect::wire::WireEvent
+pub fn alacer_inspect::wire::wire_text_write(&alacer_core::inspect::TextWriteRecord) -> alacer_inspect::wire::WireEvent
+pub fn alacer_inspect::wire::wire_theme(&alacer_core::inspect::ThemeRecord) -> alacer_inspect::wire::WireEvent
+pub fn alacer_inspect::wire::wire_tree(core::option::Option<&alacer_core::passes::TreeSnapshot>) -> alacer_inspect::wire::WireEvent
+pub fn alacer_inspect::wire::wire_value(&alacer_core::inspect::ValueRecord) -> alacer_inspect::wire::WireEvent
+pub fn alacer_inspect::wire::wire_view_patch(&alacer_core::inspect::ViewPatchRecord) -> alacer_inspect::wire::WireEvent
+pub fn alacer_inspect::wire::wire_write(&alacer_core::inspect::SignalWrite) -> alacer_inspect::wire::WireEvent
+pub mod alacer_inspect
+pub mod alacer_inspect::attach
+pub mod alacer_inspect::recorder
+pub mod alacer_inspect::server
+pub mod alacer_inspect::trace
+pub mod alacer_inspect::wire
+pub struct alacer_inspect::CausalRecorder
+pub struct alacer_inspect::InspectorHandle
+pub struct alacer_inspect::InspectorOptions
+pub struct alacer_inspect::InspectorServer
+pub struct alacer_inspect::RecorderHandle
+pub struct alacer_inspect::attach::InspectorHandle
+pub struct alacer_inspect::attach::InspectorOptions
+pub struct alacer_inspect::recorder::CausalRecorder
+pub struct alacer_inspect::recorder::RecordedFrame
+pub struct alacer_inspect::recorder::RecorderHandle
+pub struct alacer_inspect::server::InspectorServer
+pub struct alacer_inspect::wire::Hello
+pub struct alacer_inspect::wire::RingStat
+pub struct alacer_inspect::wire::TierFilter
+pub struct alacer_inspect::wire::WireDirtyNode
+pub struct alacer_inspect::wire::WireEdge
+pub struct alacer_inspect::wire::WirePass
+pub struct alacer_inspect::wire::WireScrollAxis
+pub struct alacer_inspect::wire::WireSelection
+pub struct alacer_inspect::wire::WireTreeNode
+pub struct alacer_inspect::wire::WireWrite

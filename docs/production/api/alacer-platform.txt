@@ -1,0 +1,416 @@
+#[non_exhaustive] pub enum alacer_platform::BackendError
+#[non_exhaustive] pub enum alacer_platform::PlatformError
+#[non_exhaustive] pub enum alacer_platform::PlatformEvent
+#[non_exhaustive] pub enum alacer_platform::wgpu_backend::BackendError
+impl !core::marker::Freeze for alacer_platform::clipboard::ArboardClipboard
+impl !core::marker::Send for alacer_platform::AppBuilder
+impl !core::marker::Send for alacer_platform::ClickCounter
+impl !core::marker::Send for alacer_platform::PlatformError
+impl !core::marker::Send for alacer_platform::WinitPlatform
+impl !core::marker::Send for alacer_platform::softbuffer::SoftbufferPresenter
+impl !core::marker::Sync for alacer_platform::AppBuilder
+impl !core::marker::Sync for alacer_platform::ClickCounter
+impl !core::marker::Sync for alacer_platform::PlatformError
+impl !core::marker::Sync for alacer_platform::WinitPlatform
+impl !core::marker::Sync for alacer_platform::clipboard::ArboardClipboard
+impl !core::marker::Sync for alacer_platform::softbuffer::SoftbufferPresenter
+impl !core::panic::unwind_safe::RefUnwindSafe for alacer_platform::AppBuilder
+impl !core::panic::unwind_safe::RefUnwindSafe for alacer_platform::ClickCounter
+impl !core::panic::unwind_safe::RefUnwindSafe for alacer_platform::PlatformError
+impl !core::panic::unwind_safe::RefUnwindSafe for alacer_platform::WinitPlatform
+impl !core::panic::unwind_safe::RefUnwindSafe for alacer_platform::clipboard::ArboardClipboard
+impl !core::panic::unwind_safe::RefUnwindSafe for alacer_platform::softbuffer::SoftbufferPresenter
+impl !core::panic::unwind_safe::RefUnwindSafe for alacer_platform::wgpu_backend::BackendError
+impl !core::panic::unwind_safe::RefUnwindSafe for alacer_platform::wgpu_backend::WgpuRenderer
+impl !core::panic::unwind_safe::RefUnwindSafe for alacer_platform::wgpu_headless::HeadlessRenderer
+impl !core::panic::unwind_safe::UnwindSafe for alacer_platform::AppBuilder
+impl !core::panic::unwind_safe::UnwindSafe for alacer_platform::ClickCounter
+impl !core::panic::unwind_safe::UnwindSafe for alacer_platform::PlatformError
+impl !core::panic::unwind_safe::UnwindSafe for alacer_platform::WinitPlatform
+impl !core::panic::unwind_safe::UnwindSafe for alacer_platform::softbuffer::SoftbufferPresenter
+impl !core::panic::unwind_safe::UnwindSafe for alacer_platform::wgpu_backend::BackendError
+impl !core::panic::unwind_safe::UnwindSafe for alacer_platform::wgpu_backend::WgpuRenderer
+impl !core::panic::unwind_safe::UnwindSafe for alacer_platform::wgpu_headless::HeadlessRenderer
+impl alacer_core::clipboard::ClipboardSeam for alacer_platform::clipboard::ArboardClipboard
+impl alacer_core::settings::SettingSeam for alacer_platform::WinitSettings
+impl alacer_platform::AlacerApp<alacer_platform::WinitPlatform>
+impl alacer_platform::AppBuilder
+impl alacer_platform::BackendPreference
+impl alacer_platform::ClickCounter
+impl alacer_platform::PatchChannel
+impl alacer_platform::PlatformError
+impl alacer_platform::WindowConfig
+impl alacer_platform::WinitPlatform
+impl alacer_platform::WinitSettings
+impl alacer_platform::clipboard::ArboardClipboard
+impl alacer_platform::platform::Platform for alacer_platform::WinitPlatform
+impl alacer_platform::softbuffer::SoftbufferPresenter
+impl alacer_platform::wgpu_backend::BackendError
+impl alacer_platform::wgpu_backend::WgpuRenderer
+impl alacer_platform::wgpu_headless::HeadlessRenderer
+impl core::clone::Clone for alacer_platform::BackendPreference
+impl core::clone::Clone for alacer_platform::PatchChannel
+impl core::clone::Clone for alacer_platform::WindowConfig
+impl core::clone::Clone for alacer_platform::WinitSettings
+impl core::cmp::Eq for alacer_platform::BackendPreference
+impl core::cmp::PartialEq for alacer_platform::BackendPreference
+impl core::convert::From<accesskit_winit::Event> for alacer_platform::PlatformEvent
+impl core::convert::From<alacer_platform::PlatformError> for alacer_core::error::Error
+impl core::default::Default for alacer_platform::BackendPreference
+impl core::default::Default for alacer_platform::ClickCounter
+impl core::default::Default for alacer_platform::PatchChannel
+impl core::default::Default for alacer_platform::WindowConfig
+impl core::default::Default for alacer_platform::clipboard::ArboardClipboard
+impl core::error::Error for alacer_platform::PlatformError
+impl core::error::Error for alacer_platform::wgpu_backend::BackendError
+impl core::fmt::Debug for alacer_platform::BackendPreference
+impl core::fmt::Debug for alacer_platform::PlatformError
+impl core::fmt::Debug for alacer_platform::PlatformEvent
+impl core::fmt::Debug for alacer_platform::WindowConfig
+impl core::fmt::Debug for alacer_platform::WinitSettings
+impl core::fmt::Debug for alacer_platform::wgpu_backend::BackendError
+impl core::fmt::Display for alacer_platform::PlatformError
+impl core::fmt::Display for alacer_platform::wgpu_backend::BackendError
+impl core::marker::Copy for alacer_platform::BackendPreference
+impl core::marker::Copy for alacer_platform::WinitSettings
+impl core::marker::Forget for alacer_platform::AppBuilder
+impl core::marker::Forget for alacer_platform::BackendPreference
+impl core::marker::Forget for alacer_platform::ClickCounter
+impl core::marker::Forget for alacer_platform::PatchChannel
+impl core::marker::Forget for alacer_platform::PlatformError
+impl core::marker::Forget for alacer_platform::PlatformEvent
+impl core::marker::Forget for alacer_platform::WindowConfig
+impl core::marker::Forget for alacer_platform::WinitPlatform
+impl core::marker::Forget for alacer_platform::WinitSettings
+impl core::marker::Forget for alacer_platform::clipboard::ArboardClipboard
+impl core::marker::Forget for alacer_platform::softbuffer::SoftbufferPresenter
+impl core::marker::Forget for alacer_platform::wgpu_backend::BackendError
+impl core::marker::Forget for alacer_platform::wgpu_backend::WgpuRenderer
+impl core::marker::Forget for alacer_platform::wgpu_headless::HeadlessRenderer
+impl core::marker::Freeze for alacer_platform::AppBuilder
+impl core::marker::Freeze for alacer_platform::BackendPreference
+impl core::marker::Freeze for alacer_platform::ClickCounter
+impl core::marker::Freeze for alacer_platform::PatchChannel
+impl core::marker::Freeze for alacer_platform::PlatformError
+impl core::marker::Freeze for alacer_platform::PlatformEvent
+impl core::marker::Freeze for alacer_platform::WindowConfig
+impl core::marker::Freeze for alacer_platform::WinitPlatform
+impl core::marker::Freeze for alacer_platform::WinitSettings
+impl core::marker::Freeze for alacer_platform::softbuffer::SoftbufferPresenter
+impl core::marker::Freeze for alacer_platform::wgpu_backend::BackendError
+impl core::marker::Freeze for alacer_platform::wgpu_backend::WgpuRenderer
+impl core::marker::Freeze for alacer_platform::wgpu_headless::HeadlessRenderer
+impl core::marker::Move for alacer_platform::AppBuilder
+impl core::marker::Move for alacer_platform::BackendPreference
+impl core::marker::Move for alacer_platform::ClickCounter
+impl core::marker::Move for alacer_platform::PatchChannel
+impl core::marker::Move for alacer_platform::PlatformError
+impl core::marker::Move for alacer_platform::PlatformEvent
+impl core::marker::Move for alacer_platform::WindowConfig
+impl core::marker::Move for alacer_platform::WinitPlatform
+impl core::marker::Move for alacer_platform::WinitSettings
+impl core::marker::Move for alacer_platform::clipboard::ArboardClipboard
+impl core::marker::Move for alacer_platform::softbuffer::SoftbufferPresenter
+impl core::marker::Move for alacer_platform::wgpu_backend::BackendError
+impl core::marker::Move for alacer_platform::wgpu_backend::WgpuRenderer
+impl core::marker::Move for alacer_platform::wgpu_headless::HeadlessRenderer
+impl core::marker::Send for alacer_platform::BackendPreference
+impl core::marker::Send for alacer_platform::PatchChannel
+impl core::marker::Send for alacer_platform::PlatformEvent
+impl core::marker::Send for alacer_platform::WindowConfig
+impl core::marker::Send for alacer_platform::WinitSettings
+impl core::marker::Send for alacer_platform::clipboard::ArboardClipboard
+impl core::marker::Send for alacer_platform::wgpu_backend::BackendError
+impl core::marker::Send for alacer_platform::wgpu_backend::WgpuRenderer
+impl core::marker::Send for alacer_platform::wgpu_headless::HeadlessRenderer
+impl core::marker::StructuralPartialEq for alacer_platform::BackendPreference
+impl core::marker::Sync for alacer_platform::BackendPreference
+impl core::marker::Sync for alacer_platform::PatchChannel
+impl core::marker::Sync for alacer_platform::PlatformEvent
+impl core::marker::Sync for alacer_platform::WindowConfig
+impl core::marker::Sync for alacer_platform::WinitSettings
+impl core::marker::Sync for alacer_platform::wgpu_backend::BackendError
+impl core::marker::Sync for alacer_platform::wgpu_backend::WgpuRenderer
+impl core::marker::Sync for alacer_platform::wgpu_headless::HeadlessRenderer
+impl core::marker::Unpin for alacer_platform::AppBuilder
+impl core::marker::Unpin for alacer_platform::BackendPreference
+impl core::marker::Unpin for alacer_platform::ClickCounter
+impl core::marker::Unpin for alacer_platform::PatchChannel
+impl core::marker::Unpin for alacer_platform::PlatformError
+impl core::marker::Unpin for alacer_platform::PlatformEvent
+impl core::marker::Unpin for alacer_platform::WindowConfig
+impl core::marker::Unpin for alacer_platform::WinitPlatform
+impl core::marker::Unpin for alacer_platform::WinitSettings
+impl core::marker::Unpin for alacer_platform::clipboard::ArboardClipboard
+impl core::marker::Unpin for alacer_platform::softbuffer::SoftbufferPresenter
+impl core::marker::Unpin for alacer_platform::wgpu_backend::BackendError
+impl core::marker::Unpin for alacer_platform::wgpu_backend::WgpuRenderer
+impl core::marker::Unpin for alacer_platform::wgpu_headless::HeadlessRenderer
+impl core::marker::UnsafeUnpin for alacer_platform::AppBuilder
+impl core::marker::UnsafeUnpin for alacer_platform::BackendPreference
+impl core::marker::UnsafeUnpin for alacer_platform::ClickCounter
+impl core::marker::UnsafeUnpin for alacer_platform::PatchChannel
+impl core::marker::UnsafeUnpin for alacer_platform::PlatformError
+impl core::marker::UnsafeUnpin for alacer_platform::PlatformEvent
+impl core::marker::UnsafeUnpin for alacer_platform::WindowConfig
+impl core::marker::UnsafeUnpin for alacer_platform::WinitPlatform
+impl core::marker::UnsafeUnpin for alacer_platform::WinitSettings
+impl core::marker::UnsafeUnpin for alacer_platform::clipboard::ArboardClipboard
+impl core::marker::UnsafeUnpin for alacer_platform::softbuffer::SoftbufferPresenter
+impl core::marker::UnsafeUnpin for alacer_platform::wgpu_backend::BackendError
+impl core::marker::UnsafeUnpin for alacer_platform::wgpu_backend::WgpuRenderer
+impl core::marker::UnsafeUnpin for alacer_platform::wgpu_headless::HeadlessRenderer
+impl core::panic::unwind_safe::RefUnwindSafe for alacer_platform::BackendPreference
+impl core::panic::unwind_safe::RefUnwindSafe for alacer_platform::PatchChannel
+impl core::panic::unwind_safe::RefUnwindSafe for alacer_platform::PlatformEvent
+impl core::panic::unwind_safe::RefUnwindSafe for alacer_platform::WindowConfig
+impl core::panic::unwind_safe::RefUnwindSafe for alacer_platform::WinitSettings
+impl core::panic::unwind_safe::UnwindSafe for alacer_platform::BackendPreference
+impl core::panic::unwind_safe::UnwindSafe for alacer_platform::PatchChannel
+impl core::panic::unwind_safe::UnwindSafe for alacer_platform::PlatformEvent
+impl core::panic::unwind_safe::UnwindSafe for alacer_platform::WindowConfig
+impl core::panic::unwind_safe::UnwindSafe for alacer_platform::WinitSettings
+impl core::panic::unwind_safe::UnwindSafe for alacer_platform::clipboard::ArboardClipboard
+impl<P: alacer_platform::platform::Platform> alacer_platform::AlacerApp<P>
+impl<P: alacer_platform::platform::Platform> alacer_platform::platform::PlatformDriver for alacer_platform::AlacerApp<P>
+impl<P> !core::marker::Send for alacer_platform::AlacerApp<P>
+impl<P> !core::marker::Sync for alacer_platform::AlacerApp<P>
+impl<P> !core::panic::unwind_safe::RefUnwindSafe for alacer_platform::AlacerApp<P>
+impl<P> !core::panic::unwind_safe::UnwindSafe for alacer_platform::AlacerApp<P>
+impl<P> core::marker::Forget for alacer_platform::AlacerApp<P>
+impl<P> core::marker::Freeze for alacer_platform::AlacerApp<P> where P: core::marker::Freeze
+impl<P> core::marker::Move for alacer_platform::AlacerApp<P>
+impl<P> core::marker::Unpin for alacer_platform::AlacerApp<P> where P: core::marker::Unpin
+impl<P> core::marker::UnsafeUnpin for alacer_platform::AlacerApp<P> where P: core::marker::UnsafeUnpin
+pub alacer_platform::BackendError::NoAdapter
+pub alacer_platform::BackendError::NoDevice(wgpu::api::device::RequestDeviceError)
+pub alacer_platform::BackendError::Readback(alloc::string::String)
+pub alacer_platform::BackendError::Surface(wgpu::api::device::Error)
+pub alacer_platform::BackendError::SurfaceCreation(wgpu::api::surface::CreateSurfaceError)
+pub alacer_platform::BackendPreference::Softbuffer
+pub alacer_platform::BackendPreference::Wgpu
+pub alacer_platform::PlatformError::Backend(alacer_platform::wgpu_backend::BackendError)
+pub alacer_platform::PlatformError::BackendUnavailable
+pub alacer_platform::PlatformError::BackendUnavailable::requested: &'static str
+pub alacer_platform::PlatformError::Loop(winit::error::EventLoopError)
+pub alacer_platform::PlatformError::Softbuffer(softbuffer::error::SoftBufferError)
+pub alacer_platform::PlatformError::Window(winit::error::OsError)
+pub alacer_platform::PlatformEvent::AccessKit(accesskit_winit::Event)
+pub alacer_platform::PlatformEvent::Patch
+pub alacer_platform::wgpu_backend::BackendError::NoAdapter
+pub alacer_platform::wgpu_backend::BackendError::NoDevice(wgpu::api::device::RequestDeviceError)
+pub alacer_platform::wgpu_backend::BackendError::Readback(alloc::string::String)
+pub alacer_platform::wgpu_backend::BackendError::Surface(wgpu::api::device::Error)
+pub alacer_platform::wgpu_backend::BackendError::SurfaceCreation(wgpu::api::surface::CreateSurfaceError)
+pub const fn alacer_platform::AppBuilder::backend(self, alacer_platform::BackendPreference) -> Self
+pub const fn alacer_platform::BackendPreference::name(self) -> &'static str
+pub const fn alacer_platform::WindowConfig::always_on_top(&self) -> bool
+pub const fn alacer_platform::WindowConfig::decorations(&self) -> bool
+pub const fn alacer_platform::WindowConfig::icon(&self) -> core::option::Option<&winit::icon::Icon>
+pub const fn alacer_platform::WindowConfig::max_size(&self) -> core::option::Option<(f32, f32)>
+pub const fn alacer_platform::WindowConfig::min_size(&self) -> core::option::Option<(f32, f32)>
+pub const fn alacer_platform::WindowConfig::position(&self) -> core::option::Option<(f32, f32)>
+pub const fn alacer_platform::WindowConfig::resizable(&self) -> bool
+pub const fn alacer_platform::WindowConfig::size(&self) -> (f32, f32)
+pub const fn alacer_platform::WindowConfig::transparent(&self) -> bool
+pub const fn alacer_platform::WindowConfig::with_always_on_top(self, bool) -> Self
+pub const fn alacer_platform::WindowConfig::with_decorations(self, bool) -> Self
+pub const fn alacer_platform::WindowConfig::with_max_size(self, (f32, f32)) -> Self
+pub const fn alacer_platform::WindowConfig::with_min_size(self, (f32, f32)) -> Self
+pub const fn alacer_platform::WindowConfig::with_position(self, (f32, f32)) -> Self
+pub const fn alacer_platform::WindowConfig::with_resizable(self, bool) -> Self
+pub const fn alacer_platform::WindowConfig::with_size(self, (f32, f32)) -> Self
+pub const fn alacer_platform::WindowConfig::with_transparent(self, bool) -> Self
+pub const fn alacer_platform::clipboard::ArboardClipboard::new() -> Self
+pub const fn alacer_platform::wgpu_backend::BackendError::refusal(&self) -> alacer_core::error::BackendRefusal
+pub enum alacer_platform::BackendPreference
+pub fn alacer_core::error::Error::from(alacer_platform::PlatformError) -> Self
+pub fn alacer_platform::AlacerApp<P>::a11y_action(&mut self, &accesskit::ActionRequest)
+pub fn alacer_platform::AlacerApp<P>::a11y_updates(&mut self) -> alloc::vec::Vec<accesskit::TreeUpdate>
+pub fn alacer_platform::AlacerApp<P>::about_to_wait(&mut self, &mut dyn alacer_platform::platform::PlatformWindow)
+pub fn alacer_platform::AlacerApp<P>::cursor_left(&mut self, &mut dyn alacer_platform::platform::PlatformWindow)
+pub fn alacer_platform::AlacerApp<P>::cursor_moved(&mut self, alacer_core::geom::Point)
+pub fn alacer_platform::AlacerApp<P>::ime(&mut self, alacer_core::events::ImeEvent)
+pub fn alacer_platform::AlacerApp<P>::initial_tree(&mut self) -> core::option::Option<accesskit::TreeUpdate>
+pub fn alacer_platform::AlacerApp<P>::key(&mut self, alacer_core::events::KeyEvent)
+pub fn alacer_platform::AlacerApp<P>::mouse_input(&mut self, bool, alacer_core::events::MouseButton)
+pub fn alacer_platform::AlacerApp<P>::redraw(&mut self, &mut dyn alacer_platform::platform::PlatformWindow)
+pub fn alacer_platform::AlacerApp<P>::resized(&mut self, &mut dyn alacer_platform::platform::PlatformWindow, u32, u32)
+pub fn alacer_platform::AlacerApp<P>::resumed(&mut self, &mut dyn alacer_platform::platform::PlatformWindow)
+pub fn alacer_platform::AlacerApp<P>::run(self) -> core::result::Result<(), alacer_platform::PlatformError>
+pub fn alacer_platform::AlacerApp<P>::set_patch_hook(&mut self, alacer_platform::PatchHook)
+pub fn alacer_platform::AlacerApp<P>::theme_changed(&mut self, bool)
+pub fn alacer_platform::AlacerApp<P>::user_event(&mut self, alacer_platform::PlatformEvent)
+pub fn alacer_platform::AlacerApp<P>::wheel(&mut self, alacer_core::geom::Vector)
+pub fn alacer_platform::AlacerApp<P>::with_patch_channel(self, alacer_platform::PatchChannel) -> Self
+pub fn alacer_platform::AlacerApp<P>::with_platform(alacer_core::passes::PassPipeline, P) -> Self
+pub fn alacer_platform::AlacerApp<alacer_platform::WinitPlatform>::new(alacer_core::passes::PassPipeline, impl core::convert::Into<alloc::string::String>, (f32, f32), alacer_platform::BackendPreference) -> Self
+pub fn alacer_platform::AlacerApp<alacer_platform::WinitPlatform>::with_window_config(alacer_core::passes::PassPipeline, alacer_platform::WindowConfig, alacer_platform::BackendPreference) -> Self
+pub fn alacer_platform::AppBuilder::mount<F>(self, F) -> Self where F: core::ops::function::FnOnce(&mut alacer_core::passes::PassPipeline) + 'static
+pub fn alacer_platform::AppBuilder::new(alacer_core::passes::PassPipeline) -> Self
+pub fn alacer_platform::AppBuilder::patch_channel(self, alacer_platform::PatchChannel) -> Self
+pub fn alacer_platform::AppBuilder::run(self) -> core::result::Result<(), alacer_platform::PlatformError>
+pub fn alacer_platform::AppBuilder::run_headless_once(self) -> core::result::Result<(alacer_core::passes::FrameReport, alacer_core::geom::Size), alacer_core::passes::LayoutError>
+pub fn alacer_platform::AppBuilder::run_on<P: alacer_platform::platform::Platform>(self, P) -> core::result::Result<(), alacer_platform::PlatformError>
+pub fn alacer_platform::AppBuilder::widget(self, alloc::boxed::Box<dyn alacer_core::widget::Widget>) -> Self
+pub fn alacer_platform::AppBuilder::window(self, alacer_platform::WindowConfig) -> Self
+pub fn alacer_platform::BackendPreference::clone(&self) -> Self
+pub fn alacer_platform::BackendPreference::default() -> Self
+pub fn alacer_platform::BackendPreference::eq(&self, &Self) -> bool
+pub fn alacer_platform::BackendPreference::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub fn alacer_platform::BackendPreference::software_env(self, core::option::Option<&std::ffi::os_str::OsStr>) -> Self
+pub fn alacer_platform::ClickCounter::default() -> Self
+pub fn alacer_platform::ClickCounter::on_down(&mut self, alacer_core::geom::Point) -> u8
+pub fn alacer_platform::ClickCounter::with_clock(alloc::boxed::Box<dyn alacer_core::time::TimeSeam>) -> Self
+pub fn alacer_platform::PatchChannel::clone(&self) -> Self
+pub fn alacer_platform::PatchChannel::default() -> Self
+pub fn alacer_platform::PatchChannel::fire(&self)
+pub fn alacer_platform::PatchChannel::new() -> Self
+pub fn alacer_platform::Platform::attach_patch_channel(&mut self, alacer_platform::PatchChannel)
+pub fn alacer_platform::Platform::clipboard(&self) -> alloc::rcs::rc::Rc<dyn alacer_core::clipboard::ClipboardSeam>
+pub fn alacer_platform::Platform::open_window(&mut self, &alacer_platform::WindowConfig) -> core::result::Result<(), alacer_platform::PlatformError>
+pub fn alacer_platform::Platform::run(&mut self, &mut dyn alacer_platform::platform::PlatformDriver) -> core::result::Result<(), alacer_platform::PlatformError>
+pub fn alacer_platform::PlatformDriver::a11y_action(&mut self, &accesskit::ActionRequest)
+pub fn alacer_platform::PlatformDriver::a11y_updates(&mut self) -> alloc::vec::Vec<accesskit::TreeUpdate>
+pub fn alacer_platform::PlatformDriver::about_to_wait(&mut self, &mut dyn alacer_platform::platform::PlatformWindow)
+pub fn alacer_platform::PlatformDriver::cursor_left(&mut self, &mut dyn alacer_platform::platform::PlatformWindow)
+pub fn alacer_platform::PlatformDriver::cursor_moved(&mut self, alacer_core::geom::Point)
+pub fn alacer_platform::PlatformDriver::ime(&mut self, alacer_core::events::ImeEvent)
+pub fn alacer_platform::PlatformDriver::initial_tree(&mut self) -> core::option::Option<accesskit::TreeUpdate>
+pub fn alacer_platform::PlatformDriver::key(&mut self, alacer_core::events::KeyEvent)
+pub fn alacer_platform::PlatformDriver::mouse_input(&mut self, bool, alacer_core::events::MouseButton)
+pub fn alacer_platform::PlatformDriver::redraw(&mut self, &mut dyn alacer_platform::platform::PlatformWindow)
+pub fn alacer_platform::PlatformDriver::resized(&mut self, &mut dyn alacer_platform::platform::PlatformWindow, u32, u32)
+pub fn alacer_platform::PlatformDriver::resumed(&mut self, &mut dyn alacer_platform::platform::PlatformWindow)
+pub fn alacer_platform::PlatformDriver::theme_changed(&mut self, bool)
+pub fn alacer_platform::PlatformDriver::user_event(&mut self, alacer_platform::PlatformEvent)
+pub fn alacer_platform::PlatformDriver::wheel(&mut self, alacer_core::geom::Vector)
+pub fn alacer_platform::PlatformError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub fn alacer_platform::PlatformError::refusal(&self) -> alacer_core::error::PlatformRefusal
+pub fn alacer_platform::PlatformError::source(&self) -> core::option::Option<&(dyn core::error::Error + 'static)>
+pub fn alacer_platform::PlatformError::species(&self) -> &'static str
+pub fn alacer_platform::PlatformEvent::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub fn alacer_platform::PlatformEvent::from(accesskit_winit::Event) -> Self
+pub fn alacer_platform::PlatformWindow::display_handle(&self) -> core::result::Result<raw_window_handle::RawDisplayHandle, raw_window_handle::HandleError>
+pub fn alacer_platform::PlatformWindow::inner_size(&self) -> (u32, u32)
+pub fn alacer_platform::PlatformWindow::present(&mut self, &alacer_core::passes::FrameReport, u32, u32, &mut alacer_text::ThreadLocalGlyphSource)
+pub fn alacer_platform::PlatformWindow::request_redraw(&self)
+pub fn alacer_platform::PlatformWindow::resize(&mut self, u32, u32)
+pub fn alacer_platform::PlatformWindow::scale_factor(&self) -> f64
+pub fn alacer_platform::PlatformWindow::set_cursor(&self, alacer_core::cursor::CursorStyle)
+pub fn alacer_platform::PlatformWindow::set_ime_allowed(&self, bool)
+pub fn alacer_platform::PlatformWindow::set_ime_cursor_area(&self, alacer_core::geom::Rect)
+pub fn alacer_platform::PlatformWindow::set_visible(&self, bool)
+pub fn alacer_platform::PlatformWindow::theme(&self) -> core::option::Option<bool>
+pub fn alacer_platform::PlatformWindow::window_handle(&self) -> core::result::Result<raw_window_handle::RawWindowHandle, raw_window_handle::HandleError>
+pub fn alacer_platform::WindowConfig::clone(&self) -> Self
+pub fn alacer_platform::WindowConfig::default() -> Self
+pub fn alacer_platform::WindowConfig::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub fn alacer_platform::WindowConfig::new() -> Self
+pub fn alacer_platform::WindowConfig::title(&self) -> &str
+pub fn alacer_platform::WindowConfig::with_icon(self, winit::icon::Icon) -> Self
+pub fn alacer_platform::WindowConfig::with_title(self, impl core::convert::Into<alloc::string::String>) -> Self
+pub fn alacer_platform::WinitPlatform::attach_patch_channel(&mut self, alacer_platform::PatchChannel)
+pub fn alacer_platform::WinitPlatform::clipboard(&self) -> alloc::rcs::rc::Rc<dyn alacer_core::clipboard::ClipboardSeam>
+pub fn alacer_platform::WinitPlatform::new(alacer_platform::WindowConfig, alacer_platform::BackendPreference) -> Self
+pub fn alacer_platform::WinitPlatform::open_window(&mut self, &alacer_platform::WindowConfig) -> core::result::Result<(), alacer_platform::PlatformError>
+pub fn alacer_platform::WinitPlatform::run(&mut self, &mut dyn alacer_platform::platform::PlatformDriver) -> core::result::Result<(), alacer_platform::PlatformError>
+pub fn alacer_platform::WinitSettings::accent_color(&self) -> core::option::Option<alacer_core::color::Color>
+pub fn alacer_platform::WinitSettings::clone(&self) -> Self
+pub fn alacer_platform::WinitSettings::dark_mode(&self) -> bool
+pub fn alacer_platform::WinitSettings::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub fn alacer_platform::WinitSettings::from_theme(core::option::Option<winit::window::Theme>) -> core::option::Option<Self>
+pub fn alacer_platform::WinitSettings::high_contrast(&self) -> bool
+pub fn alacer_platform::WinitSettings::reduced_motion(&self) -> bool
+pub fn alacer_platform::WinitSettings::reduced_transparency(&self) -> bool
+pub fn alacer_platform::WinitSettings::text_scale(&self) -> core::option::Option<f32>
+pub fn alacer_platform::clipboard::ArboardClipboard::default() -> Self
+pub fn alacer_platform::clipboard::ArboardClipboard::read_reported(&self) -> alacer_core::clipboard::ClipboardReadFact
+pub fn alacer_platform::clipboard::ArboardClipboard::read_text(&self) -> core::option::Option<alloc::string::String>
+pub fn alacer_platform::clipboard::ArboardClipboard::write_reported(&self, &str) -> alacer_core::clipboard::ClipboardWriteFact
+pub fn alacer_platform::clipboard::ArboardClipboard::write_text(&self, &str) -> bool
+pub fn alacer_platform::cursor_icon_of(alacer_core::cursor::CursorStyle) -> cursor_icon::CursorIcon
+pub fn alacer_platform::ime_cursor_utf16(&str, core::option::Option<(usize, usize)>) -> core::option::Option<usize>
+pub fn alacer_platform::keys::ime_cursor_utf16(&str, core::option::Option<(usize, usize)>) -> core::option::Option<usize>
+pub fn alacer_platform::keys::map_ime_event(&winit::event::Ime) -> core::option::Option<alacer_core::events::ImeEvent>
+pub fn alacer_platform::keys::map_key(&winit::keyboard::Key, core::option::Option<&str>, winit::event::ElementState, alacer_core::events::Modifiers) -> alacer_core::events::KeyEvent
+pub fn alacer_platform::keys::map_logical_key(&winit::keyboard::Key, core::option::Option<&str>) -> alacer_core::events::Key
+pub fn alacer_platform::map_action_request(&accesskit::ActionRequest) -> core::option::Option<alacer_core::widget::A11yAction>
+pub fn alacer_platform::map_ime_event(&winit::event::Ime) -> core::option::Option<alacer_core::events::ImeEvent>
+pub fn alacer_platform::map_key(&winit::keyboard::Key, core::option::Option<&str>, winit::event::ElementState, alacer_core::events::Modifiers) -> alacer_core::events::KeyEvent
+pub fn alacer_platform::map_logical_key(&winit::keyboard::Key, core::option::Option<&str>) -> alacer_core::events::Key
+pub fn alacer_platform::pixmap_to_argb(&tiny_skia::pixmap::Pixmap) -> alloc::vec::Vec<u32>
+pub fn alacer_platform::platform::Platform::attach_patch_channel(&mut self, alacer_platform::PatchChannel)
+pub fn alacer_platform::platform::Platform::clipboard(&self) -> alloc::rcs::rc::Rc<dyn alacer_core::clipboard::ClipboardSeam>
+pub fn alacer_platform::platform::Platform::open_window(&mut self, &alacer_platform::WindowConfig) -> core::result::Result<(), alacer_platform::PlatformError>
+pub fn alacer_platform::platform::Platform::run(&mut self, &mut dyn alacer_platform::platform::PlatformDriver) -> core::result::Result<(), alacer_platform::PlatformError>
+pub fn alacer_platform::platform::PlatformDriver::a11y_action(&mut self, &accesskit::ActionRequest)
+pub fn alacer_platform::platform::PlatformDriver::a11y_updates(&mut self) -> alloc::vec::Vec<accesskit::TreeUpdate>
+pub fn alacer_platform::platform::PlatformDriver::about_to_wait(&mut self, &mut dyn alacer_platform::platform::PlatformWindow)
+pub fn alacer_platform::platform::PlatformDriver::cursor_left(&mut self, &mut dyn alacer_platform::platform::PlatformWindow)
+pub fn alacer_platform::platform::PlatformDriver::cursor_moved(&mut self, alacer_core::geom::Point)
+pub fn alacer_platform::platform::PlatformDriver::ime(&mut self, alacer_core::events::ImeEvent)
+pub fn alacer_platform::platform::PlatformDriver::initial_tree(&mut self) -> core::option::Option<accesskit::TreeUpdate>
+pub fn alacer_platform::platform::PlatformDriver::key(&mut self, alacer_core::events::KeyEvent)
+pub fn alacer_platform::platform::PlatformDriver::mouse_input(&mut self, bool, alacer_core::events::MouseButton)
+pub fn alacer_platform::platform::PlatformDriver::redraw(&mut self, &mut dyn alacer_platform::platform::PlatformWindow)
+pub fn alacer_platform::platform::PlatformDriver::resized(&mut self, &mut dyn alacer_platform::platform::PlatformWindow, u32, u32)
+pub fn alacer_platform::platform::PlatformDriver::resumed(&mut self, &mut dyn alacer_platform::platform::PlatformWindow)
+pub fn alacer_platform::platform::PlatformDriver::theme_changed(&mut self, bool)
+pub fn alacer_platform::platform::PlatformDriver::user_event(&mut self, alacer_platform::PlatformEvent)
+pub fn alacer_platform::platform::PlatformDriver::wheel(&mut self, alacer_core::geom::Vector)
+pub fn alacer_platform::platform::PlatformWindow::display_handle(&self) -> core::result::Result<raw_window_handle::RawDisplayHandle, raw_window_handle::HandleError>
+pub fn alacer_platform::platform::PlatformWindow::inner_size(&self) -> (u32, u32)
+pub fn alacer_platform::platform::PlatformWindow::present(&mut self, &alacer_core::passes::FrameReport, u32, u32, &mut alacer_text::ThreadLocalGlyphSource)
+pub fn alacer_platform::platform::PlatformWindow::request_redraw(&self)
+pub fn alacer_platform::platform::PlatformWindow::resize(&mut self, u32, u32)
+pub fn alacer_platform::platform::PlatformWindow::scale_factor(&self) -> f64
+pub fn alacer_platform::platform::PlatformWindow::set_cursor(&self, alacer_core::cursor::CursorStyle)
+pub fn alacer_platform::platform::PlatformWindow::set_ime_allowed(&self, bool)
+pub fn alacer_platform::platform::PlatformWindow::set_ime_cursor_area(&self, alacer_core::geom::Rect)
+pub fn alacer_platform::platform::PlatformWindow::set_visible(&self, bool)
+pub fn alacer_platform::platform::PlatformWindow::theme(&self) -> core::option::Option<bool>
+pub fn alacer_platform::platform::PlatformWindow::window_handle(&self) -> core::result::Result<raw_window_handle::RawWindowHandle, raw_window_handle::HandleError>
+pub fn alacer_platform::softbuffer::SoftbufferPresenter::new(alloc::rcs::arc::Arc<dyn raw_window_handle::borrowed::HasDisplayHandle>, alloc::rcs::arc::Arc<dyn raw_window_handle::borrowed::HasWindowHandle>) -> core::result::Result<Self, softbuffer::error::SoftBufferError>
+pub fn alacer_platform::softbuffer::SoftbufferPresenter::present(&mut self, &tiny_skia::pixmap::Pixmap) -> core::result::Result<(), softbuffer::error::SoftBufferError>
+pub fn alacer_platform::softbuffer::SoftbufferPresenter::resize(&mut self, u32, u32) -> core::result::Result<(), softbuffer::error::SoftBufferError>
+pub fn alacer_platform::softbuffer::pixmap_to_argb(&tiny_skia::pixmap::Pixmap) -> alloc::vec::Vec<u32>
+pub fn alacer_platform::wgpu_backend::BackendError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub fn alacer_platform::wgpu_backend::BackendError::source(&self) -> core::option::Option<&(dyn core::error::Error + 'static)>
+pub fn alacer_platform::wgpu_backend::WgpuRenderer::new(&wgpu::api::surface::Surface<'_>, (u32, u32)) -> core::result::Result<(Self, wgpu::api::surface::SurfaceConfiguration), alacer_platform::wgpu_backend::BackendError>
+pub fn alacer_platform::wgpu_backend::WgpuRenderer::render(&mut self, &alacer_core::scene::SceneSnapshot, &mut dyn alacer_core::scene::GlyphSource, &wgpu::api::surface::Surface<'_>) -> core::result::Result<(), alacer_platform::wgpu_backend::BackendError>
+pub fn alacer_platform::wgpu_backend::WgpuRenderer::render_partial(&mut self, &alacer_core::scene::SceneSnapshot, &alacer_core::damage::Damage, &mut dyn alacer_core::scene::GlyphSource, &wgpu::api::surface::Surface<'_>) -> core::result::Result<(), alacer_platform::wgpu_backend::BackendError>
+pub fn alacer_platform::wgpu_backend::WgpuRenderer::resize(&mut self, u32, u32, &wgpu::api::surface::Surface<'_>)
+pub fn alacer_platform::wgpu_backend::atlas_key(&alacer_core::scene::Glyph) -> alacer_core::scene::GlyphKey
+pub fn alacer_platform::wgpu_headless::HeadlessRenderer::new(u32, u32) -> core::result::Result<Self, alacer_platform::wgpu_backend::BackendError>
+pub fn alacer_platform::wgpu_headless::HeadlessRenderer::render(&mut self, &alacer_core::scene::SceneSnapshot, &mut dyn alacer_core::scene::GlyphSource) -> core::result::Result<tiny_skia::pixmap::Pixmap, alacer_platform::wgpu_backend::BackendError>
+pub fn alacer_platform::wgpu_headless::HeadlessRenderer::size(&self) -> (u32, u32)
+pub mod alacer_platform
+pub mod alacer_platform::clipboard
+pub mod alacer_platform::keys
+pub mod alacer_platform::platform
+pub mod alacer_platform::softbuffer
+pub mod alacer_platform::wgpu_backend
+pub mod alacer_platform::wgpu_headless
+pub struct alacer_platform::AlacerApp<P: alacer_platform::platform::Platform>
+pub struct alacer_platform::AppBuilder
+pub struct alacer_platform::ClickCounter
+pub struct alacer_platform::HeadlessRenderer
+pub struct alacer_platform::PatchChannel
+pub struct alacer_platform::SoftbufferPresenter
+pub struct alacer_platform::WgpuRenderer
+pub struct alacer_platform::WindowConfig
+pub struct alacer_platform::WinitPlatform
+pub struct alacer_platform::WinitSettings
+pub struct alacer_platform::clipboard::ArboardClipboard
+pub struct alacer_platform::softbuffer::SoftbufferPresenter
+pub struct alacer_platform::wgpu_backend::WgpuRenderer
+pub struct alacer_platform::wgpu_headless::HeadlessRenderer
+pub trait alacer_platform::Platform
+pub trait alacer_platform::PlatformDriver
+pub trait alacer_platform::PlatformWindow
+pub trait alacer_platform::platform::Platform
+pub trait alacer_platform::platform::PlatformDriver
+pub trait alacer_platform::platform::PlatformWindow
+pub type alacer_platform::PatchHook = alloc::boxed::Box<dyn core::ops::function::FnMut(&mut alacer_core::passes::PassPipeline)>
+pub use alacer_platform::Icon

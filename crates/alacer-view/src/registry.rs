@@ -10,6 +10,7 @@
 
 use crate::view::{PropValue, ViewNode};
 use alacer_core::color::Color;
+use alacer_core::error::ViewRefusal;
 use rustc_hash::FxHashMap;
 use std::borrow::Cow;
 use std::rc::Rc;
@@ -242,6 +243,22 @@ impl WidgetRegistry {
         (self.entry(&node.element).create)(node)
     }
 
+    /// Creates the widget for `node`'s element, refusing an unknown element
+    /// by name instead of panicking (M273: the fallible mount door).
+    ///
+    /// # Errors
+    ///
+    /// Returns [`ViewRefusal::UnknownElement`] when `node.element` has no
+    /// registry entry.
+    pub fn try_create(&self, node: &ViewNode) -> Result<Box<dyn alacer_core::Widget>, ViewRefusal> {
+        let Some(entry) = self.elements.get(&node.element) else {
+            return Err(ViewRefusal::UnknownElement {
+                element: node.element.to_string(),
+            });
+        };
+        Ok((entry.create)(node))
+    }
+
     /// Patches `widget` (known to be `node`'s element's widget) in place.
     /// Returns whether any visual prop was applied.
     pub fn patch(&self, widget: &mut dyn alacer_core::Widget, node: &ViewNode) -> bool {
@@ -293,14 +310,16 @@ mod tests {
     }
 
     #[test]
+    fn unknown_elements_are_absent_from_the_registry() {
+        assert!(!WidgetRegistry::new().contains("video"));
+    }
+
+    #[test]
+    #[should_panic(expected = "unknown element")]
     fn unknown_elements_fail_loudly_at_create() {
         let registry = WidgetRegistry::new();
         let node = ViewNode::element("video");
-        let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-            let _ = registry.create(&node);
-        }));
-        assert!(result.is_err(), "an unregistered element must panic");
-        assert!(!registry.contains("video"));
+        let _ = registry.create(&node);
     }
 
     #[test]

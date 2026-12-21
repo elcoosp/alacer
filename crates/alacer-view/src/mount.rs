@@ -22,8 +22,10 @@ use crate::registry::WidgetRegistry;
 use crate::view::ViewNode;
 use crate::{DiffOp, apply, reconcile};
 use alacer_core::arena::NodeId;
+use alacer_core::error::{Error, ViewRefusal};
+use alacer_core::geom::Size;
 use alacer_core::mask::Change;
-use alacer_core::passes::PassPipeline;
+use alacer_core::passes::{FrameReport, PassPipeline};
 use std::borrow::Cow;
 
 /// One mounted element: the arena node it lives in, plus the mounted shape
@@ -180,6 +182,34 @@ fn count_elements(view: &ViewNode) -> usize {
     1 + view.children.iter().map(count_elements).sum::<usize>()
 }
 
+/// Validates a view tree before the arena absorbs it (M273, ADR-0204):
+/// every element is registered and no sibling list repeats a key.
+///
+/// The walk is read-only, so a refusal leaves the pipeline untouched. The
+/// infallible doors keep their panicking contract; this is the check behind
+/// the `try_*` doors.
+fn validate_view(view: &ViewNode, registry: &WidgetRegistry) -> Result<(), ViewRefusal> {
+    if !registry.contains(&view.element) {
+        return Err(ViewRefusal::UnknownElement {
+            element: view.element.to_string(),
+        });
+    }
+    let mut seen: std::collections::HashMap<u64, usize> = std::collections::HashMap::new();
+    for (index, child) in view.children.iter().enumerate() {
+        if let Some(key) = child.key
+            && let Some(first) = seen.insert(key, index)
+        {
+            return Err(ViewRefusal::DuplicateKey {
+                key,
+                first,
+                second: index,
+            });
+        }
+        validate_view(child, registry)?;
+    }
+    Ok(())
+}
+
 impl ViewRoot {
     /// Mounts `view` as the pipeline's root element.
     ///
@@ -214,6 +244,28 @@ impl ViewRoot {
             },
             registry,
         }
+    }
+
+    /// Mounts `view`, refusing a malformed tree by name instead of
+    /// panicking (M273, ADR-0204).
+    ///
+    /// The tree is validated *before* the arena is touched, so a refusal
+    /// leaves the pipeline exactly as it was: every element is registered
+    /// and no sibling list repeats a key. A valid tree mounts through
+    /// [`Self::mount`] unchanged.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`ViewRefusal::UnknownElement`] for an unregistered element
+    /// and [`ViewRefusal::DuplicateKey`] for a repeated sibling key, carried
+    /// by the M168 umbrella [`Error`].
+    pub fn try_mount(
+        view: &ViewNode,
+        pipeline: &mut PassPipeline,
+        registry: WidgetRegistry,
+    ) -> Result<Self, Error> {
+        validate_view(view, &registry)?;
+        Ok(Self::mount(view, pipeline, registry))
     }
 
     /// The mounted root's arena node.
@@ -254,7 +306,55 @@ impl ViewRoot {
         report
     }
 
-    /// Mounts `view`'s children (recursively) under `parent`.
+    /// Diffs `new` against the mounted tree, refusing a malformed tree by
+    /// name instead of panicking (M273, ADR-0204).
+    ///
+    /// Validated before any mutation: the root's element type must not
+    /// change, every element must be registered, and no sibling list may
+    /// repeat a key. A valid tree updates through [`Self::update`]
+    /// unchanged, answering the same [`PatchReport`].
+    ///
+    /// # Errors
+    ///
+    /// Returns [`ViewRefusal::RootElementChanged`],
+    /// [`ViewRefusal::UnknownElement`] or [`ViewRefusal::DuplicateKey`],
+    /// carried by the M168 umbrella [`Error`].
+    pub fn try_update(
+        &mut self,
+        new: &ViewNode,
+        pipeline: &mut PassPipeline,
+    ) -> Result<PatchReport, Error> {
+        if new.element != self.mounted.element {
+            return Err(ViewRefusal::RootElementChanged {
+                mounted: self.mounted.element.to_string(),
+                requested: new.element.to_string(),
+            }
+            .into());
+        }
+        validate_view(new, &self.registry)?;
+        Ok(self.update(new, pipeline))
+    }
+
+    /// Ticks the mounted pipeline, surfacing its fallible layout door
+    /// through the view (M273, ADR-0204).
+    ///
+    /// [`PassPipeline::tick`] already answers `Result<_, LayoutError>`; this
+    /// door carries that refusal into the M168 umbrella so a view-driven
+    /// app has one error vocabulary for mount, reconcile and frame.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`Error::Layout`] when the frame's layout stage refuses (a
+    /// malformed viewport, masks outliving their tree, or the engine's own
+    /// failure).
+    pub fn try_tick(
+        &self,
+        pipeline: &mut PassPipeline,
+        viewport: Size,
+    ) -> Result<FrameReport, Error> {
+        Ok(pipeline.tick(viewport)?)
+    }
+
     fn mount_children(
         view: &ViewNode,
         parent: NodeId,

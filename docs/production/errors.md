@@ -97,6 +97,45 @@ direction.
 | `platform.softbuffer` | platform | The softbuffer path failed at startup. | Inspect the wrapped `SoftBufferError`; the chain is kept. |
 | `platform.backend_unavailable` | platform | The requested present path was not compiled in. | Enable `backend-wgpu` or `backend-softbuffer`, or ask for one that is. |
 
+## View build refusals (M273)
+
+The view/mount seam joined the umbrella in M273 (ADR-0204). The
+infallible `ViewRoot::mount` / `ViewRoot::update` keep their panicking
+contract; the `try_mount` / `try_update` doors answer these typed
+refusals instead, and `try_tick` carries the pipeline's `LayoutError`
+into the same umbrella. They are listed apart from the M168 table above
+because they are the view tier's vocabulary, not one of the core or
+platform seams M168 audited.
+
+| Species | Seam | Meaning | Recovery |
+| --- | --- | --- | --- |
+| `view.unknown_element` | view | The view named an element no registry entry backs. | Register the element, or fix the `rsx!` typo. |
+| `view.root_element_changed` | view | An update asked the mounted root to change its element type. | Mount a new `ViewRoot`; the root type is fixed for a mount. |
+| `view.duplicate_key` | view | A sibling list named the same reconciliation key twice. | Make keys unique within the sibling list. |
+
+Validation is read-only and runs before the arena is touched, so a
+refused `try_*` call leaves the mounted tree exactly as it was.
+
+## Panic recovery is refused
+
+Alacer's error boundary is for `Err`, never for unwinding. Rust cannot
+safely catch every panic: `panic = "abort"` never unwinds at all, a
+poisoned lock has already lost its invariant, FFI frames and allocation
+failure are not unwind-safe, and a panic may carry state that is not
+safe to observe after unwinding. A `catch_unwind` that appears to work
+in a test can therefore miss in production, and a framework that
+pretends otherwise hides a bug behind a fallback.
+
+So a panic in Alacer is a bug that aborts the app, not something the
+framework recovers from. The M167 policy (ADR-0172) keeps the remaining
+seams reasoned and ratcheted; M273 adds no `catch_unwind` to framework
+source. The m273 suite greps the framework `src` trees for it and fails
+on a hit, excluding inline `#[cfg(test)]` modules (where catching a
+panic to assert it is legitimate) and the replay fuzz driver
+(`alacer-testing/src/alc_replay.rs`, which contains an expected unwind
+by design, M179/ADR-0180). The boundary API is
+`alacer_view::boundary(build, fallback)`.
+
 ## Nested errors and source chains
 
 `alacer_core::error::Error` is the umbrella: one variant per seam. Its

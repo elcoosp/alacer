@@ -1,3 +1,4 @@
+#![allow(deprecated)]
 //! The clipboard engine names its platform-side facts (§13.3, ADR-0047,
 //! ADR-0045's own re-open rule): the seam's engine contract grows beside
 //! [`ClipboardSeam`] — one *provided* `write_reported` door answering

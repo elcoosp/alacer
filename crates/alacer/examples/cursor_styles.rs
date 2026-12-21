@@ -1,3 +1,4 @@
+#![allow(deprecated)]
 //! The pointer cursor seam as a consumer's vocabulary (§10.1, ADR-0156):
 //! what the widget tier declares, the pipeline resolves, and the platform
 //! applies. One column carries the whole story — a link that hovers as

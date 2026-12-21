@@ -1,3 +1,4 @@
+#![allow(deprecated)]
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 //! The a11y sink is a seam (ADR-0015): the pipeline's one
 //! `TreeUpdate` materialization path is whatever the assembly site

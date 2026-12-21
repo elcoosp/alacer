@@ -1,3 +1,4 @@
+#![allow(deprecated)]
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 //! The value step's page joins the scroll record (§13.3, ADR-0060):
 //! ADR-0058's first kill rule cashes — a consumer needs the step's

@@ -1,3 +1,4 @@
+#![allow(deprecated)]
 //! The M35 keymap seam driven from the consumer side: window-level
 //! shortcuts installed at assembly and fired through the real dispatch —
 //! `Ctrl+Up` / `Ctrl+Down` step the count wherever the focus sits, `Home`

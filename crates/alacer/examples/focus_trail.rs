@@ -1,3 +1,4 @@
+#![allow(deprecated)]
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 //! The focus walk joins the causal log (§13.3, ADR-0034): every
 //! focus-move door ride — the keyboard's Tab fallback and the app's code

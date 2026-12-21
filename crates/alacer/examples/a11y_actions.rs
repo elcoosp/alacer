@@ -1,3 +1,4 @@
+#![allow(deprecated)]
 //! The action tier as a consumer's vocabulary (M156, ADR-0161): the asks a
 //! control's door answers, said by the a11y tree — the word the AT reads
 //! before it asks. AccessKit's consumer derives "is this node actionable"

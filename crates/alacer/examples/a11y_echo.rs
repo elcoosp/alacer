@@ -1,3 +1,4 @@
+#![allow(deprecated)]
 //! The adapter's echo rides the causal log (§13.3, ADR-0073): when an
 //! assistive technology connects or reconnects, the a11y sink answers
 //! with the whole resolved tree — the same builder the deltas use — and

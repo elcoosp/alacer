@@ -1,3 +1,4 @@
+#![allow(deprecated)]
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 //! The focus scope as a consumer's vocabulary (§10.3, ADR-0031): the walk
 //! bounds to a subtree — the modal's focus trap. A background control and

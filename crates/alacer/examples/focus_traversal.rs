@@ -1,3 +1,4 @@
+#![allow(deprecated)]
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 //! The focus walk as a consumer's vocabulary (§10.3, ADR-0030): the
 //! traversal order is the pipeline's business, the doors are the app's. A

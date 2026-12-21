@@ -1,3 +1,4 @@
+#![allow(deprecated)]
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 //! The value tier in a view (§6.1, ADR-0026/ADR-0027/ADR-0038): the M20
 //! slider and the M21 progress as `rsx!` elements — the value tier's two

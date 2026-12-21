@@ -1,3 +1,4 @@
+#![allow(deprecated)]
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 //! The multiselectable tier as a consumer's vocabulary (M109, ADR-0113):
 //! the collection's capacity said by the a11y tree at last — AccessKit's

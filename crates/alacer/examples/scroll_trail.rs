@@ -1,3 +1,4 @@
+#![allow(deprecated)]
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 //! The scroll's story joins the log (§13.3, ADR-0056): the scroll
 //! tier's answers — the list's wheel, the AT's unit scrolls and value

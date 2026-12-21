@@ -1,3 +1,4 @@
+#![allow(deprecated)]
 //! The keymap rides the causal log (§13.3, ADR-0042): every keymap
 //! consult the dispatch funnel runs streams one [`KeyRecord`] — the
 //! chord the funnel asked the app's shortcuts about beside the species

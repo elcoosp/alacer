@@ -1,3 +1,4 @@
+#![allow(deprecated)]
 //! The typing door's refusals join the causal log (§13.3, ADR-0068):
 //! ADR-0064's second kill rule cashes — a consumer prices the *closed
 //! field's wall* on the log. The M58 record names what the door

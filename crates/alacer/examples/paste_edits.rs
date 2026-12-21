@@ -1,3 +1,4 @@
+#![allow(deprecated)]
 //! The clipboard chords' field changes join the key-edit vocabulary
 //! (§13.3, ADR-0066): ADR-0064's third kill rule cashes — a consumer
 //! prices the chords' edits *at the field* on the log — the paste's

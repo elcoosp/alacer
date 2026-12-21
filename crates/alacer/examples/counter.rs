@@ -1,3 +1,4 @@
+#![allow(deprecated)]
 //! The M0 counter (§18): one signal, one bound label, one button — masks
 //! flowing end-to-end on one window.
 //!

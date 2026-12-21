@@ -1,3 +1,4 @@
+#![allow(deprecated)]
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 //! The current tier as a consumer's vocabulary (M114, ADR-0118): the
 //! set's current item said by the a11y tree at last — AccessKit's

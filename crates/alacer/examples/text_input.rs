@@ -1,3 +1,4 @@
+#![allow(deprecated)]
 //! The M3 text input (§10.3): the IME contract live on one window — click a
 //! field, type, watch the caret; with an IME running (fcitx5/ibus on Linux),
 //! compose preedit inline and commit. Tab cycles focus; the focus ring and

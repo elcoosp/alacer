@@ -1,3 +1,4 @@
+#![allow(deprecated)]
 //! The primary chord (§10.3, ADR-0044): one [`Chord::primary`]
 //! builder that names "the platform's primary accelerator modifier" —
 //! Command on Apple platforms, Control elsewhere — so an app's

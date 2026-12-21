@@ -1,3 +1,4 @@
+#![allow(deprecated)]
 //! The orientation tier as a consumer's vocabulary (M98, ADR-0102): the
 //! single axis a scroll container declares its scrolls to ride — the
 //! word the AT's arrows read before they ride — carried by the a11y

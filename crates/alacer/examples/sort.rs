@@ -1,3 +1,4 @@
+#![allow(deprecated)]
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 //! The sort direction tier as a consumer's vocabulary (M112, ADR-0116):
 //! the sorted column's order said by the a11y tree at last — AccessKit's

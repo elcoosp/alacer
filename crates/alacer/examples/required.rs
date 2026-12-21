@@ -1,3 +1,4 @@
+#![allow(deprecated)]
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 //! The required tier as a consumer's vocabulary (M106, ADR-0110): the
 //! form contract's declared word said by the a11y tree at last —

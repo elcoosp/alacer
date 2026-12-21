@@ -1,3 +1,4 @@
+#![allow(deprecated)]
 //! The field's composing state joins the causal log (§13.3, ADR-0067):
 //! ADR-0064's first kill rule cashes — a consumer prices the preedit's
 //! own trail, the composition's inline shape — the composing state

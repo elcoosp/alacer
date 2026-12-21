@@ -1,3 +1,4 @@
+#![allow(deprecated)]
 //! The read-only tier as a consumer's vocabulary (M105, ADR-0109): the
 //! "this field is the app's" word said by the a11y tree at last —
 //! AccessKit's `ReadOnly` flag (ARIA's `aria-readonly`) beside the

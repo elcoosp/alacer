@@ -1,3 +1,4 @@
+#![allow(deprecated)]
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 //! The drag's story joins the log (§13.3, ADR-0052): the pointer's
 //! write — the value tier's drag — reaches the causal log as one

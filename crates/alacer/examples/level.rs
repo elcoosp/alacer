@@ -1,3 +1,4 @@
+#![allow(deprecated)]
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 //! The level tier as a consumer's vocabulary (M113, ADR-0117): the
 //! nested member's depth said by the a11y tree at last — AccessKit's

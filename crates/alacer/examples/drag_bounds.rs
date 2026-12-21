@@ -1,3 +1,4 @@
+#![allow(deprecated)]
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 //! The drag's wall joins the log (§13.3, ADR-0054): a drag that slams
 //! an edge is the pointer's own bound jump, and since M48 the gesture

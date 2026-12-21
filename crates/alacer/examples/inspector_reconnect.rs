@@ -1,3 +1,4 @@
+#![allow(deprecated)]
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 //! The gate that persists across reconnects (M145): the counter runs
 //! with the inspector attached, the clicks stream live — and after the

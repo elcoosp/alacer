@@ -1,3 +1,4 @@
+#![allow(deprecated)]
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 //! The setting seam's motion fact driven from the consumer side (§7.2
 //! pass 8, ADR-0083): the OS's reduced-motion fact rides the same seam

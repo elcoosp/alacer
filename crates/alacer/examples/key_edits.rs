@@ -1,3 +1,4 @@
+#![allow(deprecated)]
 //! The typing door's edits join the causal log (§13.3, ADR-0064):
 //! ADR-0062's first kill rule cashes — a consumer needs the keyboard's
 //! and IME's edits on the log — a typed run, a backspace, a word

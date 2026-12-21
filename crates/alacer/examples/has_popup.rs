@@ -1,3 +1,4 @@
+#![allow(deprecated)]
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 //! The has-popup tier as a consumer's vocabulary (M115, ADR-0119): the
 //! opener's target said by the a11y tree at last — AccessKit's

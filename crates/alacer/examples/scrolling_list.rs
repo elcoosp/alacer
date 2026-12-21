@@ -1,3 +1,4 @@
+#![allow(deprecated)]
 //! The M0 scrolling list (§18): 24 panels in a clipped viewport; wheel events
 //! compose as translation-only updates — zero measure calls per scroll.
 //!

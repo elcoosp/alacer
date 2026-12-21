@@ -1,3 +1,4 @@
+#![allow(deprecated)]
 //! The busy tier as a consumer's vocabulary (M117, ADR-0121): the
 //! subtree's updating fact said by the a11y tree at last — AccessKit's
 //! `Busy` property (ARIA's `aria-busy`) beside the name, the word every

@@ -1,3 +1,4 @@
+#![allow(deprecated)]
 //! The clipboard read names its facts (§13.3, ADR-0048, ADR-0047's
 //! third re-open rule): the seam's read door grows beside the write
 //! door — one *provided* `read_reported` answering [`ClipboardReadFact`],

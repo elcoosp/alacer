@@ -1,3 +1,4 @@
+#![allow(deprecated)]
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 //! The AT's text write joins the causal log (§13.3, ADR-0061):
 //! ADR-0046's second kill rule cashes — a consumer needs the input

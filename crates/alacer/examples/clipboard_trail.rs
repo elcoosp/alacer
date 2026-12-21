@@ -1,3 +1,4 @@
+#![allow(deprecated)]
 //! The clipboard rides the causal log (§13.3, ADR-0045): every clipboard
 //! round trip the editing chords answer — a copy, a cut, a paste, and
 //! every honest refusal — streams one [`ClipboardRecord`], the payload's

@@ -12,6 +12,7 @@
 pub mod bidi;
 pub mod cache;
 pub mod fallback;
+pub mod fonts;
 pub mod l10n;
 pub mod raster;
 pub mod registry;
@@ -20,7 +21,8 @@ use crate::cache::LayoutCache;
 use crate::registry::FontRegistry;
 use parley::layout::PositionedLayoutItem;
 use parley::{
-    FontContext, FontFamily, FontFamilyName, GenericFamily, LayoutContext, StyleProperty,
+    FontContext, FontFamily, FontFamilyName, FontStyle, FontVariation, FontVariations, FontWeight,
+    GenericFamily, LayoutContext, StyleProperty,
 };
 use rustc_hash::FxHashMap;
 use std::borrow::Cow;
@@ -88,6 +90,17 @@ pub struct TextContext {
     /// after the system UI family and before fontique's per-script system
     /// fallback chain.
     fallback: Vec<String>,
+    /// The app's explicitly requested family (M242, ADR-0226): when set it
+    /// heads every shape's family list, ahead of the system UI family, so an
+    /// app font wins for the characters it covers.
+    primary_family: Option<String>,
+    /// The requested weight (M242): the shaper matches the family's faces by
+    /// it, 400 the base.
+    weight: FontWeight,
+    /// The requested style (M242): normal, italic, or oblique.
+    style: FontStyle,
+    /// The requested variation axes (M242), sorted by tag; empty the base.
+    variations: Vec<FontVariation>,
     /// Resolved family name per font blob id (M241): a collection scan is
     /// linear in installed families, so the answer is cached.
     family_names: FxHashMap<u64, Option<String>>,
@@ -117,6 +130,10 @@ impl TextContext {
             cache: LayoutCache::new(256, 8),
             raster: raster::GlyphRasterizer::new(),
             fallback: Vec::new(),
+            primary_family: None,
+            weight: FontWeight::NORMAL,
+            style: FontStyle::Normal,
+            variations: Vec::new(),
             family_names: FxHashMap::default(),
             scale: 1.0,
         }
@@ -374,15 +391,16 @@ impl TextContext {
             .collect()
     }
 
-    /// The family list a shape requests: the system UI family, then the app
-    /// fallback list (M241). The fallback families therefore take precedence
-    /// over fontique's per-script system chain, which the shaper consults
-    /// only after every requested family is exhausted.
+    /// The family list a shape requests, in precedence order (M241, M242):
+    /// the app's primary family (when set), then the system UI family, then
+    /// the app fallback list. fontique tries every requested family before
+    /// it consults the per-script system chain, so an explicit family wins
+    /// for what it covers and the system chain still backs the rest.
     fn family_list(&self) -> FontFamily<'static> {
-        if self.fallback.is_empty() {
-            return FontFamily::Single(FontFamilyName::Generic(GenericFamily::SystemUi));
+        let mut families = Vec::with_capacity(self.fallback.len() + 2);
+        if let Some(primary) = &self.primary_family {
+            families.push(FontFamilyName::Named(Cow::Owned(primary.clone())));
         }
-        let mut families = Vec::with_capacity(self.fallback.len() + 1);
         families.push(FontFamilyName::Generic(GenericFamily::SystemUi));
         families.extend(
             self.fallback
@@ -390,7 +408,11 @@ impl TextContext {
                 .cloned()
                 .map(|name| FontFamilyName::Named(Cow::Owned(name))),
         );
-        FontFamily::List(Cow::Owned(families))
+        if families.len() == 1 {
+            FontFamily::Single(families.remove(0))
+        } else {
+            FontFamily::List(Cow::Owned(families))
+        }
     }
 
     /// One shape at an effective size: the builder every door shares.
@@ -404,6 +426,13 @@ impl TextContext {
         let mut builder = self.layout.ranged_builder(&mut self.font, text, 1.0, true);
         builder.push_default(StyleProperty::FontFamily(family));
         builder.push_default(StyleProperty::FontSize(font_size));
+        builder.push_default(StyleProperty::FontWeight(self.weight));
+        builder.push_default(StyleProperty::FontStyle(self.style));
+        if !self.variations.is_empty() {
+            builder.push_default(StyleProperty::FontVariations(FontVariations::List(
+                Cow::Borrowed(&self.variations),
+            )));
+        }
         builder.push_default(StyleProperty::Brush([255, 255, 255, 255]));
 
         let mut laid: parley::Layout<[u8; 4]> = builder.build(text);

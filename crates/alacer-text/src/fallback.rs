@@ -153,27 +153,36 @@ impl TextContext {
 impl TextContext {
     /// Answers the resolved family name of a shaped font blob id: the
     /// collection is scanned once per blob and remembered.
+    ///
+    /// Every family's every face is compared by the identity of its source
+    /// bytes (a path-backed source loads through the source cache once), so
+    /// the answer does not depend on the weight or style the shape matched.
     pub(crate) fn family_name(&mut self, blob_id: u64) -> Option<String> {
         if let Some(cached) = self.family_names.get(&blob_id) {
             return cached.clone();
         }
-        let index = self.family_index();
         let mut found = None;
-        {
-            let FontContext {
-                collection,
-                source_cache,
-            } = &mut self.font;
-            let mut query = collection.query(source_cache);
-            query.set_families(index.iter().map(|(id, _)| QueryFamily::Id(*id)));
-            query.matches_with(|font| {
-                if font.blob.id() == blob_id {
-                    found = family_of(&index, font.family.0);
-                    QueryStatus::Stop
-                } else {
-                    QueryStatus::Continue
+        let FontContext {
+            collection,
+            source_cache,
+        } = &mut self.font;
+        let ids: Vec<FamilyId> = collection.family_ids().collect();
+        'families: for id in ids {
+            let Some(name) = collection.family_name(id).map(str::to_owned) else {
+                continue;
+            };
+            let Some(info) = collection.family(id) else {
+                continue;
+            };
+            for font in info.fonts() {
+                if source_cache
+                    .get(font.source())
+                    .is_some_and(|blob| blob.id() == blob_id)
+                {
+                    found = Some(name);
+                    break 'families;
                 }
-            });
+            }
         }
         self.family_names.insert(blob_id, found.clone());
         found

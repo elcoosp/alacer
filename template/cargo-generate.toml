@@ -1,0 +1,10 @@
+[template]
+# The template is a plain directory tree; nothing here needs a git source.
+cargo_generate_version = ">=0.10"
+ignore = ["target"]
+
+[template.variables]
+# The generated app depends on the local checkout by path. The default is
+# correct when you generate from the repository root; pass
+# `--define alacer_path=/abs/path/to/the/alacer/checkout` anywhere else.
+alacer_path = { type = "string", prompt = "Path to the alacer checkout", default = ".." }

@@ -43,3 +43,8 @@ M186 done 1cd009d corpus=208 adr=ADR-0197 note="Platform/PlatformWindow/Platform
 M189 done e1d325f corpus=208 adr=ADR-0198 note="frozen rsx grammar doc; labeled primary spans + did-you-mean for elements/props/roles/attributes; the lone-} interpolation hang fixed as RSX-TEXT-04"
 M244 done caa6843 corpus=208 adr=ADR-0199 note="UAX #14 break table pinned; kinsoku verified over 10k strings with no post-pass needed; hyphenation refusal documented"
 M245 done 0b27076 corpus=208 adr=ADR-0200 note="locale/message/plural seam over icu_plurals (minimal own grammar chosen over Fluent/MF2 in ADR-0200); fr-CA->fr->en fallback, named misses, localized example"
+M191 done a2fd742 corpus=208 adr=ADR-0201 note="glossary of the project's own words; example-bearing doctests on the core vocabulary; check_doctest_coverage.py + committed floors (core 7, others 0, ratchet-up only)"
+M246 done e47e64d corpus=208 adr=ADR-0202 note="icu_decimal numeric seam (fr narrow-nbsp, ar-EG Arabic-Indic digits measured) for SpinButton/Meter words; icu_datetime date helpers; no-ICU fallback documented"
+M250 done f0a2e5b corpus=208 adr=ADR-0203 note="document language on the a11y root (active locale, default en) + per-node Widget::language with nearest-ancestor inheritance; no materialized copies (delta-safe)"
+M273 done 132f1ac corpus=208 adr=ADR-0204 note="try_mount/try_update/try_tick return the typed Error; boundary(build, fallback) pattern; panic-recovery refusal documented, no catch_unwind anywhere"
+M276 done 470b5f5 corpus=208 adr=ADR-0205 note="inspector v2: mask heatmap, provenance graph, frame timeline panels; protocol v2 adds the provenance control and frame viewport; inspector_provenance example"

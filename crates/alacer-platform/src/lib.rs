@@ -11,6 +11,12 @@
 
 pub mod clipboard;
 pub mod keys;
+pub mod menu;
+// The macOS system menubar (M220, ADR-0241): the native adapter exists only
+// where the menubar is the OS's and the feature is on. Every other OS keeps
+// the toolkit-free model in `menu` and gates this module off.
+#[cfg(all(feature = "native-menu", target_os = "macos"))]
+pub mod native_menu;
 pub mod platform;
 // The backend features are true (M34, ADR-0040): each present path's
 // module compiles only when its feature rides — a single-backend build
@@ -29,6 +35,7 @@ pub mod wgpu_backend;
 pub mod wgpu_headless;
 
 pub use keys::{ime_cursor_utf16, map_ime_event, map_key, map_logical_key};
+pub use menu::{MenuAction, MenuDispatcher, MenuEntry, MenuItemModel, MenuModel, SubmenuModel};
 pub use platform::{Platform, PlatformDriver, PlatformWindow};
 #[cfg(feature = "backend-softbuffer")]
 pub use softbuffer::{SoftbufferPresenter, pixmap_to_argb};
@@ -78,6 +85,10 @@ pub enum PlatformEvent {
     /// (§13.2, ADR-0010). The hook owns the how; the loop owns the when —
     /// exactly one regenerate per patch event.
     Patch,
+    /// A native menu item was chosen (M220, ADR-0241): the action the
+    /// menubar's id resolved to, routed into the app beside the keymap
+    /// chords that name the same action.
+    Menu(MenuAction),
 }
 
 impl From<AccessKitEvent> for PlatformEvent {
@@ -462,6 +473,7 @@ pub struct AppBuilder {
     windows: Vec<WindowConfig>,
     backend: BackendPreference,
     patch_channel: Option<PatchChannel>,
+    menu: Option<(MenuModel, MenuDispatcher)>,
 }
 
 impl AppBuilder {
@@ -476,6 +488,7 @@ impl AppBuilder {
             windows: Vec::new(),
             backend: BackendPreference::default(),
             patch_channel: None,
+            menu: None,
         }
     }
 
@@ -519,6 +532,19 @@ impl AppBuilder {
     #[must_use]
     pub fn patch_channel(mut self, channel: PatchChannel) -> Self {
         self.patch_channel = Some(channel);
+        self
+    }
+
+    /// Attaches a native menubar (M220, ADR-0241): the documented model the
+    /// platform builds its items from, and the one dispatcher both the
+    /// native events and the keymap chords call.
+    ///
+    /// The model is always accepted; only a macOS build with the
+    /// `native-menu` feature shows it, and every other target keeps it as
+    /// the in-app vocabulary ([`Platform::attach_menu`]).
+    #[must_use]
+    pub fn menu(mut self, model: MenuModel, dispatcher: MenuDispatcher) -> Self {
+        self.menu = Some((model, dispatcher));
         self
     }
 
@@ -577,6 +603,10 @@ impl AppBuilder {
         app.window_config = window;
         if let Some(channel) = self.patch_channel {
             app = app.with_patch_channel(channel);
+        }
+        if let Some((model, dispatcher)) = self.menu {
+            app.menu_model = Some(model);
+            app.menu_dispatcher = Some(dispatcher);
         }
         app.run()
     }
@@ -765,6 +795,10 @@ pub struct AlacerApp<P: Platform = WinitPlatform> {
     /// The patch hook: re-renders the view scoped, exactly once per patch
     /// event. `None` in every default path.
     patch_hook: Option<PatchHook>,
+    /// The native menubar tree (M220): handed to the platform on `run`.
+    menu_model: Option<MenuModel>,
+    /// The one menu handler both sources call (M220, ADR-0241).
+    menu_dispatcher: Option<MenuDispatcher>,
 }
 
 /// The patch hook type: one scoped re-render per patch event (§13.2).
@@ -870,6 +904,8 @@ impl<P: Platform> AlacerApp<P> {
             applied_cursor: None,
             patch_channel: None,
             patch_hook: None,
+            menu_model: None,
+            menu_dispatcher: None,
         }
     }
 
@@ -904,6 +940,11 @@ impl<P: Platform> AlacerApp<P> {
         platform.open_window(&self.window_config)?;
         if let Some(channel) = self.patch_channel.take() {
             platform.attach_patch_channel(channel);
+        }
+        // M220: the native menubar is the platform's to install (macOS only,
+        // feature-gated); the app hands it the documented tree once.
+        if let Some(menu) = self.menu_model.take() {
+            platform.attach_menu(menu);
         }
         let result = platform.run(&mut self);
         self.platform = Some(platform);
@@ -1138,6 +1179,15 @@ impl<P: Platform> PlatformDriver for AlacerApp<P> {
             if let Some(hook) = self.patch_hook.as_mut() {
                 hook(&mut self.pipeline);
             }
+            self.needs_present = true;
+        }
+    }
+
+    fn menu(&mut self, action: MenuAction) {
+        // One vocabulary, two sources (M220, ADR-0241): the native item's
+        // click reaches the same dispatcher the keymap chord runs.
+        if let Some(dispatcher) = &self.menu_dispatcher {
+            dispatcher.dispatch(action);
             self.needs_present = true;
         }
     }
@@ -1461,6 +1511,13 @@ pub struct WinitPlatform {
     proxy: Option<EventLoopProxy<PlatformEvent>>,
     patch_channel: Option<PatchChannel>,
     modifiers: alacer_core::events::Modifiers,
+    /// The menubar tree waiting for the loop (M220): installed in `resumed`,
+    /// where the `ActiveEventLoop` (and its proxy) exists.
+    #[cfg(all(feature = "native-menu", target_os = "macos"))]
+    menu_model: Option<MenuModel>,
+    /// The installed system menubar, kept alive for the app's lifetime.
+    #[cfg(all(feature = "native-menu", target_os = "macos"))]
+    native_menu: Option<crate::native_menu::NativeMenu>,
 }
 
 impl WinitPlatform {
@@ -1480,6 +1537,10 @@ impl WinitPlatform {
             proxy: None,
             patch_channel: None,
             modifiers: alacer_core::events::Modifiers::default(),
+            #[cfg(all(feature = "native-menu", target_os = "macos"))]
+            menu_model: None,
+            #[cfg(all(feature = "native-menu", target_os = "macos"))]
+            native_menu: None,
         }
     }
 }
@@ -1526,6 +1587,23 @@ impl Platform for WinitPlatform {
     fn attach_patch_channel(&mut self, channel: PatchChannel) {
         self.patch_channel = Some(channel);
     }
+
+    fn attach_menu(&mut self, menu: MenuModel) {
+        #[cfg(all(feature = "native-menu", target_os = "macos"))]
+        {
+            self.menu_model = Some(menu);
+        }
+        #[cfg(not(all(feature = "native-menu", target_os = "macos")))]
+        {
+            // Documented no-op (ADR-0241): the model is the in-app
+            // vocabulary everywhere else; only macOS owns a system menubar.
+            let _ = menu;
+            tracing::debug!(
+                target: "alacer::platform",
+                "native menus are macOS-only (M220); the model is accepted and not shown"
+            );
+        }
+    }
 }
 
 /// The winit event-loop adapter (M186): translates winit's events into the
@@ -1552,6 +1630,22 @@ impl ApplicationHandler<PlatformEvent> for WinitHandler<'_> {
             self.platform.adapter = Some(Adapter::with_event_loop_proxy::<PlatformEvent>(
                 event_loop, &window, proxy,
             ));
+        }
+        // M220: the system menubar, once the loop (and its proxy) exists.
+        // The model was handed over by the app before `run`; a native
+        // failure is logged and the window still opens (the menubar is
+        // platform chrome, never a reason to lose the frame).
+        #[cfg(all(feature = "native-menu", target_os = "macos"))]
+        if let Some(model) = self.platform.menu_model.take()
+            && let Some(proxy) = self.platform.proxy.clone()
+        {
+            match crate::native_menu::NativeMenu::install(&model, proxy) {
+                Ok(menu) => self.platform.native_menu = Some(menu),
+                Err(error) => tracing::error!(
+                    target: "alacer::platform",
+                    "native menu install failed: {error}"
+                ),
+            }
         }
         window.set_visible(true);
         // The present target is the window's physical extent (M205): the
@@ -1735,6 +1829,7 @@ impl ApplicationHandler<PlatformEvent> for WinitHandler<'_> {
                 AccessKitWindowEvent::AccessibilityDeactivated => {}
             },
             PlatformEvent::Patch => self.driver.user_event(PlatformEvent::Patch),
+            PlatformEvent::Menu(action) => self.driver.menu(action),
         }
     }
 

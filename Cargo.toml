@@ -72,6 +72,10 @@ swash = "0.2.10"
 accesskit = "0.25.2"
 accesskit_winit = "0.34.2"
 winit = "0.30.13"
+# Native menus (M220, ADR-0241): the macOS system menubar, adopted behind
+# alacer-platform's `native-menu` feature. Default features off: the GTK
+# backend is a Linux-only concern the macOS menubar never compiles.
+muda = { version = "0.22", default-features = false }
 wgpu = "30.0.1"
 tiny-skia = "0.12.0"
 # SVG and raster icon decoding (M267, ADR-0233): usvg parses the SVG into a

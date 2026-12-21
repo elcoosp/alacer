@@ -17,6 +17,11 @@ workspace = true
 default = ["backend-wgpu", "backend-softbuffer"]
 backend-wgpu = ["dep:wgpu"]
 backend-softbuffer = ["dep:softbuffer"]
+# The macOS system menubar (M220, ADR-0241). Off by default: the in-app
+# menu vocabulary and the native menu model compile always; this feature
+# adds the `muda` integration that maps them onto NSMenu. On non-macOS
+# targets the native module is gated off and the feature is inert.
+native-menu = ["dep:muda"]
 
 [dependencies]
 alacer-core.workspace = true
@@ -30,6 +35,7 @@ accesskit.workspace = true
 accesskit_winit.workspace = true
 winit.workspace = true
 raw-window-handle.workspace = true
+muda = { workspace = true, optional = true }
 # The clipboard seam's engine (ADR-0020): the adopted core, owned here —
 # ADR-9 keeps adapter dependencies in the platform crate.
 arboard.workspace = true

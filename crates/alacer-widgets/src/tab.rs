@@ -49,6 +49,37 @@ use alacer_core::widget::{A11yAction, EventResponse, LabelSource, Role, Widget};
 /// A page selector with a mandatory name (ADR-5: an unnamed tab is a
 /// bare mark) and the selection the a11y tree announces — the page the
 /// strip's content shows, said by the tree.
+///
+/// # Examples
+///
+/// ```rust
+/// use alacer_core::events::{EventCtx, Key, KeyEvent, KeyState, Modifiers};
+/// use alacer_core::widget::{EventResponse, Role, Widget};
+/// use alacer_widgets::Tab;
+///
+/// let mut tab = Tab::new("General");
+/// let mut ctx = EventCtx::new();
+/// let space = KeyEvent {
+///     key: Key::Space,
+///     state: KeyState::Pressed,
+///     modifiers: Modifiers::default(),
+///     text: None,
+/// };
+/// assert_eq!(tab.on_key_event(&mut ctx, &space), EventResponse::Handled);
+/// assert!(tab.is_selected());
+/// assert_eq!(tab.role(), Role::Tab);
+/// ```
+///
+/// # Accessibility
+///
+/// Role `tab`; the accessible name is the tab's name, with an optional
+/// description. It exposes the selected state and advertises the default
+/// press action, which selects it.
+///
+/// # Keyboard
+///
+/// Space selects the focused tab on key press; a redundant ask (already
+/// selected) moves nothing.
 pub struct Tab {
     name: String,
     /// The help text the a11y tree carries beside the name (M95,
@@ -444,6 +475,26 @@ impl Widget for Tab {
 /// walks the pages. Children ride the arena exactly as a
 /// [`crate::Row`]'s do — the strip is the pages' layout (a horizontal
 /// run, the shape a tab strip is), never a second channel to them.
+///
+/// # Examples
+///
+/// ```rust
+/// use alacer_core::widget::{Role, Widget};
+/// use alacer_widgets::TabList;
+///
+/// let strip = TabList::new("Settings pages").gap(4.0);
+/// assert_eq!(strip.role(), Role::TabList);
+/// assert_eq!(strip.style().gap, 4.0);
+/// ```
+///
+/// # Accessibility
+///
+/// Role `tab_list`; the accessible name is the strip's name. It exposes no
+/// value, states or actions, and advertises nothing.
+///
+/// # Keyboard
+///
+/// None: it is not focusable (the tabs hold the focus).
 pub struct TabList {
     name: String,
     style: Style,

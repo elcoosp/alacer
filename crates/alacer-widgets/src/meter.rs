@@ -38,6 +38,28 @@ use alacer_core::widget::{A11yAction, EventResponse, LabelSource, Role, Widget};
 /// reads as a bare number). The reading rides the M3 `value()`
 /// contract — the a11y tree carries it, and the app writes it through
 /// the bridge or the mutate seam, never the AT.
+///
+/// # Examples
+///
+/// ```rust
+/// use alacer_core::widget::{Role, Widget};
+/// use alacer_widgets::Meter;
+///
+/// let meter = Meter::new("Disk usage", 0.0, 100.0).value(62.0);
+/// assert_eq!(meter.role(), Role::Meter);
+/// assert!(Widget::value(&meter).is_some());
+/// ```
+///
+/// # Accessibility
+///
+/// Role `meter`; the accessible name is the gauge's name and `value()`
+/// reports the reading within its declared scale. It is read-only: the
+/// app writes it (imperatively or through a binding), and it advertises no
+/// actions.
+///
+/// # Keyboard
+///
+/// None: it is not focusable.
 pub struct Meter {
     name: String,
     min: f32,

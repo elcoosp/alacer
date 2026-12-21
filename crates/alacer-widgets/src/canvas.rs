@@ -29,7 +29,8 @@ use std::rc::Rc;
 ///
 /// # Examples
 ///
-/// ```
+/// ```rust
+/// use alacer_core::widget::{Role, Widget};
 /// use alacer_widgets::Canvas;
 ///
 /// let canvas = Canvas::new("The waveform").painter(|ctx| {
@@ -46,7 +47,18 @@ use std::rc::Rc;
 ///         clip: None,
 ///     });
 /// });
+/// assert_eq!(canvas.role(), Role::Canvas);
 /// ```
+///
+/// # Accessibility
+///
+/// Role `canvas`; the accessible name is the surface's name. It exposes no
+/// value, states or actions, and advertises nothing (its `on_a11y_action`
+/// refuses every ask).
+///
+/// # Keyboard
+///
+/// None: it is not focusable.
 pub struct Canvas {
     name: String,
     painter: Option<SharedPainter>,

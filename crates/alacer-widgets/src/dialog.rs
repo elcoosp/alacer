@@ -37,6 +37,28 @@ use alacer_core::widget::{EventResponse, LabelSource, Role, Widget};
 /// before it walks the conversation — an unnamed window reads as a
 /// bare box, the set the AT cannot name is a set it cannot walk
 /// (ADR-5).
+///
+/// # Examples
+///
+/// ```rust
+/// use alacer_core::widget::{Role, Widget};
+/// use alacer_widgets::Dialog;
+///
+/// let dialog = Dialog::new("Confirm publish").description("The file goes live");
+/// assert_eq!(dialog.role(), Role::Dialog);
+/// assert_eq!(Widget::description(&dialog), Some("The file goes live"));
+/// ```
+///
+/// # Accessibility
+///
+/// Role `dialog`; the accessible name is the window's name, with an
+/// optional description beside it. It exposes no value, selection or
+/// toggle state, and advertises no actions — the controls it contains
+/// carry their own.
+///
+/// # Keyboard
+///
+/// None: it is not focusable (the controls inside the window are).
 pub struct Dialog {
     name: String,
     /// The help text the a11y tree carries beside the name (M95,

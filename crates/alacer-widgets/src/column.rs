@@ -6,6 +6,27 @@ use alacer_core::widget::{EventResponse, LabelSource, Role, Widget};
 
 /// A vertically-stacking container. Children are arena-managed; the container
 /// only supplies layout styles (§7.2 pass 5).
+///
+/// # Examples
+///
+/// ```rust
+/// use alacer_core::widget::{Role, Widget};
+/// use alacer_widgets::Column;
+///
+/// let column = Column::new().gap(6.0);
+/// assert_eq!(column.role(), Role::Container);
+/// assert_eq!(column.style().gap, 6.0);
+/// ```
+///
+/// # Accessibility
+///
+/// Role `container`; the accessible name aggregates its children
+/// (`LabelSource::FromChildren`). It exposes no value, states or actions,
+/// and advertises nothing.
+///
+/// # Keyboard
+///
+/// None: it is not focusable.
 pub struct Column {
     style: Style,
 }
@@ -110,6 +131,27 @@ impl Widget for Column {
 }
 
 /// A horizontally-stacking container.
+///
+/// # Examples
+///
+/// ```rust
+/// use alacer_core::widget::{Role, Widget};
+/// use alacer_widgets::Row;
+///
+/// let row = Row::new().gap(4.0);
+/// assert_eq!(row.role(), Role::Container);
+/// assert_eq!(row.style().gap, 4.0);
+/// ```
+///
+/// # Accessibility
+///
+/// Role `container`; the accessible name aggregates its children
+/// (`LabelSource::FromChildren`). It exposes no value, states or actions,
+/// and advertises nothing.
+///
+/// # Keyboard
+///
+/// None: it is not focusable.
 pub struct Row {
     style: Style,
 }
@@ -192,6 +234,25 @@ impl Widget for Row {
 }
 
 /// A fixed-size empty box — layout filler.
+///
+/// # Examples
+///
+/// ```rust
+/// use alacer_core::widget::{Role, Widget};
+/// use alacer_widgets::Spacer;
+///
+/// let spacer = Spacer::new(8.0);
+/// assert_eq!(spacer.role(), Role::Decoration);
+/// ```
+///
+/// # Accessibility
+///
+/// Role `decoration`, named `spacer`; purely layout, with no value, states
+/// or actions, advertising nothing.
+///
+/// # Keyboard
+///
+/// None: it is not focusable.
 pub struct Spacer {
     size: f32,
 }

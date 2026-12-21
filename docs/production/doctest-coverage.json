@@ -10,17 +10,17 @@
     "alacer-a11y": {
       "floor": 0,
       "measured": 0,
-      "total": 17
+      "total": 23
     },
     "alacer-core": {
       "floor": 7,
       "measured": 7,
-      "total": 621
+      "total": 684
     },
     "alacer-inspect": {
       "floor": 0,
       "measured": 0,
-      "total": 120
+      "total": 132
     },
     "alacer-layout": {
       "floor": 0,
@@ -45,21 +45,21 @@
     "alacer-testing": {
       "floor": 0,
       "measured": 0,
-      "total": 152
+      "total": 196
     },
     "alacer-text": {
       "floor": 0,
       "measured": 0,
-      "total": 90
+      "total": 93
     },
     "alacer-view": {
       "floor": 0,
       "measured": 0,
-      "total": 51
+      "total": 56
     },
     "alacer-widgets": {
-      "floor": 0,
-      "measured": 0,
+      "floor": 36,
+      "measured": 36,
       "total": 531
     }
   }

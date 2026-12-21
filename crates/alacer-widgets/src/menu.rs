@@ -47,6 +47,26 @@ use alacer_core::widget::{A11yAction, EventResponse, LabelSource, Role, Widget};
 /// container half, M137, ADR-0141): the strip word the AT announces
 /// before it walks the menus — an unnamed strip reads as a bare box,
 /// the set the AT cannot name is a set it cannot walk (ADR-5).
+///
+/// # Examples
+///
+/// ```rust
+/// use alacer_core::widget::{Role, Widget};
+/// use alacer_widgets::MenuBar;
+///
+/// let bar = MenuBar::new("Main");
+/// assert_eq!(bar.role(), Role::MenuBar);
+/// assert_eq!(bar.label().resolve(), "Main");
+/// ```
+///
+/// # Accessibility
+///
+/// Role `menu_bar`; the accessible name is the strip's name. It exposes no
+/// value, states or actions, and advertises nothing.
+///
+/// # Keyboard
+///
+/// None: it is not focusable (the entries hold the focus).
 pub struct MenuBar {
     name: String,
     style: Style,
@@ -145,6 +165,26 @@ impl Widget for MenuBar {
 /// is up — an unnamed list reads as a bare box, the ADR-5 rule the
 /// named roles carry. Presence is the app's wiring: the view mounts and
 /// unmounts the list exactly while the menu is summoned.
+///
+/// # Examples
+///
+/// ```rust
+/// use alacer_core::widget::{Role, Widget};
+/// use alacer_widgets::Menu;
+///
+/// let menu = Menu::new("File");
+/// assert_eq!(menu.role(), Role::Menu);
+/// assert_eq!(menu.label().resolve(), "File");
+/// ```
+///
+/// # Accessibility
+///
+/// Role `menu`; the accessible name is the menu's name. It exposes no
+/// value, states or actions, and advertises nothing.
+///
+/// # Keyboard
+///
+/// None: it is not focusable (the entries hold the focus).
 pub struct Menu {
     name: String,
     style: Style,
@@ -244,6 +284,45 @@ impl Widget for Menu {
 /// own: the click on release, Enter while focused (the M10 parity), and
 /// the AT's default action the door answers — the availability tier
 /// guarding every door (M22).
+///
+/// # Examples
+///
+/// ```rust
+/// use std::cell::Cell;
+/// use std::rc::Rc;
+///
+/// use alacer_core::events::{EventCtx, Key, KeyEvent, KeyState, Modifiers};
+/// use alacer_core::widget::{EventResponse, Role, Widget};
+/// use alacer_widgets::MenuItem;
+///
+/// let fired = Rc::new(Cell::new(false));
+/// let sink = fired.clone();
+/// let mut item = MenuItem::new("Open").on_click(move || sink.set(true));
+///
+/// let mut ctx = EventCtx::new();
+/// let press = KeyEvent {
+///     key: Key::Space,
+///     state: KeyState::Pressed,
+///     modifiers: Modifiers::default(),
+///     text: None,
+/// };
+/// let release = KeyEvent { state: KeyState::Released, ..press.clone() };
+/// assert_eq!(item.on_key_event(&mut ctx, &press), EventResponse::Handled);
+/// assert_eq!(item.on_key_event(&mut ctx, &release), EventResponse::Handled);
+/// assert!(fired.get());
+/// assert_eq!(item.role(), Role::MenuItem);
+/// ```
+///
+/// # Accessibility
+///
+/// Role `menu_item`; the accessible name is the entry's label. It exposes
+/// its availability and advertises the default press action, answered by
+/// the click funnel.
+///
+/// # Keyboard
+///
+/// Enter and Space activate the entry on key release while it is focused.
+/// An unavailable entry ignores both.
 pub struct MenuItem {
     label: String,
     pressed: bool,

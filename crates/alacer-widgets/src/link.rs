@@ -38,6 +38,43 @@ use alacer_core::widget::{A11yAction, EventResponse, LabelSource, Role, Widget};
 /// A hyperlink control with a mandatory name (ADR-5: an unnamed link
 /// reads as bare styled text — the "goes somewhere" the AT cannot
 /// announce) and the open act the app's navigation rides.
+///
+/// # Examples
+///
+/// ```rust
+/// use std::cell::Cell;
+/// use std::rc::Rc;
+///
+/// use alacer_core::events::{EventCtx, Key, KeyEvent, KeyState, Modifiers};
+/// use alacer_core::widget::{EventResponse, Role, Widget};
+/// use alacer_widgets::Link;
+///
+/// let opened = Rc::new(Cell::new(false));
+/// let sink = opened.clone();
+/// let mut link = Link::new("Read the docs").on_open(move || sink.set(true));
+///
+/// let enter = KeyEvent {
+///     key: Key::Enter,
+///     state: KeyState::Pressed,
+///     modifiers: Modifiers::default(),
+///     text: None,
+/// };
+/// let mut ctx = EventCtx::new();
+/// assert_eq!(link.on_key_event(&mut ctx, &enter), EventResponse::Handled);
+/// assert!(opened.get());
+/// assert_eq!(link.role(), Role::Link);
+/// ```
+///
+/// # Accessibility
+///
+/// Role `link`; the accessible name is the link text, with an optional
+/// description beside it. It exposes no value or states and advertises the
+/// default press action, which the open door answers.
+///
+/// # Keyboard
+///
+/// Enter opens the link while it is focused (on key press). Space is left
+/// to the framework's scroller.
 pub struct Link {
     name: String,
     /// The help text the a11y tree carries beside the name (M95,

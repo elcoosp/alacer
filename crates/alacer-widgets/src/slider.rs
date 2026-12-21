@@ -59,10 +59,39 @@ use alacer_core::widget::{A11yAction, EventResponse, LabelSource, Role, Widget};
 /// slider reads as a bare number). The value rides the M3 `value()`
 /// contract — the a11y tree carries it, and the AT writes it back through
 /// the value tier.
-#[expect(
-    clippy::struct_excessive_bools,
-    reason = "availability, the required word, focus and the armed drag are exactly independent flags by domain definition"
-)]
+///
+/// # Examples
+///
+/// ```rust
+/// use alacer_core::events::{EventCtx, Key, KeyEvent, KeyState, Modifiers};
+/// use alacer_core::widget::{EventResponse, Role, Widget};
+/// use alacer_widgets::Slider;
+///
+/// let mut slider = Slider::new("Volume", 0.0, 100.0).step(5.0).value(40.0);
+/// let mut ctx = EventCtx::new();
+/// let right = KeyEvent {
+///     key: Key::ArrowRight,
+///     state: KeyState::Pressed,
+///     modifiers: Modifiers::default(),
+///     text: None,
+/// };
+/// assert_eq!(slider.on_key_event(&mut ctx, &right), EventResponse::Handled);
+/// assert!(slider.current_value() > 40.0);
+/// assert_eq!(slider.role(), Role::Slider);
+/// ```
+///
+/// # Accessibility
+///
+/// Role `slider`; the accessible name is the slider's name and `value()`
+/// reports the current scalar. It exposes availability (and required or
+/// invalid when declared) and advertises the value tier's three asks
+/// (`increment`, `decrement`, `set_value`), answered by `on_a11y_action`.
+///
+/// # Keyboard
+///
+/// While focused, on key press: Left/Down decrement one step, Right/Up
+/// increment one step, Home jumps to the minimum and End to the maximum.
+#[expect(clippy::struct_excessive_bools, reason = "orthogonal flags")]
 pub struct Slider {
     name: String,
     min: f32,

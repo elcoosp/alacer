@@ -35,6 +35,27 @@ use alacer_core::widget::{EventResponse, LabelSource, Role, Widget};
 /// A section title with a mandatory name (ADR-5: an unnamed heading
 /// reads as bare styled text — the outline the AT cannot walk) and the
 /// depth in the document outline the AT's quick-nav rides.
+///
+/// # Examples
+///
+/// ```rust
+/// use alacer_core::widget::{Role, Widget};
+/// use alacer_widgets::Heading;
+///
+/// let heading = Heading::new("Install").level(1);
+/// assert_eq!(heading.role(), Role::Heading);
+/// assert_eq!(heading.label().resolve(), "Install");
+/// ```
+///
+/// # Accessibility
+///
+/// Role `heading`; the accessible name is the title, and the declared
+/// outline depth is exposed as the heading level (absent when none was
+/// declared). It advertises no actions.
+///
+/// # Keyboard
+///
+/// None: it is not focusable.
 pub struct Heading {
     name: String,
     /// The depth in the outline (M113, ADR-0117): zero-based, AccessKit's

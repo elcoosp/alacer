@@ -37,6 +37,27 @@ use std::sync::Arc;
 /// the picture word the AT announces — an unnamed picture reads as a
 /// bare blank, the picture the AT cannot name is a picture it cannot
 /// offer on demand (ADR-5).
+///
+/// # Examples
+///
+/// ```rust
+/// use alacer_core::widget::{Role, Widget};
+/// use alacer_widgets::Image;
+///
+/// let image = Image::new("Architecture diagram").description("The twelve-crate DAG");
+/// assert_eq!(image.role(), Role::Image);
+/// assert_eq!(image.label().resolve(), "Architecture diagram");
+/// ```
+///
+/// # Accessibility
+///
+/// Role `image`; the accessible name is the picture's name, with an
+/// optional description beside it as alt text. It exposes no value or
+/// states and advertises no actions.
+///
+/// # Keyboard
+///
+/// None: it is not focusable.
 pub struct Image {
     name: String,
     /// The alt text the a11y tree carries beside the name (M95,

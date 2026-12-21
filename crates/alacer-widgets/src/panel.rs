@@ -7,6 +7,26 @@ use alacer_core::style::{MeasureSpec, Style};
 use alacer_core::widget::{EventResponse, LabelSource, Role, Widget};
 
 /// A solid rectangle with a fixed height (width fills the parent).
+///
+/// # Examples
+///
+/// ```rust
+/// use alacer_core::theme::Palette;
+/// use alacer_core::widget::{Role, Widget};
+/// use alacer_widgets::Panel;
+///
+/// let panel = Panel::new(40.0, Palette::CANON.surface);
+/// assert_eq!(panel.role(), Role::Decoration);
+/// ```
+///
+/// # Accessibility
+///
+/// Role `decoration`, named `panel`; a painted surface with no value,
+/// states or actions, advertising nothing.
+///
+/// # Keyboard
+///
+/// None: it is not focusable.
 pub struct Panel {
     color: Color,
     height: f32,

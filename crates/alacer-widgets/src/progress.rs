@@ -30,6 +30,27 @@ use alacer_core::widget::{A11yAction, EventResponse, LabelSource, Role, Widget};
 /// unnamed progress bar reads as a bare number). The value rides the M3
 /// `value()` contract — the a11y tree carries it, and the app writes it
 /// through the bridge or the mutate seam, never the AT.
+///
+/// # Examples
+///
+/// ```rust
+/// use alacer_core::widget::{Role, Widget};
+/// use alacer_widgets::Progress;
+///
+/// let progress = Progress::new("Upload", 0.0, 4.0).value(2.0);
+/// assert_eq!(progress.role(), Role::ProgressIndicator);
+/// assert!(Widget::value(&progress).is_some());
+/// ```
+///
+/// # Accessibility
+///
+/// Role `progress_indicator`; the accessible name is the report's name
+/// and `value()` reports the current value within its declared range. It
+/// is read-only (the app writes it), and it advertises no actions.
+///
+/// # Keyboard
+///
+/// None: it is not focusable.
 pub struct Progress {
     name: String,
     min: f32,

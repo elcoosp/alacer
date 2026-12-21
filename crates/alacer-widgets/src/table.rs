@@ -20,6 +20,29 @@ use alacer_core::widget::{LabelSource, Role, TableSlot, Widget};
 /// Children are mounted into the arena by the app (the retained model); the
 /// widget's `table_slot` reports the *declared* geometry, kept in sync via
 /// [`Table::set_row_count`] as rows come and go.
+///
+/// # Examples
+///
+/// ```rust
+/// use alacer_core::widget::{Role, Widget};
+/// use alacer_widgets::Table;
+///
+/// let mut table = Table::new("Inventory", 4);
+/// table.set_row_count(3);
+/// assert_eq!(table.role(), Role::Table);
+/// assert_eq!(table.row_count(), 3);
+/// assert_eq!(table.column_count(), 4);
+/// ```
+///
+/// # Accessibility
+///
+/// Role `table`; the accessible name is the table's name. It exposes the
+/// declared row and column counts (plus multiselectable, busy, set size
+/// and live region when declared) and advertises no actions.
+///
+/// # Keyboard
+///
+/// None: it is not focusable.
 pub struct Table {
     name: String,
     columns: usize,
@@ -298,6 +321,27 @@ impl Widget for Table {
 }
 
 /// One data-table row: a horizontal container of cells.
+///
+/// # Examples
+///
+/// ```rust
+/// use alacer_core::widget::{Role, Widget};
+/// use alacer_widgets::TableRow;
+///
+/// let row = TableRow::new().selected(true).level(1);
+/// assert_eq!(row.role(), Role::TableRow);
+/// ```
+///
+/// # Accessibility
+///
+/// Role `table_row`; the accessible name aggregates its cells
+/// (`LabelSource::FromChildren`). It exposes the declared selection,
+/// expansion, level and set position when present, and advertises no
+/// actions.
+///
+/// # Keyboard
+///
+/// None: it is not focusable.
 pub struct TableRow {
     style: Style,
     /// The selected tier's word (M108, ADR-0112): the row's declared
@@ -511,6 +555,28 @@ impl Widget for TableRow {
 }
 
 /// A text cell: a table's leaf content with its grid position (M6).
+///
+/// # Examples
+///
+/// ```rust
+/// use alacer_core::widget::{Role, Widget};
+/// use alacer_widgets::TableCell;
+///
+/// let cell = TableCell::new("Nails", 2, 1).strong(true);
+/// assert_eq!(cell.role(), Role::TableCell);
+/// assert_eq!(cell.slot(), (2, 1));
+/// assert_eq!(cell.label().resolve(), "Nails");
+/// ```
+///
+/// # Accessibility
+///
+/// Role `table_cell`; the accessible name is the cell's text. It exposes
+/// its grid slot and the declared selection when present, and advertises
+/// no actions.
+///
+/// # Keyboard
+///
+/// None: it is not focusable.
 pub struct TableCell {
     text: String,
     slot: (usize, usize),
@@ -682,6 +748,28 @@ impl Widget for TableCell {
 }
 
 /// A column header: the table's first-row cell vocabulary (M6).
+///
+/// # Examples
+///
+/// ```rust
+/// use alacer_core::SortDirection;
+/// use alacer_core::widget::{Role, Widget};
+/// use alacer_widgets::ColumnHeader;
+///
+/// let header = ColumnHeader::new("Price", 3).sort(SortDirection::Ascending);
+/// assert_eq!(header.role(), Role::ColumnHeader);
+/// assert_eq!(header.sort_direction(), Some(SortDirection::Ascending));
+/// ```
+///
+/// # Accessibility
+///
+/// Role `column_header`; the accessible name is the header's text. It
+/// exposes its column and the declared sort direction when present, and
+/// advertises no actions.
+///
+/// # Keyboard
+///
+/// None: it is not focusable.
 pub struct ColumnHeader {
     text: String,
     column: usize,

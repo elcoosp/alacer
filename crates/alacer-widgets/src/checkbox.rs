@@ -23,6 +23,37 @@ use alacer_core::widget::{A11yAction, EventResponse, LabelSource, Role, ToggleSt
 /// A toggle with a mandatory name (ADR-5: an unnamed checkbox is
 /// unusable with a screen reader) and the full [`ToggleState`]
 /// vocabulary — the binary pair plus the mixed summary (M94, ADR-0098).
+///
+/// # Examples
+///
+/// ```rust
+/// use alacer_core::events::{EventCtx, Key, KeyEvent, KeyState, Modifiers};
+/// use alacer_core::widget::{EventResponse, Role, Widget};
+/// use alacer_widgets::Checkbox;
+///
+/// let mut checkbox = Checkbox::new("Ship in bulk");
+/// let mut ctx = EventCtx::new();
+/// let space = KeyEvent {
+///     key: Key::Space,
+///     state: KeyState::Pressed,
+///     modifiers: Modifiers::default(),
+///     text: None,
+/// };
+/// assert_eq!(checkbox.on_key_event(&mut ctx, &space), EventResponse::Handled);
+/// assert!(checkbox.is_checked());
+/// assert_eq!(checkbox.role(), Role::CheckBox);
+/// ```
+///
+/// # Accessibility
+///
+/// Role `check_box`; the accessible name is the checkbox's name, with an
+/// optional description. It exposes the checked state (on, off or mixed),
+/// availability, and required or invalid when declared, and advertises the
+/// default press action, which toggles it.
+///
+/// # Keyboard
+///
+/// Space toggles the focused checkbox on key press.
 pub struct Checkbox {
     name: String,
     /// The help text the a11y tree carries beside the name (M95,

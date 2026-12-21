@@ -50,6 +50,38 @@ use alacer_core::widget::{A11yAction, EventResponse, LabelSource, Role, Widget};
 /// A bounded number field with a mandatory name (ADR-5: an unnamed
 /// number field reads as a bare number) and the value words the a11y
 /// tree announces — the field the AT walks by arrows.
+///
+/// # Examples
+///
+/// ```rust
+/// use alacer_core::events::{EventCtx, Key, KeyEvent, KeyState, Modifiers};
+/// use alacer_core::widget::{EventResponse, Role, Widget};
+/// use alacer_widgets::SpinButton;
+///
+/// let mut field = SpinButton::new("Quantity", 1.0, 12.0).step(1.0).value(5.0);
+/// let mut ctx = EventCtx::new();
+/// let up = KeyEvent {
+///     key: Key::ArrowUp,
+///     state: KeyState::Pressed,
+///     modifiers: Modifiers::default(),
+///     text: None,
+/// };
+/// assert_eq!(field.on_key_event(&mut ctx, &up), EventResponse::Handled);
+/// assert!(field.current_value() > 5.0);
+/// assert_eq!(field.role(), Role::SpinButton);
+/// ```
+///
+/// # Accessibility
+///
+/// Role `spin_button`; the accessible name is the field's name, with an
+/// optional description, and `value()` reports the current number. It
+/// advertises the value tier's three asks (`increment`, `decrement`,
+/// `set_value`), answered by `on_a11y_action`.
+///
+/// # Keyboard
+///
+/// While focused, on key press: Left/Down decrement one step, Right/Up
+/// increment one step, Home jumps to the minimum and End to the maximum.
 pub struct SpinButton {
     name: String,
     /// The help text the a11y tree carries beside the name (M95,

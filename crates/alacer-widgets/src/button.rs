@@ -9,6 +9,47 @@ use alacer_core::style::{MeasureSpec, Style, TextSpec};
 use alacer_core::widget::{CurrentKind, EventResponse, HasPopupKind, LabelSource, Role, Widget};
 
 /// An actionable button (role `Button`, name mandatory — ADR-5).
+///
+/// # Examples
+///
+/// ```rust
+/// use std::cell::Cell;
+/// use std::rc::Rc;
+///
+/// use alacer_core::events::{EventCtx, Key, KeyEvent, KeyState, Modifiers};
+/// use alacer_core::widget::{EventResponse, Role, Widget};
+/// use alacer_widgets::Button;
+///
+/// let clicks = Rc::new(Cell::new(0));
+/// let sink = clicks.clone();
+/// let mut button = Button::new("Save").on_click(move || sink.set(sink.get() + 1));
+///
+/// let mut ctx = EventCtx::new();
+/// let press = KeyEvent {
+///     key: Key::Enter,
+///     state: KeyState::Pressed,
+///     modifiers: Modifiers::default(),
+///     text: None,
+/// };
+/// let release = KeyEvent { state: KeyState::Released, ..press.clone() };
+/// assert_eq!(button.on_key_event(&mut ctx, &press), EventResponse::Handled);
+/// assert_eq!(button.on_key_event(&mut ctx, &release), EventResponse::Handled);
+/// assert_eq!(clicks.get(), 1);
+/// assert_eq!(button.role(), Role::Button);
+/// ```
+///
+/// # Accessibility
+///
+/// Role `button`; the accessible name is the label (mandatory), with an
+/// optional description. It exposes availability and the optional current,
+/// has-popup, role-description and keyboard-shortcut words, and advertises
+/// the default press action, answered by the click door.
+///
+/// # Keyboard
+///
+/// Enter and Space activate the focused button on key release (a repeat
+/// hold cannot machine-gun the handler). An unavailable button ignores
+/// both.
 pub struct Button {
     label: String,
     /// The help text the a11y tree carries beside the name (M95,

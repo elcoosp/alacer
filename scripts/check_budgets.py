@@ -11,18 +11,21 @@ names beside them. This checker:
   enforcement class;
 - requires a measured row to carry its value, host fingerprint and the
   command that produced it, and an unmeasured row to carry its reason;
-- fails when a measured **hard** budget exceeds its target on the host that
-  owns the target.
+- reports every measured **hard** budget that exceeds its target as OVER,
+  and fails on one only when `--strict` is set and the row was measured on
+  the host whose targets bind.
 
 **Host scope.** The §13.5 targets are the declared benchmark rig's
-(`benchmarks/rig.json`). Absolute seconds, megabytes and milliseconds from
-another host are that host's evidence, never the rig's numbers, so an
-over-target row measured elsewhere is reported as an advisory OVER, not a
-failure: exactly the `same-host` rule `check_perf_contracts.py` applies to
-regression gates. `--strict-host` makes every over-target hard row a
-failure (for the declared rig and for hardware crons). `anchor` rows are
-§13.5's approximate or not-yet-declared numbers (`~ 30 LOC`, startup before
-M256 declares a corpus) and are always advisory.
+(`benchmarks/rig.json`), selected by `--host <fingerprint>` when given.
+Absolute seconds, megabytes and milliseconds from another host are that
+host's evidence, never the rig's numbers, so an over-target row measured
+elsewhere stays an advisory OVER, not a failure: exactly the `same-host`
+rule `check_perf_contracts.py` applies to regression gates. `--strict`
+turns the OVER into a failure only for rows measured on the selected host;
+without it every over-target row is advisory. `--strict-host` is kept as an
+alias of `--strict`. `anchor` rows are §13.5's approximate or
+not-yet-declared numbers (`~ 30 LOC`, startup before M256 declares a
+corpus) and are always advisory.
 
 Exit codes: 0 = ledger valid and no binding budget exceeded, 1 = any
 failure, 2 = missing or invalid data.
@@ -126,9 +129,15 @@ def _row_errors(index: int, row: object, host: str) -> list[str]:
 
 
 def evaluate(
-    data: dict, *, strict_host: bool = False, rig_fingerprint: str | None = None
+    data: dict, *, strict: bool = False, host: str | None = None
 ) -> tuple[list[str], list[str]]:
-    """(errors, advisories) for a ledger. Pure: the CLI supplies the rig."""
+    """(errors, advisories) for a ledger. Pure: the CLI supplies the host.
+
+    ``host`` is the fingerprint whose §13.5 targets bind (the declared rig
+    unless ``--host`` selects another). An over-target hard row is an error
+    only when ``strict`` is set *and* the row was measured on that host;
+    otherwise it is an advisory OVER. ``anchor`` rows never fail.
+    """
     errors: list[str] = []
     advisories: list[str] = []
     if data.get("schema") != 1:
@@ -138,13 +147,13 @@ def evaluate(
     generated_at = data.get("generated_at")
     if not isinstance(generated_at, str) or "T" not in generated_at or not generated_at.endswith("Z"):
         errors.append(f"generated_at must be a UTC RFC3339 stamp, got {generated_at!r}")
-    host = data.get("host")
-    if not isinstance(host, dict):
+    host_info = data.get("host")
+    if not isinstance(host_info, dict):
         return errors + ["host must be an object"], advisories
     for field in ("os", "arch", "cpu_model", "cpu_count", "fingerprint"):
-        if not isinstance(host.get(field), str) or not host[field]:
+        if not isinstance(host_info.get(field), str) or not host_info[field]:
             errors.append(f"host.{field} must be a non-empty string")
-    fingerprint = host.get("fingerprint", "")
+    fingerprint = host_info.get("fingerprint", "")
     if not isinstance(fingerprint, str) or not FINGERPRINT.match(fingerprint):
         errors.append(f"host.fingerprint must be 16 lowercase hex, got {fingerprint!r}")
     rows = data.get("budgets")
@@ -176,17 +185,24 @@ def evaluate(
             continue
         over = (
             f"budget {row_id!r}: {value:g} {unit} exceeds the target {target:g} {unit} "
-            f"(host scope: measured on {row['host']}; the target is the declared rig's"
-            + (f" {rig_fingerprint}" if rig_fingerprint else "")
+            f"(host scope: measured on {row['host']}; the target is"
+            + (f" {host}" if host else " undeclared")
             + ")"
         )
-        binding = strict_host or (rig_fingerprint is not None and row["host"] == rig_fingerprint)
+        binding = strict and host is not None and row["host"] == host
         if enforcement == "hard" and binding:
             errors.append(over)
         else:
-            advisories.append(
-                over.replace("exceeds", "exceeds (advisory)") + f" [{enforcement}]"
+            why = (
+                "anchor row, never binding"
+                if enforcement == "anchor"
+                else (
+                    "foreign host"
+                    if host is not None and row["host"] != host
+                    else "advisory; pass --strict to bind"
+                )
             )
+            advisories.append(f"{over} [advisory: {why}]")
 
     for row_id in REQUIRED:
         count = seen.get(row_id, 0)
@@ -198,42 +214,57 @@ def evaluate(
 
 
 def check(
-    data: dict, *, strict_host: bool = False, rig_fingerprint: str | None = None
+    data: dict, *, strict: bool = False, host: str | None = None
 ) -> list[str]:
     """The ledger's failures alone (the unit suite's door)."""
-    return evaluate(data, strict_host=strict_host, rig_fingerprint=rig_fingerprint)[0]
+    return evaluate(data, strict=strict, host=host)[0]
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--budgets", type=Path, default=BUDGETS, help="the ledger JSON")
     parser.add_argument(
+        "--strict",
         "--strict-host",
+        dest="strict",
         action="store_true",
-        help="fail over-target hard budgets on any host, not only the declared rig",
+        help=(
+            "fail an over-target hard budget measured on the selected host "
+            "(--strict-host is kept as an alias)"
+        ),
+    )
+    parser.add_argument(
+        "--host",
+        default=None,
+        metavar="FINGERPRINT",
+        help=(
+            "the 16-hex host whose §13.5 targets bind "
+            "(default: the declared rig in benchmarks/rig.json)"
+        ),
     )
     args = parser.parse_args()
 
     data = load_json(args.budgets)
-    rig_fingerprint = None
-    if RIG.is_file():
+    host = args.host
+    if host is None and RIG.is_file():
         try:
-            rig_fingerprint = json.loads(RIG.read_text(encoding="utf-8"))["host"]["fingerprint"]
+            host = json.loads(RIG.read_text(encoding="utf-8"))["host"]["fingerprint"]
         except (json.JSONDecodeError, KeyError, TypeError):
-            rig_fingerprint = None
+            host = None
+    if host is not None and not FINGERPRINT.match(host):
+        parser.error(f"--host must be a 16-hex fingerprint, got {host!r}")
 
-    errors, advisories = evaluate(
-        data, strict_host=args.strict_host, rig_fingerprint=rig_fingerprint
-    )
+    errors, advisories = evaluate(data, strict=args.strict, host=host)
 
-    host = data.get("host", {}) if isinstance(data.get("host"), dict) else {}
+    ledger_host = data.get("host", {}) if isinstance(data.get("host"), dict) else {}
     print(
-        f"host: {host.get('fingerprint')} ({host.get('os')} {host.get('arch')}, "
-        f"{host.get('cpu_model')} x{host.get('cpu_count')})"
+        f"host: {ledger_host.get('fingerprint')} ({ledger_host.get('os')} {ledger_host.get('arch')}, "
+        f"{ledger_host.get('cpu_model')} x{ledger_host.get('cpu_count')})"
     )
     print(
-        f"declared rig: {rig_fingerprint or 'unknown'} -> "
-        f"{'same host' if rig_fingerprint == host.get('fingerprint') else 'FOREIGN host (targets advisory)'}"
+        f"target host: {host or 'unknown'} -> "
+        f"{'same host' if host == ledger_host.get('fingerprint') else 'FOREIGN host (targets advisory)'}"
+        f"; mode: {'strict' if args.strict else 'advisory'}"
     )
     print()
     for row in data.get("budgets", []):

@@ -240,6 +240,45 @@ pub trait TextSeam: 'static {
             boundaries[left]
         }
     }
+
+    /// The visual x (from the run's left edge) of the caret at logical
+    /// UTF-16 `caret` (M239, ADR-0189). The caret, the selection highlight
+    /// and the hit-test all measure through this one door, so a bidi-aware
+    /// engine can place them without any widget learning bidi.
+    ///
+    /// The provided implementation is the left-to-right prefix width: the
+    /// honest geometry for the single-direction runs a stub or a plain
+    /// engine serves. A bidi-capable engine overrides it with the
+    /// logical/visual mapping (`alacer_text::bidi` is the workspace's).
+    fn caret_x(&self, text: &str, font_size: f32, caret: usize) -> f32 {
+        let at = crate::utf16::byte_offset(text, caret);
+        self.layout_glyphs(&text[..at], font_size, None).width
+    }
+
+    /// The visual x spans the logical selection `[start, end)` covers
+    /// (M239, ADR-0189), in visual order. The paint layer draws one
+    /// highlight quad per span; an empty selection covers nothing.
+    ///
+    /// The provided implementation is one span between the two caret
+    /// positions, the left-to-right answer. A bidi-capable engine
+    /// overrides it to split at run edges so the highlight never paints
+    /// over unrelated text.
+    fn selection_spans(
+        &self,
+        text: &str,
+        font_size: f32,
+        start: usize,
+        end: usize,
+    ) -> Vec<(f32, f32)> {
+        let (low, high) = (start.min(end), start.max(end));
+        if low == high {
+            return Vec::new();
+        }
+        vec![(
+            self.caret_x(text, font_size, low),
+            self.caret_x(text, font_size, high),
+        )]
+    }
 }
 
 thread_local! {

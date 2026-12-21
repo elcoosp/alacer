@@ -1804,22 +1804,18 @@ impl Widget for TextInput {
             // its preedit splices committed-text offsets anyway.
             if self.focused && self.preedit.is_none() && self.has_selection() {
                 let (min, max) = self.selection_range();
-                let from = utf16::byte_offset(&self.text, min);
-                let to = utf16::byte_offset(&self.text, max);
-                let left = seam
-                    .layout_glyphs(&self.text[..from], self.font_size, None)
-                    .width;
-                let right = seam
-                    .layout_glyphs(&self.text[..to], self.font_size, None)
-                    .width;
                 let top = (height - self.font_size) * 0.5;
-                ctx.push_quad(alacer_core::scene::Quad::filled(
-                    alacer_core::geom::Rect::new(
-                        Point::new(TEXT_INSET + left, top),
-                        alacer_core::geom::Size::new(right - left, self.font_size),
-                    ),
-                    palette.selection,
-                ));
+                // One quad per visual run the logical range intersects
+                // (ADR-0189): a bidi selection is not one contiguous span.
+                for (left, right) in seam.selection_spans(&self.text, self.font_size, min, max) {
+                    ctx.push_quad(alacer_core::scene::Quad::filled(
+                        alacer_core::geom::Rect::new(
+                            Point::new(TEXT_INSET + left, top),
+                            alacer_core::geom::Size::new(right - left, self.font_size),
+                        ),
+                        palette.selection,
+                    ));
+                }
             }
 
             // The visible text: committed prefix + composing preedit +
@@ -1848,20 +1844,19 @@ impl Widget for TextInput {
             // The caret: a 2px accent bar at the insertion point, drawn only
             // while focused (§10.3: the caret is focus's visible half).
             if self.focused {
+                // The committed caret's visual x through the bidi seam
+                // (ADR-0189), then the preedit's own prefix while composing.
+                let committed_caret_x = seam.caret_x(&self.text, self.font_size, self.caret_utf16);
                 let caret_x = if empty {
                     TEXT_INSET
                 } else {
-                    let prefix = format!(
-                        "{before}{}",
-                        preedit.as_ref().map_or(String::new(), |p| {
-                            // During composition the caret sits at the IME's own
-                            // cursor within the preedit (UTF-16 units of it).
-                            let cursor = self.preedit.as_ref().and_then(|(_, c)| *c).unwrap_or(0);
-                            let at = utf16::byte_offset(p, cursor);
-                            p[..at].to_string()
-                        })
-                    );
-                    seam.layout_glyphs(&prefix, self.font_size, None).width
+                    let preedit_prefix = self.preedit.as_ref().map_or(0.0, |(p, cursor)| {
+                        // During composition the caret sits at the IME's own
+                        // cursor within the preedit (UTF-16 units of it).
+                        let at = utf16::byte_offset(p, cursor.unwrap_or(0));
+                        seam.layout_glyphs(&p[..at], self.font_size, None).width
+                    });
+                    committed_caret_x + preedit_prefix
                 };
                 let caret_top = (height - self.font_size) * 0.5;
                 ctx.push_quad(alacer_core::scene::Quad::filled(
@@ -1879,8 +1874,7 @@ impl Widget for TextInput {
                     ctx.push_quad(alacer_core::scene::Quad::filled(
                         alacer_core::geom::Rect::new(
                             Point::new(
-                                TEXT_INSET
-                                    + seam.layout_glyphs(&before, self.font_size, None).width,
+                                TEXT_INSET + committed_caret_x,
                                 caret_top + self.font_size + 1.0,
                             ),
                             alacer_core::geom::Size::new(preedit_width, 1.5),

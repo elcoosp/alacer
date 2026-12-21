@@ -9,6 +9,7 @@
 //! bitmaps that both backends consume, so there is exactly one rasterization
 //! path (A8).
 
+pub mod bidi;
 pub mod cache;
 pub mod raster;
 pub mod registry;
@@ -211,6 +212,165 @@ impl TextContext {
         let layout = self.layout_text(&spec.text, spec.font_size, max_width);
         alacer_core::geom::Size::new(layout.width, layout.height)
     }
+
+    /// The visual x (pixels from the run's left edge) of the caret at
+    /// logical UTF-16 `caret`, resolved through the bidi seam
+    /// ([`bidi::BidiParagraph`], ADR-0189).
+    ///
+    /// In a left-to-right run this is the prefix width the caret always
+    /// used. In an RTL or mixed run it is the width of the text displayed
+    /// *left of* the caret: whole visual runs before it, then the logical
+    /// suffix of an RTL run (or prefix of an LTR one) that reaches the
+    /// caret. `caret` floors to a scalar-value boundary, so a mid-surrogate
+    /// ask is clamped left rather than slicing a pair.
+    pub fn caret_x(&mut self, text: &str, font_size: f32, caret: usize) -> f32 {
+        let caret = alacer_core::utf16::floor_boundary(text, caret);
+        let bidi = bidi::BidiParagraph::resolve(text, bidi::BaseDirection::Auto);
+        self.caret_x_resolved(text, font_size, &bidi, caret)
+    }
+
+    /// The caret width helper against an already-resolved paragraph.
+    fn caret_x_resolved(
+        &mut self,
+        text: &str,
+        font_size: f32,
+        bidi: &bidi::BidiParagraph,
+        caret: usize,
+    ) -> f32 {
+        if !bidi.is_rtl() {
+            let at = alacer_core::utf16::byte_offset(text, caret);
+            return self.layout_text(&text[..at], font_size, None).width;
+        }
+        let Some(target) = bidi.visual_x(caret) else {
+            let at = alacer_core::utf16::byte_offset(text, caret);
+            return self.layout_text(&text[..at], font_size, None).width;
+        };
+        let mut x = 0.0_f32;
+        let mut visual = 0_usize;
+        for run in bidi.visual_runs() {
+            let start = alacer_core::utf16::byte_offset(text, run.logical.start);
+            let end = alacer_core::utf16::byte_offset(text, run.logical.end);
+            if visual + run.len() <= target {
+                x += self.layout_text(&text[start..end], font_size, None).width;
+                visual += run.len();
+            } else if visual >= target {
+                break;
+            } else {
+                let inside = target - visual;
+                if run.is_rtl() {
+                    // The visual left of the caret inside an RTL run is its
+                    // logical suffix.
+                    let at = alacer_core::utf16::byte_offset(text, run.logical.end - inside);
+                    x += self.layout_text(&text[at..end], font_size, None).width;
+                } else {
+                    let at = alacer_core::utf16::byte_offset(text, run.logical.start + inside);
+                    x += self.layout_text(&text[start..at], font_size, None).width;
+                }
+                break;
+            }
+        }
+        x
+    }
+
+    /// The visual x spans a logical selection `[start, end)` covers
+    /// (ADR-0189): one span per visual run the range intersects, in visual
+    /// order. An empty selection covers nothing. A left-to-right run is one
+    /// span; across a bidi boundary the highlight splits at the run edges
+    /// instead of painting one quad over unrelated text.
+    #[must_use]
+    pub fn selection_spans(
+        &mut self,
+        text: &str,
+        font_size: f32,
+        start: usize,
+        end: usize,
+    ) -> Vec<(f32, f32)> {
+        let (low, high) = (start.min(end), start.max(end));
+        let from = alacer_core::utf16::floor_boundary(text, low);
+        let to = alacer_core::utf16::floor_boundary(text, high);
+        if from == to {
+            return Vec::new();
+        }
+        let bidi = bidi::BidiParagraph::resolve(text, bidi::BaseDirection::Auto);
+        if !bidi.is_rtl() {
+            return vec![(
+                self.caret_x_resolved(text, font_size, &bidi, from),
+                self.caret_x_resolved(text, font_size, &bidi, to),
+            )];
+        }
+        let mut spans = Vec::new();
+        let mut visual_left = 0.0_f32;
+        for run in bidi.visual_runs() {
+            let run_start = alacer_core::utf16::byte_offset(text, run.logical.start);
+            let run_end = alacer_core::utf16::byte_offset(text, run.logical.end);
+            let run_width = self
+                .layout_text(&text[run_start..run_end], font_size, None)
+                .width;
+            let a = from.max(run.logical.start);
+            let b = to.min(run.logical.end);
+            if a < b {
+                let a_at = alacer_core::utf16::byte_offset(text, a);
+                let b_at = alacer_core::utf16::byte_offset(text, b);
+                // The run's own edges are exact: an empty prefix is 0 and a
+                // full prefix is the run width (measuring "" is not 0 in the
+                // shaping engine, so the edges are answered, not measured).
+                let a_prefix = if a == run.logical.start {
+                    0.0
+                } else {
+                    self.layout_text(&text[run_start..a_at], font_size, None)
+                        .width
+                };
+                let b_prefix = if b == run.logical.end {
+                    run_width
+                } else {
+                    self.layout_text(&text[run_start..b_at], font_size, None)
+                        .width
+                };
+                // An RTL run displays its logical suffix leftmost: the span
+                // is measured from the run's right edge.
+                let (left, right) = if run.is_rtl() {
+                    (
+                        visual_left + (run_width - b_prefix),
+                        visual_left + (run_width - a_prefix),
+                    )
+                } else {
+                    (visual_left + a_prefix, visual_left + b_prefix)
+                };
+                spans.push((left, right));
+            }
+            visual_left += run_width;
+        }
+        spans
+    }
+
+    /// The UTF-16 offset whose caret is nearest to pixel `x` (ADR-0018,
+    /// ADR-0189): every scalar-value boundary's [`Self::caret_x`] is
+    /// compared, the nearest wins, and ties break to the smaller logical
+    /// offset. In a bidi run this is the pointer inverse of the same
+    /// mapping paint uses, so a click lands where the caret would draw.
+    #[must_use]
+    pub fn hit_test(&mut self, text: &str, font_size: f32, x: f32) -> usize {
+        if text.is_empty() {
+            return 0;
+        }
+        let bidi = bidi::BidiParagraph::resolve(text, bidi::BaseDirection::Auto);
+        let mut boundaries = Vec::with_capacity(text.chars().count() + 1);
+        boundaries.push(0_usize);
+        let mut unit = 0_usize;
+        for ch in text.chars() {
+            unit += ch.len_utf16();
+            boundaries.push(unit);
+        }
+        let mut best: Option<(f32, usize)> = None;
+        for boundary in boundaries {
+            let caret_x = self.caret_x_resolved(text, font_size, &bidi, boundary);
+            let distance = (caret_x - x).abs();
+            if best.is_none_or(|(best_distance, _)| distance < best_distance) {
+                best = Some((distance, boundary));
+            }
+        }
+        best.map_or(0, |(_, boundary)| boundary)
+    }
 }
 
 thread_local! {
@@ -309,6 +469,31 @@ impl alacer_core::text_seam::TextSeam for ThreadLocalTextSeam {
                 })
                 .collect(),
         }
+    }
+
+    /// The caret's visual x through the bidi seam (ADR-0189): the same
+    /// mapping paint measures with, so the caret at a bidi boundary lands
+    /// on the correct run edge.
+    fn caret_x(&self, text: &str, font_size: f32, caret: usize) -> f32 {
+        with_text(|ctx| ctx.caret_x(text, font_size, caret))
+    }
+
+    /// The visual spans of a logical selection through the bidi seam
+    /// (ADR-0189): one span per visual run the range intersects.
+    fn selection_spans(
+        &self,
+        text: &str,
+        font_size: f32,
+        start: usize,
+        end: usize,
+    ) -> Vec<(f32, f32)> {
+        with_text(|ctx| ctx.selection_spans(text, font_size, start, end))
+    }
+
+    /// The bidi-aware pointer inverse (ADR-0189): nearest caret position
+    /// wins over every scalar-value boundary.
+    fn hit_test(&self, text: &str, font_size: f32, x: f32) -> usize {
+        with_text(|ctx| ctx.hit_test(text, font_size, x))
     }
 
     /// The engine's UAX #29 word segmentation (ADR-0019): ICU's

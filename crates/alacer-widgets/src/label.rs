@@ -39,7 +39,7 @@ impl Label {
             text: LabelText::Fixed(text.into()),
             language: None,
             color: None,
-            font_size: crate::theme::FONT_SIZE,
+            font_size: crate::theme::Typography::CANON.body,
             compose: Compose::IDENTITY,
             style: Style::default(),
         }

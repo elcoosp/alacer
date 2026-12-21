@@ -266,8 +266,8 @@ impl MenuItem {
             pressed: false,
             enabled: true,
             fill: None,
-            font_size: crate::theme::FONT_SIZE,
-            corner_radius: 4.0,
+            font_size: crate::theme::Typography::CANON.body,
+            corner_radius: crate::theme::Radius::CANON.md,
             style: Style::default(),
             on_click: None,
         }
@@ -399,7 +399,7 @@ impl Widget for MenuItem {
 
     fn style(&self) -> Style {
         Style {
-            padding: 8.0,
+            padding: crate::theme::Spacing::COMFORTABLE.md,
             ..self.style.clone()
         }
     }

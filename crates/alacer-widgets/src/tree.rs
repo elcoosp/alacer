@@ -74,7 +74,7 @@ impl Tree {
             size_of_set: None,
             live: None,
             style: Style {
-                gap: 2.0,
+                gap: crate::theme::Spacing::COMFORTABLE.xs,
                 ..Style::column()
             },
         }
@@ -366,8 +366,8 @@ impl TreeItem {
             level: None,
             position_in_set: None,
             style: Style {
-                gap: 4.0,
-                padding: 2.0,
+                gap: crate::theme::Spacing::COMFORTABLE.sm,
+                padding: crate::theme::Spacing::COMFORTABLE.xs,
                 ..Style::row()
             },
         }

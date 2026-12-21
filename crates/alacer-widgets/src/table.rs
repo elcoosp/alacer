@@ -55,7 +55,7 @@ impl Table {
             columns,
             rows: 0,
             style: Style {
-                gap: 2.0,
+                gap: crate::theme::Spacing::COMFORTABLE.xs,
                 ..Style::column()
             },
             header_fill: None,
@@ -326,7 +326,7 @@ impl TableRow {
     pub fn new() -> Self {
         Self {
             style: Style {
-                gap: 8.0,
+                gap: crate::theme::Spacing::COMFORTABLE.md,
                 ..Style::row()
             },
             selected: None,
@@ -534,7 +534,7 @@ impl TableCell {
             text: text.into(),
             slot: (row, column),
             color: None,
-            font_size: crate::theme::FONT_SIZE,
+            font_size: crate::theme::Typography::CANON.body,
             style: Style {
                 padding: 6.0,
                 ..Style::default()

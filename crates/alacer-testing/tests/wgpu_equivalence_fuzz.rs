@@ -19,7 +19,7 @@
 //! clipped and free — glyphs with real coverage bitmaps, premultiplied
 //! raster images with source windows and both sampling modes), renders
 //! each through [`SoftwareRenderer`] and the headless [`HeadlessRenderer`]
-//! over the same [`alacer_widgets::theme::SURFACE`] background, and
+//! over the same [`alacer_core::theme::Palette::CANON.surface`] background, and
 //! demands `pixel_diff_ratio(&software, &gpu) <= DIFF_TOLERANCE` per scene
 //! — the 2% cross-backend cap, with the corner-arc carve-out and the
 //! driver-AA rationale documented beside the comparison loop below.
@@ -209,7 +209,13 @@ fn headless_wgpu_frames_match_software_for_fuzz_scenes() {
     for scene_index in 0..FUZZ_ITERATIONS {
         let scene = generator.generate_scene();
         let expected = software
-            .render(&scene, width, height, theme::SURFACE, &mut glyphs_sw)
+            .render(
+                &scene,
+                width,
+                height,
+                theme::Palette::CANON.surface,
+                &mut glyphs_sw,
+            )
             .expect("the fuzz viewport's pixmap always allocates");
         let gpu_frame = gpu
             .render(&scene, &mut glyphs_gpu)
@@ -325,4 +331,4 @@ fn f32_to_u32(value: f32) -> u32 {
 /// The background the software path paints is the theme's own surface
 /// byte color; a compile-time witness that the headless clear rides the
 /// same value the readback is compared against.
-const _: Color = theme::SURFACE;
+const _: Color = theme::Palette::CANON.surface;

@@ -278,7 +278,9 @@ fn spacer_patch(spacer: &mut crate::Spacer, props: &ElementProps<'_>) -> bool {
 fn panel_create(props: &ElementProps<'_>) -> crate::Panel {
     crate::Panel::new(
         props.number("height").unwrap_or(40.0),
-        props.color("color").unwrap_or(crate::theme::SURFACE),
+        props
+            .color("color")
+            .unwrap_or(crate::theme::Palette::CANON.surface),
     )
 }
 
@@ -2072,6 +2074,7 @@ mod tests {
     }
 
     #[test]
+    #[allow(deprecated)]
     fn panel_defaults_to_the_theme_surface() {
         let registry = default_registry();
         let node = ViewNode::element("panel").prop("height", 12.0_f32);
@@ -2089,7 +2092,7 @@ mod tests {
         // same panel the registry created — the `height` prop's 12.0, the
         // color absent — so the only difference under test is the color.
         assert_eq!(
-            crate::Panel::new(12.0, crate::theme::SURFACE).style(),
+            crate::Panel::new(12.0, crate::theme::Palette::CANON.surface).style(),
             widget.style(),
             "the absent color prop's default is the canon surface"
         );

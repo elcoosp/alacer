@@ -81,7 +81,7 @@ impl Progress {
             source: ProgressValue::Fixed(min),
             fill: None,
             text_color: None,
-            font_size: crate::theme::FONT_SIZE,
+            font_size: crate::theme::Typography::CANON.body,
             style: Style::default(),
         }
     }
@@ -231,7 +231,7 @@ impl Widget for Progress {
 
     fn style(&self) -> Style {
         Style {
-            padding: 4.0,
+            padding: crate::theme::Spacing::COMFORTABLE.sm,
             ..self.style.clone()
         }
     }

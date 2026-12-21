@@ -44,6 +44,251 @@ use std::collections::VecDeque;
 use crate::color::Color;
 use crate::inspect::ThemeRecord;
 
+/// One step on the spacing scale.
+///
+/// The scale is the design vocabulary's shared unit: a widget that needs a
+/// small inset asks for [`SpaceStep::Sm`] and reads whatever the active
+/// [`Density`] resolves it to, never a bare number.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
+pub enum SpaceStep {
+    /// The tightest step: hairline insets.
+    Xs,
+    /// A small inset: icon-to-label gaps.
+    Sm,
+    /// The default step: control padding.
+    #[default]
+    Md,
+    /// A large inset: group separation.
+    Lg,
+    /// The largest step: section separation.
+    Xl,
+}
+
+/// The spacing scale in logical pixels, one value per [`SpaceStep`].
+///
+/// The comfortable scale is the canon the widgets were laid out with; the
+/// compact scale is the data-dense variant [`Density::Compact`] selects.
+/// Every value is non-negative and the compact value never exceeds the
+/// comfortable one at the same step.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Spacing {
+    /// The extra-small step.
+    pub xs: f32,
+    /// The small step.
+    pub sm: f32,
+    /// The medium (default) step.
+    pub md: f32,
+    /// The large step.
+    pub lg: f32,
+    /// The extra-large step.
+    pub xl: f32,
+}
+
+impl Spacing {
+    /// The comfortable scale: the canon widget layout.
+    pub const COMFORTABLE: Self = Self {
+        xs: 2.0,
+        sm: 4.0,
+        md: 8.0,
+        lg: 12.0,
+        xl: 16.0,
+    };
+
+    /// The compact scale: every step tightened for data-dense screens.
+    pub const COMPACT: Self = Self {
+        xs: 1.0,
+        sm: 2.0,
+        md: 4.0,
+        lg: 8.0,
+        xl: 12.0,
+    };
+
+    /// The value at `step`.
+    #[must_use]
+    pub const fn step(self, step: SpaceStep) -> f32 {
+        match step {
+            SpaceStep::Xs => self.xs,
+            SpaceStep::Sm => self.sm,
+            SpaceStep::Md => self.md,
+            SpaceStep::Lg => self.lg,
+            SpaceStep::Xl => self.xl,
+        }
+    }
+}
+
+impl Default for Spacing {
+    fn default() -> Self {
+        Self::COMFORTABLE
+    }
+}
+
+/// One step on the corner-radius scale.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
+pub enum RadiusStep {
+    /// A barely-rounded edge: inline chips.
+    Sm,
+    /// The default radius: fields and menus.
+    #[default]
+    Md,
+    /// A rounded surface: buttons and cards.
+    Lg,
+    /// Fully rounded: pills and thumbs.
+    Pill,
+}
+
+/// The corner-radius scale in logical pixels, one value per
+/// [`RadiusStep`].
+///
+/// These are the radii the widgets already drew (`2.0`, `4.0`, `6.0`); the
+/// scale names them so a theme can retune them in one place.
+/// [`RadiusStep::Pill`] is a large sentinel the raster clamps to half the
+/// painted extent, not a measured size.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Radius {
+    /// The small radius.
+    pub sm: f32,
+    /// The medium (default) radius.
+    pub md: f32,
+    /// The large radius.
+    pub lg: f32,
+    /// The pill sentinel.
+    pub pill: f32,
+}
+
+impl Radius {
+    /// The canon radius scale: the values the blessed corpus was drawn with.
+    pub const CANON: Self = Self {
+        sm: 2.0,
+        md: 4.0,
+        lg: 6.0,
+        pill: 999.0,
+    };
+
+    /// The value at `step`.
+    #[must_use]
+    pub const fn step(self, step: RadiusStep) -> f32 {
+        match step {
+            RadiusStep::Sm => self.sm,
+            RadiusStep::Md => self.md,
+            RadiusStep::Lg => self.lg,
+            RadiusStep::Pill => self.pill,
+        }
+    }
+}
+
+impl Default for Radius {
+    fn default() -> Self {
+        Self::CANON
+    }
+}
+
+/// The typography scale: a body size and the line-height multiplier text
+/// layout bakes in.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Typography {
+    /// Body font size in pixels.
+    pub body: f32,
+    /// Line-height multiplier.
+    pub line_height: f32,
+}
+
+impl Typography {
+    /// The canon typography: what `alacer_widgets::theme` shipped through
+    /// 0.16 (`FONT_SIZE` 16, `LINE_HEIGHT` 1.25).
+    pub const CANON: Self = Self {
+        body: 16.0,
+        line_height: 1.25,
+    };
+}
+
+impl Default for Typography {
+    fn default() -> Self {
+        Self::CANON
+    }
+}
+
+/// How tightly a layout packs its spacing scale.
+///
+/// Density is a *variant over the spacing tokens*, never a per-widget
+/// switch: [`Self::spacing`] resolves the scale, and a widget reads the
+/// scale through [`SpaceStep`]. The comfortable variant is the default and
+/// is the canon the blessed snapshot corpus was drawn with.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
+pub enum Density {
+    /// The default, roomy scale.
+    #[default]
+    Comfortable,
+    /// A tighter scale for data-dense screens.
+    Compact,
+}
+
+impl Density {
+    /// The spacing scale this density selects.
+    #[must_use]
+    pub const fn spacing(self) -> Spacing {
+        match self {
+            Self::Comfortable => Spacing::COMFORTABLE,
+            Self::Compact => Spacing::COMPACT,
+        }
+    }
+}
+
+/// The complete theme token set: colors, spacing, radius, typography and
+/// the density variant that selects the spacing scale.
+///
+/// [`Self::COMFORTABLE`] is the canon: its color, radius and typography are
+/// byte-identical to what `alacer_widgets::theme` shipped through 0.16, so a
+/// default build paints the blessed corpus unchanged.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct ThemeTokens {
+    /// The paint roles.
+    pub color: Palette,
+    /// The spacing scale.
+    pub spacing: Spacing,
+    /// The corner-radius scale.
+    pub radius: Radius,
+    /// The typography scale.
+    pub typography: Typography,
+    /// The density variant `spacing` was resolved from.
+    pub density: Density,
+}
+
+impl ThemeTokens {
+    /// The default token set: the canon palette and scales at
+    /// [`Density::Comfortable`].
+    pub const COMFORTABLE: Self = Self {
+        color: Palette::CANON,
+        spacing: Spacing::COMFORTABLE,
+        radius: Radius::CANON,
+        typography: Typography::CANON,
+        density: Density::Comfortable,
+    };
+
+    /// The data-dense token set: the canon palette and scales at
+    /// [`Density::Compact`].
+    pub const COMPACT: Self = Self {
+        spacing: Spacing::COMPACT,
+        density: Density::Compact,
+        ..Self::COMFORTABLE
+    };
+
+    /// The same tokens with `density` applied to the spacing scale.
+    #[must_use]
+    pub const fn with_density(self, density: Density) -> Self {
+        Self {
+            spacing: density.spacing(),
+            density,
+            ..self
+        }
+    }
+}
+
+impl Default for ThemeTokens {
+    fn default() -> Self {
+        Self::COMFORTABLE
+    }
+}
+
 /// The theme trail's cap: facts carried per thread before the oldest
 /// evicts — the journal's own bounded rule (§14.3) applied to the theme
 /// tier (a devtools log, not a frame-budget liability; the same order
@@ -216,9 +461,61 @@ pub(crate) fn take_theme_trail() -> Vec<ThemeRecord> {
 
 #[cfg(test)]
 mod tests {
-    use super::{CanonPalette, Palette, THEME_TRAIL_CAP, ThemeSeam, note_theme, take_theme_trail};
+    use super::{
+        CanonPalette, Density, Palette, Radius, RadiusStep, SpaceStep, Spacing, THEME_TRAIL_CAP,
+        ThemeSeam, ThemeTokens, Typography, note_theme, take_theme_trail,
+    };
     use crate::color::Color;
     use crate::inspect::ThemeRecord;
+
+    /// The default token set is the canon at the comfortable density: a
+    /// default build paints exactly what 0.16 painted.
+    #[test]
+    fn the_default_tokens_are_the_canon_at_comfortable_density() {
+        let tokens = ThemeTokens::default();
+        assert_eq!(tokens, ThemeTokens::COMFORTABLE);
+        assert_eq!(tokens.density, Density::Comfortable);
+        assert_eq!(tokens.color, Palette::CANON);
+        assert_eq!(tokens.radius, Radius::CANON);
+        assert_eq!(tokens.typography, Typography::CANON);
+        assert_eq!(tokens.spacing, Spacing::COMFORTABLE);
+    }
+
+    /// The compact density tightens every spacing step monotonically and
+    /// leaves the colors, radius and typography alone.
+    #[test]
+    fn compact_density_tightens_every_spacing_step() {
+        let comfortable = Density::Comfortable.spacing();
+        let compact = Density::Compact.spacing();
+        for step in [
+            SpaceStep::Xs,
+            SpaceStep::Sm,
+            SpaceStep::Md,
+            SpaceStep::Lg,
+            SpaceStep::Xl,
+        ] {
+            assert!(
+                compact.step(step) < comfortable.step(step),
+                "compact must tighten {step:?}"
+            );
+        }
+        let tokens = ThemeTokens::COMFORTABLE.with_density(Density::Compact);
+        assert_eq!(tokens.spacing, Spacing::COMPACT);
+        assert_eq!(tokens.color, Palette::CANON, "density never repaints");
+        assert_eq!(tokens.radius, Radius::CANON);
+        assert_eq!(tokens.typography, Typography::CANON);
+    }
+
+    /// The typed step accessors agree with the named fields.
+    #[test]
+    fn the_typed_step_accessors_read_their_fields() {
+        let spacing = Spacing::COMFORTABLE;
+        assert_eq!(spacing.step(SpaceStep::Xs), spacing.xs);
+        assert_eq!(spacing.step(SpaceStep::Xl), spacing.xl);
+        let radius = Radius::CANON;
+        assert_eq!(radius.step(RadiusStep::Sm), radius.sm);
+        assert_eq!(radius.step(RadiusStep::Pill), radius.pill);
+    }
 
     /// The canon palette pins the constants the blessed snapshot corpus
     /// was blessed with — byte for byte, the corpus's green depends on

@@ -608,7 +608,7 @@ impl AlacerApp {
                 scene,
                 width,
                 height,
-                alacer_widgets::theme::SURFACE,
+                alacer_core::theme::Palette::CANON.surface,
                 &mut self.glyph_source,
             ) else {
                 tracing::error!("framebuffer allocation failed");
@@ -639,7 +639,7 @@ impl AlacerApp {
                 scene,
                 width,
                 height,
-                alacer_widgets::theme::SURFACE,
+                alacer_core::theme::Palette::CANON.surface,
                 &mut self.glyph_source,
             );
             if let Some(pixmap) = fresh {
@@ -661,7 +661,7 @@ impl AlacerApp {
                 scene,
                 frame,
                 damage,
-                alacer_widgets::theme::SURFACE,
+                alacer_core::theme::Palette::CANON.surface,
                 &mut self.glyph_source,
             )
             .is_none()

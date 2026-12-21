@@ -179,7 +179,7 @@ pub fn steps(data: &[u8]) -> Vec<Step> {
 pub fn drive_software(data: &[u8]) -> Result<RepaintStats, String> {
     let steps = steps(data);
     let (width, height) = viewport_px();
-    let background = alacer_widgets::theme::SURFACE;
+    let background = alacer_core::theme::Palette::CANON.surface;
     let mut renderer = SoftwareRenderer::new();
     let mut glyphs = FuzzGlyphs::new();
     let empty = SceneSnapshot {

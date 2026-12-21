@@ -163,7 +163,7 @@ impl TextInput {
             auto_complete: None,
             multiline: false,
             search_field: false,
-            font_size: crate::theme::FONT_SIZE,
+            font_size: crate::theme::Typography::CANON.body,
             style: Style::default(),
             on_changed: None,
             on_submit: None,
@@ -1591,7 +1591,7 @@ impl Widget for TextInput {
 
     fn style(&self) -> Style {
         Style {
-            padding: 8.0,
+            padding: crate::theme::Spacing::COMFORTABLE.md,
             ..self.style.clone()
         }
     }
@@ -1771,7 +1771,7 @@ impl Widget for TextInput {
     fn measure_spec(&self) -> Option<MeasureSpec> {
         Some(MeasureSpec::Fixed(alacer_core::geom::Size::new(
             180.0,
-            (self.font_size * crate::theme::LINE_HEIGHT).max(24.0) + 16.0,
+            (self.font_size * crate::theme::Typography::CANON.line_height).max(24.0) + 16.0,
         )))
     }
 

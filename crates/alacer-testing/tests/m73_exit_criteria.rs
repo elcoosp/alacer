@@ -155,6 +155,7 @@ fn theme_facts(trail: &TrailLog) -> Vec<ThemeRecord> {
 /// with: a default build paints exactly what 0.16 painted — the pin
 /// the snapshots' green depends on.
 #[test]
+#[allow(deprecated)]
 fn m73_the_canon_palette_pins_the_constants() {
     let _guard = alacer_core::flux::batch_test_lock();
     let canon = CanonPalette.palette();

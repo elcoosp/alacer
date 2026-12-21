@@ -181,7 +181,7 @@ fn save_screenshot(pipeline: &mut PassPipeline, path: &Path) {
         &report.scene,
         1024,
         768,
-        alacer::widgets::theme::SURFACE,
+        alacer::widgets::theme::Palette::CANON.surface,
         &mut glyphs,
         path,
     ) {

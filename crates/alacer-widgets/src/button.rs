@@ -78,8 +78,8 @@ impl Button {
             fill: None,
             fill_pressed: None,
             text_color: None,
-            font_size: crate::theme::FONT_SIZE,
-            corner_radius: 6.0,
+            font_size: crate::theme::Typography::CANON.body,
+            corner_radius: crate::theme::Radius::CANON.lg,
             style: Style::default(),
             on_click: None,
         }

@@ -73,7 +73,10 @@ fn mount_filler_tree(harness: &mut TestHarness) {
     let root = harness.mount(Column::new().boxed());
     let _ = harness.add_child(root, Label::new("The echo demo").boxed());
     for _ in 0..3 {
-        let _ = harness.add_child(root, Panel::new(0.2, alacer_widgets::theme::PANEL).boxed());
+        let _ = harness.add_child(
+            root,
+            Panel::new(0.2, alacer_core::theme::Palette::CANON.panel).boxed(),
+        );
     }
     harness.settle();
 }

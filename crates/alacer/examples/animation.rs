@@ -145,10 +145,11 @@ fn apply(harness: &mut TestHarness, node: NodeId, frame: &TimelineFrame) {
         let mut guard = harness.pipeline_mut().arena_mut().mutate(node);
         let landed = {
             let widget = guard.widget_mut();
-            let chip = widget
-                .as_any_mut()
-                .downcast_mut::<Chip>()
-                .expect("the chip is the animated node");
+            let Some(chip) = widget.as_any_mut().downcast_mut::<Chip>() else {
+                // Only the chip's reports are applied; another node's
+                // report is not this example's business.
+                continue;
+            };
             match report.value {
                 AnimatedValue::Color(color) => chip.set_color(color),
                 AnimatedValue::Scalar(offset) => chip.set_offset(Vector::new(0.0, offset)),

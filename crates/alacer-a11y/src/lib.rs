@@ -221,6 +221,14 @@ pub fn map_role(role: Role) -> AccessKitRole {
         Role::Form => AccessKitRole::Form,
         Role::Region => AccessKitRole::Region,
         Role::Search => AccessKitRole::Search,
+        // The combo-box tier (M266, ADR-0228): the opener, the popup and
+        // its choices map AccessKit's own combobox, list-box and
+        // list-box-option roles. The editable sibling (the typed field's
+        // `EditableComboBox`) resolves in [`access_node`] where the
+        // auto-complete word is known.
+        Role::ComboBox => AccessKitRole::ComboBox,
+        Role::ListBox => AccessKitRole::ListBox,
+        Role::Option => AccessKitRole::ListBoxOption,
     }
 }
 
@@ -597,6 +605,15 @@ impl AccessKitSink {
             && !hidden_secure
         {
             access_node.set_role(AccessKitRole::SearchInput);
+        }
+        // The combo-box tier's editable sibling (M266, ADR-0228): a combo
+        // box whose text the user types declares the auto-complete word,
+        // and AccessKit's `EditableComboBox` is the role that says both
+        // facts at once ("this field edits text *and* opens a list"). The
+        // closed combo box keeps the plain `ComboBox` word the base
+        // mapping answers; the word prices nothing but the word.
+        if node.role == alacer_core::Role::ComboBox && node.auto_complete.is_some() {
+            access_node.set_role(AccessKitRole::EditableComboBox);
         }
         // The language tier (M123, ADR-0127): the language the widget's
         // text is written in — AccessKit's `Language` property, the BCP

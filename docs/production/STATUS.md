@@ -82,3 +82,8 @@ M270 done 4085b86 corpus=211 adr=ADR-0236 note="Field/Form primitives: validatio
 M269 done 84fcb8b corpus=211 adr=ADR-0238 note="Toast/ToastHost with severity-driven announcements (error assertive, rest polite) via the M287 route, timeline auto-dismiss, Escape/click dismiss; Spinner repaints only while visible, busy and not reduced-motion"
 M271 done 44157e8 corpus=211 adr=ADR-0239 note="Disclosure/Accordion (policy documented, arrow nav) and tab roving with an animated indicator honoring reduced motion; composite focus pattern limits recorded"
 M300 done 220eff6 corpus=211 adr=ADR-0240 note="versioned GitHub Pages pipeline in book.yml: version derived from tag or manifest, per-version book + latest redirect + versions index; Pages source owner ask documented"
+M220 done aa8c277 corpus=212 adr=ADR-0241 note="muda-backed NSMenu behind a macOS-only feature; one MenuAction vocabulary shared by native menu ids and keymap chords; live menubar leg is [H]"
+M221 done a37a902 corpus=212 adr=ADR-0242 note="typed DialogRequest/DialogOutcome (cancel is named) over rfd and a minimal TrayMenu over tray-icon, both feature-gated; live panels/tray leg is [H]"
+M234 done f0540a98 corpus=212 adr=ADR-0244 note="per-monitor-v2 documented, WM_DPICHANGED suggested rect honored, scale sim 1.0/1.5/2.0; the Windows live leg is an exact ask"
+M264 done baf11aa corpus=212 adr=ADR-0245 note="VirtualList/Handle: constant-size window + overscan pool (52 live nodes at 100k rows), scroll-to-index, a11y set-size/position; bench 6.94us (corpus 211 -> 212)"
+M228 blocked 2dec50c corpus=212 adr=ADR-0243 note="Windows full-suite plan and 19-row triage committed; the CI leg needs a windows-latest GitHub Actions run - no Windows host here"

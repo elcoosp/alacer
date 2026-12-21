@@ -427,7 +427,7 @@ fn m26_the_living_documents_re_agree() {
     for fragment in [
         "version-0.17.0",
         "M0 through M156",
-        "two hundred and forty decision records",
+        "two hundred and forty-five decision records",
     ] {
         assert!(readme.contains(fragment), "the README names {fragment}");
     }
@@ -448,7 +448,7 @@ fn m26_the_living_documents_re_agree() {
     let architecture = read_workspace_file("docs/architecture.md");
     for fragment in [
         "ADR-0032",
-        "two hundred and forty decision records",
+        "two hundred and forty-five decision records",
         "the directional focus walk",
     ] {
         assert!(
@@ -487,7 +487,7 @@ fn m26_the_living_documents_re_agree() {
         ));
         assert!(
             source.contains("M0 through M156")
-                && source.contains("two hundred and forty decision records"),
+                && source.contains("two hundred and forty-five decision records"),
             "the {suite} suite's README and register pins moved with the documents"
         );
     }
@@ -496,7 +496,7 @@ fn m26_the_living_documents_re_agree() {
             "crates/alacer-testing/tests/{suite}_exit_criteria.rs"
         ));
         assert!(
-            source.contains("two hundred and forty decision records"),
+            source.contains("two hundred and forty-five decision records"),
             "the {suite} suite's README ADR-count pin moved with the documents"
         );
     }
@@ -607,19 +607,19 @@ fn m26_the_corpus_pins_moved_with_the_routes() {
             "crates/alacer-testing/tests/{suite}_exit_criteria.rs"
         ));
         assert!(
-            source.contains("const EXPECTED_BENCH_COUNT: usize = 211;"),
+            source.contains("const EXPECTED_BENCH_COUNT: usize = 212;"),
             "the {suite} suite's corpus pin moved with the routes"
         );
     }
     let m7 = read_workspace_file("crates/alacer-testing/tests/m7_exit_criteria.rs");
     assert!(
-        m7.contains("bench_count, 211,"),
+        m7.contains("bench_count, 212,"),
         "the m7 suite's corpus pin moved with the routes"
     );
     let m8 = read_workspace_file("crates/alacer-testing/tests/m8_exit_criteria.rs");
     assert!(
         m8.contains(
-            "the corpus catch-up pins 211: every shipped bench case prices under a regression gate"
+            "the corpus catch-up pins 212: every shipped bench case prices under a regression gate"
         ),
         "the m8 suite's corpus pin moved with the routes"
     );
@@ -657,7 +657,7 @@ fn m26_the_corpus_pins_moved_with_the_routes() {
     // cut (the coordinated rule: bench, gates, baseline, pins together).
     assert_eq!(
         gates.len(),
-        211,
+        212,
         "the contract set carries the corpus the pins promise"
     );
     for route in [

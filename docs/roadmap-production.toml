@@ -10,7 +10,7 @@ base_commit = "489aafb"
 # M0–M156 landed before this roadmap (docs/roadmap-production.md §2):
 # a dependency below this id is history and counts as done.
 history_through = "M156"
-corpus_pin = 211
+corpus_pin = 212
 
 [[milestone]]
 id = "M157"
@@ -902,10 +902,10 @@ crates = ["platform/widgets"]
 deps = ["M186"]
 agent_days = 4
 kind = "agent"
-status = "pending"
-evidence = []
+status = "done"
+evidence = ["crates/alacer-platform/src/menu.rs", "crates/alacer-testing/tests/m220_exit_criteria.rs"]
 corpus_added = 0
-adr = ""
+adr = "ADR-0241"
 block = ""
 
 [[milestone]]
@@ -916,10 +916,10 @@ crates = ["platform"]
 deps = ["M186"]
 agent_days = 3
 kind = "agent"
-status = "pending"
-evidence = []
+status = "done"
+evidence = ["crates/alacer-platform/src/dialogs.rs", "crates/alacer-testing/tests/m221_exit_criteria.rs"]
 corpus_added = 0
-adr = ""
+adr = "ADR-0242"
 block = ""
 
 [[milestone]]
@@ -1014,11 +1014,11 @@ crates = ["CI"]
 deps = ["M178"]
 agent_days = 3
 kind = "agent"
-status = "pending"
-evidence = []
+status = "blocked"
+evidence = ["docs/production/windows-ci.md", "crates/alacer-testing/tests/m228_exit_criteria.rs"]
 corpus_added = 0
-adr = ""
-block = ""
+adr = "ADR-0243"
+block = "a GitHub Actions run of the full suite on windows-latest (no Windows host here); the job YAML and triage are committed"
 
 [[milestone]]
 id = "M229"
@@ -1098,10 +1098,10 @@ crates = ["platform"]
 deps = ["M205"]
 agent_days = 3
 kind = "agent"
-status = "pending"
-evidence = []
+status = "done"
+evidence = ["docs/production/windows-dpi.md", "crates/alacer-testing/tests/m234_exit_criteria.rs"]
 corpus_added = 0
-adr = ""
+adr = "ADR-0244"
 block = ""
 
 [[milestone]]
@@ -1518,10 +1518,10 @@ crates = ["widgets"]
 deps = ["M255"]
 agent_days = 6
 kind = "agent"
-status = "pending"
-evidence = []
+status = "done"
+evidence = ["crates/alacer-widgets/src/virtual_list.rs", "crates/alacer-testing/tests/m264_exit_criteria.rs"]
 corpus_added = 0
-adr = ""
+adr = "ADR-0245"
 block = ""
 
 [[milestone]]

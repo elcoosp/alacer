@@ -304,13 +304,13 @@ fn m30_the_surface_rides_the_same_cut() {
     let readme = std::fs::read_to_string(root.join("README.md")).expect("README");
     assert!(
         readme.contains("M0 through M156")
-            && readme.contains("two hundred and forty decision records"),
+            && readme.contains("two hundred and forty-five decision records"),
         "the README's status block and ADR count re-agree at M30"
     );
     let architecture = std::fs::read_to_string(root.join("docs/architecture.md"))
         .expect("the architecture document");
     assert!(
-        architecture.contains("two hundred and forty decision records"),
+        architecture.contains("two hundred and forty-five decision records"),
         "the architecture register re-agrees at 45 decision records"
     );
 
@@ -320,7 +320,7 @@ fn m30_the_surface_rides_the_same_cut() {
     let m5 = std::fs::read_to_string(root.join("crates/alacer-testing/tests/m5_exit_criteria.rs"))
         .expect("the m5 suite");
     assert!(
-        m5.contains("const EXPECTED_BENCH_COUNT: usize = 211;"),
+        m5.contains("const EXPECTED_BENCH_COUNT: usize = 212;"),
         "the m5 suite's corpus pin stands at 62"
     );
 

@@ -1,0 +1,5 @@
+error: unmatched `}` in a text literal; write `}}` for a literal brace
+ --> tests/ui/rsx_text_unmatched_brace_close.rs:5:26
+  |
+5 |     let _ = rsx!(label { "a } b" });
+  |                          ^^^^^^^

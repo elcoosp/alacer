@@ -1,0 +1,5 @@
+error: unknown role `buton`; help: the derive speaks `Role::name`'s vocabulary — decoration, container, label, button, text_input, scroll_area, list_item, list, checkbox, slider, progress_indicator, table, table_row, table_cell, column_header, canvas, radio, radio_group, link, heading, tab, tab_list, spin_button, toolbar, switch, tab_panel, meter, dialog, tree, tree_item, tooltip, menu_bar, menu, menu_item, image, banner, navigation, main, content_info, complementary, form, region, search; did you mean `button`?
+ --> tests/ui_widget/widget_unknown_role.rs:5:17
+  |
+5 | #[widget(role = "buton", label = "x")]
+  |                 ^^^^^^^

@@ -1,5 +1,5 @@
-error: unexpected end of input, expected an expression
- --> tests/ui/rsx_prop_missing_value.rs:5:32
+error: the prop `gap` has no value: expected an expression after `:` (unexpected end of input, expected an expression); help: `gap: <expression>`
+ --> tests/ui/rsx_prop_missing_value.rs:5:27
   |
 5 |     let _ = rsx!(column { gap: });
-  |                                ^
+  |                           ^^^

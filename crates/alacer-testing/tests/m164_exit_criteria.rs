@@ -61,11 +61,21 @@ const ERROR_CLASSES: &[(&str, &str, &str)] = &[
         "rsx_malformed_body",
         "rsx! expected an element",
     ),
+    (
+        "RSX-BODY-02",
+        "rsx_element_misspelled",
+        "did you mean `label { ... }`",
+    ),
     ("RSX-PROP-01", "rsx_prop_missing_colon", "expected `:`"),
     (
         "RSX-PROP-02",
         "rsx_prop_missing_value",
         "expected an expression",
+    ),
+    (
+        "RSX-PROP-03",
+        "rsx_prop_misspelled",
+        "did you mean `text: <expression>`",
     ),
     (
         "RSX-FOR-01",
@@ -114,6 +124,11 @@ const ERROR_CLASSES: &[(&str, &str, &str)] = &[
         "rsx_text_interpolation_not_expression",
         "is not an expression",
     ),
+    (
+        "RSX-TEXT-04",
+        "rsx_text_unmatched_brace_close",
+        "unmatched `}`",
+    ),
 ];
 
 /// The workspace root, two levels above this crate.
@@ -144,11 +159,25 @@ fn stems_with(dir: &Path, extension: &str) -> BTreeSet<String> {
         .collect()
 }
 
-/// The ADR's text.
+/// The ADR text: the M164 table plus M189's extension of it.
+///
+/// M189 added cases for the new labels and did-you-mean suggestions and
+/// recorded their classes in ADR-0198; the table above stays the one
+/// class→case map, so the documentation check reads both ADRs.
 fn adr() -> String {
-    let path = workspace_root().join("docs/adr/ADR-0167-m164-scope.md");
-    fs::read_to_string(&path)
-        .unwrap_or_else(|error| panic!("{} is readable: {error}", path.display()))
+    let mut text = String::new();
+    for relative in [
+        "docs/adr/ADR-0167-m164-scope.md",
+        "docs/adr/ADR-0198-m189-scope.md",
+    ] {
+        let path = workspace_root().join(relative);
+        text.push_str(
+            &fs::read_to_string(&path)
+                .unwrap_or_else(|error| panic!("{} is readable: {error}", path.display())),
+        );
+        text.push('\n');
+    }
+    text
 }
 
 #[test]

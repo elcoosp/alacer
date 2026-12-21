@@ -1,12 +1,5 @@
-error: unexpected end of input, expected an expression
- --> tests/ui/rsx_for_missing_iterable.rs:5:13
+error: a `for` header needs an iterable expression after `in`: expected an expression before the body; help: `for item in items { ... }`
+ --> tests/ui/rsx_for_missing_iterable.rs:7:25
   |
-5 |       let _ = rsx! {
-  |  _____________^
-6 | |         column {
-7 | |             for item in { label { text: "x" } }
-8 | |         }
-9 | |     };
-  | |_____^
-  |
-  = note: this error originates in the macro `rsx` (in Nightly builds, run with -Z macro-backtrace for more info)
+7 |             for item in { label { text: "x" } }
+  |                         ^

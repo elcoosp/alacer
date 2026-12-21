@@ -1,0 +1,5 @@
+error: the label is a string literal or the `from_children` keyword; help: containers aggregate their descendants' names with `#[widget(label = from_children)]`; did you mean `from_children`?
+ --> tests/ui_widget/widget_unknown_label_keyword.rs:5:38
+  |
+5 | #[widget(role = "container", label = from_childrn)]
+  |                                      ^^^^^^^^^^^^

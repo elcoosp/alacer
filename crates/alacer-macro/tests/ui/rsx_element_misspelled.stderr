@@ -1,0 +1,5 @@
+error: expected `:` after `laebl`, found the end of the macro body; did you mean `label { ... }` (an element)?
+ --> tests/ui/rsx_element_misspelled.rs:5:27
+  |
+5 |     let _ = rsx!(column { laebl });
+  |                           ^^^^^

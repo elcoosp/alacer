@@ -1,4 +1,4 @@
-error: expected `in`
+error: expected `in` after the `for` pattern; the header is `for PATTERN in ITERABLE { ... }`
  --> tests/ui/rsx_for_missing_in.rs:7:22
   |
 7 |             for item label { text: "x" }

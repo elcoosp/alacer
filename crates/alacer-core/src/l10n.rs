@@ -28,7 +28,10 @@
 //! not Fluent or ICU `MessageFormat`:
 //!
 //! - `{name}` substitutes an argument: text as written, a number in plain
-//!   decimal (`1.5` stays `1.5`; locale-aware numerics are M246's).
+//!   decimal (`1.5` stays `1.5`). Locale-aware numerics are the
+//!   [`DecimalFormatting`] seam's (M246), which a widget calls through
+//!   [`format_number`]; the message grammar keeps the plain form so a
+//!   catalog's text is stable regardless of the thread's locale.
 //! - `{name, plural, <selector> {<body>} ...}` selects a body by the plural
 //!   category [`PluralRules`] answers for `name`'s number, with `=N` exact
 //!   matches first and `other` the CLDR-required fallback. Inside a selected
@@ -45,6 +48,18 @@
 //! chain in order, so a `fr-CA` reader gets `fr`'s message when only `fr` is
 //! catalogued, and `en`'s when neither is. A message that resolves nowhere is
 //! a *named miss* ([`MessageMiss`]) whose text still names the id.
+//!
+//! ## Numerics and the current locale (M246)
+//!
+//! [`DecimalFormatting`] is the second ICU seam: a widget formats a number
+//! through [`format_number`], which asks the installed implementation for
+//! locale digits, grouping and decimal separators and otherwise answers the
+//! plain decimal form. The thread's locale ([`set_locale`], [`current_locale`])
+//! is what a widget that has no locale of its own formats for; it defaults to
+//! [`DEFAULT_LOCALE`]. The no-ICU fallback is deliberate and documented: with
+//! no seam installed (or when the implementation declines a locale) the
+//! number renders exactly as Rust's shortest round-trip decimal, so a widget
+//! still speaks a number rather than nothing.
 
 use std::cell::RefCell;
 use std::cmp::Ordering;
@@ -351,6 +366,80 @@ pub fn with_plural_rules<R>(f: impl FnOnce(&dyn PluralRules) -> R) -> R {
     })
 }
 
+/// The locale-aware decimal seam: the one question a number asks of a
+/// locale, answered by the assembly's implementation.
+///
+/// The trait is one method, like [`PluralRules`]: formatting a decimal with
+/// the locale's digits, grouping and decimal separators is the whole CLDR
+/// contract a value word needs, and keeping it here means core never learns
+/// "icu" (ADR-9, the text seam's shape). The adapter lives in
+/// `alacer_text::l10n` (`IcuDecimalFormatting`) and is installed with
+/// [`install_decimal_formatting`].
+pub trait DecimalFormatting: 'static {
+    /// Formats `value` for `locale`, or answers `None` when the
+    /// implementation has no data for any locale on its fallback chain.
+    ///
+    /// `None` is not a refusal of the number: every language can write one.
+    /// It is the honest absence of locale data, and [`format_number`] then
+    /// answers the plain decimal form rather than guessing a format.
+    fn format(&self, locale: &Locale, value: f64) -> Option<String>;
+}
+
+thread_local! {
+    static DECIMAL_FORMATTING: RefCell<Option<Rc<dyn DecimalFormatting>>> = const { RefCell::new(None) };
+    static CURRENT_LOCALE: RefCell<Option<Locale>> = const { RefCell::new(None) };
+}
+
+/// Installs the thread's decimal-formatting seam. Re-installing replaces the
+/// previous one (tests may swap implementations; production installs once).
+pub fn install_decimal_formatting(formatting: Rc<dyn DecimalFormatting>) {
+    DECIMAL_FORMATTING.with(|cell| *cell.borrow_mut() = Some(formatting));
+}
+
+/// Whether a decimal-formatting seam is installed on this thread.
+#[must_use]
+pub fn decimal_formatting_installed() -> bool {
+    DECIMAL_FORMATTING.with_borrow(Option::is_some)
+}
+
+/// Sets the thread's locale: the one a widget with no locale of its own
+/// formats for. It defaults to [`DEFAULT_LOCALE`].
+pub fn set_locale(locale: Locale) {
+    CURRENT_LOCALE.with(|cell| *cell.borrow_mut() = Some(locale));
+}
+
+/// The thread's locale.
+#[must_use]
+pub fn current_locale() -> Locale {
+    CURRENT_LOCALE.with_borrow(|locale| locale.clone().unwrap_or_default())
+}
+
+/// Formats `value` for `locale` through the installed [`DecimalFormatting`
+/// seam, or in plain decimal when no seam is installed (or it declines the
+/// locale).
+///
+/// The fallback is Rust's shortest round-trip form (`3`, `2.5`, `-1000`):
+/// the C-locale decimal the message grammar has always rendered. It is
+/// documented rather than hidden because it is a real answer, not an error —
+/// a value widget without ICU data still speaks its number.
+#[must_use]
+pub fn format_number(locale: &Locale, value: f64) -> String {
+    DECIMAL_FORMATTING
+        .with_borrow(|formatting| {
+            formatting
+                .as_ref()
+                .and_then(|formatting| formatting.format(locale, value))
+        })
+        .unwrap_or_else(|| render_number(value))
+}
+
+/// Formats `value` for the thread's [`current_locale`] — the form a widget
+/// with no locale of its own uses.
+#[must_use]
+pub fn format_number_for_current_locale(value: f64) -> String {
+    format_number(&current_locale(), value)
+}
+
 /// A catalogued message: its id, the locale it is written in, and its
 /// template.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -478,8 +567,9 @@ impl Message {
 }
 
 /// Renders a plain decimal: Rust's shortest round-trip form, so an integral
-/// count prints without a fraction (`3`, not `3.0`). Locale-aware digits and
-/// separators are M246's.
+/// count prints without a fraction (`3`, not `3.0`). This is the documented
+/// no-ICU fallback of [`format_number`], and the message grammar's stable
+/// number form.
 fn render_number(number: f64) -> String {
     number.to_string()
 }
@@ -636,7 +726,9 @@ fn parse_selectors(mut body: &str) -> Vec<(&str, &str)> {
 #[cfg(test)]
 mod tests {
     use super::{
-        Arguments, Locale, MessageCatalog, PluralCategory, PluralRules, install_plural_rules,
+        Arguments, DecimalFormatting, Locale, MessageCatalog, PluralCategory, PluralRules,
+        current_locale, format_number, install_decimal_formatting, install_plural_rules,
+        set_locale,
     };
     use std::rc::Rc;
 
@@ -653,8 +745,45 @@ mod tests {
         }
     }
 
+    /// A stub decimal seam: brackets the number so the install is visible.
+    struct Brackets;
+
+    impl DecimalFormatting for Brackets {
+        fn format(&self, locale: &Locale, value: f64) -> Option<String> {
+            (locale.language() == "en").then(|| format!("[{value}]"))
+        }
+    }
+
     fn install() {
         install_plural_rules(Rc::new(Stub));
+    }
+
+    #[test]
+    fn numbers_fall_back_to_plain_decimal_without_a_seam() {
+        let locale = Locale::parse("fr").unwrap();
+        assert_eq!(format_number(&locale, 1234.5), "1234.5");
+        assert_eq!(format_number(&locale, 3.0), "3", "no trailing fraction");
+        assert_eq!(format_number(&locale, -1000.0), "-1000");
+    }
+
+    #[test]
+    fn an_installed_seam_formats_and_declines_per_locale() {
+        install_decimal_formatting(Rc::new(Brackets));
+        let english = Locale::parse("en-US").unwrap();
+        let french = Locale::parse("fr").unwrap();
+        assert_eq!(format_number(&english, 12.5), "[12.5]");
+        assert_eq!(
+            format_number(&french, 12.5),
+            "12.5",
+            "a declined locale answers the documented fallback"
+        );
+    }
+
+    #[test]
+    fn the_current_locale_defaults_to_english_and_moves() {
+        assert_eq!(current_locale(), Locale::default());
+        set_locale(Locale::parse("ar").unwrap());
+        assert_eq!(current_locale().as_str(), "ar");
     }
 
     #[test]

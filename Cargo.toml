@@ -94,6 +94,12 @@ icu_segmenter = { version = "2.4.0", default-features = false, features = ["auto
 # selection. The same ICU4X 2.4 release train as icu_segmenter, so the
 # locale core resolves to one version in the graph.
 icu_plurals = { version = "2.4.0", default-features = false, features = ["compiled_data"] }
+# Locale-aware numerics and dates (M246, ADR-0202): the decimal and datetime
+# formatting the value widgets and the date seam ride. The same ICU4X 2.4
+# release train as icu_segmenter/icu_plurals, so the graph keeps one
+# icu_locale_core.
+icu_decimal = { version = "2.4.0", default-features = false, features = ["compiled_data", "alloc"] }
+icu_datetime = { version = "2.4.0", default-features = false, features = ["compiled_data"] }
 # BCP 47 parsing for the plural-rules adapter: ICU's own locale type, the
 # tag the seam's `Locale` normalizes to.
 icu_locale_core = { version = "2.4.0", default-features = false }

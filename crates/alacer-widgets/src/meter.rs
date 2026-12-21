@@ -252,9 +252,15 @@ impl Widget for Meter {
     }
 
     /// The M3 value contract: the AT reads the reported reading, not
-    /// just the name.
+    /// just the name. The word is formatted through the localization seam
+    /// (M246, ADR-0202) for the thread's locale; the numeric tier beside
+    /// it stays the machine number. The gauge has no painted number (its
+    /// visual reading is the fill and the tick), so this spoken word is
+    /// the reading's display.
     fn value(&self) -> Option<String> {
-        Some(self.reported().to_string())
+        Some(alacer_core::l10n::format_number_for_current_locale(
+            f64::from(self.reported()),
+        ))
     }
 
     /// The range tier (M97, ADR-0101): the scale the app declared —

@@ -5,7 +5,7 @@
 //! [`PaintCtx`]; the journal storage and rasterizers live in `alacer-render`.
 
 use crate::color::Color;
-use crate::geom::{Point, Rect, Size, Vector};
+use crate::geom::{Point, Rect, ScaleFactor, Size, Vector};
 use crate::num::f32_to_u8;
 
 /// The compose tier's per-node paint state (§14.2's W3 mechanism): the
@@ -542,6 +542,57 @@ impl<'a> PaintCtx<'a> {
 pub struct SceneSnapshot {
     /// Every recorded primitive, in paint order (pre-order tree walk).
     pub primitives: Vec<Primitive>,
+}
+
+/// Scales a materialized scene from logical into physical pixels (M205,
+/// ADR-0225): the paint half of the platform boundary's one conversion.
+///
+/// Every recorded primitive is in the app's logical coordinates; a present
+/// target is physical. Quad rects, radii, stroke widths and clips multiply;
+/// glyph origins and font sizes multiply (the text seam re-rasterizes at the
+/// larger size, so text is crisp at `HiDPI`, not a stretched bitmap); an
+/// image's destination and clip multiply while its source window stays in
+/// bitmap pixels (the bitmap is the bitmap). Colors and ordering are
+/// untouched — scaling is geometry, never a repaint decision.
+///
+/// [`ScaleFactor::ONE`] returns the scene unchanged (a clone), so the 1.0
+/// path is byte-identical to the pre-M205 baseline.
+#[must_use]
+pub fn scale_scene(scene: &SceneSnapshot, scale: ScaleFactor) -> SceneSnapshot {
+    if scale.is_one() {
+        return scene.clone();
+    }
+    SceneSnapshot {
+        primitives: scene
+            .primitives
+            .iter()
+            .map(|primitive| scale_primitive(primitive, scale))
+            .collect(),
+    }
+}
+
+/// One primitive scaled into physical pixels (see [`scale_scene`]).
+fn scale_primitive(primitive: &Primitive, scale: ScaleFactor) -> Primitive {
+    match primitive {
+        Primitive::Quad(quad) => Primitive::Quad(Quad {
+            rect: scale.rect_to_physical(quad.rect),
+            corner_radius: scale.to_physical(quad.corner_radius),
+            border_width: scale.to_physical(quad.border_width),
+            clip: quad.clip.map(|clip| scale.rect_to_physical(clip)),
+            ..*quad
+        }),
+        Primitive::Glyph(glyph) => Primitive::Glyph(Glyph {
+            position: scale.point_to_physical(glyph.position),
+            size: scale.to_physical(glyph.size),
+            clip: glyph.clip.map(|clip| scale.rect_to_physical(clip)),
+            ..*glyph
+        }),
+        Primitive::Image(image) => Primitive::Image(Image {
+            dst: scale.rect_to_physical(image.dst),
+            clip: image.clip.map(|clip| scale.rect_to_physical(clip)),
+            ..image.clone()
+        }),
+    }
 }
 
 /// The conservative margin (pixels) wrapped around every primitive extent

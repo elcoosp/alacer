@@ -41,6 +41,7 @@ pub struct Button {
     corner_radius: f32,
     style: Style,
     on_click: Option<Box<dyn FnMut()>>,
+    focused: bool,
 }
 
 /// Where the availability comes from (M22, ADR-0028): the app's
@@ -82,6 +83,7 @@ impl Button {
             corner_radius: crate::theme::Radius::CANON.lg,
             style: Style::default(),
             on_click: None,
+            focused: false,
         }
     }
 
@@ -409,6 +411,13 @@ impl Widget for Button {
             self.corner_radius,
             (Color::TRANSPARENT, 0.0),
         );
+        // The focus indicator (M284, WCAG 2.4.7): an inset ring in the
+        // label's own color — the role the app already chose to read
+        // against the fill (white on the accent, 5.17:1), so the ring is
+        // never the fill it sits on.
+        if self.focused && available {
+            crate::paint_focus_ring(ctx, size, self.corner_radius, text_color);
+        }
 
         // Centered text; the label wraps at the button's laid-out width —
         // the same constraint the measure pass saw, so line breaks match.
@@ -446,6 +455,12 @@ impl Widget for Button {
             text_size.width + 28.0,
             text_size.height.max(24.0) + 16.0,
         )))
+    }
+
+    /// The focus flag the ring paints from (M284): the keyboard walk's
+    /// landing is the visible ring, not just the activation arming.
+    fn set_focused(&mut self, focused: bool) {
+        self.focused = focused;
     }
 
     /// The action tier (M156, ADR-0161): the press the door answers,

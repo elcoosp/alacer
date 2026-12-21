@@ -73,12 +73,15 @@ pub struct SpinButton {
 }
 
 impl SpinButton {
-    /// The field band's height (the value word and its steppers).
-    const FIELD_HEIGHT: f32 = 22.0;
-    /// A stepper button's width.
-    const STEP_WIDTH: f32 = 18.0;
-    /// A stepper button's height (the band holds the stacked pair).
-    const STEP_HEIGHT: f32 = 10.0;
+    /// The field band's height (the value word and its steppers): the
+    /// two stacked 24 px steppers plus their gap, so each discrete target
+    /// clears WCAG 2.5.8's 24×24 minimum (M284).
+    const FIELD_HEIGHT: f32 = 50.0;
+    /// A stepper button's width (the 2.5.8 minimum, M284).
+    const STEP_WIDTH: f32 = 24.0;
+    /// A stepper button's height (the band holds the stacked pair; the
+    /// 2.5.8 minimum, M284).
+    const STEP_HEIGHT: f32 = 24.0;
     /// The gap between the stacked steppers.
     const STEP_GAP: f32 = 2.0;
     /// The gap between the value word and the steppers.
@@ -918,13 +921,13 @@ mod tests {
     #[test]
     fn steppers_step_from_the_pointer() {
         let mut field = SpinButton::new("Quantity", 1.0, 12.0).value(5.0);
-        // The widget's frame at (100, 100), 180 wide, 44 tall: the
-        // band rides the bottom edge (22 tall), the steppers' left edge
-        // sits at 180 - 2*18 - 6 = 138 local — up spans y 22..32, down
-        // y 34..44.
-        let bounds = Rect::new(Point::new(100.0, 100.0), Size::new(180.0, 44.0));
-        let up_x = 100.0 + 147.0;
-        let (down, up) = click_at(up_x, 100.0 + 27.0);
+        // The widget's frame at (100, 100), 180 wide, 74 tall: the band
+        // rides the bottom edge (50 tall), the steppers' left edge sits
+        // at 180 - 2*24 - 6 = 126 local — up spans y 24..48, down
+        // y 50..74 (each 24×24, the WCAG 2.5.8 minimum, M284).
+        let bounds = Rect::new(Point::new(100.0, 100.0), Size::new(180.0, 74.0));
+        let up_x = 100.0 + 138.0;
+        let (down, up) = click_at(up_x, 100.0 + 36.0);
         let mut ctx =
             EventCtx::with_phase_and_bounds(alacer_core::events::EventPhase::Bubble, Some(bounds));
         assert_eq!(
@@ -945,7 +948,7 @@ mod tests {
         // The down stepper mirrors.
         let mut ctx =
             EventCtx::with_phase_and_bounds(alacer_core::events::EventPhase::Bubble, Some(bounds));
-        let (down, up) = click_at(up_x, 100.0 + 39.0);
+        let (down, up) = click_at(up_x, 100.0 + 62.0);
         let _ = field.on_pointer_event(&mut ctx, &down);
         let _ = field.on_pointer_event(&mut ctx, &up);
         assert!(

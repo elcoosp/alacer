@@ -237,7 +237,7 @@ impl Tab {
                 None,
             )
         });
-        alacer_core::geom::Size::new(text.width + 4.0, text.height.max(18.0) + 4.0)
+        alacer_core::geom::Size::new(text.width + 4.0, text.height.max(20.0) + 4.0)
     }
 }
 
@@ -298,6 +298,19 @@ impl Widget for Tab {
         } else {
             palette.text_muted
         };
+
+        // The focus indicator (M284, WCAG 2.4.7): the keyboard walk's
+        // landing paints an inset ring in the tab's accent, on the
+        // surface the strip sits on (4.78:1) — the flag set_focused
+        // records, now read by the paint.
+        if self.focused && self.enabled {
+            crate::paint_focus_ring(
+                ctx,
+                (size.width, size.height),
+                crate::theme::Radius::CANON.sm,
+                self.accent.unwrap_or(palette.accent),
+            );
+        }
 
         // The label, the page's own word.
         alacer_core::text_seam::with_seam(|seam| {

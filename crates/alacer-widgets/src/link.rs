@@ -185,7 +185,7 @@ impl Link {
                 None,
             )
         });
-        alacer_core::geom::Size::new(text.width + 4.0, text.height.max(18.0) + 4.0)
+        alacer_core::geom::Size::new(text.width + 4.0, text.height.max(20.0) + 4.0)
     }
 }
 

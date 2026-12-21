@@ -13,6 +13,15 @@
       "cite": "architecture §18 M2 exit gate (W1 ≥ 2× vs full relayout), ADR-0008; test-enforced in alacer-layout/tests/w1_gate.rs, here measured by criterion"
     },
     {
+      "id": "w1_100k_incremental_speedup",
+      "metric": "median_ratio",
+      "numerator": "stress/layout_full_100k",
+      "denominator": "stress/layout_incremental_100k",
+      "op": ">=",
+      "budget": 1.0,
+      "cite": "M255 100k-node stress (ADR-0227): at 100k nodes an incremental relayout of a ~10% churn is not slower than a full rebuild of the same tree. The floor is 1× at this scale (the 2× design floor is the small-tree W1 gate above); measured 4.58× on the recording host"
+    },
+    {
       "id": "input_storm_batching",
       "metric": "median_ratio",
       "numerator": "input/storm_50_moves_direct",
@@ -1356,6 +1365,21 @@
     {
       "id": "a11y_full_rebuild_1k_actions",
       "baseline": "a11y/full_rebuild_1k_actions",
+      "scope": "same-host"
+    },
+    {
+      "id": "stress_arena_walk_100k",
+      "baseline": "stress/arena_walk_100k",
+      "scope": "same-host"
+    },
+    {
+      "id": "stress_layout_full_100k",
+      "baseline": "stress/layout_full_100k",
+      "scope": "same-host"
+    },
+    {
+      "id": "stress_layout_incremental_100k",
+      "baseline": "stress/layout_incremental_100k",
       "scope": "same-host"
     }
   ],

@@ -1493,6 +1493,20 @@ pub trait Widget: 'static {
         crate::passes::ImePurpose::Off
     }
 
+    /// The caret anchor region this widget reports to the platform's IME
+    /// (M247, ADR-0232): where the candidate window should point, in the
+    /// pipeline's **logical** window coordinates.
+    ///
+    /// `bounds` is the node's absolute logical bounds (the resolved frame
+    /// the pipeline laid out), so a widget can place the caret from its own
+    /// text geometry without knowing where the tree put it. Editable widgets
+    /// override this; the default is the honest absence ([`None`]) and the
+    /// pipeline falls back to no anchor, never a guessed one.
+    fn ime_caret_area(&self, bounds: crate::geom::Rect) -> Option<crate::geom::Rect> {
+        let _ = bounds;
+        None
+    }
+
     /// The widget's exposed value for the a11y tree (M3 contract): editable
     /// widgets report their content so screen readers read the text, not just
     /// the name. Valueless roles return `None`.

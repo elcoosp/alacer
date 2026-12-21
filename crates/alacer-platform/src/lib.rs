@@ -1995,15 +1995,13 @@ impl PlatformWindow for WinitWindow {
     }
 
     fn set_ime_cursor_area(&self, caret: Rect) {
+        // The pipeline's caret is logical (M205's contract); the window's
+        // candidate area is physical, so the one conversion point converts
+        // here, exactly as it does for the pointer and the damage.
+        let (position, size) = ime_cursor_area(caret, self.scale);
         self.window.set_ime_cursor_area(
-            winit::dpi::Position::Logical(winit::dpi::LogicalPosition::new(
-                f64::from(caret.origin.x),
-                f64::from(caret.origin.y),
-            )),
-            winit::dpi::Size::Logical(winit::dpi::LogicalSize::new(
-                f64::from(caret.size.width),
-                f64::from(caret.size.height),
-            )),
+            winit::dpi::Position::Physical(position),
+            winit::dpi::Size::Physical(size),
         );
     }
 
@@ -2178,6 +2176,29 @@ fn wheel_delta(delta: MouseScrollDelta, scale: ScaleFactor) -> alacer_core::geom
     }
 }
 
+/// The IME candidate anchor in physical pixels (M247, ADR-0232): the
+/// logical caret rect converted at the platform boundary (M205's one
+/// conversion point), shaped for winit's `set_ime_cursor_area`.
+fn ime_cursor_area(
+    caret: Rect,
+    scale: ScaleFactor,
+) -> (
+    winit::dpi::PhysicalPosition<i32>,
+    winit::dpi::PhysicalSize<u32>,
+) {
+    let physical = scale.rect_to_physical(caret);
+    (
+        winit::dpi::PhysicalPosition::new(
+            alacer_core::num::f32_to_i32(physical.origin.x),
+            alacer_core::num::f32_to_i32(physical.origin.y),
+        ),
+        winit::dpi::PhysicalSize::new(
+            alacer_core::num::f32_to_u32(physical.size.width),
+            alacer_core::num::f32_to_u32(physical.size.height),
+        ),
+    )
+}
+
 fn f64_to_i32(v: f64) -> i32 {
     #[expect(
         clippy::cast_possible_truncation,
@@ -2205,11 +2226,12 @@ fn instance_descriptor() -> wgpu::InstanceDescriptor {
 mod tests {
     use super::WinitSettings;
     use super::cursor_icon_of;
+    use super::ime_cursor_area;
     use super::wheel_delta;
     use alacer_a11y::AccessKitSink;
     use alacer_core::Flux;
     use alacer_core::cursor::CursorStyle;
-    use alacer_core::geom::{Point, ScaleFactor, Vector};
+    use alacer_core::geom::{Point, Rect, ScaleFactor, Size, Vector};
     use alacer_core::passes::{A11yDelta, A11ySink, PassPipeline};
     use alacer_core::settings::SettingSeam as _;
     use winit::event::MouseScrollDelta;
@@ -2271,6 +2293,28 @@ mod tests {
         assert!(
             WinitSettings::from_theme(None).is_none(),
             "no fact installs nothing — the canon light resolves"
+        );
+    }
+
+    // ------------------------------------------------------------------
+    // M247 (ADR-0232): the IME caret crosses the boundary as physical
+    // pixels, the same conversion the pointer and damage ride.
+    #[test]
+    fn the_ime_caret_converts_to_physical_at_the_boundary() {
+        let caret = Rect::new(Point::new(10.0, 20.0), Size::new(2.0, 14.0));
+        let (position, size) = ime_cursor_area(caret, ScaleFactor::ONE);
+        assert_eq!(position, winit::dpi::PhysicalPosition::new(10, 20));
+        assert_eq!(size, winit::dpi::PhysicalSize::new(2, 14));
+        let (position, size) = ime_cursor_area(caret, ScaleFactor::new(2.0));
+        assert_eq!(
+            position,
+            winit::dpi::PhysicalPosition::new(20, 40),
+            "the origin is logical times the factor"
+        );
+        assert_eq!(
+            size,
+            winit::dpi::PhysicalSize::new(4, 28),
+            "the extent is logical times the factor"
         );
     }
 

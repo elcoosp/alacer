@@ -23,6 +23,9 @@ fast-arena = ["dep:tree_arena"]
 
 [dependencies]
 reactive_graph.workspace = true
+# The async bridge (M272, ADR-0235): spawn futures on the app's one global
+# executor; the flux helpers below land their output in signals.
+any_spawner.workspace = true
 bitflags.workspace = true
 euclid.workspace = true
 rustc-hash.workspace = true

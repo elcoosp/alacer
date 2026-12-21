@@ -365,7 +365,10 @@ fn m71_the_frame_refusals_carry_their_stable_tags() {
 #[test]
 fn m71_the_living_documents_re_agree() {
     let readme = read_workspace_file("README.md");
-    for fragment in ["M0 through M156", "two hundred and fifteen decision records"] {
+    for fragment in [
+        "M0 through M156",
+        "two hundred and fifteen decision records",
+    ] {
         assert!(readme.contains(fragment), "the README names {fragment}");
     }
 

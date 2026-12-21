@@ -142,6 +142,12 @@ impl LayoutCache {
         self.entries.retain(|_, entry| entry.frame_stamp >= cutoff);
     }
 
+    /// Drops every entry, keeping the capacity and the hit/miss counters
+    /// (the fallback list's change invalidates shapes, not the ledger).
+    pub fn clear(&mut self) {
+        self.entries.clear();
+    }
+
     /// Entry count.
     #[must_use]
     pub fn len(&self) -> usize {

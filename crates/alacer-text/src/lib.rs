@@ -11,6 +11,7 @@
 
 pub mod bidi;
 pub mod cache;
+pub mod fallback;
 pub mod raster;
 pub mod registry;
 
@@ -20,6 +21,9 @@ use parley::layout::PositionedLayoutItem;
 use parley::{
     FontContext, FontFamily, FontFamilyName, GenericFamily, LayoutContext, StyleProperty,
 };
+use rustc_hash::FxHashMap;
+use std::borrow::Cow;
+use std::ops::Range;
 
 /// One positioned, shaped glyph.
 #[derive(Debug, Clone, PartialEq)]
@@ -47,6 +51,30 @@ pub struct TextLayout {
     pub glyphs: Vec<PositionedGlyph>,
 }
 
+/// One shaped run's resolved font and glyphs (M241, ADR-0195).
+///
+/// A run is the shaper's maximal same-font, same-style slice: a paragraph
+/// that mixes scripts yields one run per font the fallback chain resolved.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TextRun {
+    /// Byte range of the run in the source text.
+    pub text_range: Range<usize>,
+    /// Interned font tag (resolvable through the [`FontRegistry`]).
+    pub font_id: u64,
+    /// The resolved family name, when the collection knows it.
+    pub font_family: Option<String>,
+    /// Shaped glyph ids in visual order.
+    pub glyph_ids: Vec<u32>,
+}
+
+impl TextRun {
+    /// `true` when the run shaped at least one `.notdef` (tofu) glyph.
+    #[must_use]
+    pub fn has_notdef(&self) -> bool {
+        self.glyph_ids.contains(&0)
+    }
+}
+
 /// The text subsystem: font collection, shaping, registry, cache, and the
 /// glyph rasterizer.
 pub struct TextContext {
@@ -55,6 +83,13 @@ pub struct TextContext {
     registry: FontRegistry,
     cache: LayoutCache,
     raster: raster::GlyphRasterizer,
+    /// The app fallback list (M241, ADR-0195): ordered family names tried
+    /// after the system UI family and before fontique's per-script system
+    /// fallback chain.
+    fallback: Vec<String>,
+    /// Resolved family name per font blob id (M241): a collection scan is
+    /// linear in installed families, so the answer is cached.
+    family_names: FxHashMap<u64, Option<String>>,
     /// The declared-size multiplier the OS's text-scale fact asks for
     /// (ADR-0160, the effect half of ADR-0159's fact): every declared
     /// size entering [`Self::layout_text`] multiplies by it, so measure,
@@ -80,6 +115,8 @@ impl TextContext {
             registry: FontRegistry::new(),
             cache: LayoutCache::new(256, 8),
             raster: raster::GlyphRasterizer::new(),
+            fallback: Vec::new(),
+            family_names: FxHashMap::default(),
             scale: 1.0,
         }
     }
@@ -163,16 +200,7 @@ impl TextContext {
             return hit;
         }
 
-        let mut builder = self.layout.ranged_builder(&mut self.font, text, 1.0, true);
-        builder.push_default(StyleProperty::FontFamily(FontFamily::Single(
-            FontFamilyName::Generic(GenericFamily::SystemUi),
-        )));
-        builder.push_default(StyleProperty::FontSize(font_size));
-        builder.push_default(StyleProperty::Brush([255, 255, 255, 255]));
-
-        let mut laid: parley::Layout<[u8; 4]> = builder.build(text);
-        laid.break_all_lines(max_width);
-
+        let laid = self.shaped(text, font_size, max_width);
         let mut glyphs = Vec::new();
         for line in laid.lines() {
             for item in line.items() {
@@ -200,6 +228,81 @@ impl TextContext {
         };
         self.cache.put(key, result.clone());
         result
+    }
+
+    /// Shapes `text` and answers one [`TextRun`] per resolved font (M241,
+    /// ADR-0195) — the shaper's own per-run font, family and glyph ids,
+    /// uncached. This is the diagnostic door the fallback suite reads: which
+    /// font each script's run resolved to, and whether any glyph is
+    /// `.notdef`.
+    ///
+    /// The installed text-scale multiplier applies exactly as it does in
+    /// [`Self::layout_text`].
+    #[must_use]
+    pub fn layout_runs(
+        &mut self,
+        text: &str,
+        font_size: f32,
+        max_width: Option<f32>,
+    ) -> Vec<TextRun> {
+        let laid = self.shaped(text, font_size * self.scale, max_width);
+        let mut runs = Vec::new();
+        for line in laid.lines() {
+            for item in line.items() {
+                if let PositionedLayoutItem::GlyphRun(glyph_run) = item {
+                    let run = glyph_run.run();
+                    let font = run.font();
+                    let font_id = self.registry.intern(font);
+                    runs.push(TextRun {
+                        text_range: run.text_range(),
+                        font_id,
+                        font_family: self.family_name(font.data.id()),
+                        glyph_ids: glyph_run
+                            .positioned_glyphs()
+                            .map(|glyph| glyph.id)
+                            .collect(),
+                    });
+                }
+            }
+        }
+        runs
+    }
+
+    /// The family list a shape requests: the system UI family, then the app
+    /// fallback list (M241). The fallback families therefore take precedence
+    /// over fontique's per-script system chain, which the shaper consults
+    /// only after every requested family is exhausted.
+    fn family_list(&self) -> FontFamily<'static> {
+        if self.fallback.is_empty() {
+            return FontFamily::Single(FontFamilyName::Generic(GenericFamily::SystemUi));
+        }
+        let mut families = Vec::with_capacity(self.fallback.len() + 1);
+        families.push(FontFamilyName::Generic(GenericFamily::SystemUi));
+        families.extend(
+            self.fallback
+                .iter()
+                .cloned()
+                .map(|name| FontFamilyName::Named(Cow::Owned(name))),
+        );
+        FontFamily::List(Cow::Owned(families))
+    }
+
+    /// One shape at an effective size: the builder every door shares.
+    fn shaped(
+        &mut self,
+        text: &str,
+        font_size: f32,
+        max_width: Option<f32>,
+    ) -> parley::Layout<[u8; 4]> {
+        let family = self.family_list();
+        let mut builder = self.layout.ranged_builder(&mut self.font, text, 1.0, true);
+        builder.push_default(StyleProperty::FontFamily(family));
+        builder.push_default(StyleProperty::FontSize(font_size));
+        builder.push_default(StyleProperty::Brush([255, 255, 255, 255]));
+
+        let mut laid: parley::Layout<[u8; 4]> = builder.build(text);
+        laid.break_all_lines(max_width);
+        laid
     }
 
     /// Intrinsic size of a text run — the [`alacer_core::style::MeasureFn`] payload.

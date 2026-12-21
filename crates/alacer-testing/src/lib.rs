@@ -35,6 +35,7 @@ pub mod monkey;
 pub mod recording;
 pub mod rsx_seed;
 pub mod soak;
+pub mod wcag;
 
 pub use fuzz_scene::{FUZZ_VIEWPORT, FuzzGlyphs, Lcg, SceneGenerator};
 pub use hot_patch::{HotPatchDriver, PatchTrigger};

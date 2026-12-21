@@ -18,5 +18,10 @@
 #[test]
 fn ui() {
     let cases = trybuild::TestCases::new();
+    // The rsx! grammar's corpus (M164, ADR-0167) ...
     cases.compile_fail("tests/ui/*.rs");
+    // ... and the derive's attribute surface (M188, ADR-0193), in one
+    // harness: trybuild shares a target directory, so two parallel
+    // harness binaries would race.
+    cases.compile_fail("tests/ui_widget/*.rs");
 }

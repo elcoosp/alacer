@@ -1,5 +1,5 @@
 error: unknown `#[widget]` entry `paint`; help: the attribute takes `role` and `label`
- --> tests/ui/widget_unknown_attribute.rs:6:40
+ --> tests/ui_widget/widget_unknown_attribute.rs:6:40
   |
 6 | #[widget(role = "button", label = "x", paint = "y")]
   |                                        ^^^^^

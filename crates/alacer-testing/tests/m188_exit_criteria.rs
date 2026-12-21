@@ -26,8 +26,8 @@ const CONTRACT_DOC: &str = "docs/production/custom-widgets.md";
 const ADR: &str = "docs/adr/ADR-0193-m188-scope.md";
 const EXAMPLE: &str = "crates/alacer/examples/derive_widget.rs";
 const EXAMPLES_INDEX: &str = "docs/examples.md";
-const UI_CASE: &str = "crates/alacer-macro/tests/ui/widget_unknown_attribute.rs";
-const UI_STDERR: &str = "crates/alacer-macro/tests/ui/widget_unknown_attribute.stderr";
+const UI_CASE: &str = "crates/alacer-macro/tests/ui_widget/widget_unknown_attribute.rs";
+const UI_STDERR: &str = "crates/alacer-macro/tests/ui_widget/widget_unknown_attribute.stderr";
 
 /// The frozen required set: role and label (the a11y pair) plus the patch
 /// hatch.

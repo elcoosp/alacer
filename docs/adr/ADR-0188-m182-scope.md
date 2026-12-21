@@ -234,18 +234,27 @@ three crates. `alacer-core` and `alacer-view` are the M181 seal targets;
 | `WordSegment` | struct | keep | S2 |
 | `A11ySink` | trait | keep-open | T3 |
 | `ClipboardSeam` | trait | keep-open | T2 |
+| `Density` | enum | keep-exhaustive | E2 |
+| `Direction` | enum | keep-exhaustive | E2 |
+| `Edges` | struct | keep | S2 |
 | `GlyphSource` | trait | keep-open | T3 |
 | `InspectObserver` | trait | keep-open | T2 |
 | `KeymapSeam` | trait | keep-open | T2 |
 | `LayoutEngine` | trait | keep-open | T3 |
 | `MeasureFn` | trait | keep-open | T3 |
 | `PaintSink` | trait | sealed | T1 |
+| `Radius` | struct | keep | S2 |
+| `RadiusStep` | enum | keep-exhaustive | E2 |
 | `SceneJournal` | trait | keep-open | T3 |
 | `SettingComposer` | trait | keep-open | T2 |
 | `SettingSeam` | trait | keep-open | T2 |
+| `SpaceStep` | enum | keep-exhaustive | E2 |
+| `Spacing` | struct | keep | S2 |
 | `TextSeam` | trait | keep-open | T2 |
 | `ThemeSeam` | trait | keep-open | T2 |
+| `ThemeTokens` | struct | keep | S2 |
 | `TimeSeam` | trait | keep-open | T2 |
+| `Typography` | struct | keep | S2 |
 | `Widget` | trait | keep-open | T2 |
 
 Counts: 94 enums (36 `non_exhaustive`, 58 exhaustive), 67 structs (14

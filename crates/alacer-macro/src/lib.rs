@@ -71,7 +71,7 @@ pub fn rsx(input: TokenStream) -> TokenStream {
 ///
 /// # Attribute surface (frozen at 1.0, M188, ADR-0193)
 ///
-/// The derive accepts exactly the entries in [`WIDGET_ATTRIBUTES`] — `role`
+/// The derive accepts exactly the entries in `WIDGET_ATTRIBUTES` — `role`
 /// and `label` today. An unknown entry is a compile error that names the
 /// entry and the accepted surface; the surface's documentation lives in
 /// `docs/production/custom-widgets.md`, and the m188 exit-criteria suite

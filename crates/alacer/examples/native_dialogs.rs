@@ -85,6 +85,10 @@ fn dialog_button(
     );
 }
 
+#[expect(
+    clippy::too_many_lines,
+    reason = "one linear demo of the dialog and tray seams; splitting it would hide the flow"
+)]
 fn main() {
     let pipeline = pipeline_default();
 

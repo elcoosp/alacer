@@ -46,10 +46,16 @@ non-default features, so every subset is a legal build.
 | alacer | backend-wgpu | alacer-platform/backend-wgpu | yes | none |
 | alacer | backend-softbuffer | alacer-platform/backend-softbuffer | yes | none |
 | alacer | hot-reload | dep:subsecond | yes | none |
+| alacer | native-menu | alacer-platform/native-menu | yes | none |
+| alacer | dialogs | alacer-platform/dialogs | yes | none |
+| alacer | tray | alacer-platform/tray | yes | none |
 | alacer | ci-bundle | backend-wgpu, backend-softbuffer, hot-reload | yes | none |
 | alacer-platform | default | backend-wgpu, backend-softbuffer | yes | none |
 | alacer-platform | backend-wgpu | dep:wgpu | yes | none |
 | alacer-platform | backend-softbuffer | dep:softbuffer | yes | none |
+| alacer-platform | native-menu | dep:muda (macOS menubar only) | yes | none |
+| alacer-platform | dialogs | dep:rfd | yes | none |
+| alacer-platform | tray | dep:tray-icon | yes | none |
 | alacer-core | fast-arena | dep:tree_arena | yes | none |
 
 The exit suite parses this table and the three manifests: a declared

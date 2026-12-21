@@ -12,7 +12,7 @@
 //! with its [`MenuAction::id`] as the `MenuId`, so a click comes back as the
 //! same id the keymap binds; the handler maps it through
 //! [`MenuAction::from_id`] and sends [`PlatformEvent::Menu`] into the winit
-//! loop. The app then dispatches it through the same [`MenuDispatcher`] the
+//! loop. The app then dispatches it through the same `MenuDispatcher` the
 //! chord path uses.
 
 use std::sync::Arc;

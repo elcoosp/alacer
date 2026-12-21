@@ -241,6 +241,11 @@ three crates. `alacer-core` and `alacer-view` are the M181 seal targets;
 | `ClipboardSeam` | trait | keep-open | T2 |
 | `DecimalFormatting` | trait | keep-open | T3 |
 | `Density` | enum | keep-exhaustive | E2 |
+| `DialogAnswer` | enum | keep-exhaustive | E3 |
+| `DialogBackend` | trait | keep-open | T2 |
+| `DialogError` | enum | non_exhaustive | E1 |
+| `DialogOutcome` | enum | non_exhaustive | E1 |
+| `DialogRequest` | enum | keep-exhaustive | E3 |
 | `Direction` | enum | keep-exhaustive | E2 |
 | `Easing` | enum | keep-exhaustive | E2 |
 | `Edges` | struct | keep | S2 |
@@ -251,7 +256,12 @@ three crates. `alacer-core` and `alacer-view` are the M181 seal targets;
 | `Lerp` | trait | keep-open | T2 |
 | `LocaleError` | enum | non_exhaustive | E1 |
 | `MeasureFn` | trait | keep-open | T3 |
+| `MenuAction` | enum | non_exhaustive | E1 |
+| `MenuEntry` | enum | keep-exhaustive | E3 |
+| `MessageButtons` | enum | keep-exhaustive | E3 |
+| `MessageLevel` | enum | keep-exhaustive | E3 |
 | `MessageMiss` | struct | non_exhaustive | S1 |
+| `NativeMenuError` | enum | non_exhaustive | E1 |
 | `PaintSink` | trait | sealed | T1 |
 | `Platform` | trait | keep-open | T2 |
 | `PlatformDriver` | trait | keep-open | T2 |
@@ -271,6 +281,10 @@ three crates. `alacer-core` and `alacer-view` are the M181 seal targets;
 | `ThemeTokens` | struct | keep | S2 |
 | `TimeSeam` | trait | keep-open | T2 |
 | `TimelineFrame` | struct | keep | S2 |
+| `TrayBackend` | trait | keep-open | T2 |
+| `TrayEntry` | enum | keep-exhaustive | E3 |
+| `TrayError` | enum | non_exhaustive | E1 |
+| `TrayEvent` | enum | keep-exhaustive | E3 |
 | `Typography` | struct | keep | S2 |
 | `ViewRefusal` | enum | non_exhaustive | E1 |
 | `Widget` | trait | keep-open | T2 |

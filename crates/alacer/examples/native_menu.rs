@@ -14,7 +14,7 @@
 //!
 //! # Human verify `[H]`
 //!
-//! The live NSMenu leg is a human check: open the window on macOS, confirm
+//! The live `NSMenu` leg is a human check: open the window on macOS, confirm
 //! the Alacer / Edit / Window menus appear in the system menubar, click an
 //! item, and confirm the same action id that the chord logs is printed.
 

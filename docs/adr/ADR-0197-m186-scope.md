@@ -37,6 +37,7 @@ callback, hand out the clipboard, attach the hot-reload wake channel.
 | `run` | run the event loop with a callback | `EventLoop::run_app` over the winit adapter | drives one scripted frame |
 | `clipboard` | clipboard access | `ArboardClipboard` | `MemoryClipboard` |
 | `attach_patch_channel` | hot-reload wake-up | attaches the loop proxy | ignores it |
+| `attach_menu` | install the native menubar (M220) | builds the NSMenu on macOS when the feature is on | ignores it |
 
 #### `PlatformWindow`
 

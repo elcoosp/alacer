@@ -283,10 +283,7 @@ fn m56_the_living_documents_re_agree() {
     // trail sentence carries the fact, and the example table carries
     // the demonstration.
     let readme = read_workspace_file("README.md");
-    for fragment in [
-        "M0 through M156",
-        "two hundred and forty-five decision records",
-    ] {
+    for fragment in ["M0 through M156", "two hundred and fifty decision records"] {
         assert!(readme.contains(fragment), "the README names {fragment}");
     }
     assert!(
@@ -306,7 +303,7 @@ fn m56_the_living_documents_re_agree() {
     let architecture = read_workspace_file("docs/architecture.md");
     for fragment in [
         "ADR-0062",
-        "two hundred and forty-five decision records",
+        "two hundred and fifty decision records",
         "the app's text write joins the causal log",
     ] {
         assert!(
@@ -349,7 +346,7 @@ fn m56_the_living_documents_re_agree() {
             "crates/alacer-testing/tests/{suite}_exit_criteria.rs"
         ));
         assert!(
-            source.contains("two hundred and forty-five decision records"),
+            source.contains("two hundred and fifty decision records"),
             "the {suite} suite's architecture pin moved with the register"
         );
     }
@@ -360,7 +357,7 @@ fn m56_the_living_documents_re_agree() {
             "crates/alacer-testing/tests/{suite}_exit_criteria.rs"
         ));
         assert!(
-            source.contains("two hundred and forty-five decision records"),
+            source.contains("two hundred and fifty decision records"),
             "the {suite} suite's README status pin moved with the documents"
         );
     }

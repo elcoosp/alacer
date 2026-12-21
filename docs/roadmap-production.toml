@@ -10,7 +10,7 @@ base_commit = "489aafb"
 # M0–M156 landed before this roadmap (docs/roadmap-production.md §2):
 # a dependency below this id is history and counts as done.
 history_through = "M156"
-corpus_pin = 212
+corpus_pin = 218
 
 [[milestone]]
 id = "M157"
@@ -1294,10 +1294,10 @@ crates = ["text/bench"]
 deps = ["M241"]
 agent_days = 3
 kind = "agent"
-status = "pending"
-evidence = []
+status = "done"
+evidence = ["crates/alacer-text/src/cache.rs", "crates/alacer-testing/tests/m248_exit_criteria.rs"]
 corpus_added = 0
-adr = ""
+adr = "ADR-0246"
 block = ""
 
 [[milestone]]
@@ -1434,10 +1434,10 @@ crates = ["core/bench"]
 deps = ["M175"]
 agent_days = 3
 kind = "agent"
-status = "pending"
-evidence = []
+status = "done"
+evidence = ["benchmarks/budgets.json", "crates/alacer-testing/tests/m258_exit_criteria.rs"]
 corpus_added = 0
-adr = ""
+adr = "ADR-0247"
 block = ""
 
 [[milestone]]
@@ -1532,10 +1532,10 @@ crates = ["widgets/platform"]
 deps = ["M220"]
 agent_days = 4
 kind = "agent"
-status = "pending"
-evidence = []
+status = "done"
+evidence = ["crates/alacer-widgets/src/context_menu.rs", "crates/alacer-testing/tests/m265_exit_criteria.rs"]
 corpus_added = 0
-adr = ""
+adr = "ADR-0248"
 block = ""
 
 [[milestone]]
@@ -1714,10 +1714,10 @@ crates = ["widgets"]
 deps = ["M220"]
 agent_days = 2
 kind = "agent"
-status = "pending"
-evidence = []
+status = "done"
+evidence = ["crates/alacer-widgets/src/shortcut_sheet.rs", "crates/alacer-testing/tests/m278_exit_criteria.rs"]
 corpus_added = 0
-adr = ""
+adr = "ADR-0249"
 block = ""
 
 [[milestone]]
@@ -1938,10 +1938,10 @@ crates = ["docs/examples"]
 deps = ["M272", "M221"]
 agent_days = 5
 kind = "agent"
-status = "pending"
-evidence = []
+status = "done"
+evidence = ["docs/book/src/cookbook", "crates/alacer-testing/tests/m294_exit_criteria.rs"]
 corpus_added = 0
-adr = ""
+adr = "ADR-0250"
 block = ""
 
 [[milestone]]

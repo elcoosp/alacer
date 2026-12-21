@@ -2,7 +2,7 @@
   <img src="https://cdn.jsdelivr.net/gh/elcoosp/alacer@main/docs/logo.png" alt="Alacer Logo" width="300"/>
   <p>
     <strong>A retained-mode Rust GUI framework where reactivity, layout, paint, and accessibility share one invalidation currency.</strong><br/>
-    Widgets live in a retained arena; every write queues per-node change masks that layout, paint, and the AccessKit tree consume independently — a click repaints one label, not a window. Built for Rust desktop apps that must be screen-reader accessible, hot-reloadable, and idle-cheap. Twelve crates, zero <code>unsafe</code>, 212 CI-gated benchmarks; proven cores — reactive_graph, taffy, parley, AccessKit, winit, wgpu — adopted as-is.
+    Widgets live in a retained arena; every write queues per-node change masks that layout, paint, and the AccessKit tree consume independently — a click repaints one label, not a window. Built for Rust desktop apps that must be screen-reader accessible, hot-reloadable, and idle-cheap. Twelve crates, zero <code>unsafe</code>, 218 CI-gated benchmarks; proven cores — reactive_graph, taffy, parley, AccessKit, winit, wgpu — adopted as-is.
   </p>
   <p>
     <a href="https://github.com/elcoosp/alacer/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/elcoosp/alacer/ci.yml?style=flat-square&label=CI" alt="CI status"/></a>
@@ -79,7 +79,7 @@ Measured on a declared rig (2-core Linux `x86_64`, rustc 1.99.1), published in [
 > [!IMPORTANT]
 > Comparison rows measure Alacer's _incremental relayout_ against each framework's _full frame/pass_ — every row in [`results.json`](benchmarks/comparisons/results.json) carries its scope. The losses are published too: Masonry wins the text-jitter workload, and both competitors beat Alacer's full software-raster animation frame on this GPU-less rig.
 
-All 212 criterion cases are published baselines with budget contracts: the CI perf-contracts job fails on a same-host regression or an uncontracted bench. See the [performance dashboard](benchmarks/dashboard/index.html) and [`contracts.json`](benchmarks/contracts.json).
+All 218 criterion cases are published baselines with budget contracts: the CI perf-contracts job fails on a same-host regression or an uncontracted bench. See the [performance dashboard](benchmarks/dashboard/index.html) and [`contracts.json`](benchmarks/contracts.json).
 
 ## How it works
 
@@ -231,7 +231,7 @@ No mock event loop, no mock renderer: the harness runs the production pipeline. 
 
 | Platform            | CI coverage                                                                                                                                                                                       |
 | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Linux** (primary) | fmt · pedantic clippy (`-D warnings`) · headless tests + doctests · docs · crate-DAG check · hot-patch binary simulation · backend feature matrix · cargo-deny · all 212 benches + perf contracts |
+| **Linux** (primary) | fmt · pedantic clippy (`-D warnings`) · headless tests + doctests · docs · crate-DAG check · hot-patch binary simulation · backend feature matrix · cargo-deny · all 218 benches + perf contracts |
 | **Windows**         | headless smoke tests (core, layout, view, widgets, a11y)                                                                                                                                          |
 | **macOS**           | workspace check (all features) + headless smoke tests                                                                                                                                             |
 
@@ -240,7 +240,7 @@ Questions and bugs: [GitHub Issues](https://github.com/elcoosp/alacer/issues).
 ## Learn more
 
 - [Architecture](docs/architecture.md) — design axioms, the ten-pass contract, roadmap and kill criteria
-- [ADRs](docs/adr/) — two hundred and forty-five decision records, from workspace discipline to the action tier
+- [ADRs](docs/adr/) — two hundred and fifty decision records, from workspace discipline to the action tier
 - [Examples catalog](docs/examples.md) — all 144 examples with the contracts they exercise
 - [Migrating from Iced](docs/migration/from-iced.md) · [from egui](docs/migration/from-egui.md) — mental-model mappings, interop limits stated plainly
 - [Inspector protocol](docs/inspector-protocol.md) — the versioned WebSocket contract behind `alacer-inspect`

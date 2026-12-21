@@ -220,7 +220,7 @@ fn m144_the_corpus_pin_holds_at_the_m144_cut() {
     // under a regression gate, the corpus 165 → 204.
     assert_eq!(
         baselines["bench_count"].as_u64(),
-        Some(212),
+        Some(218),
         "the published corpus pin re-agrees at the cut"
     );
 }
@@ -244,7 +244,7 @@ fn m144_the_living_documents_re_agree() {
         "the README status reflects the living cut — the chain cannot drift"
     );
     assert!(
-        readme.contains("two hundred and forty-five decision records"),
+        readme.contains("two hundred and fifty decision records"),
         "the register grew the M144 and M145 rows"
     );
     assert!(
@@ -252,7 +252,7 @@ fn m144_the_living_documents_re_agree() {
         "the shipped-vocabulary line carries the menu, image and landmark tiers"
     );
     assert!(
-        read("docs/architecture.md").contains("two hundred and forty-five decision records"),
+        read("docs/architecture.md").contains("two hundred and fifty decision records"),
         "the architecture carries the growth's decision"
     );
 

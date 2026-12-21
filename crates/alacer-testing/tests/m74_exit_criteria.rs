@@ -479,7 +479,7 @@ fn m74_the_living_documents_re_agree() {
         "the README status reflects the living cut — the chain cannot drift"
     );
     assert!(
-        readme.contains("All 212 criterion cases"),
+        readme.contains("All 218 criterion cases"),
         "the README quotes the baselines.json bench_count the composition tier grew"
     );
     let architecture = read_workspace_file("docs/architecture.md");
@@ -488,7 +488,7 @@ fn m74_the_living_documents_re_agree() {
         "the architecture carries the setting seam's decision"
     );
     assert!(
-        architecture.contains("two hundred and forty-five decision records"),
+        architecture.contains("two hundred and fifty decision records"),
         "the register grew the M75 row the count rides"
     );
     let baselines = serde_json::from_str::<serde_json::Value>(&read_workspace_file(
@@ -496,7 +496,7 @@ fn m74_the_living_documents_re_agree() {
     ))
     .expect("the baselines parse");
     assert_eq!(
-        baselines["bench_count"], 212,
+        baselines["bench_count"], 218,
         "the published corpus carries the composition tier's pricing"
     );
 }

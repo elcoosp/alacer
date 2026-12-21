@@ -87,3 +87,8 @@ M221 done a37a902 corpus=212 adr=ADR-0242 note="typed DialogRequest/DialogOutcom
 M234 done f0540a98 corpus=212 adr=ADR-0244 note="per-monitor-v2 documented, WM_DPICHANGED suggested rect honored, scale sim 1.0/1.5/2.0; the Windows live leg is an exact ask"
 M264 done baf11aa corpus=212 adr=ADR-0245 note="VirtualList/Handle: constant-size window + overscan pool (52 live nodes at 100k rows), scroll-to-index, a11y set-size/position; bench 6.94us (corpus 211 -> 212)"
 M228 blocked 2dec50c corpus=212 adr=ADR-0243 note="Windows full-suite plan and 19-row triage committed; the CI leg needs a windows-latest GitHub Actions run - no Windows host here"
+M248 done 74035ff corpus=218 adr=ADR-0246 note="shaping cache keyed by text hash, script fingerprint, full font identity, size and width bucket; W2 multi-script corpus with a 150,865x cold-vs-cached ratio gated by a host-independent budget (corpus 212 -> 218)"
+M258 done 1c455d6 corpus=218 adr=ADR-0247 note="idle RSS 40.63MB -> 17.17MB (the 7.9MB font blob was copied per registry entry; now a shared handle) plus a breakdown by vmmap and six cache-eviction proofs under one simulated budget"
+M265 done 9458ede corpus=218 adr=ADR-0248 note="context menus by right-click or Menu/Shift+F10, clamped popup positioning, focus moved in and restored; native muda popup is documented as unsafe and app-owned"
+M278 done 8f7622e corpus=218 adr=ADR-0249 note="ShortcutSheet grouped by category or modifier with platform-correct chord spelling, prefix filter, and a Help-menu action shared with the sheet"
+M294 done 6ec9db0 corpus=218 adr=ADR-0250 note="20-recipe cookbook (19 compiled, 2 compile-only, context menu documented-ignore until M265 landed); book link check over 47 chapters"

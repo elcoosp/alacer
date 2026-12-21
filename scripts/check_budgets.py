@@ -23,9 +23,9 @@ elsewhere stays an advisory OVER, not a failure: exactly the `same-host`
 rule `check_perf_contracts.py` applies to regression gates. `--strict`
 turns the OVER into a failure only for rows measured on the selected host;
 without it every over-target row is advisory. `--strict-host` is kept as an
-alias of `--strict`. `anchor` rows are §13.5's approximate or
-not-yet-declared numbers (`~ 30 LOC`, startup before M256 declares a
-corpus) and are always advisory.
+alias of `--strict`. `anchor` rows are §13.5's approximate numbers
+(`~ 30 LOC`) and are always advisory; the startup row M256 budgeted is
+`hard` but host-local (its target is the measuring host's, not the rig's).
 
 Exit codes: 0 = ledger valid and no binding budget exceeded, 1 = any
 failure, 2 = missing or invalid data.
@@ -52,7 +52,7 @@ REQUIRED: dict[str, tuple[str, str]] = {
     "incremental_rebuild": ("s", "hard"),
     "stripped_binary_size": ("MB", "hard"),
     "idle_rss": ("MB", "hard"),
-    "startup_to_first_frame": ("ms", "anchor"),
+    "startup_to_first_frame": ("ms", "hard"),
     "example_gallery_counter_loc": ("lines", "anchor"),
     "example_gallery_todo_loc": ("lines", "anchor"),
     "w4_input_to_paint_p99": ("ms", "hard"),

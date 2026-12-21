@@ -1009,6 +1009,110 @@ impl A11ySink for AccessKitSink {
     }
 }
 
+/// A shared read handle on a [`LazyAccessKitSink`]'s initialization count.
+///
+/// The handle is cloned *before* the sink moves into the pipeline, so a
+/// harness (or a test) can ask "has the adapter initialized yet?" without
+/// touching the sink itself — reading through the sink would be a use, and
+/// a use is exactly what initializes it. The count is `0` until the first
+/// materialization and `1` afterwards (a sink initializes at most once).
+#[derive(Debug, Clone, Default)]
+pub struct LazyInitProbe {
+    count: std::rc::Rc<std::cell::Cell<u64>>,
+}
+
+impl LazyInitProbe {
+    /// How many times the sink materialized its AccessKit adapter: `0`
+    /// while it is still deferred, `1` once anything read or drained it.
+    #[must_use]
+    pub fn count(&self) -> u64 {
+        self.count.get()
+    }
+}
+
+/// An [`A11ySink`] that defers building AccessKit's [`TreeUpdate`]s until
+/// something actually reads them (M256, ADR-0216).
+///
+/// A headless app that never attaches an adapter never reads the produced
+/// updates, yet an eager [`AccessKitSink`] converts every frame's snapshot
+/// into AccessKit nodes regardless. This wrapper records the `(snapshot,
+/// delta)` pairs instead (bounded exactly like the sink's own ring) and
+/// replays them, in order, the first time the adapter is reached through
+/// [`A11ySink::as_any_mut`] or its resolved tree is read. The replay is the
+/// eager sequence verbatim, so a consumer that does attach sees the same
+/// updates it always would have; a consumer that never does pays one
+/// bounded buffer, not a tree build.
+///
+/// [`TreeUpdate`]: accesskit::TreeUpdate
+#[derive(Debug, Default)]
+pub struct LazyAccessKitSink {
+    inner: Option<AccessKitSink>,
+    pending: VecDeque<(std::sync::Arc<TreeSnapshot>, A11yDelta)>,
+    probe: LazyInitProbe,
+}
+
+impl LazyAccessKitSink {
+    /// A deferred sink with its own probe.
+    #[must_use]
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    /// The probe this sink reports through (clone it before installing the
+    /// sink to observe the deferred state).
+    #[must_use]
+    pub fn probe(&self) -> LazyInitProbe {
+        self.probe.clone()
+    }
+
+    /// How many times this sink has materialized its adapter.
+    #[must_use]
+    pub fn initializations(&self) -> u64 {
+        self.probe.count()
+    }
+
+    /// Builds the adapter, replaying the buffered frames in order, and
+    /// returns it.
+    fn materialize(&mut self) -> &mut AccessKitSink {
+        self.inner.get_or_insert_with(|| {
+            self.probe
+                .count
+                .set(self.probe.count.get().saturating_add(1));
+            let mut sink = AccessKitSink::new();
+            for (snapshot, delta) in self.pending.drain(..) {
+                sink.apply(snapshot, &delta);
+            }
+            sink
+        })
+    }
+}
+
+impl A11ySink for LazyAccessKitSink {
+    fn apply(&mut self, snapshot: std::sync::Arc<TreeSnapshot>, delta: &A11yDelta) {
+        if let Some(inner) = self.inner.as_mut() {
+            inner.apply(snapshot, delta);
+            return;
+        }
+        // The eager sink's ring evicts its oldest past the cap; the buffer
+        // mirrors that window so a long-undrained app stays bounded.
+        if self.pending.len() == UPDATE_RING_CAP {
+            self.pending.pop_front();
+        }
+        self.pending.push_back((snapshot, delta.clone()));
+    }
+
+    fn resolved_tree(&self) -> Option<&TreeSnapshot> {
+        match self.inner.as_ref() {
+            Some(inner) => inner.resolved_tree(),
+            None => self.pending.back().map(|(snapshot, _)| snapshot.as_ref()),
+        }
+    }
+
+    fn as_any_mut(&mut self) -> Option<&mut dyn std::any::Any> {
+        self.materialize().as_any_mut()
+    }
+}
+
 /// Finds a node in an update by id-path hash (the harness query helper).
 #[must_use]
 pub fn find_in_update(update: &TreeUpdate, id: u64) -> Option<&Node> {

@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "description": "The §13.5 budget ledger (G23, M165): one row per budget architecture §13.5 publishes (cold build, incremental rebuild, stripped binary size, idle RSS, the example gallery anchors) plus startup-to-first-frame and W4, which G23 names. Each row is either measured (value + host fingerprint + the command that produced it) or honestly labelled unmeasured with the reason. Absolute numbers are host-scoped: the §13.5 targets are the declared benchmark rig's (benchmarks/rig.json), and a row measured on another host is that host's evidence, never the rig's numbers. `hard` rows are compared against their target only on the declared rig (scripts/check_budgets.py --strict-host); `anchor` rows are approximate or not-yet-declared §13.5 numbers and are reported, never failed.",
-  "generated_at": "2026-12-20T14:32:36Z",
+  "generated_at": "2026-12-21T14:03:32Z",
   "host": {
     "os": "Darwin 25.6.0",
     "arch": "arm64",
@@ -66,16 +66,16 @@
     },
     {
       "id": "startup_to_first_frame",
-      "target": null,
+      "target": 75,
       "unit": "ms",
-      "value": 37.22,
+      "value": 54.412,
       "host": "7318e385163e60b2",
-      "command": "ALACER_BUDGET_IDLE_MS=4000 $TMPDIR/alacer-m165/cold-target/release/examples/budget_probe  # reads the startup_ms line",
+      "command": "ALACER_BUDGET_IDLE_MS=0 ./target/release/examples/budget_probe  # reads the startup_ms line (cargo build --release -p alacer --example budget_probe)",
       "status": "measured",
-      "enforcement": "anchor",
-      "cite": "architecture §13.5 heading zero-to-first-pixel; no number is declared yet, M256 owns the startup corpus and budget",
+      "enforcement": "hard",
+      "cite": "architecture §13.5 heading zero-to-first-pixel declares no startup number; M256 declares this host-local target (ADR-0216)",
       "reason": null,
-      "detail": "Five runs: 37.2, 42.6, 38.7, 31.2, 30.3 ms (value = median). In-process: Instant at main() entry to the first idle frame after mounting and settling a counter-shaped UI on the headless harness; excludes exec/dyld. No §13.5 target exists yet, so this row is evidence, not a gate."
+      "detail": "31 interleaved runs per binary on this host, median: before the lazy adapter 52.991 ms (p25 48.668, p75 58.727), after 54.412 ms (p25 51.922, p75 58.034); paired median delta +2.028 ms, inside the run-to-run spread (the host was under concurrent load, load average ~20), so the lazy init is not a startup-time win here. M165 recorded 37.22 ms (median of 5) on a quieter run of the same host. First-layout text shaping dominates; a11y conversion is a few microseconds. The 75 ms target is 2x M165's quiet median (37.22), rounded up, and is this Apple M4 host's until §13.5 declares the rig's."
     },
     {
       "id": "example_gallery_counter_loc",

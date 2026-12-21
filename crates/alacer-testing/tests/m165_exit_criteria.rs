@@ -254,12 +254,13 @@ fn m165_the_targets_pin_the_architecture_numbers() {
         Some(70.0),
         "todo ~ 70 LOC"
     );
-    // Startup has no §13.5 number yet (M256 owns its corpus and budget);
-    // W4 is two frames at 120 Hz (§14.2) = 16.666... ms.
+    // Startup's number is M256's host-local budget (ADR-0216): §13.5 still
+    // declares none, so the target is 2x M165's quiet-host median, rounded
+    // up, and binds only on the Apple M4 that measured it.
     assert_eq!(
         target("startup_to_first_frame"),
-        None,
-        "startup is not yet budgeted"
+        Some(75.0),
+        "startup budget is 75 ms on the measuring host"
     );
     let w4 = target("w4_input_to_paint_p99").expect("W4 carries its target");
     assert!(

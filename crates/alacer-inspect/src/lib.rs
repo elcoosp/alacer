@@ -43,7 +43,10 @@ pub mod server;
 pub mod trace;
 pub mod wire;
 
-pub use attach::{InspectorAttachError, InspectorHandle, InspectorOptions, attach_inspector};
+pub use attach::{
+    InspectorAttachError, InspectorHandle, InspectorOptions, InspectorProbe, LazyInspector,
+    attach_inspector,
+};
 pub use recorder::{CausalRecorder, RecorderHandle};
 pub use server::InspectorServer;
 pub use trace::{TRACE_DISPLAY_TIME_UNIT, TRACE_PROCESS_ID, TRACE_THREAD_ID, chrome_trace};

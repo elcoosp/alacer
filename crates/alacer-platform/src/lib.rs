@@ -60,6 +60,7 @@ use winit::window::{Theme, Window, WindowId};
 /// User events flowing through the loop: AccessKit's messages plus our own
 /// redraw nudge (the adapter's activation handler uses the proxy).
 #[derive(Debug)]
+#[non_exhaustive]
 pub enum PlatformEvent {
     /// An AccessKit platform message.
     AccessKit(AccessKitEvent),
@@ -141,6 +142,7 @@ impl BackendPreference {
 
 /// Platform failures.
 #[derive(Debug, thiserror::Error)]
+#[non_exhaustive]
 pub enum PlatformError {
     /// The winit loop failed to start or run.
     #[error("event loop: {0}")]

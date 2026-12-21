@@ -15,19 +15,9 @@
 
 use alacer_core::color::Color;
 use alacer_core::geom::{Point, Rect, Size, Vector};
-use alacer_core::scene::{Compose, Glyph, PaintCtx, PaintSink, Primitive, Quad, SceneSnapshot};
+use alacer_core::scene::{Compose, Glyph, PaintCtx, Primitive, Quad, SceneSnapshot};
 use alacer_render::SoftwareRenderer;
 use std::sync::Arc;
-
-/// A recording paint sink: the test's window into what a context records.
-#[derive(Default)]
-struct Collector(Vec<Primitive>);
-
-impl PaintSink for Collector {
-    fn push(&mut self, primitive: Primitive) {
-        self.0.push(primitive);
-    }
-}
 
 /// The context facts the tests share: origin (4, 6), 40×30 surface, canon
 /// palette, no OS facts — the direct-caller shape `PaintCtx::new`
@@ -37,7 +27,8 @@ const SURFACE: Size = Size::new(40.0, 30.0);
 
 /// Records one opaque red 20×10 quad at the local origin, under `compose`.
 fn red_quad_under(compose: Compose) -> Vec<Primitive> {
-    let mut sink = Collector::default();
+    // `Vec<Primitive>` is a provided sink (the M182 seal).
+    let mut sink = Vec::new();
     let mut ctx = PaintCtx::new(
         &mut sink,
         ORIGIN,
@@ -56,7 +47,7 @@ fn red_quad_under(compose: Compose) -> Vec<Primitive> {
         Rect::new(Point::new(0.0, 0.0), Size::new(20.0, 10.0)),
         Color::rgb(255, 0, 0),
     ));
-    sink.0
+    sink
 }
 
 /// The test glyph: solid full coverage, black, baseline at the local
@@ -117,7 +108,8 @@ fn half_opacity_glyph_fades_the_coverage_stamp() {
     // The glyph stamp multiplies coverage by the (faded) alpha: black ink
     // at half strength over white lands at the half-coverage blend the
     // software suite already pins — 0 + (1 − 128/255)·255 ≈ 127.
-    let mut sink = Collector::default();
+    // `Vec<Primitive>` is a provided sink (the M182 seal).
+    let mut sink = Vec::new();
     let mut ctx = PaintCtx::new(
         &mut sink,
         ORIGIN,
@@ -133,7 +125,7 @@ fn half_opacity_glyph_fades_the_coverage_stamp() {
     );
     ctx.set_compose(Compose::faded(0.5));
     ctx.push_glyph(black_glyph());
-    let scene = SceneSnapshot { primitives: sink.0 };
+    let scene = SceneSnapshot { primitives: sink };
     let mut stamp = |_f: u64, _g: u32, _s: f32| Some(solid_bitmap());
     let mut glyphs = alacer_render::ClosureGlyphSource::new(&mut stamp);
     let pixmap = SoftwareRenderer::new()
@@ -152,7 +144,7 @@ fn identity_compose_is_byte_identical_to_the_baseline() {
     // The baseline: the same quad painted without any compose state — the
     // pre-compose pipeline's own record. The identity must never move a
     // byte, in the journal or in the pixels.
-    let mut plain = Collector::default();
+    let mut plain = Vec::new();
     let mut ctx = PaintCtx::new(
         &mut plain,
         ORIGIN,
@@ -170,9 +162,7 @@ fn identity_compose_is_byte_identical_to_the_baseline() {
         Rect::new(Point::new(0.0, 0.0), Size::new(20.0, 10.0)),
         Color::rgb(255, 0, 0),
     ));
-    let baseline = SceneSnapshot {
-        primitives: plain.0,
-    };
+    let baseline = SceneSnapshot { primitives: plain };
 
     let composed = SceneSnapshot {
         primitives: red_quad_under(Compose::IDENTITY),

@@ -81,6 +81,7 @@ impl Politeness {
 /// priority it carries. Stored on the pipeline, never on a widget — the
 /// region is the app's, not a widget's.
 #[derive(Debug, Clone, PartialEq, Eq)]
+#[non_exhaustive]
 pub struct Announcement {
     /// The text the assistive technology speaks.
     pub text: String,

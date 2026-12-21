@@ -2,8 +2,10 @@
 //! pipeline's one primitive path is whatever the journal adapter plays
 //! — but [`PaintSink`] is a public trait, and a consumer bridging
 //! Alacer's scene vocabulary into their own renderer (or a recorder, a
-//! diff, a budget checker) implements it and receives the exact
-//! primitives the widgets record, in paint order. This demo builds
+//! diff, a budget checker) wraps a closure in the provided [`FnSink`]
+//! and receives the exact primitives the widgets record, in paint order.
+//! (M182 sealed the trait: the method set is the framework's, the
+//! closure is the extension point.) This demo builds
 //! that consumer side headlessly: a custom sink that prices what
 //! flowed — quads, glyphs, images, the order the paint pass wrote —
 //! with no window, no backend, and no journal: the widgets are painted
@@ -20,7 +22,7 @@
 //! ```
 
 use alacer_core::geom::{Point, Size};
-use alacer_core::scene::{PaintCtx, PaintSink, Primitive};
+use alacer_core::scene::{FnSink, PaintCtx, Primitive};
 use alacer_core::theme::Palette;
 use alacer_core::widget::Widget as _;
 use alacer_text::ThreadLocalTextSeam;
@@ -45,8 +47,9 @@ struct Ledger {
     order: Vec<&'static str>,
 }
 
-impl PaintSink for Ledger {
-    fn push(&mut self, primitive: Primitive) {
+impl Ledger {
+    /// Prices one primitive: the sink's work, now closure-shaped.
+    fn record(&mut self, primitive: Primitive) {
         // Order defines paint order (the trait's own rule): the ledger
         // records the stream as it crossed.
         match primitive {
@@ -81,10 +84,10 @@ fn main() {
     let panel = Panel::new(VIEWPORT.height * 0.5, theme::PANEL);
     let label = Label::new("painted by your sink");
 
-    let (quads, glyphs) = {
-        let mut sink = ledger.borrow_mut();
+    {
+        let mut sink = FnSink::new(|primitive| ledger.borrow_mut().record(primitive));
         let mut ctx = PaintCtx::new(
-            &mut *sink,
+            &mut sink,
             Point::new(16.0, 16.0),
             Size::new(VIEWPORT.width - 32.0, VIEWPORT.height * 0.5),
             None,
@@ -98,10 +101,10 @@ fn main() {
         );
         panel.paint(&mut ctx);
         label.paint(&mut ctx);
-        (sink.quads, sink.glyphs)
-    };
+    }
 
     let ledger = ledger.borrow();
+    let (quads, glyphs) = (ledger.quads, ledger.glyphs);
     println!(
         "paint sink: {quads} quad(s), {glyphs} glyph(s), {} image(s) — {}",
         ledger.images,

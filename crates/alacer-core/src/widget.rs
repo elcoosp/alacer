@@ -598,6 +598,7 @@ impl fmt::Display for Role {
 
 /// Where a widget's accessible name comes from.
 #[derive(Clone)]
+#[non_exhaustive]
 pub enum LabelSource {
     /// A fixed string owned by the widget.
     Text(Cow<'static, str>),
@@ -1009,6 +1010,7 @@ pub enum TableSlot {
 /// `aria-valuemax` — and `step`, when the widget declares one, onto
 /// `NumericValueStep`.
 #[derive(Debug, Clone, Copy, PartialEq)]
+#[non_exhaustive]
 pub struct ValueRange {
     /// The range's lower wall: the smallest value every door lands on.
     pub min: f64,
@@ -1190,6 +1192,7 @@ pub enum EventResponse {
 /// named walls), never the pipeline guessing at a widget-private
 /// range.
 #[derive(Debug, Clone, Copy, PartialEq)]
+#[non_exhaustive]
 pub struct BringIntoViewAsk {
     /// The vertical half: the content-space target offset the minimal
     /// vertical scroll prices (the M88 ask — above the window scrolls

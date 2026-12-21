@@ -192,29 +192,16 @@ mod tests {
     use alacer_core::Widget as _;
     use alacer_core::color::Color;
     use alacer_core::geom::{Point, Rect};
-    use alacer_core::scene::{Image, ImageSampling, PaintSink, Primitive, Quad};
+    use alacer_core::scene::{Image, ImageSampling, Primitive, Quad};
     use alacer_core::style::MeasureSpec;
     use alacer_core::theme::Palette;
     use alacer_core::widget::Role;
     use alacer_view::Painter;
 
-    /// A recording paint sink: the test's window into what the paint pass
-    /// would have recorded (the trait is public, implementable anywhere).
-    #[derive(Default)]
-    struct Record {
-        primitives: Vec<Primitive>,
-    }
-
-    impl PaintSink for Record {
-        fn push(&mut self, primitive: Primitive) {
-            self.primitives.push(primitive);
-        }
-    }
-
     /// The context the tests paint into: canon palette, no OS facts —
     /// the direct-caller shape [`PaintCtx::new`] documents.
     fn test_ctx(
-        sink: &mut Record,
+        sink: &mut Vec<Primitive>,
         origin: Point,
         clip: Option<Rect>,
     ) -> alacer_core::scene::PaintCtx<'_> {
@@ -242,15 +229,12 @@ mod tests {
             ));
         });
 
-        let mut sink = Record::default();
+        let mut sink = Vec::new();
         let mut ctx = test_ctx(&mut sink, Point::new(40.0, 60.0), None);
         canvas.paint(&mut ctx);
 
-        let [Primitive::Quad(quad)] = &sink.primitives[..] else {
-            panic!(
-                "the painter recorded exactly one quad, got {:?}",
-                sink.primitives
-            );
+        let [Primitive::Quad(quad)] = &sink[..] else {
+            panic!("the painter recorded exactly one quad, got {:?}", sink);
         };
         assert_eq!(quad.color, Color::rgb(31, 122, 77));
         // The pass translates to absolute coordinates: the canvas sits at
@@ -272,11 +256,11 @@ mod tests {
             Point::new(0.0, 0.0),
             alacer_core::geom::Size::new(60.0, 120.0),
         );
-        let mut sink = Record::default();
+        let mut sink = Vec::new();
         let mut ctx = test_ctx(&mut sink, Point::new(0.0, 0.0), Some(clip));
         canvas.paint(&mut ctx);
 
-        let [Primitive::Quad(quad)] = &sink.primitives[..] else {
+        let [Primitive::Quad(quad)] = &sink[..] else {
             panic!("the painter recorded exactly one quad");
         };
         assert_eq!(quad.clip, Some(clip), "the clip stack rides the record");
@@ -285,13 +269,10 @@ mod tests {
     #[test]
     fn a_painter_less_canvas_records_nothing() {
         let canvas = Canvas::new("The blank");
-        let mut sink = Record::default();
+        let mut sink = Vec::new();
         let mut ctx = test_ctx(&mut sink, Point::new(0.0, 0.0), None);
         canvas.paint(&mut ctx);
-        assert!(
-            sink.primitives.is_empty(),
-            "the honest blank paints nothing"
-        );
+        assert!(sink.is_empty(), "the honest blank paints nothing");
     }
 
     #[test]
@@ -322,15 +303,12 @@ mod tests {
             Point::new(0.0, 0.0),
             alacer_core::geom::Size::new(60.0, 120.0),
         );
-        let mut sink = Record::default();
+        let mut sink = Vec::new();
         let mut ctx = test_ctx(&mut sink, Point::new(40.0, 60.0), Some(clip));
         canvas.paint(&mut ctx);
 
-        let [Primitive::Image(image)] = &sink.primitives[..] else {
-            panic!(
-                "the painter recorded exactly one image, got {:?}",
-                sink.primitives
-            );
+        let [Primitive::Image(image)] = &sink[..] else {
+            panic!("the painter recorded exactly one image, got {:?}", sink);
         };
         // The app's own closure reaches the raster tier through the same
         // paint seam the `Image` widget rides: the blit translates to the
@@ -355,7 +333,7 @@ mod tests {
             ));
         });
 
-        let mut sink = Record::default();
+        let mut sink = Vec::new();
         let mut ctx = test_ctx(&mut sink, Point::new(0.0, 0.0), None);
         canvas.paint(&mut ctx);
 

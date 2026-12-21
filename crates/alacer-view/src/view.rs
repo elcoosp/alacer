@@ -17,6 +17,7 @@ use std::rc::Rc;
 /// `key` makes the node identity-stable under reordering (§6.3: the
 /// reconciler routes keyed children through the LIS diff).
 #[derive(Debug, Clone)]
+#[non_exhaustive]
 pub struct ViewNode {
     /// The stable identity under keyed reconciliation.
     pub key: Option<u64>,
@@ -143,6 +144,7 @@ impl std::fmt::Debug for Painter {
 /// the view, and the journal sharing one allocation, the glyph coverage's
 /// own sharing rule.
 #[derive(Clone)]
+#[non_exhaustive]
 pub struct Pixels {
     /// Premultiplied RGBA8 pixels, row-major.
     pub bytes: std::sync::Arc<[u8]>,
@@ -175,6 +177,7 @@ impl std::fmt::Debug for Pixels {
 
 /// A property value: the small, typed vocabulary `rsx!` props compile to.
 #[derive(Clone)]
+#[non_exhaustive]
 pub enum PropValue {
     /// Text content (`text`, `label`, string interpolation).
     Text(String),

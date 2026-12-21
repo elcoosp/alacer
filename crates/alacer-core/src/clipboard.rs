@@ -139,6 +139,7 @@ pub trait ClipboardSeam: 'static {
 /// round trip's record beside the `write_refused` verdict
 /// ([`crate::inspect::ClipboardRecord::engine`]).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, thiserror::Error)]
+#[non_exhaustive]
 pub enum ClipboardWriteRefusal {
     /// The engine answered only its `bool` (the provided door's
     /// default) — the write's platform-side fact is honest about its
@@ -209,6 +210,7 @@ impl ClipboardWriteFact {
 /// round trip's record beside the paste's verdict
 /// ([`crate::inspect::ClipboardRecord::read`]).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, thiserror::Error)]
+#[non_exhaustive]
 pub enum ClipboardReadRefusal {
     /// The engine answered only its `Option` (the provided door's
     /// default) — the read's platform-side fact is honest about its

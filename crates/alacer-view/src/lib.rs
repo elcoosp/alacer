@@ -38,6 +38,7 @@ use std::hash::Hash;
 /// One reconciliation step. Keys are caller-owned identities (§6.3: id-path
 /// segment hashes in production).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum DiffOp<K> {
     /// Append/insert a new key at `at` (after removals and moves are applied,
     /// indices refer to the state at the time the op runs).
@@ -68,6 +69,7 @@ pub enum DiffOp<K> {
 
 /// The result of reconciling `old` against `new`.
 #[derive(Debug, Clone, PartialEq, Eq)]
+#[non_exhaustive]
 pub struct ReconcileResult<K> {
     /// Ordered operations: removals first, then keeps/moves, then inserts.
     pub ops: Vec<DiffOp<K>>,
@@ -80,6 +82,7 @@ pub struct ReconcileResult<K> {
 /// the named form of that refusal, returned by [`reconcile_checked`]; the
 /// infallible [`reconcile`] keeps its debug assertion.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum ReconcileRefusal<K> {
     /// `new` names the same key twice.
     DuplicateKey {

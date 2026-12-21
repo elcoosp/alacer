@@ -282,6 +282,7 @@ pub struct EditRecord {
 /// too (the M28 honesty at the speech-act tier): the fact a trail reader
 /// wants is exactly the act that never reached the AT.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, thiserror::Error)]
+#[non_exhaustive]
 pub enum AnnounceRefusal {
     /// The text was empty or all whitespace — nothing honest to ship
     /// (the push route and the direct door both refuse before anything
@@ -403,6 +404,7 @@ pub struct KeyRecord {
 /// round trip. The names are the wire's stable tags
 /// ([`ClipboardAction::name`], the protocol's `snake_case` rule).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum ClipboardAction {
     /// A copy chord wrote the selection's span to the clipboard seam
     /// (the editing contract's Ctrl/Cmd+C, ADR-0020).
@@ -436,6 +438,7 @@ impl ClipboardAction {
 /// fact a trail reader wants is exactly the round trip that never moved
 /// anything.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, thiserror::Error)]
+#[non_exhaustive]
 pub enum ClipboardRefusal {
     /// The chord asked for a selection the field did not carry — a copy
     /// or a cut never invents content, so a degenerate selection is the
@@ -607,6 +610,7 @@ impl CursorSource {
 /// munging) — the named species the kill rule pre-registered, the
 /// record riding the key route's stamp (M45) like every other ride.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum ValueAction {
     /// The AT's `SetValue`: a payload that parses, then rides the same
     /// clamp-and-snap funnel every other write rides (M20, ADR-0026).
@@ -650,6 +654,7 @@ impl ValueAction {
 /// one silence). The refusal streams too — the fact a trail reader
 /// wants is exactly the write that never landed.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, thiserror::Error)]
+#[non_exhaustive]
 pub enum ValueRefusal {
     /// The availability tier holds the control down (M22, ADR-0028) —
     /// every door refuses before the request is even parsed, and the
@@ -908,6 +913,7 @@ impl GesturePhase {
 /// programmatic scroll. The names are the wire's stable tags
 /// ([`ScrollAction::name`], the protocol's `snake_case` rule).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum ScrollAction {
     /// The pointer's wheel: a notch the coalescer accumulated upstream
     /// (§10.2), the hover's hit the route the ask rides.
@@ -992,6 +998,7 @@ impl ScrollAction {
 /// rule's own words). The refusal streams too — the fact a trail
 /// reader wants is exactly the ask that never scrolled.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, thiserror::Error)]
+#[non_exhaustive]
 pub enum ScrollRefusal {
     /// The range has no span: the content fits the viewport, so no
     /// scroll exists to deliver — the offset holds where it is, the
@@ -1219,6 +1226,7 @@ pub struct HorizontalScrollFact {
 /// are the wire's stable tags ([`TextWriteAction::name`], the
 /// protocol's `snake_case` rule).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum TextWriteAction {
     /// The AT's `SetValue`: the whole value replaced — the same write
     /// the view's reconciliation makes, the journal resetting beneath
@@ -1289,6 +1297,7 @@ impl TextWriteSource {
 /// tier), the ask that never entered arithmetic riding the honest
 /// absence.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, thiserror::Error)]
+#[non_exhaustive]
 pub enum TextWriteRefusal {
     /// The field is unavailable — no write door (M22, ADR-0028). The
     /// same fact the value tier names `unavailable` (one concept, the
@@ -1420,6 +1429,7 @@ pub struct TextWriteRecord {
 /// names its own answers, the way the value tier named its four
 /// (ADR-0046's rhythm at the boundary tier).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum RouteDropSpecies {
     /// The action has no consumer in the framework's vocabulary —
     /// mapping it onto a press would be a correctness bug (the
@@ -1586,6 +1596,7 @@ impl KeyEditDriver {
 /// streamed a delete fact and a cut fact would double the edit, the
 /// round trip's own rule, ADR-0020).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum KeyEditAction {
     /// Text landed at the caret (or onto the selection it consumed) —
     /// a typed character, an IME's committed composition.
@@ -1875,6 +1886,7 @@ pub struct A11yEchoRecord {
 /// wire's stable tags ([`ActionAsk::name`], the protocol's
 /// `snake_case` rule).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum ActionAsk {
     /// The default accessibility action — "press" for buttons, "toggle"
     /// for checkboxes: the AT's activation ask, the door the keyboard's
@@ -1900,6 +1912,7 @@ impl ActionAsk {
 /// refusal streams too — the fact a trail reader wants is exactly the
 /// ask that never landed.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, thiserror::Error)]
+#[non_exhaustive]
 pub enum ActionRefusal {
     /// The target grew no door that answers the ask — a press aimed at
     /// a heading, an increment aimed at a button: the ask fell outside
@@ -1965,6 +1978,7 @@ impl ActionOutcome {
 /// untouched, and the wire carries the rider's [`ActionRider::name`]
 /// beside the ask (the protocol's additive rule, ADR-0010).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum ActionRider {
     /// The platform's action route — the AT's activation ask the
     /// dispatch funnel routed (the door `PassPipeline::dispatch_a11y_action`
@@ -2038,6 +2052,7 @@ pub struct ActionRecord {
 /// species are the ladder's own stages — the stage that refused is the
 /// fact, never a collapsed `false`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, thiserror::Error)]
+#[non_exhaustive]
 pub enum FrameRefusalSpecies {
     /// The tick's layout stage refused ([`crate::passes::LayoutError`],
     /// ADR-0023's error shape): the engine seam's own failure, or the

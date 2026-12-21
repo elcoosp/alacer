@@ -17,6 +17,11 @@ workspace = true
 alacer-core.workspace = true
 alacer-view.workspace = true
 rustc-hash.workspace = true
+thiserror.workspace = true
+tiny-skia.workspace = true
+usvg.workspace = true
+resvg.workspace = true
+image.workspace = true
 
 [dev-dependencies]
 criterion.workspace = true

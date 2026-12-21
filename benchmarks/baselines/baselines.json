@@ -14,7 +14,7 @@
     "cpu_count": "2",
     "fingerprint": "ee37c3efc5995352"
   },
-  "bench_count": 212,
+  "bench_count": 218,
   "benches": {
     "a11y/full_rebuild_1k": {
       "median_ns": 108989.77236079617,
@@ -1286,6 +1286,42 @@
       "median_ns": 6942.806672545561,
       "mean_ns": 7005.814063339841,
       "median_abs_dev_ns": 436.6872380264727,
+      "samples": 100
+    },
+    "w2_i18n/shape_mixed/12": {
+      "median_ns": 42513260.5,
+      "mean_ns": 42965234.59,
+      "median_abs_dev_ns": 238729.73036170006,
+      "samples": 100
+    },
+    "w2_i18n/shape_mixed/16": {
+      "median_ns": 42934416.75,
+      "mean_ns": 45062218.54,
+      "median_abs_dev_ns": 546368.8542500138,
+      "samples": 100
+    },
+    "w2_i18n/shape_mixed/24": {
+      "median_ns": 43088031.0,
+      "mean_ns": 46456769.77,
+      "median_abs_dev_ns": 467342.93980300426,
+      "samples": 100
+    },
+    "w2_i18n/cached_mixed/12": {
+      "median_ns": 245.2765888106416,
+      "mean_ns": 246.794990161112,
+      "median_abs_dev_ns": 2.507714551348611,
+      "samples": 100
+    },
+    "w2_i18n/cached_mixed/16": {
+      "median_ns": 284.5888208646232,
+      "mean_ns": 326.2398531035574,
+      "median_abs_dev_ns": 59.830657649073025,
+      "samples": 100
+    },
+    "w2_i18n/cached_mixed/24": {
+      "median_ns": 245.7865646697059,
+      "mean_ns": 310.9920285219151,
+      "median_abs_dev_ns": 8.357161513624535,
       "samples": 100
     }
   }

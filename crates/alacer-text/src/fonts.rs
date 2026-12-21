@@ -303,7 +303,7 @@ impl TextContext {
     clippy::cast_sign_loss,
     reason = "font weights are the OpenType 1–1000 scale, clamped before the cast (ADR-0226)"
 )]
-fn weight_u16(weight: FontWeight) -> u16 {
+pub(crate) fn weight_u16(weight: FontWeight) -> u16 {
     weight.value().round().clamp(0.0, 1000.0) as u16
 }
 

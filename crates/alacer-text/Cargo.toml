@@ -30,6 +30,7 @@ icu_plurals.workspace = true
 icu_decimal.workspace = true
 icu_datetime.workspace = true
 icu_locale_core.workspace = true
+icu_properties.workspace = true
 fixed_decimal.workspace = true
 # UAX #9 bidirectional resolution (M239, ADR-0189): the resolved levels and
 # the logical/visual run reorder the editing contract maps UTF-16 offsets

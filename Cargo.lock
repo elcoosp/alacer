@@ -323,6 +323,7 @@ dependencies = [
  "icu_decimal",
  "icu_locale_core",
  "icu_plurals",
+ "icu_properties",
  "icu_segmenter",
  "linebender_resource_handle",
  "parley",

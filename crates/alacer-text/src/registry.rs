@@ -11,7 +11,7 @@
 //! the resident cost of the system UI font, ~7.9 MB on macOS. The legacy
 //! [`FontRegistry::font_data`] accessor still answers owned bytes, but only
 //! when a caller asks for them; the render path resolves through
-//! [`FontRegistry::font`].
+//! `FontRegistry::font`.
 
 use parley::FontData;
 use rustc_hash::FxHashMap;
@@ -61,7 +61,7 @@ impl FontRegistry {
 
     /// Resolves a font tag to owned bytes and its collection index.
     ///
-    /// This copies the blob's bytes; the render path uses [`Self::font`],
+    /// This copies the blob's bytes; the render path uses `Self::font`,
     /// which shares them.
     #[must_use]
     pub fn font_data(&self, id: u64) -> Option<(Arc<[u8]>, u32)> {

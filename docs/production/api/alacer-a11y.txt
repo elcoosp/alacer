@@ -1,0 +1,37 @@
+impl alacer_a11y::AccessKitSink
+impl alacer_core::passes::A11ySink for alacer_a11y::AccessKitSink
+impl core::default::Default for alacer_a11y::AccessKitSink
+impl core::fmt::Debug for alacer_a11y::AccessKitSink
+impl core::marker::Forget for alacer_a11y::AccessKitSink
+impl core::marker::Freeze for alacer_a11y::AccessKitSink
+impl core::marker::Move for alacer_a11y::AccessKitSink
+impl core::marker::Send for alacer_a11y::AccessKitSink
+impl core::marker::Sync for alacer_a11y::AccessKitSink
+impl core::marker::Unpin for alacer_a11y::AccessKitSink
+impl core::marker::UnsafeUnpin for alacer_a11y::AccessKitSink
+impl core::panic::unwind_safe::RefUnwindSafe for alacer_a11y::AccessKitSink
+impl core::panic::unwind_safe::UnwindSafe for alacer_a11y::AccessKitSink
+pub const alacer_a11y::UPDATE_RING_CAP: usize
+pub const fn alacer_a11y::AccessKitSink::update_count(&self) -> u64
+pub const fn alacer_a11y::map_announcement_role(alacer_core::announce::Politeness) -> accesskit::Role
+pub const fn alacer_a11y::map_live(alacer_core::announce::Politeness) -> accesskit::Live
+pub fn alacer_a11y::AccessKitSink::apply(&mut self, alloc::rcs::arc::Arc<alacer_core::passes::TreeSnapshot>, &alacer_core::passes::A11yDelta)
+pub fn alacer_a11y::AccessKitSink::as_any_mut(&mut self) -> core::option::Option<&mut dyn core::any::Any>
+pub fn alacer_a11y::AccessKitSink::default() -> Self
+pub fn alacer_a11y::AccessKitSink::drain_updates(&mut self) -> alloc::vec::Vec<accesskit::TreeUpdate>
+pub fn alacer_a11y::AccessKitSink::find(&self, alacer_core::widget::Role, &str) -> core::option::Option<&alacer_core::passes::TreeNode>
+pub fn alacer_a11y::AccessKitSink::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub fn alacer_a11y::AccessKitSink::full_tree_update(&self) -> core::option::Option<accesskit::TreeUpdate>
+pub fn alacer_a11y::AccessKitSink::last_removed_ids(&self) -> &[u64]
+pub fn alacer_a11y::AccessKitSink::last_update(&self) -> core::option::Option<&accesskit::TreeUpdate>
+pub fn alacer_a11y::AccessKitSink::last_update_ids(&self) -> &rustc_hash::FxHashSet<u64>
+pub fn alacer_a11y::AccessKitSink::new() -> Self
+pub fn alacer_a11y::AccessKitSink::resolved_tree(&self) -> core::option::Option<&alacer_core::passes::TreeSnapshot>
+pub fn alacer_a11y::accesskit_node_id(u64) -> accesskit::NodeId
+pub fn alacer_a11y::advertised_actions(alacer_core::widget::A11yActions) -> impl core::iter::traits::iterator::Iterator<Item = accesskit::Action>
+pub fn alacer_a11y::find_in_update(&accesskit::TreeUpdate, u64) -> core::option::Option<&accesskit::Node>
+pub fn alacer_a11y::map_bounds(alacer_core::geom::Rect) -> accesskit::geometry::Rect
+pub fn alacer_a11y::map_role(alacer_core::widget::Role) -> accesskit::Role
+pub fn alacer_a11y::walk_update(&accesskit::TreeUpdate) -> alloc::vec::Vec<u64>
+pub mod alacer_a11y
+pub struct alacer_a11y::AccessKitSink

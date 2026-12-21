@@ -1,0 +1,1243 @@
+impl !core::marker::Send for alacer_testing::TestHarness
+impl !core::marker::Send for alacer_testing::hot_patch::HotPatchDriver
+impl !core::marker::Sync for alacer_testing::TestHarness
+impl !core::marker::Sync for alacer_testing::hot_patch::HotPatchDriver
+impl !core::panic::unwind_safe::RefUnwindSafe for alacer_testing::TestHarness
+impl !core::panic::unwind_safe::RefUnwindSafe for alacer_testing::hot_patch::HotPatchDriver
+impl !core::panic::unwind_safe::UnwindSafe for alacer_testing::TestHarness
+impl !core::panic::unwind_safe::UnwindSafe for alacer_testing::hot_patch::HotPatchDriver
+impl alacer_core::scene::GlyphSource for alacer_testing::fuzz_scene::FuzzGlyphs
+impl alacer_testing::A11yQuery<'_>
+impl alacer_testing::TestHarness
+impl alacer_testing::alloc::AllocDelta
+impl alacer_testing::alloc::AllocLedger
+impl alacer_testing::alloc::AllocStats
+impl alacer_testing::alloc::AllocationGuard
+impl alacer_testing::at_loop::Facts
+impl alacer_testing::at_loop::Locator
+impl alacer_testing::fuzz_scene::FuzzGlyphs
+impl alacer_testing::fuzz_scene::Lcg
+impl alacer_testing::fuzz_scene::SceneGenerator
+impl alacer_testing::hot_patch::HotPatchDriver
+impl alacer_testing::inspect_wire::Evidence
+impl alacer_testing::journal_equivalence::PixelRegion
+impl alacer_testing::monkey::MonkeyConfig
+impl alacer_testing::recording::Recording
+impl alacer_testing::rsx_seed::ChurnScript
+impl alacer_testing::rsx_seed::FrameRefusal
+impl alacer_testing::soak::SoakReport
+impl alacer_testing::wcag::ContentKind
+impl alacer_testing::wcag::Criterion
+impl alacer_testing::wcag::PairVerdict
+impl alacer_testing::wcag::TargetSize
+impl alacer_testing::wcag::Verdict
+impl alacer_testing::wcag::WidgetRow
+impl core::clone::Clone for alacer_testing::alloc::AllocDelta
+impl core::clone::Clone for alacer_testing::alloc::AllocStats
+impl core::clone::Clone for alacer_testing::at_loop::Ask
+impl core::clone::Clone for alacer_testing::at_loop::AtFailure
+impl core::clone::Clone for alacer_testing::at_loop::Fact
+impl core::clone::Clone for alacer_testing::at_loop::Facts
+impl core::clone::Clone for alacer_testing::at_loop::Locator
+impl core::clone::Clone for alacer_testing::at_loop::Pattern
+impl core::clone::Clone for alacer_testing::at_loop::Step
+impl core::clone::Clone for alacer_testing::edit_canon::DriveEvidence
+impl core::clone::Clone for alacer_testing::fuzz_scene::Lcg
+impl core::clone::Clone for alacer_testing::incremental_layout::LayoutEvidence
+impl core::clone::Clone for alacer_testing::incremental_layout::OpKind
+impl core::clone::Clone for alacer_testing::inspect_wire::Evidence
+impl core::clone::Clone for alacer_testing::journal_equivalence::PixelRegion
+impl core::clone::Clone for alacer_testing::journal_equivalence::RepaintStats
+impl core::clone::Clone for alacer_testing::journal_equivalence::Step
+impl core::clone::Clone for alacer_testing::monkey::MonkeyConfig
+impl core::clone::Clone for alacer_testing::monkey::MonkeyMode
+impl core::clone::Clone for alacer_testing::monkey::MonkeyReport
+impl core::clone::Clone for alacer_testing::recording::Recording
+impl core::clone::Clone for alacer_testing::recording::RecordingRefusal
+impl core::clone::Clone for alacer_testing::recording::Step
+impl core::clone::Clone for alacer_testing::rsx_seed::ChurnScript
+impl core::clone::Clone for alacer_testing::rsx_seed::FrameRefusal
+impl core::clone::Clone for alacer_testing::rsx_seed::ReconcileEvidence
+impl core::clone::Clone for alacer_testing::wcag::ColorPair
+impl core::clone::Clone for alacer_testing::wcag::ContentKind
+impl core::clone::Clone for alacer_testing::wcag::ContrastFailure
+impl core::clone::Clone for alacer_testing::wcag::Criterion
+impl core::clone::Clone for alacer_testing::wcag::PairStatus
+impl core::clone::Clone for alacer_testing::wcag::PairVerdict
+impl core::clone::Clone for alacer_testing::wcag::TargetSize
+impl core::clone::Clone for alacer_testing::wcag::Verdict
+impl core::clone::Clone for alacer_testing::wcag::WidgetRow
+impl core::cmp::Eq for alacer_testing::alloc::AllocDelta
+impl core::cmp::Eq for alacer_testing::alloc::AllocStats
+impl core::cmp::Eq for alacer_testing::at_loop::AtFailure
+impl core::cmp::Eq for alacer_testing::at_loop::Locator
+impl core::cmp::Eq for alacer_testing::at_loop::Pattern
+impl core::cmp::Eq for alacer_testing::edit_canon::DriveEvidence
+impl core::cmp::Eq for alacer_testing::incremental_layout::LayoutEvidence
+impl core::cmp::Eq for alacer_testing::incremental_layout::OpKind
+impl core::cmp::Eq for alacer_testing::inspect_wire::Evidence
+impl core::cmp::Eq for alacer_testing::journal_equivalence::PixelRegion
+impl core::cmp::Eq for alacer_testing::journal_equivalence::RepaintStats
+impl core::cmp::Eq for alacer_testing::monkey::MonkeyConfig
+impl core::cmp::Eq for alacer_testing::monkey::MonkeyMode
+impl core::cmp::Eq for alacer_testing::monkey::MonkeyReport
+impl core::cmp::Eq for alacer_testing::recording::RecordingRefusal
+impl core::cmp::Eq for alacer_testing::rsx_seed::FrameRefusal
+impl core::cmp::Eq for alacer_testing::rsx_seed::ReconcileEvidence
+impl core::cmp::Eq for alacer_testing::wcag::ContentKind
+impl core::cmp::Eq for alacer_testing::wcag::Criterion
+impl core::cmp::Eq for alacer_testing::wcag::PairStatus
+impl core::cmp::Eq for alacer_testing::wcag::Verdict
+impl core::cmp::Eq for alacer_testing::wcag::WidgetRow
+impl core::cmp::PartialEq for alacer_testing::alloc::AllocDelta
+impl core::cmp::PartialEq for alacer_testing::alloc::AllocStats
+impl core::cmp::PartialEq for alacer_testing::at_loop::Ask
+impl core::cmp::PartialEq for alacer_testing::at_loop::AtFailure
+impl core::cmp::PartialEq for alacer_testing::at_loop::Fact
+impl core::cmp::PartialEq for alacer_testing::at_loop::Facts
+impl core::cmp::PartialEq for alacer_testing::at_loop::Locator
+impl core::cmp::PartialEq for alacer_testing::at_loop::Pattern
+impl core::cmp::PartialEq for alacer_testing::edit_canon::DriveEvidence
+impl core::cmp::PartialEq for alacer_testing::incremental_layout::LayoutEvidence
+impl core::cmp::PartialEq for alacer_testing::incremental_layout::OpKind
+impl core::cmp::PartialEq for alacer_testing::inspect_wire::Evidence
+impl core::cmp::PartialEq for alacer_testing::journal_equivalence::PixelRegion
+impl core::cmp::PartialEq for alacer_testing::journal_equivalence::RepaintStats
+impl core::cmp::PartialEq for alacer_testing::journal_equivalence::Step
+impl core::cmp::PartialEq for alacer_testing::monkey::MonkeyConfig
+impl core::cmp::PartialEq for alacer_testing::monkey::MonkeyMode
+impl core::cmp::PartialEq for alacer_testing::monkey::MonkeyReport
+impl core::cmp::PartialEq for alacer_testing::recording::Recording
+impl core::cmp::PartialEq for alacer_testing::recording::RecordingRefusal
+impl core::cmp::PartialEq for alacer_testing::recording::Step
+impl core::cmp::PartialEq for alacer_testing::rsx_seed::FrameRefusal
+impl core::cmp::PartialEq for alacer_testing::rsx_seed::ReconcileEvidence
+impl core::cmp::PartialEq for alacer_testing::wcag::ColorPair
+impl core::cmp::PartialEq for alacer_testing::wcag::ContentKind
+impl core::cmp::PartialEq for alacer_testing::wcag::ContrastFailure
+impl core::cmp::PartialEq for alacer_testing::wcag::Criterion
+impl core::cmp::PartialEq for alacer_testing::wcag::PairStatus
+impl core::cmp::PartialEq for alacer_testing::wcag::PairVerdict
+impl core::cmp::PartialEq for alacer_testing::wcag::TargetSize
+impl core::cmp::PartialEq for alacer_testing::wcag::Verdict
+impl core::cmp::PartialEq for alacer_testing::wcag::WidgetRow
+impl core::default::Default for alacer_testing::alloc::AllocDelta
+impl core::default::Default for alacer_testing::fuzz_scene::FuzzGlyphs
+impl core::default::Default for alacer_testing::incremental_layout::LayoutEvidence
+impl core::default::Default for alacer_testing::inspect_wire::Evidence
+impl core::default::Default for alacer_testing::journal_equivalence::RepaintStats
+impl core::default::Default for alacer_testing::monkey::MonkeyConfig
+impl core::default::Default for alacer_testing::rsx_seed::ReconcileEvidence
+impl core::error::Error for alacer_testing::at_loop::AtFailure
+impl core::error::Error for alacer_testing::recording::RecordingRefusal
+impl core::error::Error for alacer_testing::wcag::ContrastFailure
+impl core::fmt::Debug for alacer_testing::alloc::AllocDelta
+impl core::fmt::Debug for alacer_testing::alloc::AllocStats
+impl core::fmt::Debug for alacer_testing::at_loop::Ask
+impl core::fmt::Debug for alacer_testing::at_loop::AtFailure
+impl core::fmt::Debug for alacer_testing::at_loop::AtScript
+impl core::fmt::Debug for alacer_testing::at_loop::Fact
+impl core::fmt::Debug for alacer_testing::at_loop::Facts
+impl core::fmt::Debug for alacer_testing::at_loop::Locator
+impl core::fmt::Debug for alacer_testing::at_loop::Pattern
+impl core::fmt::Debug for alacer_testing::at_loop::Step
+impl core::fmt::Debug for alacer_testing::edit_canon::DriveEvidence
+impl core::fmt::Debug for alacer_testing::fuzz_scene::FuzzGlyphs
+impl core::fmt::Debug for alacer_testing::fuzz_scene::Lcg
+impl core::fmt::Debug for alacer_testing::fuzz_scene::SceneGenerator
+impl core::fmt::Debug for alacer_testing::incremental_layout::LayoutEvidence
+impl core::fmt::Debug for alacer_testing::incremental_layout::OpKind
+impl core::fmt::Debug for alacer_testing::inspect_wire::Evidence
+impl core::fmt::Debug for alacer_testing::journal_equivalence::PixelRegion
+impl core::fmt::Debug for alacer_testing::journal_equivalence::RepaintStats
+impl core::fmt::Debug for alacer_testing::journal_equivalence::Step
+impl core::fmt::Debug for alacer_testing::monkey::MonkeyConfig
+impl core::fmt::Debug for alacer_testing::monkey::MonkeyMode
+impl core::fmt::Debug for alacer_testing::monkey::MonkeyReport
+impl core::fmt::Debug for alacer_testing::recording::Recording
+impl core::fmt::Debug for alacer_testing::recording::RecordingRefusal
+impl core::fmt::Debug for alacer_testing::recording::Step
+impl core::fmt::Debug for alacer_testing::rsx_seed::ChurnScript
+impl core::fmt::Debug for alacer_testing::rsx_seed::FrameRefusal
+impl core::fmt::Debug for alacer_testing::rsx_seed::ReconcileEvidence
+impl core::fmt::Debug for alacer_testing::soak::SoakReport
+impl core::fmt::Debug for alacer_testing::wcag::ColorPair
+impl core::fmt::Debug for alacer_testing::wcag::ContentKind
+impl core::fmt::Debug for alacer_testing::wcag::ContrastFailure
+impl core::fmt::Debug for alacer_testing::wcag::Criterion
+impl core::fmt::Debug for alacer_testing::wcag::PairStatus
+impl core::fmt::Debug for alacer_testing::wcag::PairVerdict
+impl core::fmt::Debug for alacer_testing::wcag::TargetSize
+impl core::fmt::Debug for alacer_testing::wcag::Verdict
+impl core::fmt::Debug for alacer_testing::wcag::WidgetRow
+impl core::fmt::Display for alacer_testing::alloc::AllocDelta
+impl core::fmt::Display for alacer_testing::at_loop::AtFailure
+impl core::fmt::Display for alacer_testing::recording::RecordingRefusal
+impl core::fmt::Display for alacer_testing::rsx_seed::FrameRefusal
+impl core::fmt::Display for alacer_testing::wcag::ContrastFailure
+impl core::hash::Hash for alacer_testing::wcag::Criterion
+impl core::marker::Copy for alacer_testing::alloc::AllocDelta
+impl core::marker::Copy for alacer_testing::alloc::AllocStats
+impl core::marker::Copy for alacer_testing::at_loop::Ask
+impl core::marker::Copy for alacer_testing::at_loop::Fact
+impl core::marker::Copy for alacer_testing::at_loop::Facts
+impl core::marker::Copy for alacer_testing::at_loop::Locator
+impl core::marker::Copy for alacer_testing::at_loop::Pattern
+impl core::marker::Copy for alacer_testing::at_loop::Step
+impl core::marker::Copy for alacer_testing::incremental_layout::LayoutEvidence
+impl core::marker::Copy for alacer_testing::incremental_layout::OpKind
+impl core::marker::Copy for alacer_testing::journal_equivalence::PixelRegion
+impl core::marker::Copy for alacer_testing::journal_equivalence::RepaintStats
+impl core::marker::Copy for alacer_testing::monkey::MonkeyConfig
+impl core::marker::Copy for alacer_testing::monkey::MonkeyMode
+impl core::marker::Copy for alacer_testing::monkey::MonkeyReport
+impl core::marker::Copy for alacer_testing::recording::RecordingRefusal
+impl core::marker::Copy for alacer_testing::rsx_seed::ReconcileEvidence
+impl core::marker::Copy for alacer_testing::wcag::ColorPair
+impl core::marker::Copy for alacer_testing::wcag::ContentKind
+impl core::marker::Copy for alacer_testing::wcag::ContrastFailure
+impl core::marker::Copy for alacer_testing::wcag::Criterion
+impl core::marker::Copy for alacer_testing::wcag::PairStatus
+impl core::marker::Copy for alacer_testing::wcag::PairVerdict
+impl core::marker::Copy for alacer_testing::wcag::TargetSize
+impl core::marker::Copy for alacer_testing::wcag::Verdict
+impl core::marker::Copy for alacer_testing::wcag::WidgetRow
+impl core::marker::Forget for alacer_testing::TestHarness
+impl core::marker::Forget for alacer_testing::alloc::AllocDelta
+impl core::marker::Forget for alacer_testing::alloc::AllocLedger
+impl core::marker::Forget for alacer_testing::alloc::AllocStats
+impl core::marker::Forget for alacer_testing::alloc::AllocationGuard
+impl core::marker::Forget for alacer_testing::at_loop::Ask
+impl core::marker::Forget for alacer_testing::at_loop::AtFailure
+impl core::marker::Forget for alacer_testing::at_loop::AtScript
+impl core::marker::Forget for alacer_testing::at_loop::Fact
+impl core::marker::Forget for alacer_testing::at_loop::Facts
+impl core::marker::Forget for alacer_testing::at_loop::Locator
+impl core::marker::Forget for alacer_testing::at_loop::Pattern
+impl core::marker::Forget for alacer_testing::at_loop::Step
+impl core::marker::Forget for alacer_testing::edit_canon::DriveEvidence
+impl core::marker::Forget for alacer_testing::fuzz_scene::FuzzGlyphs
+impl core::marker::Forget for alacer_testing::fuzz_scene::Lcg
+impl core::marker::Forget for alacer_testing::fuzz_scene::SceneGenerator
+impl core::marker::Forget for alacer_testing::hot_patch::HotPatchDriver
+impl core::marker::Forget for alacer_testing::incremental_layout::LayoutEvidence
+impl core::marker::Forget for alacer_testing::incremental_layout::OpKind
+impl core::marker::Forget for alacer_testing::inspect_wire::Evidence
+impl core::marker::Forget for alacer_testing::journal_equivalence::PixelRegion
+impl core::marker::Forget for alacer_testing::journal_equivalence::RepaintStats
+impl core::marker::Forget for alacer_testing::journal_equivalence::Step
+impl core::marker::Forget for alacer_testing::monkey::MonkeyConfig
+impl core::marker::Forget for alacer_testing::monkey::MonkeyMode
+impl core::marker::Forget for alacer_testing::monkey::MonkeyReport
+impl core::marker::Forget for alacer_testing::recording::Recording
+impl core::marker::Forget for alacer_testing::recording::RecordingRefusal
+impl core::marker::Forget for alacer_testing::recording::Step
+impl core::marker::Forget for alacer_testing::rsx_seed::ChurnScript
+impl core::marker::Forget for alacer_testing::rsx_seed::FrameRefusal
+impl core::marker::Forget for alacer_testing::rsx_seed::ReconcileEvidence
+impl core::marker::Forget for alacer_testing::soak::SoakReport
+impl core::marker::Forget for alacer_testing::wcag::ColorPair
+impl core::marker::Forget for alacer_testing::wcag::ContentKind
+impl core::marker::Forget for alacer_testing::wcag::ContrastFailure
+impl core::marker::Forget for alacer_testing::wcag::Criterion
+impl core::marker::Forget for alacer_testing::wcag::PairStatus
+impl core::marker::Forget for alacer_testing::wcag::PairVerdict
+impl core::marker::Forget for alacer_testing::wcag::TargetSize
+impl core::marker::Forget for alacer_testing::wcag::Verdict
+impl core::marker::Forget for alacer_testing::wcag::WidgetRow
+impl core::marker::Freeze for alacer_testing::TestHarness
+impl core::marker::Freeze for alacer_testing::alloc::AllocDelta
+impl core::marker::Freeze for alacer_testing::alloc::AllocLedger
+impl core::marker::Freeze for alacer_testing::alloc::AllocStats
+impl core::marker::Freeze for alacer_testing::alloc::AllocationGuard
+impl core::marker::Freeze for alacer_testing::at_loop::Ask
+impl core::marker::Freeze for alacer_testing::at_loop::AtFailure
+impl core::marker::Freeze for alacer_testing::at_loop::AtScript
+impl core::marker::Freeze for alacer_testing::at_loop::Fact
+impl core::marker::Freeze for alacer_testing::at_loop::Facts
+impl core::marker::Freeze for alacer_testing::at_loop::Locator
+impl core::marker::Freeze for alacer_testing::at_loop::Pattern
+impl core::marker::Freeze for alacer_testing::at_loop::Step
+impl core::marker::Freeze for alacer_testing::edit_canon::DriveEvidence
+impl core::marker::Freeze for alacer_testing::fuzz_scene::FuzzGlyphs
+impl core::marker::Freeze for alacer_testing::fuzz_scene::Lcg
+impl core::marker::Freeze for alacer_testing::fuzz_scene::SceneGenerator
+impl core::marker::Freeze for alacer_testing::hot_patch::HotPatchDriver
+impl core::marker::Freeze for alacer_testing::incremental_layout::LayoutEvidence
+impl core::marker::Freeze for alacer_testing::incremental_layout::OpKind
+impl core::marker::Freeze for alacer_testing::inspect_wire::Evidence
+impl core::marker::Freeze for alacer_testing::journal_equivalence::PixelRegion
+impl core::marker::Freeze for alacer_testing::journal_equivalence::RepaintStats
+impl core::marker::Freeze for alacer_testing::journal_equivalence::Step
+impl core::marker::Freeze for alacer_testing::monkey::MonkeyConfig
+impl core::marker::Freeze for alacer_testing::monkey::MonkeyMode
+impl core::marker::Freeze for alacer_testing::monkey::MonkeyReport
+impl core::marker::Freeze for alacer_testing::recording::Recording
+impl core::marker::Freeze for alacer_testing::recording::RecordingRefusal
+impl core::marker::Freeze for alacer_testing::recording::Step
+impl core::marker::Freeze for alacer_testing::rsx_seed::ChurnScript
+impl core::marker::Freeze for alacer_testing::rsx_seed::FrameRefusal
+impl core::marker::Freeze for alacer_testing::rsx_seed::ReconcileEvidence
+impl core::marker::Freeze for alacer_testing::soak::SoakReport
+impl core::marker::Freeze for alacer_testing::wcag::ColorPair
+impl core::marker::Freeze for alacer_testing::wcag::ContentKind
+impl core::marker::Freeze for alacer_testing::wcag::ContrastFailure
+impl core::marker::Freeze for alacer_testing::wcag::Criterion
+impl core::marker::Freeze for alacer_testing::wcag::PairStatus
+impl core::marker::Freeze for alacer_testing::wcag::PairVerdict
+impl core::marker::Freeze for alacer_testing::wcag::TargetSize
+impl core::marker::Freeze for alacer_testing::wcag::Verdict
+impl core::marker::Freeze for alacer_testing::wcag::WidgetRow
+impl core::marker::Move for alacer_testing::TestHarness
+impl core::marker::Move for alacer_testing::alloc::AllocDelta
+impl core::marker::Move for alacer_testing::alloc::AllocLedger
+impl core::marker::Move for alacer_testing::alloc::AllocStats
+impl core::marker::Move for alacer_testing::alloc::AllocationGuard
+impl core::marker::Move for alacer_testing::at_loop::Ask
+impl core::marker::Move for alacer_testing::at_loop::AtFailure
+impl core::marker::Move for alacer_testing::at_loop::AtScript
+impl core::marker::Move for alacer_testing::at_loop::Fact
+impl core::marker::Move for alacer_testing::at_loop::Facts
+impl core::marker::Move for alacer_testing::at_loop::Locator
+impl core::marker::Move for alacer_testing::at_loop::Pattern
+impl core::marker::Move for alacer_testing::at_loop::Step
+impl core::marker::Move for alacer_testing::edit_canon::DriveEvidence
+impl core::marker::Move for alacer_testing::fuzz_scene::FuzzGlyphs
+impl core::marker::Move for alacer_testing::fuzz_scene::Lcg
+impl core::marker::Move for alacer_testing::fuzz_scene::SceneGenerator
+impl core::marker::Move for alacer_testing::hot_patch::HotPatchDriver
+impl core::marker::Move for alacer_testing::incremental_layout::LayoutEvidence
+impl core::marker::Move for alacer_testing::incremental_layout::OpKind
+impl core::marker::Move for alacer_testing::inspect_wire::Evidence
+impl core::marker::Move for alacer_testing::journal_equivalence::PixelRegion
+impl core::marker::Move for alacer_testing::journal_equivalence::RepaintStats
+impl core::marker::Move for alacer_testing::journal_equivalence::Step
+impl core::marker::Move for alacer_testing::monkey::MonkeyConfig
+impl core::marker::Move for alacer_testing::monkey::MonkeyMode
+impl core::marker::Move for alacer_testing::monkey::MonkeyReport
+impl core::marker::Move for alacer_testing::recording::Recording
+impl core::marker::Move for alacer_testing::recording::RecordingRefusal
+impl core::marker::Move for alacer_testing::recording::Step
+impl core::marker::Move for alacer_testing::rsx_seed::ChurnScript
+impl core::marker::Move for alacer_testing::rsx_seed::FrameRefusal
+impl core::marker::Move for alacer_testing::rsx_seed::ReconcileEvidence
+impl core::marker::Move for alacer_testing::soak::SoakReport
+impl core::marker::Move for alacer_testing::wcag::ColorPair
+impl core::marker::Move for alacer_testing::wcag::ContentKind
+impl core::marker::Move for alacer_testing::wcag::ContrastFailure
+impl core::marker::Move for alacer_testing::wcag::Criterion
+impl core::marker::Move for alacer_testing::wcag::PairStatus
+impl core::marker::Move for alacer_testing::wcag::PairVerdict
+impl core::marker::Move for alacer_testing::wcag::TargetSize
+impl core::marker::Move for alacer_testing::wcag::Verdict
+impl core::marker::Move for alacer_testing::wcag::WidgetRow
+impl core::marker::Send for alacer_testing::alloc::AllocDelta
+impl core::marker::Send for alacer_testing::alloc::AllocLedger
+impl core::marker::Send for alacer_testing::alloc::AllocStats
+impl core::marker::Send for alacer_testing::alloc::AllocationGuard
+impl core::marker::Send for alacer_testing::at_loop::Ask
+impl core::marker::Send for alacer_testing::at_loop::AtFailure
+impl core::marker::Send for alacer_testing::at_loop::AtScript
+impl core::marker::Send for alacer_testing::at_loop::Fact
+impl core::marker::Send for alacer_testing::at_loop::Facts
+impl core::marker::Send for alacer_testing::at_loop::Locator
+impl core::marker::Send for alacer_testing::at_loop::Pattern
+impl core::marker::Send for alacer_testing::at_loop::Step
+impl core::marker::Send for alacer_testing::edit_canon::DriveEvidence
+impl core::marker::Send for alacer_testing::fuzz_scene::FuzzGlyphs
+impl core::marker::Send for alacer_testing::fuzz_scene::Lcg
+impl core::marker::Send for alacer_testing::fuzz_scene::SceneGenerator
+impl core::marker::Send for alacer_testing::incremental_layout::LayoutEvidence
+impl core::marker::Send for alacer_testing::incremental_layout::OpKind
+impl core::marker::Send for alacer_testing::inspect_wire::Evidence
+impl core::marker::Send for alacer_testing::journal_equivalence::PixelRegion
+impl core::marker::Send for alacer_testing::journal_equivalence::RepaintStats
+impl core::marker::Send for alacer_testing::journal_equivalence::Step
+impl core::marker::Send for alacer_testing::monkey::MonkeyConfig
+impl core::marker::Send for alacer_testing::monkey::MonkeyMode
+impl core::marker::Send for alacer_testing::monkey::MonkeyReport
+impl core::marker::Send for alacer_testing::recording::Recording
+impl core::marker::Send for alacer_testing::recording::RecordingRefusal
+impl core::marker::Send for alacer_testing::recording::Step
+impl core::marker::Send for alacer_testing::rsx_seed::ChurnScript
+impl core::marker::Send for alacer_testing::rsx_seed::FrameRefusal
+impl core::marker::Send for alacer_testing::rsx_seed::ReconcileEvidence
+impl core::marker::Send for alacer_testing::soak::SoakReport
+impl core::marker::Send for alacer_testing::wcag::ColorPair
+impl core::marker::Send for alacer_testing::wcag::ContentKind
+impl core::marker::Send for alacer_testing::wcag::ContrastFailure
+impl core::marker::Send for alacer_testing::wcag::Criterion
+impl core::marker::Send for alacer_testing::wcag::PairStatus
+impl core::marker::Send for alacer_testing::wcag::PairVerdict
+impl core::marker::Send for alacer_testing::wcag::TargetSize
+impl core::marker::Send for alacer_testing::wcag::Verdict
+impl core::marker::Send for alacer_testing::wcag::WidgetRow
+impl core::marker::StructuralPartialEq for alacer_testing::alloc::AllocDelta
+impl core::marker::StructuralPartialEq for alacer_testing::alloc::AllocStats
+impl core::marker::StructuralPartialEq for alacer_testing::at_loop::Ask
+impl core::marker::StructuralPartialEq for alacer_testing::at_loop::AtFailure
+impl core::marker::StructuralPartialEq for alacer_testing::at_loop::Fact
+impl core::marker::StructuralPartialEq for alacer_testing::at_loop::Facts
+impl core::marker::StructuralPartialEq for alacer_testing::at_loop::Locator
+impl core::marker::StructuralPartialEq for alacer_testing::at_loop::Pattern
+impl core::marker::StructuralPartialEq for alacer_testing::edit_canon::DriveEvidence
+impl core::marker::StructuralPartialEq for alacer_testing::incremental_layout::LayoutEvidence
+impl core::marker::StructuralPartialEq for alacer_testing::incremental_layout::OpKind
+impl core::marker::StructuralPartialEq for alacer_testing::inspect_wire::Evidence
+impl core::marker::StructuralPartialEq for alacer_testing::journal_equivalence::PixelRegion
+impl core::marker::StructuralPartialEq for alacer_testing::journal_equivalence::RepaintStats
+impl core::marker::StructuralPartialEq for alacer_testing::journal_equivalence::Step
+impl core::marker::StructuralPartialEq for alacer_testing::monkey::MonkeyConfig
+impl core::marker::StructuralPartialEq for alacer_testing::monkey::MonkeyMode
+impl core::marker::StructuralPartialEq for alacer_testing::monkey::MonkeyReport
+impl core::marker::StructuralPartialEq for alacer_testing::recording::Recording
+impl core::marker::StructuralPartialEq for alacer_testing::recording::RecordingRefusal
+impl core::marker::StructuralPartialEq for alacer_testing::recording::Step
+impl core::marker::StructuralPartialEq for alacer_testing::rsx_seed::FrameRefusal
+impl core::marker::StructuralPartialEq for alacer_testing::rsx_seed::ReconcileEvidence
+impl core::marker::StructuralPartialEq for alacer_testing::wcag::ColorPair
+impl core::marker::StructuralPartialEq for alacer_testing::wcag::ContentKind
+impl core::marker::StructuralPartialEq for alacer_testing::wcag::ContrastFailure
+impl core::marker::StructuralPartialEq for alacer_testing::wcag::Criterion
+impl core::marker::StructuralPartialEq for alacer_testing::wcag::PairStatus
+impl core::marker::StructuralPartialEq for alacer_testing::wcag::PairVerdict
+impl core::marker::StructuralPartialEq for alacer_testing::wcag::TargetSize
+impl core::marker::StructuralPartialEq for alacer_testing::wcag::Verdict
+impl core::marker::StructuralPartialEq for alacer_testing::wcag::WidgetRow
+impl core::marker::Sync for alacer_testing::alloc::AllocDelta
+impl core::marker::Sync for alacer_testing::alloc::AllocLedger
+impl core::marker::Sync for alacer_testing::alloc::AllocStats
+impl core::marker::Sync for alacer_testing::alloc::AllocationGuard
+impl core::marker::Sync for alacer_testing::at_loop::Ask
+impl core::marker::Sync for alacer_testing::at_loop::AtFailure
+impl core::marker::Sync for alacer_testing::at_loop::AtScript
+impl core::marker::Sync for alacer_testing::at_loop::Fact
+impl core::marker::Sync for alacer_testing::at_loop::Facts
+impl core::marker::Sync for alacer_testing::at_loop::Locator
+impl core::marker::Sync for alacer_testing::at_loop::Pattern
+impl core::marker::Sync for alacer_testing::at_loop::Step
+impl core::marker::Sync for alacer_testing::edit_canon::DriveEvidence
+impl core::marker::Sync for alacer_testing::fuzz_scene::FuzzGlyphs
+impl core::marker::Sync for alacer_testing::fuzz_scene::Lcg
+impl core::marker::Sync for alacer_testing::fuzz_scene::SceneGenerator
+impl core::marker::Sync for alacer_testing::incremental_layout::LayoutEvidence
+impl core::marker::Sync for alacer_testing::incremental_layout::OpKind
+impl core::marker::Sync for alacer_testing::inspect_wire::Evidence
+impl core::marker::Sync for alacer_testing::journal_equivalence::PixelRegion
+impl core::marker::Sync for alacer_testing::journal_equivalence::RepaintStats
+impl core::marker::Sync for alacer_testing::journal_equivalence::Step
+impl core::marker::Sync for alacer_testing::monkey::MonkeyConfig
+impl core::marker::Sync for alacer_testing::monkey::MonkeyMode
+impl core::marker::Sync for alacer_testing::monkey::MonkeyReport
+impl core::marker::Sync for alacer_testing::recording::Recording
+impl core::marker::Sync for alacer_testing::recording::RecordingRefusal
+impl core::marker::Sync for alacer_testing::recording::Step
+impl core::marker::Sync for alacer_testing::rsx_seed::ChurnScript
+impl core::marker::Sync for alacer_testing::rsx_seed::FrameRefusal
+impl core::marker::Sync for alacer_testing::rsx_seed::ReconcileEvidence
+impl core::marker::Sync for alacer_testing::soak::SoakReport
+impl core::marker::Sync for alacer_testing::wcag::ColorPair
+impl core::marker::Sync for alacer_testing::wcag::ContentKind
+impl core::marker::Sync for alacer_testing::wcag::ContrastFailure
+impl core::marker::Sync for alacer_testing::wcag::Criterion
+impl core::marker::Sync for alacer_testing::wcag::PairStatus
+impl core::marker::Sync for alacer_testing::wcag::PairVerdict
+impl core::marker::Sync for alacer_testing::wcag::TargetSize
+impl core::marker::Sync for alacer_testing::wcag::Verdict
+impl core::marker::Sync for alacer_testing::wcag::WidgetRow
+impl core::marker::Unpin for alacer_testing::TestHarness
+impl core::marker::Unpin for alacer_testing::alloc::AllocDelta
+impl core::marker::Unpin for alacer_testing::alloc::AllocLedger
+impl core::marker::Unpin for alacer_testing::alloc::AllocStats
+impl core::marker::Unpin for alacer_testing::alloc::AllocationGuard
+impl core::marker::Unpin for alacer_testing::at_loop::Ask
+impl core::marker::Unpin for alacer_testing::at_loop::AtFailure
+impl core::marker::Unpin for alacer_testing::at_loop::AtScript
+impl core::marker::Unpin for alacer_testing::at_loop::Fact
+impl core::marker::Unpin for alacer_testing::at_loop::Facts
+impl core::marker::Unpin for alacer_testing::at_loop::Locator
+impl core::marker::Unpin for alacer_testing::at_loop::Pattern
+impl core::marker::Unpin for alacer_testing::at_loop::Step
+impl core::marker::Unpin for alacer_testing::edit_canon::DriveEvidence
+impl core::marker::Unpin for alacer_testing::fuzz_scene::FuzzGlyphs
+impl core::marker::Unpin for alacer_testing::fuzz_scene::Lcg
+impl core::marker::Unpin for alacer_testing::fuzz_scene::SceneGenerator
+impl core::marker::Unpin for alacer_testing::hot_patch::HotPatchDriver
+impl core::marker::Unpin for alacer_testing::incremental_layout::LayoutEvidence
+impl core::marker::Unpin for alacer_testing::incremental_layout::OpKind
+impl core::marker::Unpin for alacer_testing::inspect_wire::Evidence
+impl core::marker::Unpin for alacer_testing::journal_equivalence::PixelRegion
+impl core::marker::Unpin for alacer_testing::journal_equivalence::RepaintStats
+impl core::marker::Unpin for alacer_testing::journal_equivalence::Step
+impl core::marker::Unpin for alacer_testing::monkey::MonkeyConfig
+impl core::marker::Unpin for alacer_testing::monkey::MonkeyMode
+impl core::marker::Unpin for alacer_testing::monkey::MonkeyReport
+impl core::marker::Unpin for alacer_testing::recording::Recording
+impl core::marker::Unpin for alacer_testing::recording::RecordingRefusal
+impl core::marker::Unpin for alacer_testing::recording::Step
+impl core::marker::Unpin for alacer_testing::rsx_seed::ChurnScript
+impl core::marker::Unpin for alacer_testing::rsx_seed::FrameRefusal
+impl core::marker::Unpin for alacer_testing::rsx_seed::ReconcileEvidence
+impl core::marker::Unpin for alacer_testing::soak::SoakReport
+impl core::marker::Unpin for alacer_testing::wcag::ColorPair
+impl core::marker::Unpin for alacer_testing::wcag::ContentKind
+impl core::marker::Unpin for alacer_testing::wcag::ContrastFailure
+impl core::marker::Unpin for alacer_testing::wcag::Criterion
+impl core::marker::Unpin for alacer_testing::wcag::PairStatus
+impl core::marker::Unpin for alacer_testing::wcag::PairVerdict
+impl core::marker::Unpin for alacer_testing::wcag::TargetSize
+impl core::marker::Unpin for alacer_testing::wcag::Verdict
+impl core::marker::Unpin for alacer_testing::wcag::WidgetRow
+impl core::marker::UnsafeUnpin for alacer_testing::TestHarness
+impl core::marker::UnsafeUnpin for alacer_testing::alloc::AllocDelta
+impl core::marker::UnsafeUnpin for alacer_testing::alloc::AllocLedger
+impl core::marker::UnsafeUnpin for alacer_testing::alloc::AllocStats
+impl core::marker::UnsafeUnpin for alacer_testing::alloc::AllocationGuard
+impl core::marker::UnsafeUnpin for alacer_testing::at_loop::Ask
+impl core::marker::UnsafeUnpin for alacer_testing::at_loop::AtFailure
+impl core::marker::UnsafeUnpin for alacer_testing::at_loop::AtScript
+impl core::marker::UnsafeUnpin for alacer_testing::at_loop::Fact
+impl core::marker::UnsafeUnpin for alacer_testing::at_loop::Facts
+impl core::marker::UnsafeUnpin for alacer_testing::at_loop::Locator
+impl core::marker::UnsafeUnpin for alacer_testing::at_loop::Pattern
+impl core::marker::UnsafeUnpin for alacer_testing::at_loop::Step
+impl core::marker::UnsafeUnpin for alacer_testing::edit_canon::DriveEvidence
+impl core::marker::UnsafeUnpin for alacer_testing::fuzz_scene::FuzzGlyphs
+impl core::marker::UnsafeUnpin for alacer_testing::fuzz_scene::Lcg
+impl core::marker::UnsafeUnpin for alacer_testing::fuzz_scene::SceneGenerator
+impl core::marker::UnsafeUnpin for alacer_testing::hot_patch::HotPatchDriver
+impl core::marker::UnsafeUnpin for alacer_testing::incremental_layout::LayoutEvidence
+impl core::marker::UnsafeUnpin for alacer_testing::incremental_layout::OpKind
+impl core::marker::UnsafeUnpin for alacer_testing::inspect_wire::Evidence
+impl core::marker::UnsafeUnpin for alacer_testing::journal_equivalence::PixelRegion
+impl core::marker::UnsafeUnpin for alacer_testing::journal_equivalence::RepaintStats
+impl core::marker::UnsafeUnpin for alacer_testing::journal_equivalence::Step
+impl core::marker::UnsafeUnpin for alacer_testing::monkey::MonkeyConfig
+impl core::marker::UnsafeUnpin for alacer_testing::monkey::MonkeyMode
+impl core::marker::UnsafeUnpin for alacer_testing::monkey::MonkeyReport
+impl core::marker::UnsafeUnpin for alacer_testing::recording::Recording
+impl core::marker::UnsafeUnpin for alacer_testing::recording::RecordingRefusal
+impl core::marker::UnsafeUnpin for alacer_testing::recording::Step
+impl core::marker::UnsafeUnpin for alacer_testing::rsx_seed::ChurnScript
+impl core::marker::UnsafeUnpin for alacer_testing::rsx_seed::FrameRefusal
+impl core::marker::UnsafeUnpin for alacer_testing::rsx_seed::ReconcileEvidence
+impl core::marker::UnsafeUnpin for alacer_testing::soak::SoakReport
+impl core::marker::UnsafeUnpin for alacer_testing::wcag::ColorPair
+impl core::marker::UnsafeUnpin for alacer_testing::wcag::ContentKind
+impl core::marker::UnsafeUnpin for alacer_testing::wcag::ContrastFailure
+impl core::marker::UnsafeUnpin for alacer_testing::wcag::Criterion
+impl core::marker::UnsafeUnpin for alacer_testing::wcag::PairStatus
+impl core::marker::UnsafeUnpin for alacer_testing::wcag::PairVerdict
+impl core::marker::UnsafeUnpin for alacer_testing::wcag::TargetSize
+impl core::marker::UnsafeUnpin for alacer_testing::wcag::Verdict
+impl core::marker::UnsafeUnpin for alacer_testing::wcag::WidgetRow
+impl core::panic::unwind_safe::RefUnwindSafe for alacer_testing::alloc::AllocDelta
+impl core::panic::unwind_safe::RefUnwindSafe for alacer_testing::alloc::AllocLedger
+impl core::panic::unwind_safe::RefUnwindSafe for alacer_testing::alloc::AllocStats
+impl core::panic::unwind_safe::RefUnwindSafe for alacer_testing::alloc::AllocationGuard
+impl core::panic::unwind_safe::RefUnwindSafe for alacer_testing::at_loop::Ask
+impl core::panic::unwind_safe::RefUnwindSafe for alacer_testing::at_loop::AtFailure
+impl core::panic::unwind_safe::RefUnwindSafe for alacer_testing::at_loop::AtScript
+impl core::panic::unwind_safe::RefUnwindSafe for alacer_testing::at_loop::Fact
+impl core::panic::unwind_safe::RefUnwindSafe for alacer_testing::at_loop::Facts
+impl core::panic::unwind_safe::RefUnwindSafe for alacer_testing::at_loop::Locator
+impl core::panic::unwind_safe::RefUnwindSafe for alacer_testing::at_loop::Pattern
+impl core::panic::unwind_safe::RefUnwindSafe for alacer_testing::at_loop::Step
+impl core::panic::unwind_safe::RefUnwindSafe for alacer_testing::edit_canon::DriveEvidence
+impl core::panic::unwind_safe::RefUnwindSafe for alacer_testing::fuzz_scene::FuzzGlyphs
+impl core::panic::unwind_safe::RefUnwindSafe for alacer_testing::fuzz_scene::Lcg
+impl core::panic::unwind_safe::RefUnwindSafe for alacer_testing::fuzz_scene::SceneGenerator
+impl core::panic::unwind_safe::RefUnwindSafe for alacer_testing::incremental_layout::LayoutEvidence
+impl core::panic::unwind_safe::RefUnwindSafe for alacer_testing::incremental_layout::OpKind
+impl core::panic::unwind_safe::RefUnwindSafe for alacer_testing::inspect_wire::Evidence
+impl core::panic::unwind_safe::RefUnwindSafe for alacer_testing::journal_equivalence::PixelRegion
+impl core::panic::unwind_safe::RefUnwindSafe for alacer_testing::journal_equivalence::RepaintStats
+impl core::panic::unwind_safe::RefUnwindSafe for alacer_testing::journal_equivalence::Step
+impl core::panic::unwind_safe::RefUnwindSafe for alacer_testing::monkey::MonkeyConfig
+impl core::panic::unwind_safe::RefUnwindSafe for alacer_testing::monkey::MonkeyMode
+impl core::panic::unwind_safe::RefUnwindSafe for alacer_testing::monkey::MonkeyReport
+impl core::panic::unwind_safe::RefUnwindSafe for alacer_testing::recording::Recording
+impl core::panic::unwind_safe::RefUnwindSafe for alacer_testing::recording::RecordingRefusal
+impl core::panic::unwind_safe::RefUnwindSafe for alacer_testing::recording::Step
+impl core::panic::unwind_safe::RefUnwindSafe for alacer_testing::rsx_seed::ChurnScript
+impl core::panic::unwind_safe::RefUnwindSafe for alacer_testing::rsx_seed::FrameRefusal
+impl core::panic::unwind_safe::RefUnwindSafe for alacer_testing::rsx_seed::ReconcileEvidence
+impl core::panic::unwind_safe::RefUnwindSafe for alacer_testing::soak::SoakReport
+impl core::panic::unwind_safe::RefUnwindSafe for alacer_testing::wcag::ColorPair
+impl core::panic::unwind_safe::RefUnwindSafe for alacer_testing::wcag::ContentKind
+impl core::panic::unwind_safe::RefUnwindSafe for alacer_testing::wcag::ContrastFailure
+impl core::panic::unwind_safe::RefUnwindSafe for alacer_testing::wcag::Criterion
+impl core::panic::unwind_safe::RefUnwindSafe for alacer_testing::wcag::PairStatus
+impl core::panic::unwind_safe::RefUnwindSafe for alacer_testing::wcag::PairVerdict
+impl core::panic::unwind_safe::RefUnwindSafe for alacer_testing::wcag::TargetSize
+impl core::panic::unwind_safe::RefUnwindSafe for alacer_testing::wcag::Verdict
+impl core::panic::unwind_safe::RefUnwindSafe for alacer_testing::wcag::WidgetRow
+impl core::panic::unwind_safe::UnwindSafe for alacer_testing::alloc::AllocDelta
+impl core::panic::unwind_safe::UnwindSafe for alacer_testing::alloc::AllocLedger
+impl core::panic::unwind_safe::UnwindSafe for alacer_testing::alloc::AllocStats
+impl core::panic::unwind_safe::UnwindSafe for alacer_testing::alloc::AllocationGuard
+impl core::panic::unwind_safe::UnwindSafe for alacer_testing::at_loop::Ask
+impl core::panic::unwind_safe::UnwindSafe for alacer_testing::at_loop::AtFailure
+impl core::panic::unwind_safe::UnwindSafe for alacer_testing::at_loop::AtScript
+impl core::panic::unwind_safe::UnwindSafe for alacer_testing::at_loop::Fact
+impl core::panic::unwind_safe::UnwindSafe for alacer_testing::at_loop::Facts
+impl core::panic::unwind_safe::UnwindSafe for alacer_testing::at_loop::Locator
+impl core::panic::unwind_safe::UnwindSafe for alacer_testing::at_loop::Pattern
+impl core::panic::unwind_safe::UnwindSafe for alacer_testing::at_loop::Step
+impl core::panic::unwind_safe::UnwindSafe for alacer_testing::edit_canon::DriveEvidence
+impl core::panic::unwind_safe::UnwindSafe for alacer_testing::fuzz_scene::FuzzGlyphs
+impl core::panic::unwind_safe::UnwindSafe for alacer_testing::fuzz_scene::Lcg
+impl core::panic::unwind_safe::UnwindSafe for alacer_testing::fuzz_scene::SceneGenerator
+impl core::panic::unwind_safe::UnwindSafe for alacer_testing::incremental_layout::LayoutEvidence
+impl core::panic::unwind_safe::UnwindSafe for alacer_testing::incremental_layout::OpKind
+impl core::panic::unwind_safe::UnwindSafe for alacer_testing::inspect_wire::Evidence
+impl core::panic::unwind_safe::UnwindSafe for alacer_testing::journal_equivalence::PixelRegion
+impl core::panic::unwind_safe::UnwindSafe for alacer_testing::journal_equivalence::RepaintStats
+impl core::panic::unwind_safe::UnwindSafe for alacer_testing::journal_equivalence::Step
+impl core::panic::unwind_safe::UnwindSafe for alacer_testing::monkey::MonkeyConfig
+impl core::panic::unwind_safe::UnwindSafe for alacer_testing::monkey::MonkeyMode
+impl core::panic::unwind_safe::UnwindSafe for alacer_testing::monkey::MonkeyReport
+impl core::panic::unwind_safe::UnwindSafe for alacer_testing::recording::Recording
+impl core::panic::unwind_safe::UnwindSafe for alacer_testing::recording::RecordingRefusal
+impl core::panic::unwind_safe::UnwindSafe for alacer_testing::recording::Step
+impl core::panic::unwind_safe::UnwindSafe for alacer_testing::rsx_seed::ChurnScript
+impl core::panic::unwind_safe::UnwindSafe for alacer_testing::rsx_seed::FrameRefusal
+impl core::panic::unwind_safe::UnwindSafe for alacer_testing::rsx_seed::ReconcileEvidence
+impl core::panic::unwind_safe::UnwindSafe for alacer_testing::soak::SoakReport
+impl core::panic::unwind_safe::UnwindSafe for alacer_testing::wcag::ColorPair
+impl core::panic::unwind_safe::UnwindSafe for alacer_testing::wcag::ContentKind
+impl core::panic::unwind_safe::UnwindSafe for alacer_testing::wcag::ContrastFailure
+impl core::panic::unwind_safe::UnwindSafe for alacer_testing::wcag::Criterion
+impl core::panic::unwind_safe::UnwindSafe for alacer_testing::wcag::PairStatus
+impl core::panic::unwind_safe::UnwindSafe for alacer_testing::wcag::PairVerdict
+impl core::panic::unwind_safe::UnwindSafe for alacer_testing::wcag::TargetSize
+impl core::panic::unwind_safe::UnwindSafe for alacer_testing::wcag::Verdict
+impl core::panic::unwind_safe::UnwindSafe for alacer_testing::wcag::WidgetRow
+impl serde_core::ser::Serialize for alacer_testing::recording::Recording
+impl serde_core::ser::Serialize for alacer_testing::recording::Step
+impl<'de> serde_core::de::Deserialize<'de> for alacer_testing::recording::Recording
+impl<'de> serde_core::de::Deserialize<'de> for alacer_testing::recording::Step
+impl<'h> !core::marker::Send for alacer_testing::A11yQuery<'h>
+impl<'h> !core::marker::Send for alacer_testing::recording::Session<'h>
+impl<'h> !core::marker::Sync for alacer_testing::A11yQuery<'h>
+impl<'h> !core::marker::Sync for alacer_testing::recording::Session<'h>
+impl<'h> !core::panic::unwind_safe::RefUnwindSafe for alacer_testing::A11yQuery<'h>
+impl<'h> !core::panic::unwind_safe::RefUnwindSafe for alacer_testing::recording::Session<'h>
+impl<'h> !core::panic::unwind_safe::UnwindSafe for alacer_testing::A11yQuery<'h>
+impl<'h> !core::panic::unwind_safe::UnwindSafe for alacer_testing::recording::Session<'h>
+impl<'h> alacer_testing::recording::Session<'h>
+impl<'h> core::marker::Forget for alacer_testing::A11yQuery<'h>
+impl<'h> core::marker::Forget for alacer_testing::recording::Session<'h>
+impl<'h> core::marker::Freeze for alacer_testing::A11yQuery<'h>
+impl<'h> core::marker::Freeze for alacer_testing::recording::Session<'h>
+impl<'h> core::marker::Move for alacer_testing::A11yQuery<'h>
+impl<'h> core::marker::Move for alacer_testing::recording::Session<'h>
+impl<'h> core::marker::Unpin for alacer_testing::A11yQuery<'h>
+impl<'h> core::marker::Unpin for alacer_testing::recording::Session<'h>
+impl<'h> core::marker::UnsafeUnpin for alacer_testing::A11yQuery<'h>
+impl<'h> core::marker::UnsafeUnpin for alacer_testing::recording::Session<'h>
+pub alacer_testing::Recording::created_unix: u64
+pub alacer_testing::Recording::schema: u32
+pub alacer_testing::Recording::steps: alloc::vec::Vec<alacer_testing::recording::Step>
+pub alacer_testing::Recording::viewport: [f32; 2]
+pub alacer_testing::RecordingRefusal::NonFiniteFloat
+pub alacer_testing::RecordingRefusal::NonFiniteFloat::field: &'static str
+pub alacer_testing::RecordingRefusal::UnsupportedSchema
+pub alacer_testing::RecordingRefusal::UnsupportedSchema::found: u32
+pub alacer_testing::RecordingRefusal::UnsupportedSchema::supported: u32
+pub alacer_testing::Step::Click
+pub alacer_testing::Step::Click::position: [f32; 2]
+pub alacer_testing::Step::Press
+pub alacer_testing::Step::Press::name: alloc::string::String
+pub alacer_testing::Step::Press::role: alloc::string::String
+pub alacer_testing::Step::PressKey
+pub alacer_testing::Step::PressKey::key: alloc::string::String
+pub alacer_testing::Step::TypeText
+pub alacer_testing::Step::TypeText::text: alloc::string::String
+pub alacer_testing::Step::Wheel
+pub alacer_testing::Step::Wheel::delta: [f32; 2]
+pub alacer_testing::Step::Wheel::position: [f32; 2]
+pub alacer_testing::alloc::AllocDelta::allocated_bytes: u64
+pub alacer_testing::alloc::AllocDelta::allocations: u64
+pub alacer_testing::alloc::AllocDelta::deallocations: u64
+pub alacer_testing::alloc::AllocDelta::freed_bytes: u64
+pub alacer_testing::alloc::AllocStats::live_allocs: u64
+pub alacer_testing::alloc::AllocStats::live_bytes: u64
+pub alacer_testing::alloc::AllocStats::peak_allocs: u64
+pub alacer_testing::alloc::AllocStats::peak_bytes: u64
+pub alacer_testing::alloc::AllocStats::total_allocs: u64
+pub alacer_testing::alloc::AllocStats::total_bytes: u64
+pub alacer_testing::at_loop::Ask::Decrement
+pub alacer_testing::at_loop::Ask::Increment
+pub alacer_testing::at_loop::Ask::Press
+pub alacer_testing::at_loop::Ask::ReplaceSelectedText(&'static str)
+pub alacer_testing::at_loop::Ask::ScrollDown(alacer_core::widget::ScrollUnit)
+pub alacer_testing::at_loop::Ask::ScrollLeft(alacer_core::widget::ScrollUnit)
+pub alacer_testing::at_loop::Ask::ScrollRight(alacer_core::widget::ScrollUnit)
+pub alacer_testing::at_loop::Ask::ScrollUp(alacer_core::widget::ScrollUnit)
+pub alacer_testing::at_loop::Ask::SetTextSelection(usize, usize)
+pub alacer_testing::at_loop::Ask::SetValue(&'static str)
+pub alacer_testing::at_loop::AtFailure::message: alloc::string::String
+pub alacer_testing::at_loop::AtFailure::script: &'static str
+pub alacer_testing::at_loop::AtFailure::step: usize
+pub alacer_testing::at_loop::AtScript::name: &'static str
+pub alacer_testing::at_loop::AtScript::pattern: alacer_testing::at_loop::Pattern
+pub alacer_testing::at_loop::AtScript::steps: &'static [alacer_testing::at_loop::Step]
+pub alacer_testing::at_loop::Fact::Invalid(core::option::Option<alacer_core::widget::InvalidKind>)
+pub alacer_testing::at_loop::Fact::Selected(bool)
+pub alacer_testing::at_loop::Fact::Sort(core::option::Option<alacer_core::widget::SortDirection>)
+pub alacer_testing::at_loop::Facts::advertises: core::option::Option<alacer_core::widget::A11yActions>
+pub alacer_testing::at_loop::Facts::children: core::option::Option<usize>
+pub alacer_testing::at_loop::Facts::enabled: core::option::Option<bool>
+pub alacer_testing::at_loop::Facts::expanded: core::option::Option<bool>
+pub alacer_testing::at_loop::Facts::invalid: core::option::Option<alacer_core::widget::InvalidKind>
+pub alacer_testing::at_loop::Facts::invalid_absent: bool
+pub alacer_testing::at_loop::Facts::level: core::option::Option<usize>
+pub alacer_testing::at_loop::Facts::live: core::option::Option<alacer_core::announce::Politeness>
+pub alacer_testing::at_loop::Facts::numeric_value: core::option::Option<f64>
+pub alacer_testing::at_loop::Facts::position_in_set: core::option::Option<usize>
+pub alacer_testing::at_loop::Facts::read_only: core::option::Option<bool>
+pub alacer_testing::at_loop::Facts::required: core::option::Option<bool>
+pub alacer_testing::at_loop::Facts::scroll_offset: core::option::Option<f32>
+pub alacer_testing::at_loop::Facts::selected: core::option::Option<bool>
+pub alacer_testing::at_loop::Facts::size_of_set: core::option::Option<usize>
+pub alacer_testing::at_loop::Facts::sort_direction: core::option::Option<alacer_core::widget::SortDirection>
+pub alacer_testing::at_loop::Facts::table_slot: core::option::Option<alacer_core::widget::TableSlot>
+pub alacer_testing::at_loop::Facts::toggled: core::option::Option<alacer_core::widget::ToggleState>
+pub alacer_testing::at_loop::Facts::value: core::option::Option<&'static str>
+pub alacer_testing::at_loop::Locator::name: &'static str
+pub alacer_testing::at_loop::Locator::nth: usize
+pub alacer_testing::at_loop::Locator::role: alacer_core::widget::Role
+pub alacer_testing::at_loop::Pattern::Dialog
+pub alacer_testing::at_loop::Pattern::Form
+pub alacer_testing::at_loop::Pattern::List
+pub alacer_testing::at_loop::Pattern::Menu
+pub alacer_testing::at_loop::Pattern::Table
+pub alacer_testing::at_loop::Step::Announce
+pub alacer_testing::at_loop::Step::Announce::politeness: alacer_core::announce::Politeness
+pub alacer_testing::at_loop::Step::Announce::text: &'static str
+pub alacer_testing::at_loop::Step::Declare
+pub alacer_testing::at_loop::Step::Declare::at: alacer_testing::at_loop::Locator
+pub alacer_testing::at_loop::Step::Declare::fact: alacer_testing::at_loop::Fact
+pub alacer_testing::at_loop::Step::Focus(alacer_testing::at_loop::Locator)
+pub alacer_testing::at_loop::Step::Invoke
+pub alacer_testing::at_loop::Step::Invoke::ask: alacer_testing::at_loop::Ask
+pub alacer_testing::at_loop::Step::Invoke::at: alacer_testing::at_loop::Locator
+pub alacer_testing::at_loop::Step::Invoke::lands: bool
+pub alacer_testing::at_loop::Step::Key(alacer_core::events::Key)
+pub alacer_testing::at_loop::Step::Read
+pub alacer_testing::at_loop::Step::Read::at: alacer_testing::at_loop::Locator
+pub alacer_testing::at_loop::Step::Read::facts: alacer_testing::at_loop::Facts
+pub alacer_testing::at_loop::Step::Tab(alacer_testing::at_loop::Locator)
+pub alacer_testing::at_loop::Step::Trap
+pub alacer_testing::at_loop::Step::Trap::scope: alacer_testing::at_loop::Locator
+pub alacer_testing::at_loop::Step::Trap::to: alacer_testing::at_loop::Locator
+pub alacer_testing::at_loop::Step::Type(&'static str)
+pub alacer_testing::edit_canon::DriveEvidence::clipboard: core::option::Option<alloc::string::String>
+pub alacer_testing::edit_canon::DriveEvidence::selection: (usize, usize)
+pub alacer_testing::edit_canon::DriveEvidence::steps: usize
+pub alacer_testing::edit_canon::DriveEvidence::text: alloc::string::String
+pub alacer_testing::incremental_layout::LayoutEvidence::nodes: usize
+pub alacer_testing::incremental_layout::LayoutEvidence::ops: usize
+pub alacer_testing::incremental_layout::OpKind::Insert
+pub alacer_testing::incremental_layout::OpKind::Remove
+pub alacer_testing::incremental_layout::OpKind::Reorder
+pub alacer_testing::incremental_layout::OpKind::Resize
+pub alacer_testing::incremental_layout::OpKind::Restyle
+pub alacer_testing::incremental_layout::OpKind::Retext
+pub alacer_testing::inspect_wire::Evidence::commands: usize
+pub alacer_testing::inspect_wire::Evidence::frames: usize
+pub alacer_testing::inspect_wire::Evidence::ignored_frames: usize
+pub alacer_testing::inspect_wire::Evidence::non_finite_asks: usize
+pub alacer_testing::inspect_wire::Evidence::partials: usize
+pub alacer_testing::inspect_wire::Evidence::refused_commands: usize
+pub alacer_testing::inspect_wire::Evidence::refused_frames: usize
+pub alacer_testing::inspect_wire::Evidence::round_trips: usize
+pub alacer_testing::inspect_wire::Evidence::texts: usize
+pub alacer_testing::journal_equivalence::PixelRegion::x0: u32
+pub alacer_testing::journal_equivalence::PixelRegion::x1: u32
+pub alacer_testing::journal_equivalence::PixelRegion::y0: u32
+pub alacer_testing::journal_equivalence::PixelRegion::y1: u32
+pub alacer_testing::journal_equivalence::RepaintStats::damaged_steps: usize
+pub alacer_testing::journal_equivalence::RepaintStats::partial_steps: usize
+pub alacer_testing::journal_equivalence::RepaintStats::stale_steps: usize
+pub alacer_testing::journal_equivalence::RepaintStats::steps: usize
+pub alacer_testing::journal_equivalence::Step::after: alacer_core::scene::SceneSnapshot
+pub alacer_testing::journal_equivalence::Step::before: alacer_core::scene::SceneSnapshot
+pub alacer_testing::journal_equivalence::Step::damage: alacer_core::damage::Damage
+pub alacer_testing::monkey::MonkeyConfig::events: u32
+pub alacer_testing::monkey::MonkeyConfig::mode: alacer_testing::monkey::MonkeyMode
+pub alacer_testing::monkey::MonkeyConfig::seeds: u32
+pub alacer_testing::monkey::MonkeyMode::Full
+pub alacer_testing::monkey::MonkeyMode::Keyboard
+pub alacer_testing::monkey::MonkeyReport::a11y_asks: u64
+pub alacer_testing::monkey::MonkeyReport::arrow_events: u64
+pub alacer_testing::monkey::MonkeyReport::events: u32
+pub alacer_testing::monkey::MonkeyReport::fingerprint: u64
+pub alacer_testing::monkey::MonkeyReport::ime_events: u64
+pub alacer_testing::monkey::MonkeyReport::key_events: u64
+pub alacer_testing::monkey::MonkeyReport::landed_setting_flips: u64
+pub alacer_testing::monkey::MonkeyReport::pointer_events: u64
+pub alacer_testing::monkey::MonkeyReport::seed: u64
+pub alacer_testing::monkey::MonkeyReport::setting_flips: u64
+pub alacer_testing::monkey::MonkeyReport::tab_events: u64
+pub alacer_testing::monkey::MonkeyReport::ticks: u64
+pub alacer_testing::monkey::MonkeyReport::trap_engagements: u64
+pub alacer_testing::monkey::MonkeyReport::typed_events: u64
+pub alacer_testing::recording::Recording::created_unix: u64
+pub alacer_testing::recording::Recording::schema: u32
+pub alacer_testing::recording::Recording::steps: alloc::vec::Vec<alacer_testing::recording::Step>
+pub alacer_testing::recording::Recording::viewport: [f32; 2]
+pub alacer_testing::recording::RecordingRefusal::NonFiniteFloat
+pub alacer_testing::recording::RecordingRefusal::NonFiniteFloat::field: &'static str
+pub alacer_testing::recording::RecordingRefusal::UnsupportedSchema
+pub alacer_testing::recording::RecordingRefusal::UnsupportedSchema::found: u32
+pub alacer_testing::recording::RecordingRefusal::UnsupportedSchema::supported: u32
+pub alacer_testing::recording::Step::Click
+pub alacer_testing::recording::Step::Click::position: [f32; 2]
+pub alacer_testing::recording::Step::Press
+pub alacer_testing::recording::Step::Press::name: alloc::string::String
+pub alacer_testing::recording::Step::Press::role: alloc::string::String
+pub alacer_testing::recording::Step::PressKey
+pub alacer_testing::recording::Step::PressKey::key: alloc::string::String
+pub alacer_testing::recording::Step::TypeText
+pub alacer_testing::recording::Step::TypeText::text: alloc::string::String
+pub alacer_testing::recording::Step::Wheel
+pub alacer_testing::recording::Step::Wheel::delta: [f32; 2]
+pub alacer_testing::recording::Step::Wheel::position: [f32; 2]
+pub alacer_testing::rsx_seed::ReconcileEvidence::a11y_nodes: usize
+pub alacer_testing::rsx_seed::ReconcileEvidence::created: usize
+pub alacer_testing::rsx_seed::ReconcileEvidence::frames: usize
+pub alacer_testing::rsx_seed::ReconcileEvidence::moved: usize
+pub alacer_testing::rsx_seed::ReconcileEvidence::patched: usize
+pub alacer_testing::rsx_seed::ReconcileEvidence::refused: usize
+pub alacer_testing::rsx_seed::ReconcileEvidence::removed: usize
+pub alacer_testing::soak::SoakReport::arena_baseline: usize
+pub alacer_testing::soak::SoakReport::arena_capacity: usize
+pub alacer_testing::soak::SoakReport::arena_nodes: usize
+pub alacer_testing::soak::SoakReport::elapsed: core::time::Duration
+pub alacer_testing::soak::SoakReport::frames: usize
+pub alacer_testing::soak::SoakReport::peak_rss_bytes: core::option::Option<u64>
+pub alacer_testing::soak::SoakReport::raster_cache: (usize, usize)
+pub alacer_testing::soak::SoakReport::rings: alloc::vec::Vec<(&'static str, usize, usize, u64)>
+pub alacer_testing::soak::SoakReport::text_cache: (usize, usize)
+pub alacer_testing::wcag::ColorPair::background: alacer_core::color::Color
+pub alacer_testing::wcag::ColorPair::foreground: alacer_core::color::Color
+pub alacer_testing::wcag::ColorPair::kind: alacer_testing::wcag::ContentKind
+pub alacer_testing::wcag::ColorPair::name: &'static str
+pub alacer_testing::wcag::ColorPair::status: alacer_testing::wcag::PairStatus
+pub alacer_testing::wcag::ContentKind::NonText
+pub alacer_testing::wcag::ContentKind::Text
+pub alacer_testing::wcag::ContrastFailure::minimum: f64
+pub alacer_testing::wcag::ContrastFailure::ratio: f64
+pub alacer_testing::wcag::Criterion::ContrastNonText
+pub alacer_testing::wcag::Criterion::ContrastText
+pub alacer_testing::wcag::Criterion::FocusNotObscured
+pub alacer_testing::wcag::Criterion::FocusVisible
+pub alacer_testing::wcag::Criterion::Keyboard
+pub alacer_testing::wcag::Criterion::NameRoleValue
+pub alacer_testing::wcag::Criterion::Reflow
+pub alacer_testing::wcag::Criterion::TargetSize
+pub alacer_testing::wcag::Criterion::TextSpacing
+pub alacer_testing::wcag::PairStatus::AcceptedFailure(&'static str)
+pub alacer_testing::wcag::PairStatus::Exempt(&'static str)
+pub alacer_testing::wcag::PairStatus::Required
+pub alacer_testing::wcag::PairVerdict::pair: alacer_testing::wcag::ColorPair
+pub alacer_testing::wcag::PairVerdict::ratio: f64
+pub alacer_testing::wcag::TargetSize::accepted_below_minimum: core::option::Option<&'static str>
+pub alacer_testing::wcag::TargetSize::element: &'static str
+pub alacer_testing::wcag::TargetSize::height: f32
+pub alacer_testing::wcag::TargetSize::part: &'static str
+pub alacer_testing::wcag::TargetSize::width: f32
+pub alacer_testing::wcag::Verdict::Fail(&'static str)
+pub alacer_testing::wcag::Verdict::NotApplicable(&'static str)
+pub alacer_testing::wcag::Verdict::Pass
+pub alacer_testing::wcag::Verdict::Unverified(&'static str)
+pub alacer_testing::wcag::WidgetRow::element: &'static str
+pub alacer_testing::wcag::WidgetRow::verdicts: [alacer_testing::wcag::Verdict; 9]
+pub const alacer_testing::FUZZ_VIEWPORT: alacer_core::geom::Size
+pub const alacer_testing::MAX_BLESSED_PNG_BYTES: u64
+pub const alacer_testing::RECORDING_SCHEMA: u32
+pub const alacer_testing::at_loop::Facts::NONE: Self
+pub const alacer_testing::edit_canon::MAX_OPS: usize
+pub const alacer_testing::fuzz_scene::FUZZ_VIEWPORT: alacer_core::geom::Size
+pub const alacer_testing::incremental_layout::FUZZ_VIEWPORT: alacer_core::geom::Size
+pub const alacer_testing::incremental_layout::GEOMETRY_EPSILON: f32
+pub const alacer_testing::incremental_layout::MAX_NODES: usize
+pub const alacer_testing::incremental_layout::MAX_OPS: usize
+pub const alacer_testing::inspect_wire::MODE_COMMAND: u8
+pub const alacer_testing::inspect_wire::MODE_FRAMES: u8
+pub const alacer_testing::inspect_wire::SEED_MAGIC: [u8; 4]
+pub const alacer_testing::journal_equivalence::MAX_LAYERS: usize
+pub const alacer_testing::journal_equivalence::MAX_OPS: usize
+pub const alacer_testing::journal_equivalence::MAX_PRIMITIVES_PER_LAYER: usize
+pub const alacer_testing::journal_equivalence::VIEWPORT: alacer_core::geom::Size
+pub const alacer_testing::monkey::DEFAULT_EVENTS: u32
+pub const alacer_testing::monkey::DEFAULT_SEEDS: u32
+pub const alacer_testing::monkey::SEED_BASE: u64
+pub const alacer_testing::recording::RECORDING_SCHEMA: u32
+pub const alacer_testing::rsx_seed::FUZZ_VIEWPORT: (f32, f32)
+pub const alacer_testing::rsx_seed::MAX_CHILDREN: usize
+pub const alacer_testing::rsx_seed::MAX_DEPTH: usize
+pub const alacer_testing::rsx_seed::MAX_FRAMES: usize
+pub const alacer_testing::rsx_seed::MAX_NODES: usize
+pub const alacer_testing::rsx_seed::SEED_MAGIC: [u8; 4]
+pub const alacer_testing::soak::FULL_SOAK_FRAMES: usize
+pub const alacer_testing::soak::REDUCED_SOAK_FRAMES: usize
+pub const alacer_testing::soak::SOAK_OP_INTERVAL: usize
+pub const alacer_testing::soak::SOAK_RENDER_INTERVAL: usize
+pub const alacer_testing::soak::SOAK_RSS_CEILING_BYTES: u64
+pub const alacer_testing::soak::SOAK_RSS_SAMPLE_INTERVAL: usize
+pub const alacer_testing::wcag::Criterion::ALL: [Self; 9]
+pub const alacer_testing::wcag::Criterion::COUNT: usize
+pub const alacer_testing::wcag::MATRIX: &[alacer_testing::wcag::WidgetRow]
+pub const alacer_testing::wcag::NON_TEXT_CONTRAST_MINIMUM: f64
+pub const alacer_testing::wcag::TARGET_SIZES: &[alacer_testing::wcag::TargetSize]
+pub const alacer_testing::wcag::TARGET_SIZE_MINIMUM: f32
+pub const alacer_testing::wcag::TEXT_CONTRAST_MINIMUM: f64
+pub const fn alacer_testing::TestHarness::pipeline(&self) -> &alacer_core::passes::PassPipeline
+pub const fn alacer_testing::TestHarness::pipeline_mut(&mut self) -> &mut alacer_core::passes::PassPipeline
+pub const fn alacer_testing::TestHarness::viewport(&self) -> alacer_core::geom::Size
+pub const fn alacer_testing::at_loop::Locator::new(alacer_core::widget::Role, &'static str) -> Self
+pub const fn alacer_testing::at_loop::Locator::nth(alacer_core::widget::Role, &'static str, usize) -> Self
+pub const fn alacer_testing::fuzz_scene::FuzzGlyphs::new() -> Self
+pub const fn alacer_testing::fuzz_scene::Lcg::new(u64) -> Self
+pub const fn alacer_testing::fuzz_scene::SceneGenerator::new(u64, alacer_core::geom::Size) -> Self
+pub const fn alacer_testing::hot_patch::HotPatchDriver::hot(&self) -> &alacer_view::hot::HotView
+pub const fn alacer_testing::hot_patch::HotPatchDriver::patches_delivered(&self) -> u64
+pub const fn alacer_testing::hot_patch::HotPatchDriver::root_id(&self) -> alacer_core::arena::NodeId
+pub const fn alacer_testing::journal_equivalence::PixelRegion::contains(&self, u32, u32) -> bool
+pub const fn alacer_testing::monkey::MonkeyConfig::keyboard() -> Self
+pub const fn alacer_testing::rsx_seed::FrameRefusal::key(&self) -> u64
+pub const fn alacer_testing::wcag::ContentKind::minimum(self) -> f64
+pub const fn alacer_testing::wcag::Criterion::id(self) -> &'static str
+pub const fn alacer_testing::wcag::Criterion::index(self) -> usize
+pub const fn alacer_testing::wcag::Criterion::title(self) -> &'static str
+pub const fn alacer_testing::wcag::TargetSize::meets(&self) -> bool
+pub const fn alacer_testing::wcag::Verdict::code(self) -> &'static str
+pub const fn alacer_testing::wcag::Verdict::reason(self) -> core::option::Option<&'static str>
+pub enum alacer_testing::RecordingRefusal
+pub enum alacer_testing::Step
+pub enum alacer_testing::at_loop::Ask
+pub enum alacer_testing::at_loop::Fact
+pub enum alacer_testing::at_loop::Pattern
+pub enum alacer_testing::at_loop::Step
+pub enum alacer_testing::incremental_layout::OpKind
+pub enum alacer_testing::monkey::MonkeyMode
+pub enum alacer_testing::recording::RecordingRefusal
+pub enum alacer_testing::recording::Step
+pub enum alacer_testing::wcag::ContentKind
+pub enum alacer_testing::wcag::Criterion
+pub enum alacer_testing::wcag::PairStatus
+pub enum alacer_testing::wcag::Verdict
+pub fn alacer_testing::A11yQuery<'_>::all(&self) -> alloc::vec::Vec<&alacer_core::passes::TreeNode>
+pub fn alacer_testing::A11yQuery<'_>::bounds(&self) -> alacer_core::geom::Rect
+pub fn alacer_testing::A11yQuery<'_>::count(&self) -> usize
+pub fn alacer_testing::A11yQuery<'_>::exists(&self) -> bool
+pub fn alacer_testing::A11yQuery<'_>::first(&self) -> &alacer_core::passes::TreeNode
+pub fn alacer_testing::A11yQuery<'_>::named(self, impl core::convert::Into<alloc::string::String>) -> Self
+pub fn alacer_testing::TestHarness::act(&mut self, alacer_core::widget::Role, &str, alacer_core::widget::A11yAction) -> bool
+pub fn alacer_testing::TestHarness::act_at(&mut self, u64, alacer_core::widget::A11yAction) -> bool
+pub fn alacer_testing::TestHarness::add_child(&mut self, alacer_core::arena::NodeId, alloc::boxed::Box<dyn alacer_core::widget::Widget>) -> alacer_core::arena::NodeId
+pub fn alacer_testing::TestHarness::assert_all_named(&self)
+pub fn alacer_testing::TestHarness::bounds(&self, alacer_core::arena::NodeId) -> alacer_core::geom::Rect
+pub fn alacer_testing::TestHarness::click(&mut self, alacer_core::geom::Point)
+pub fn alacer_testing::TestHarness::clipboard_text(&self) -> core::option::Option<alloc::string::String>
+pub fn alacer_testing::TestHarness::counters(&self) -> alacer_core::passes::FrameCounters
+pub fn alacer_testing::TestHarness::double_click(&mut self, alacer_core::geom::Point)
+pub fn alacer_testing::TestHarness::drag(&mut self, alacer_core::geom::Point, alacer_core::geom::Point)
+pub fn alacer_testing::TestHarness::expect_a11y(&self, alacer_core::widget::Role, &str) -> &alacer_core::passes::TreeNode
+pub fn alacer_testing::TestHarness::ime(&mut self, &alacer_core::events::ImeEvent) -> alacer_core::widget::EventResponse
+pub fn alacer_testing::TestHarness::ime_request(&self) -> core::option::Option<alacer_core::passes::ImeRequest>
+pub fn alacer_testing::TestHarness::key(&mut self, &alacer_core::events::KeyEvent) -> alacer_core::widget::EventResponse
+pub fn alacer_testing::TestHarness::measure_calls(&self) -> u64
+pub fn alacer_testing::TestHarness::mount(&mut self, alloc::boxed::Box<dyn alacer_core::widget::Widget>) -> alacer_core::arena::NodeId
+pub fn alacer_testing::TestHarness::new(f32, f32) -> Self
+pub fn alacer_testing::TestHarness::pixels(&mut self) -> tiny_skia::pixmap::Pixmap
+pub fn alacer_testing::TestHarness::pointer_move(&mut self, alacer_core::geom::Point)
+pub fn alacer_testing::TestHarness::pointer_press(&mut self, alacer_core::geom::Point)
+pub fn alacer_testing::TestHarness::pointer_release(&mut self, alacer_core::geom::Point)
+pub fn alacer_testing::TestHarness::press(&mut self, alacer_core::widget::Role, &str)
+pub fn alacer_testing::TestHarness::press_key(&mut self, alacer_core::events::Key) -> alacer_core::widget::EventResponse
+pub fn alacer_testing::TestHarness::query(&self, alacer_core::widget::Role) -> alacer_testing::A11yQuery<'_>
+pub fn alacer_testing::TestHarness::queue_pointer(&mut self, alacer_core::events::PointerEvent)
+pub fn alacer_testing::TestHarness::reset_measure_calls(&mut self)
+pub fn alacer_testing::TestHarness::selection(&self, alacer_core::widget::Role, &str) -> core::option::Option<(usize, usize)>
+pub fn alacer_testing::TestHarness::set_clipboard(&self, impl core::convert::Into<alloc::string::String>)
+pub fn alacer_testing::TestHarness::settle(&mut self) -> usize
+pub fn alacer_testing::TestHarness::snapshot(&mut self, &str)
+pub fn alacer_testing::TestHarness::tick(&mut self) -> alacer_core::passes::FrameReport
+pub fn alacer_testing::TestHarness::trail(&mut self) -> alacer_core::trail::TrailLog
+pub fn alacer_testing::TestHarness::trail_with_cap(&mut self, usize) -> alacer_core::trail::TrailLog
+pub fn alacer_testing::TestHarness::type_text(&mut self, &str) -> alloc::vec::Vec<alacer_core::widget::EventResponse>
+pub fn alacer_testing::TestHarness::wheel(&mut self, alacer_core::geom::Point, (f32, f32))
+pub fn alacer_testing::TestHarness::with_layout(f32, f32, alloc::boxed::Box<dyn alacer_core::passes::LayoutEngine>) -> Self
+pub fn alacer_testing::alc_replay::drive_seed(&[u8])
+pub fn alacer_testing::alloc::AllocDelta::clone(&self) -> Self
+pub fn alacer_testing::alloc::AllocDelta::default() -> Self
+pub fn alacer_testing::alloc::AllocDelta::eq(&self, &Self) -> bool
+pub fn alacer_testing::alloc::AllocDelta::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub fn alacer_testing::alloc::AllocDelta::is_balanced(&self) -> bool
+pub fn alacer_testing::alloc::AllocDelta::is_clean(&self) -> bool
+pub fn alacer_testing::alloc::AllocDelta::net_bytes(&self) -> i64
+pub fn alacer_testing::alloc::AllocLedger::arm() -> Self
+pub fn alacer_testing::alloc::AllocLedger::delta_since(&self, alacer_testing::alloc::AllocStats) -> alacer_testing::alloc::AllocDelta
+pub fn alacer_testing::alloc::AllocLedger::measure<T>(&self, impl core::ops::function::FnOnce() -> T) -> (T, alacer_testing::alloc::AllocDelta)
+pub fn alacer_testing::alloc::AllocLedger::stats(&self) -> alacer_testing::alloc::AllocStats
+pub fn alacer_testing::alloc::AllocStats::clone(&self) -> Self
+pub fn alacer_testing::alloc::AllocStats::eq(&self, &Self) -> bool
+pub fn alacer_testing::alloc::AllocStats::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub fn alacer_testing::alloc::AllocStats::get() -> Self
+pub fn alacer_testing::alloc::AllocationGuard::activate() -> Self
+pub fn alacer_testing::alloc::AllocationGuard::delta(&self) -> alacer_testing::alloc::AllocDelta
+pub fn alacer_testing::alloc::AllocationGuard::measure<T>(&self, impl core::ops::function::FnOnce() -> T) -> (T, alacer_testing::alloc::AllocDelta)
+pub fn alacer_testing::alloc::AllocationGuard::stats(&self) -> alacer_testing::alloc::AllocStats
+pub fn alacer_testing::at_loop::Ask::clone(&self) -> Self
+pub fn alacer_testing::at_loop::Ask::eq(&self, &Self) -> bool
+pub fn alacer_testing::at_loop::Ask::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub fn alacer_testing::at_loop::AtFailure::clone(&self) -> Self
+pub fn alacer_testing::at_loop::AtFailure::eq(&self, &Self) -> bool
+pub fn alacer_testing::at_loop::AtFailure::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub fn alacer_testing::at_loop::AtScript::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub fn alacer_testing::at_loop::Fact::clone(&self) -> Self
+pub fn alacer_testing::at_loop::Fact::eq(&self, &Self) -> bool
+pub fn alacer_testing::at_loop::Fact::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub fn alacer_testing::at_loop::Facts::clone(&self) -> Self
+pub fn alacer_testing::at_loop::Facts::eq(&self, &Self) -> bool
+pub fn alacer_testing::at_loop::Facts::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub fn alacer_testing::at_loop::Locator::clone(&self) -> Self
+pub fn alacer_testing::at_loop::Locator::eq(&self, &Self) -> bool
+pub fn alacer_testing::at_loop::Locator::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub fn alacer_testing::at_loop::Pattern::clone(&self) -> Self
+pub fn alacer_testing::at_loop::Pattern::eq(&self, &Self) -> bool
+pub fn alacer_testing::at_loop::Pattern::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub fn alacer_testing::at_loop::Step::clone(&self) -> Self
+pub fn alacer_testing::at_loop::Step::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub fn alacer_testing::at_loop::run(&alacer_testing::at_loop::AtScript) -> core::result::Result<(), alacer_testing::at_loop::AtFailure>
+pub fn alacer_testing::at_loop::script(&str) -> core::option::Option<&'static alacer_testing::at_loop::AtScript>
+pub fn alacer_testing::edit_canon::DriveEvidence::clone(&self) -> Self
+pub fn alacer_testing::edit_canon::DriveEvidence::eq(&self, &Self) -> bool
+pub fn alacer_testing::edit_canon::DriveEvidence::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub fn alacer_testing::edit_canon::corpus() -> alloc::vec::Vec<(&'static str, alloc::vec::Vec<u8>)>
+pub fn alacer_testing::edit_canon::deterministic_sequence() -> alloc::vec::Vec<u8>
+pub fn alacer_testing::edit_canon::drive_bytes(&[u8]) -> core::result::Result<alacer_testing::edit_canon::DriveEvidence, alloc::string::String>
+pub fn alacer_testing::fuzz_scene::FuzzGlyphs::default() -> Self
+pub fn alacer_testing::fuzz_scene::FuzzGlyphs::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub fn alacer_testing::fuzz_scene::FuzzGlyphs::glyph_bitmap(&mut self, u64, u32, f32) -> core::option::Option<alacer_core::scene::GlyphBitmap>
+pub fn alacer_testing::fuzz_scene::Lcg::chance(&mut self, f32) -> bool
+pub fn alacer_testing::fuzz_scene::Lcg::clone(&self) -> Self
+pub fn alacer_testing::fuzz_scene::Lcg::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub fn alacer_testing::fuzz_scene::Lcg::next_f32_in(&mut self, f32, f32) -> f32
+pub fn alacer_testing::fuzz_scene::Lcg::next_u64(&mut self) -> u64
+pub fn alacer_testing::fuzz_scene::Lcg::next_u8(&mut self) -> u8
+pub fn alacer_testing::fuzz_scene::Lcg::next_unit_f32(&mut self) -> f32
+pub fn alacer_testing::fuzz_scene::Lcg::next_usize_in(&mut self, usize, usize) -> usize
+pub fn alacer_testing::fuzz_scene::SceneGenerator::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub fn alacer_testing::fuzz_scene::SceneGenerator::generate_damage(&mut self, &alacer_core::scene::SceneSnapshot) -> alacer_core::damage::Damage
+pub fn alacer_testing::fuzz_scene::SceneGenerator::generate_scene(&mut self) -> alacer_core::scene::SceneSnapshot
+pub fn alacer_testing::hot_patch::HotPatchDriver::deliver_patch(&mut self, &mut alacer_core::passes::PassPipeline, impl core::ops::function::FnOnce(&mut alacer_view::hot::HotView)) -> alacer_view::mount::PatchReport
+pub fn alacer_testing::hot_patch::HotPatchDriver::mount(alacer_view::hot::HotView, alacer_testing::hot_patch::PatchTrigger) -> Self
+pub fn alacer_testing::incremental_layout::LayoutEvidence::clone(&self) -> Self
+pub fn alacer_testing::incremental_layout::LayoutEvidence::default() -> Self
+pub fn alacer_testing::incremental_layout::LayoutEvidence::eq(&self, &Self) -> bool
+pub fn alacer_testing::incremental_layout::LayoutEvidence::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub fn alacer_testing::incremental_layout::OpKind::clone(&self) -> Self
+pub fn alacer_testing::incremental_layout::OpKind::eq(&self, &Self) -> bool
+pub fn alacer_testing::incremental_layout::OpKind::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub fn alacer_testing::incremental_layout::decode_kinds(&[u8]) -> alloc::vec::Vec<alacer_testing::incremental_layout::OpKind>
+pub fn alacer_testing::incremental_layout::drive_bytes(&[u8]) -> core::result::Result<alacer_testing::incremental_layout::LayoutEvidence, alloc::string::String>
+pub fn alacer_testing::inspect_wire::Evidence::clone(&self) -> Self
+pub fn alacer_testing::inspect_wire::Evidence::decoded_anything(&self) -> bool
+pub fn alacer_testing::inspect_wire::Evidence::default() -> Self
+pub fn alacer_testing::inspect_wire::Evidence::eq(&self, &Self) -> bool
+pub fn alacer_testing::inspect_wire::Evidence::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub fn alacer_testing::inspect_wire::Evidence::refusals(&self) -> usize
+pub fn alacer_testing::inspect_wire::drive_seed(&[u8]) -> core::option::Option<alacer_testing::inspect_wire::Evidence>
+pub fn alacer_testing::inspect_wire::seed(u8, &[u8]) -> alloc::vec::Vec<u8>
+pub fn alacer_testing::journal_equivalence::PixelRegion::clone(&self) -> Self
+pub fn alacer_testing::journal_equivalence::PixelRegion::eq(&self, &Self) -> bool
+pub fn alacer_testing::journal_equivalence::PixelRegion::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub fn alacer_testing::journal_equivalence::RepaintStats::clone(&self) -> Self
+pub fn alacer_testing::journal_equivalence::RepaintStats::default() -> Self
+pub fn alacer_testing::journal_equivalence::RepaintStats::eq(&self, &Self) -> bool
+pub fn alacer_testing::journal_equivalence::RepaintStats::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub fn alacer_testing::journal_equivalence::Step::clone(&self) -> Self
+pub fn alacer_testing::journal_equivalence::Step::eq(&self, &Self) -> bool
+pub fn alacer_testing::journal_equivalence::Step::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub fn alacer_testing::journal_equivalence::drive_software(&[u8]) -> core::result::Result<alacer_testing::journal_equivalence::RepaintStats, alloc::string::String>
+pub fn alacer_testing::journal_equivalence::snapped_regions(&alacer_core::damage::Damage) -> alloc::vec::Vec<alacer_testing::journal_equivalence::PixelRegion>
+pub fn alacer_testing::journal_equivalence::steps(&[u8]) -> alloc::vec::Vec<alacer_testing::journal_equivalence::Step>
+pub fn alacer_testing::journal_equivalence::viewport_px() -> (u32, u32)
+pub fn alacer_testing::key_from_name(&str) -> core::option::Option<alacer_core::events::Key>
+pub fn alacer_testing::key_name(&alacer_core::events::Key) -> alloc::string::String
+pub fn alacer_testing::monkey::MonkeyConfig::clone(&self) -> Self
+pub fn alacer_testing::monkey::MonkeyConfig::default() -> Self
+pub fn alacer_testing::monkey::MonkeyConfig::eq(&self, &Self) -> bool
+pub fn alacer_testing::monkey::MonkeyConfig::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub fn alacer_testing::monkey::MonkeyConfig::from_env() -> Self
+pub fn alacer_testing::monkey::MonkeyMode::clone(&self) -> Self
+pub fn alacer_testing::monkey::MonkeyMode::eq(&self, &Self) -> bool
+pub fn alacer_testing::monkey::MonkeyMode::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub fn alacer_testing::monkey::MonkeyReport::clone(&self) -> Self
+pub fn alacer_testing::monkey::MonkeyReport::eq(&self, &Self) -> bool
+pub fn alacer_testing::monkey::MonkeyReport::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub fn alacer_testing::monkey::run(alacer_testing::monkey::MonkeyConfig) -> alloc::vec::Vec<alacer_testing::monkey::MonkeyReport>
+pub fn alacer_testing::monkey::run_seed(u64, u32) -> alacer_testing::monkey::MonkeyReport
+pub fn alacer_testing::monkey::run_seed_with(u64, u32, alacer_testing::monkey::MonkeyMode) -> alacer_testing::monkey::MonkeyReport
+pub fn alacer_testing::pixel_diff_ratio(&tiny_skia::pixmap::Pixmap, &tiny_skia::pixmap::Pixmap) -> f32
+pub fn alacer_testing::recording::Recording::clone(&self) -> Self
+pub fn alacer_testing::recording::Recording::deserialize<__D>(__D) -> core::result::Result<Self, <__D as serde_core::de::Deserializer>::Error> where __D: serde_core::de::Deserializer<'de>
+pub fn alacer_testing::recording::Recording::eq(&self, &Self) -> bool
+pub fn alacer_testing::recording::Recording::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub fn alacer_testing::recording::Recording::load(impl core::convert::AsRef<std::path::Path>) -> core::io::error::Result<Self>
+pub fn alacer_testing::recording::Recording::new((f32, f32)) -> Self
+pub fn alacer_testing::recording::Recording::parse(&str) -> core::io::error::Result<Self>
+pub fn alacer_testing::recording::Recording::push(&mut self, alacer_testing::recording::Step)
+pub fn alacer_testing::recording::Recording::replay(&self, &mut alacer_testing::TestHarness)
+pub fn alacer_testing::recording::Recording::replay_with(&self, &mut alacer_testing::TestHarness, &mut dyn core::ops::function::FnMut(&mut alacer_testing::TestHarness, &alacer_testing::recording::Step))
+pub fn alacer_testing::recording::Recording::save(&self, impl core::convert::AsRef<std::path::Path>) -> core::io::error::Result<()>
+pub fn alacer_testing::recording::Recording::serialize<__S>(&self, __S) -> core::result::Result<<__S as serde_core::ser::Serializer>::Ok, <__S as serde_core::ser::Serializer>::Error> where __S: serde_core::ser::Serializer
+pub fn alacer_testing::recording::Recording::steps(&self) -> &[alacer_testing::recording::Step]
+pub fn alacer_testing::recording::Recording::to_json(&self) -> core::io::error::Result<alloc::string::String>
+pub fn alacer_testing::recording::RecordingRefusal::clone(&self) -> Self
+pub fn alacer_testing::recording::RecordingRefusal::eq(&self, &Self) -> bool
+pub fn alacer_testing::recording::RecordingRefusal::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub fn alacer_testing::recording::Session<'h>::begin(&'h mut alacer_testing::TestHarness) -> Self
+pub fn alacer_testing::recording::Session<'h>::click(&mut self, alacer_core::geom::Point)
+pub fn alacer_testing::recording::Session<'h>::finish(self) -> alacer_testing::recording::Recording
+pub fn alacer_testing::recording::Session<'h>::press(&mut self, alacer_core::widget::Role, &str)
+pub fn alacer_testing::recording::Session<'h>::press_key(&mut self, alacer_core::events::Key)
+pub fn alacer_testing::recording::Session<'h>::type_text(&mut self, &str)
+pub fn alacer_testing::recording::Session<'h>::wheel(&mut self, alacer_core::geom::Point, (f32, f32))
+pub fn alacer_testing::recording::Step::clone(&self) -> Self
+pub fn alacer_testing::recording::Step::deserialize<__D>(__D) -> core::result::Result<Self, <__D as serde_core::de::Deserializer>::Error> where __D: serde_core::de::Deserializer<'de>
+pub fn alacer_testing::recording::Step::eq(&self, &Self) -> bool
+pub fn alacer_testing::recording::Step::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub fn alacer_testing::recording::Step::serialize<__S>(&self, __S) -> core::result::Result<<__S as serde_core::ser::Serializer>::Ok, <__S as serde_core::ser::Serializer>::Error> where __S: serde_core::ser::Serializer
+pub fn alacer_testing::recording::key_from_name(&str) -> core::option::Option<alacer_core::events::Key>
+pub fn alacer_testing::recording::key_name(&alacer_core::events::Key) -> alloc::string::String
+pub fn alacer_testing::recording::role_from_name(&str) -> core::option::Option<alacer_core::widget::Role>
+pub fn alacer_testing::role_from_name(&str) -> core::option::Option<alacer_core::widget::Role>
+pub fn alacer_testing::rsx_seed::ChurnScript::clone(&self) -> Self
+pub fn alacer_testing::rsx_seed::ChurnScript::decode(&[u8]) -> core::option::Option<Self>
+pub fn alacer_testing::rsx_seed::ChurnScript::drive(&self) -> core::result::Result<alacer_testing::rsx_seed::ReconcileEvidence, alloc::string::String>
+pub fn alacer_testing::rsx_seed::ChurnScript::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub fn alacer_testing::rsx_seed::ChurnScript::frame_count(&self) -> usize
+pub fn alacer_testing::rsx_seed::FrameRefusal::clone(&self) -> Self
+pub fn alacer_testing::rsx_seed::FrameRefusal::eq(&self, &Self) -> bool
+pub fn alacer_testing::rsx_seed::FrameRefusal::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub fn alacer_testing::rsx_seed::FrameRefusal::path(&self) -> &str
+pub fn alacer_testing::rsx_seed::ReconcileEvidence::clone(&self) -> Self
+pub fn alacer_testing::rsx_seed::ReconcileEvidence::default() -> Self
+pub fn alacer_testing::rsx_seed::ReconcileEvidence::eq(&self, &Self) -> bool
+pub fn alacer_testing::rsx_seed::ReconcileEvidence::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub fn alacer_testing::rsx_seed::check_frame(&alacer_view::view::ViewNode) -> core::result::Result<(), alacer_testing::rsx_seed::FrameRefusal>
+pub fn alacer_testing::rsx_seed::corpus_seed(&str) -> alloc::vec::Vec<u8>
+pub fn alacer_testing::rsx_seed::drive_frames(&[alacer_view::view::ViewNode]) -> core::result::Result<alacer_testing::rsx_seed::ReconcileEvidence, alloc::string::String>
+pub fn alacer_testing::rsx_seed::drive_seed(&[u8]) -> core::result::Result<core::option::Option<alacer_testing::rsx_seed::ReconcileEvidence>, alloc::string::String>
+pub fn alacer_testing::snapshot_tolerance() -> f32
+pub fn alacer_testing::soak::SoakReport::assert_bounded(&self)
+pub fn alacer_testing::soak::SoakReport::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub fn alacer_testing::soak::resident_rss_bytes() -> core::option::Option<u64>
+pub fn alacer_testing::soak::run_soak(usize) -> alacer_testing::soak::SoakReport
+pub fn alacer_testing::soak::soak_frames() -> usize
+pub fn alacer_testing::wcag::ColorPair::clone(&self) -> Self
+pub fn alacer_testing::wcag::ColorPair::eq(&self, &Self) -> bool
+pub fn alacer_testing::wcag::ColorPair::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub fn alacer_testing::wcag::ContentKind::clone(&self) -> Self
+pub fn alacer_testing::wcag::ContentKind::eq(&self, &Self) -> bool
+pub fn alacer_testing::wcag::ContentKind::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub fn alacer_testing::wcag::ContrastFailure::clone(&self) -> Self
+pub fn alacer_testing::wcag::ContrastFailure::eq(&self, &Self) -> bool
+pub fn alacer_testing::wcag::ContrastFailure::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub fn alacer_testing::wcag::Criterion::clone(&self) -> Self
+pub fn alacer_testing::wcag::Criterion::eq(&self, &Self) -> bool
+pub fn alacer_testing::wcag::Criterion::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub fn alacer_testing::wcag::Criterion::hash<__H: core::hash::Hasher>(&self, &mut __H)
+pub fn alacer_testing::wcag::PairStatus::clone(&self) -> Self
+pub fn alacer_testing::wcag::PairStatus::eq(&self, &Self) -> bool
+pub fn alacer_testing::wcag::PairStatus::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub fn alacer_testing::wcag::PairVerdict::clone(&self) -> Self
+pub fn alacer_testing::wcag::PairVerdict::eq(&self, &Self) -> bool
+pub fn alacer_testing::wcag::PairVerdict::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub fn alacer_testing::wcag::PairVerdict::is_required_failure(&self) -> bool
+pub fn alacer_testing::wcag::PairVerdict::meets(&self) -> bool
+pub fn alacer_testing::wcag::PairVerdict::minimum(&self) -> f64
+pub fn alacer_testing::wcag::TargetSize::clone(&self) -> Self
+pub fn alacer_testing::wcag::TargetSize::eq(&self, &Self) -> bool
+pub fn alacer_testing::wcag::TargetSize::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub fn alacer_testing::wcag::Verdict::clone(&self) -> Self
+pub fn alacer_testing::wcag::Verdict::eq(&self, &Self) -> bool
+pub fn alacer_testing::wcag::Verdict::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub fn alacer_testing::wcag::WidgetRow::clone(&self) -> Self
+pub fn alacer_testing::wcag::WidgetRow::eq(&self, &Self) -> bool
+pub fn alacer_testing::wcag::WidgetRow::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub fn alacer_testing::wcag::WidgetRow::verdict(&self, alacer_testing::wcag::Criterion) -> alacer_testing::wcag::Verdict
+pub fn alacer_testing::wcag::audit(&[alacer_testing::wcag::ColorPair]) -> alloc::vec::Vec<alacer_testing::wcag::PairVerdict>
+pub fn alacer_testing::wcag::canonical_pairs() -> alloc::vec::Vec<alacer_testing::wcag::ColorPair>
+pub fn alacer_testing::wcag::check_contrast(alacer_core::color::Color, alacer_core::color::Color, alacer_testing::wcag::ContentKind) -> core::result::Result<f64, alacer_testing::wcag::ContrastFailure>
+pub fn alacer_testing::wcag::composite(alacer_core::color::Color, alacer_core::color::Color) -> alacer_core::color::Color
+pub fn alacer_testing::wcag::contrast_ratio(alacer_core::color::Color, alacer_core::color::Color) -> f64
+pub fn alacer_testing::wcag::high_contrast_pairs() -> alloc::vec::Vec<alacer_testing::wcag::ColorPair>
+pub fn alacer_testing::wcag::matrix_row(&str) -> core::option::Option<&'static alacer_testing::wcag::WidgetRow>
+pub fn alacer_testing::wcag::relative_luminance(alacer_core::color::Color) -> f64
+pub fn alacer_testing::wcag::required_failures(&[alacer_testing::wcag::ColorPair]) -> alloc::vec::Vec<alacer_testing::wcag::PairVerdict>
+pub mod alacer_testing
+pub mod alacer_testing::alc_replay
+pub mod alacer_testing::alloc
+pub mod alacer_testing::at_loop
+pub mod alacer_testing::edit_canon
+pub mod alacer_testing::fuzz_scene
+pub mod alacer_testing::hot_patch
+pub mod alacer_testing::incremental_layout
+pub mod alacer_testing::inspect_wire
+pub mod alacer_testing::journal_equivalence
+pub mod alacer_testing::monkey
+pub mod alacer_testing::recording
+pub mod alacer_testing::rsx_seed
+pub mod alacer_testing::soak
+pub mod alacer_testing::wcag
+pub static alacer_testing::at_loop::SCRIPTS: &[alacer_testing::at_loop::AtScript]
+pub struct alacer_testing::A11yQuery<'h>
+pub struct alacer_testing::FuzzGlyphs
+pub struct alacer_testing::HotPatchDriver
+pub struct alacer_testing::Lcg(_)
+pub struct alacer_testing::Recording
+pub struct alacer_testing::SceneGenerator
+pub struct alacer_testing::Session<'h>
+pub struct alacer_testing::TestHarness
+pub struct alacer_testing::alloc::AllocDelta
+pub struct alacer_testing::alloc::AllocLedger
+pub struct alacer_testing::alloc::AllocStats
+pub struct alacer_testing::alloc::AllocationGuard
+pub struct alacer_testing::at_loop::AtFailure
+pub struct alacer_testing::at_loop::AtScript
+pub struct alacer_testing::at_loop::Facts
+pub struct alacer_testing::at_loop::Locator
+pub struct alacer_testing::edit_canon::DriveEvidence
+pub struct alacer_testing::fuzz_scene::FuzzGlyphs
+pub struct alacer_testing::fuzz_scene::Lcg(_)
+pub struct alacer_testing::fuzz_scene::SceneGenerator
+pub struct alacer_testing::hot_patch::HotPatchDriver
+pub struct alacer_testing::incremental_layout::LayoutEvidence
+pub struct alacer_testing::inspect_wire::Evidence
+pub struct alacer_testing::journal_equivalence::PixelRegion
+pub struct alacer_testing::journal_equivalence::RepaintStats
+pub struct alacer_testing::journal_equivalence::Step
+pub struct alacer_testing::monkey::MonkeyConfig
+pub struct alacer_testing::monkey::MonkeyReport
+pub struct alacer_testing::recording::Recording
+pub struct alacer_testing::recording::Session<'h>
+pub struct alacer_testing::rsx_seed::ChurnScript
+pub struct alacer_testing::rsx_seed::FrameRefusal
+pub struct alacer_testing::rsx_seed::ReconcileEvidence
+pub struct alacer_testing::soak::SoakReport
+pub struct alacer_testing::wcag::ColorPair
+pub struct alacer_testing::wcag::ContrastFailure
+pub struct alacer_testing::wcag::PairVerdict
+pub struct alacer_testing::wcag::TargetSize
+pub struct alacer_testing::wcag::WidgetRow
+pub type alacer_testing::PatchTrigger = alloc::boxed::Box<dyn core::ops::function::Fn()>
+pub type alacer_testing::hot_patch::PatchTrigger = alloc::boxed::Box<dyn core::ops::function::Fn()>
+pub use alacer_testing::Pixmap
+pub use alacer_testing::alloc::Alloc

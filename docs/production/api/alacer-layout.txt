@@ -1,0 +1,196 @@
+impl !core::marker::Send for alacer_layout::host::LayoutHost
+impl !core::marker::Send for alacer_layout::recording::LayoutLedger
+impl !core::marker::Send for alacer_layout::recording::RecordingLayout
+impl !core::marker::Sync for alacer_layout::host::LayoutHost
+impl !core::marker::Sync for alacer_layout::recording::LayoutLedger
+impl !core::marker::Sync for alacer_layout::recording::RecordingLayout
+impl !core::panic::unwind_safe::RefUnwindSafe for alacer_layout::host::LayoutHost
+impl !core::panic::unwind_safe::RefUnwindSafe for alacer_layout::recording::LayoutLedger
+impl !core::panic::unwind_safe::RefUnwindSafe for alacer_layout::recording::RecordingLayout
+impl !core::panic::unwind_safe::UnwindSafe for alacer_layout::host::LayoutHost
+impl !core::panic::unwind_safe::UnwindSafe for alacer_layout::recording::LayoutLedger
+impl !core::panic::unwind_safe::UnwindSafe for alacer_layout::recording::RecordingLayout
+impl alacer_core::passes::LayoutEngine for alacer_layout::host::LayoutHost
+impl alacer_core::passes::LayoutEngine for alacer_layout::recording::RecordingLayout
+impl alacer_layout::host::LayoutHost
+impl alacer_layout::host::SpecCell
+impl alacer_layout::incremental::DirtyReason
+impl alacer_layout::measure_cache::LruMeasureCache
+impl alacer_layout::measure_cache::MeasureKey
+impl alacer_layout::recording::LayoutLedger
+impl alacer_layout::recording::RecordingLayout
+impl core::clone::Clone for alacer_layout::host::SpecCell
+impl core::clone::Clone for alacer_layout::incremental::DirtyReason
+impl core::clone::Clone for alacer_layout::measure_cache::MeasureKey
+impl core::clone::Clone for alacer_layout::recording::LayoutCallRecord
+impl core::clone::Clone for alacer_layout::recording::LayoutLedger
+impl core::cmp::Eq for alacer_layout::incremental::DirtyReason
+impl core::cmp::Eq for alacer_layout::measure_cache::MeasureKey
+impl core::cmp::PartialEq for alacer_layout::incremental::DirtyReason
+impl core::cmp::PartialEq for alacer_layout::measure_cache::MeasureKey
+impl core::cmp::PartialEq for alacer_layout::recording::LayoutCallRecord
+impl core::default::Default for alacer_layout::host::SpecCell
+impl core::default::Default for alacer_layout::measure_cache::LruMeasureCache
+impl core::fmt::Debug for alacer_layout::host::SpecCell
+impl core::fmt::Debug for alacer_layout::incremental::DirtyReason
+impl core::fmt::Debug for alacer_layout::measure_cache::LruMeasureCache
+impl core::fmt::Debug for alacer_layout::measure_cache::MeasureKey
+impl core::fmt::Debug for alacer_layout::recording::LayoutCallRecord
+impl core::hash::Hash for alacer_layout::incremental::DirtyReason
+impl core::hash::Hash for alacer_layout::measure_cache::MeasureKey
+impl core::marker::Copy for alacer_layout::incremental::DirtyReason
+impl core::marker::Copy for alacer_layout::measure_cache::MeasureKey
+impl core::marker::Forget for alacer_layout::host::LayoutHost
+impl core::marker::Forget for alacer_layout::host::SpecCell
+impl core::marker::Forget for alacer_layout::incremental::DirtyReason
+impl core::marker::Forget for alacer_layout::measure_cache::LruMeasureCache
+impl core::marker::Forget for alacer_layout::measure_cache::MeasureKey
+impl core::marker::Forget for alacer_layout::recording::LayoutCallRecord
+impl core::marker::Forget for alacer_layout::recording::LayoutLedger
+impl core::marker::Forget for alacer_layout::recording::RecordingLayout
+impl core::marker::Freeze for alacer_layout::host::LayoutHost
+impl core::marker::Freeze for alacer_layout::host::SpecCell
+impl core::marker::Freeze for alacer_layout::incremental::DirtyReason
+impl core::marker::Freeze for alacer_layout::measure_cache::LruMeasureCache
+impl core::marker::Freeze for alacer_layout::measure_cache::MeasureKey
+impl core::marker::Freeze for alacer_layout::recording::LayoutCallRecord
+impl core::marker::Freeze for alacer_layout::recording::LayoutLedger
+impl core::marker::Freeze for alacer_layout::recording::RecordingLayout
+impl core::marker::Move for alacer_layout::host::LayoutHost
+impl core::marker::Move for alacer_layout::host::SpecCell
+impl core::marker::Move for alacer_layout::incremental::DirtyReason
+impl core::marker::Move for alacer_layout::measure_cache::LruMeasureCache
+impl core::marker::Move for alacer_layout::measure_cache::MeasureKey
+impl core::marker::Move for alacer_layout::recording::LayoutCallRecord
+impl core::marker::Move for alacer_layout::recording::LayoutLedger
+impl core::marker::Move for alacer_layout::recording::RecordingLayout
+impl core::marker::Send for alacer_layout::host::SpecCell
+impl core::marker::Send for alacer_layout::incremental::DirtyReason
+impl core::marker::Send for alacer_layout::measure_cache::LruMeasureCache
+impl core::marker::Send for alacer_layout::measure_cache::MeasureKey
+impl core::marker::Send for alacer_layout::recording::LayoutCallRecord
+impl core::marker::StructuralPartialEq for alacer_layout::incremental::DirtyReason
+impl core::marker::StructuralPartialEq for alacer_layout::measure_cache::MeasureKey
+impl core::marker::StructuralPartialEq for alacer_layout::recording::LayoutCallRecord
+impl core::marker::Sync for alacer_layout::host::SpecCell
+impl core::marker::Sync for alacer_layout::incremental::DirtyReason
+impl core::marker::Sync for alacer_layout::measure_cache::LruMeasureCache
+impl core::marker::Sync for alacer_layout::measure_cache::MeasureKey
+impl core::marker::Sync for alacer_layout::recording::LayoutCallRecord
+impl core::marker::Unpin for alacer_layout::host::LayoutHost
+impl core::marker::Unpin for alacer_layout::host::SpecCell
+impl core::marker::Unpin for alacer_layout::incremental::DirtyReason
+impl core::marker::Unpin for alacer_layout::measure_cache::LruMeasureCache
+impl core::marker::Unpin for alacer_layout::measure_cache::MeasureKey
+impl core::marker::Unpin for alacer_layout::recording::LayoutCallRecord
+impl core::marker::Unpin for alacer_layout::recording::LayoutLedger
+impl core::marker::Unpin for alacer_layout::recording::RecordingLayout
+impl core::marker::UnsafeUnpin for alacer_layout::host::LayoutHost
+impl core::marker::UnsafeUnpin for alacer_layout::host::SpecCell
+impl core::marker::UnsafeUnpin for alacer_layout::incremental::DirtyReason
+impl core::marker::UnsafeUnpin for alacer_layout::measure_cache::LruMeasureCache
+impl core::marker::UnsafeUnpin for alacer_layout::measure_cache::MeasureKey
+impl core::marker::UnsafeUnpin for alacer_layout::recording::LayoutCallRecord
+impl core::marker::UnsafeUnpin for alacer_layout::recording::LayoutLedger
+impl core::marker::UnsafeUnpin for alacer_layout::recording::RecordingLayout
+impl core::panic::unwind_safe::RefUnwindSafe for alacer_layout::host::SpecCell
+impl core::panic::unwind_safe::RefUnwindSafe for alacer_layout::incremental::DirtyReason
+impl core::panic::unwind_safe::RefUnwindSafe for alacer_layout::measure_cache::LruMeasureCache
+impl core::panic::unwind_safe::RefUnwindSafe for alacer_layout::measure_cache::MeasureKey
+impl core::panic::unwind_safe::RefUnwindSafe for alacer_layout::recording::LayoutCallRecord
+impl core::panic::unwind_safe::UnwindSafe for alacer_layout::host::SpecCell
+impl core::panic::unwind_safe::UnwindSafe for alacer_layout::incremental::DirtyReason
+impl core::panic::unwind_safe::UnwindSafe for alacer_layout::measure_cache::LruMeasureCache
+impl core::panic::unwind_safe::UnwindSafe for alacer_layout::measure_cache::MeasureKey
+impl core::panic::unwind_safe::UnwindSafe for alacer_layout::recording::LayoutCallRecord
+pub alacer_layout::DirtyReason::InnerLayout
+pub alacer_layout::DirtyReason::Reorder
+pub alacer_layout::DirtyReason::Style
+pub alacer_layout::DirtyReason::Text
+pub alacer_layout::LayoutCallRecord::dirty: usize
+pub alacer_layout::LayoutCallRecord::outcome: core::result::Result<(), alacer_core::passes::LayoutError>
+pub alacer_layout::LayoutCallRecord::root: alacer_core::arena::NodeId
+pub alacer_layout::LayoutCallRecord::viewport: alacer_core::geom::Size
+pub alacer_layout::incremental::DirtyReason::InnerLayout
+pub alacer_layout::incremental::DirtyReason::Reorder
+pub alacer_layout::incremental::DirtyReason::Style
+pub alacer_layout::incremental::DirtyReason::Text
+pub alacer_layout::recording::LayoutCallRecord::dirty: usize
+pub alacer_layout::recording::LayoutCallRecord::outcome: core::result::Result<(), alacer_core::passes::LayoutError>
+pub alacer_layout::recording::LayoutCallRecord::root: alacer_core::arena::NodeId
+pub alacer_layout::recording::LayoutCallRecord::viewport: alacer_core::geom::Size
+pub const alacer_layout::recording::DEFAULT_LEDGER_CAP: usize
+pub enum alacer_layout::DirtyReason
+pub enum alacer_layout::incremental::DirtyReason
+pub fn alacer_layout::closest_common_ancestor(&alacer_core::arena::Arena, &[alacer_core::arena::NodeId]) -> core::option::Option<alacer_core::arena::NodeId>
+pub fn alacer_layout::host::LayoutHost::measure_calls(&self) -> u64
+pub fn alacer_layout::host::LayoutHost::new(alloc::rcs::arc::Arc<dyn alacer_core::style::MeasureFn>) -> Self
+pub fn alacer_layout::host::LayoutHost::reset_measure_calls(&mut self)
+pub fn alacer_layout::host::LayoutHost::set_text_scale(&mut self, f32) -> bool
+pub fn alacer_layout::host::LayoutHost::sync_and_layout(&mut self, &mut alacer_core::arena::Arena, alacer_core::arena::NodeId, &rustc_hash::FxHashMap<alacer_core::arena::NodeId, alacer_core::mask::Change>, alacer_core::geom::Size) -> core::result::Result<(), alacer_core::passes::LayoutError>
+pub fn alacer_layout::host::LayoutHost::taffy_node(&self, alacer_core::arena::NodeId) -> core::option::Option<taffy::tree::node::NodeId>
+pub fn alacer_layout::host::LayoutHost::taffy_node_count(&self) -> usize
+pub fn alacer_layout::host::SpecCell::clone(&self) -> Self
+pub fn alacer_layout::host::SpecCell::default() -> Self
+pub fn alacer_layout::host::SpecCell::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub fn alacer_layout::host::SpecCell::get(&self) -> core::option::Option<alacer_core::style::MeasureSpec>
+pub fn alacer_layout::host::SpecCell::set(&self, core::option::Option<alacer_core::style::MeasureSpec>)
+pub fn alacer_layout::incremental::DirtyReason::clone(&self) -> Self
+pub fn alacer_layout::incremental::DirtyReason::eq(&self, &Self) -> bool
+pub fn alacer_layout::incremental::DirtyReason::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub fn alacer_layout::incremental::DirtyReason::from_change(alacer_core::mask::Change) -> core::option::Option<Self>
+pub fn alacer_layout::incremental::DirtyReason::hash<__H: core::hash::Hasher>(&self, &mut __H)
+pub fn alacer_layout::incremental::closest_common_ancestor(&alacer_core::arena::Arena, &[alacer_core::arena::NodeId]) -> core::option::Option<alacer_core::arena::NodeId>
+pub fn alacer_layout::measure_cache::LruMeasureCache::default() -> Self
+pub fn alacer_layout::measure_cache::LruMeasureCache::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub fn alacer_layout::measure_cache::LruMeasureCache::get(&mut self, &alacer_layout::measure_cache::MeasureKey) -> core::option::Option<alacer_core::geom::Size>
+pub fn alacer_layout::measure_cache::LruMeasureCache::hits(&self) -> u64
+pub fn alacer_layout::measure_cache::LruMeasureCache::is_empty(&self) -> bool
+pub fn alacer_layout::measure_cache::LruMeasureCache::len(&self) -> usize
+pub fn alacer_layout::measure_cache::LruMeasureCache::misses(&self) -> u64
+pub fn alacer_layout::measure_cache::LruMeasureCache::new(usize) -> Self
+pub fn alacer_layout::measure_cache::LruMeasureCache::put(&mut self, alacer_layout::measure_cache::MeasureKey, alacer_core::geom::Size)
+pub fn alacer_layout::measure_cache::MeasureKey::clone(&self) -> Self
+pub fn alacer_layout::measure_cache::MeasureKey::eq(&self, &Self) -> bool
+pub fn alacer_layout::measure_cache::MeasureKey::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub fn alacer_layout::measure_cache::MeasureKey::from_spec(&alacer_core::style::TextSpec, core::option::Option<f32>, f32) -> Self
+pub fn alacer_layout::measure_cache::MeasureKey::hash<__H: core::hash::Hasher>(&self, &mut __H)
+pub fn alacer_layout::measure_cache::bucket(core::option::Option<f32>) -> u32
+pub fn alacer_layout::recording::LayoutCallRecord::clone(&self) -> Self
+pub fn alacer_layout::recording::LayoutCallRecord::eq(&self, &Self) -> bool
+pub fn alacer_layout::recording::LayoutCallRecord::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub fn alacer_layout::recording::LayoutLedger::calls(&self) -> alloc::vec::Vec<alacer_layout::recording::LayoutCallRecord>
+pub fn alacer_layout::recording::LayoutLedger::clear(&self)
+pub fn alacer_layout::recording::LayoutLedger::clone(&self) -> Self
+pub fn alacer_layout::recording::LayoutLedger::evicted(&self) -> u64
+pub fn alacer_layout::recording::RecordingLayout::calls(&self) -> alloc::vec::Vec<alacer_layout::recording::LayoutCallRecord>
+pub fn alacer_layout::recording::RecordingLayout::clear(&mut self)
+pub fn alacer_layout::recording::RecordingLayout::evicted(&self) -> u64
+pub fn alacer_layout::recording::RecordingLayout::handle(&self) -> alacer_layout::recording::LayoutLedger
+pub fn alacer_layout::recording::RecordingLayout::measure_calls(&self) -> u64
+pub fn alacer_layout::recording::RecordingLayout::new(alloc::boxed::Box<dyn alacer_core::passes::LayoutEngine>) -> Self
+pub fn alacer_layout::recording::RecordingLayout::reset_measure_calls(&mut self)
+pub fn alacer_layout::recording::RecordingLayout::set_text_scale(&mut self, f32) -> bool
+pub fn alacer_layout::recording::RecordingLayout::sync_and_layout(&mut self, &mut alacer_core::arena::Arena, alacer_core::arena::NodeId, &rustc_hash::FxHashMap<alacer_core::arena::NodeId, alacer_core::mask::Change>, alacer_core::geom::Size) -> core::result::Result<(), alacer_core::passes::LayoutError>
+pub fn alacer_layout::recording::RecordingLayout::with_cap(alloc::boxed::Box<dyn alacer_core::passes::LayoutEngine>, usize) -> Self
+pub fn alacer_layout::style_map::definite_width(taffy::style::available_space::AvailableSpace) -> core::option::Option<f32>
+pub fn alacer_layout::style_map::to_taffy(&alacer_core::style::Style, alacer_core::style::Direction) -> taffy::style::Style
+pub mod alacer_layout
+pub mod alacer_layout::host
+pub mod alacer_layout::incremental
+pub mod alacer_layout::measure_cache
+pub mod alacer_layout::recording
+pub mod alacer_layout::style_map
+pub struct alacer_layout::LayoutCallRecord
+pub struct alacer_layout::LayoutHost
+pub struct alacer_layout::LayoutLedger
+pub struct alacer_layout::LruMeasureCache
+pub struct alacer_layout::RecordingLayout
+pub struct alacer_layout::SpecCell(_)
+pub struct alacer_layout::host::LayoutHost
+pub struct alacer_layout::host::SpecCell(_)
+pub struct alacer_layout::measure_cache::LruMeasureCache
+pub struct alacer_layout::measure_cache::MeasureKey
+pub struct alacer_layout::recording::LayoutCallRecord
+pub struct alacer_layout::recording::LayoutLedger
+pub struct alacer_layout::recording::RecordingLayout

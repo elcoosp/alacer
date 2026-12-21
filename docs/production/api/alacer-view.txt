@@ -1,0 +1,337 @@
+#[non_exhaustive] pub enum alacer_view::DiffOp<K>
+#[non_exhaustive] pub enum alacer_view::PropValue
+#[non_exhaustive] pub enum alacer_view::ReconcileRefusal<K>
+#[non_exhaustive] pub enum alacer_view::view::PropValue
+#[non_exhaustive] pub struct alacer_view::Pixels
+#[non_exhaustive] pub struct alacer_view::ReconcileResult<K>
+#[non_exhaustive] pub struct alacer_view::ViewNode
+#[non_exhaustive] pub struct alacer_view::view::Pixels
+#[non_exhaustive] pub struct alacer_view::view::ViewNode
+impl !core::marker::Send for alacer_view::hot::HotView
+impl !core::marker::Send for alacer_view::mount::ViewRoot
+impl !core::marker::Send for alacer_view::registry::WidgetRegistry
+impl !core::marker::Send for alacer_view::view::Painter
+impl !core::marker::Send for alacer_view::view::PropValue
+impl !core::marker::Send for alacer_view::view::ViewNode
+impl !core::marker::Sync for alacer_view::hot::HotView
+impl !core::marker::Sync for alacer_view::mount::ViewRoot
+impl !core::marker::Sync for alacer_view::registry::WidgetRegistry
+impl !core::marker::Sync for alacer_view::view::Painter
+impl !core::marker::Sync for alacer_view::view::PropValue
+impl !core::marker::Sync for alacer_view::view::ViewNode
+impl !core::panic::unwind_safe::RefUnwindSafe for alacer_view::hot::HotView
+impl !core::panic::unwind_safe::RefUnwindSafe for alacer_view::mount::ViewRoot
+impl !core::panic::unwind_safe::RefUnwindSafe for alacer_view::registry::WidgetRegistry
+impl !core::panic::unwind_safe::RefUnwindSafe for alacer_view::view::Painter
+impl !core::panic::unwind_safe::RefUnwindSafe for alacer_view::view::PropValue
+impl !core::panic::unwind_safe::RefUnwindSafe for alacer_view::view::ViewNode
+impl !core::panic::unwind_safe::UnwindSafe for alacer_view::hot::HotView
+impl !core::panic::unwind_safe::UnwindSafe for alacer_view::mount::ViewRoot
+impl !core::panic::unwind_safe::UnwindSafe for alacer_view::registry::WidgetRegistry
+impl !core::panic::unwind_safe::UnwindSafe for alacer_view::view::Painter
+impl !core::panic::unwind_safe::UnwindSafe for alacer_view::view::PropValue
+impl !core::panic::unwind_safe::UnwindSafe for alacer_view::view::ViewNode
+impl alacer_view::hot::HotView
+impl alacer_view::mount::ViewRoot
+impl alacer_view::registry::WidgetRegistry
+impl alacer_view::view::Painter
+impl alacer_view::view::Pixels
+impl alacer_view::view::ViewNode
+impl core::clone::Clone for alacer_view::mount::PatchReport
+impl core::clone::Clone for alacer_view::view::Painter
+impl core::clone::Clone for alacer_view::view::Pixels
+impl core::clone::Clone for alacer_view::view::PropValue
+impl core::clone::Clone for alacer_view::view::ViewNode
+impl core::cmp::Eq for alacer_view::mount::PatchReport
+impl core::cmp::PartialEq for alacer_view::mount::PatchReport
+impl core::cmp::PartialEq for alacer_view::view::PropValue
+impl core::convert::From<&str> for alacer_view::view::PropValue
+impl core::convert::From<alacer_core::color::Color> for alacer_view::view::PropValue
+impl core::convert::From<alacer_core::flux::RenderBinding<alloc::string::String>> for alacer_view::view::PropValue
+impl core::convert::From<alacer_core::flux::RenderBinding<f32>> for alacer_view::view::PropValue
+impl core::convert::From<alacer_view::view::Painter> for alacer_view::view::PropValue
+impl core::convert::From<alloc::string::String> for alacer_view::view::PropValue
+impl core::convert::From<bool> for alacer_view::view::PropValue
+impl core::convert::From<f32> for alacer_view::view::PropValue
+impl core::convert::From<i32> for alacer_view::view::PropValue
+impl core::convert::From<usize> for alacer_view::view::PropValue
+impl core::default::Default for alacer_view::mount::PatchReport
+impl core::default::Default for alacer_view::registry::WidgetRegistry
+impl core::fmt::Debug for alacer_view::mount::PatchReport
+impl core::fmt::Debug for alacer_view::view::Painter
+impl core::fmt::Debug for alacer_view::view::Pixels
+impl core::fmt::Debug for alacer_view::view::PropValue
+impl core::fmt::Debug for alacer_view::view::ViewNode
+impl core::marker::Copy for alacer_view::mount::PatchReport
+impl core::marker::Forget for alacer_view::hot::HotView
+impl core::marker::Forget for alacer_view::mount::PatchReport
+impl core::marker::Forget for alacer_view::mount::ViewRoot
+impl core::marker::Forget for alacer_view::registry::WidgetRegistry
+impl core::marker::Forget for alacer_view::view::Painter
+impl core::marker::Forget for alacer_view::view::Pixels
+impl core::marker::Forget for alacer_view::view::PropValue
+impl core::marker::Forget for alacer_view::view::ViewNode
+impl core::marker::Freeze for alacer_view::hot::HotView
+impl core::marker::Freeze for alacer_view::mount::PatchReport
+impl core::marker::Freeze for alacer_view::mount::ViewRoot
+impl core::marker::Freeze for alacer_view::registry::WidgetRegistry
+impl core::marker::Freeze for alacer_view::view::Painter
+impl core::marker::Freeze for alacer_view::view::Pixels
+impl core::marker::Freeze for alacer_view::view::PropValue
+impl core::marker::Freeze for alacer_view::view::ViewNode
+impl core::marker::Move for alacer_view::hot::HotView
+impl core::marker::Move for alacer_view::mount::PatchReport
+impl core::marker::Move for alacer_view::mount::ViewRoot
+impl core::marker::Move for alacer_view::registry::WidgetRegistry
+impl core::marker::Move for alacer_view::view::Painter
+impl core::marker::Move for alacer_view::view::Pixels
+impl core::marker::Move for alacer_view::view::PropValue
+impl core::marker::Move for alacer_view::view::ViewNode
+impl core::marker::Send for alacer_view::mount::PatchReport
+impl core::marker::Send for alacer_view::view::Pixels
+impl core::marker::StructuralPartialEq for alacer_view::mount::PatchReport
+impl core::marker::Sync for alacer_view::mount::PatchReport
+impl core::marker::Sync for alacer_view::view::Pixels
+impl core::marker::Unpin for alacer_view::hot::HotView
+impl core::marker::Unpin for alacer_view::mount::PatchReport
+impl core::marker::Unpin for alacer_view::mount::ViewRoot
+impl core::marker::Unpin for alacer_view::registry::WidgetRegistry
+impl core::marker::Unpin for alacer_view::view::Painter
+impl core::marker::Unpin for alacer_view::view::Pixels
+impl core::marker::Unpin for alacer_view::view::PropValue
+impl core::marker::Unpin for alacer_view::view::ViewNode
+impl core::marker::UnsafeUnpin for alacer_view::hot::HotView
+impl core::marker::UnsafeUnpin for alacer_view::mount::PatchReport
+impl core::marker::UnsafeUnpin for alacer_view::mount::ViewRoot
+impl core::marker::UnsafeUnpin for alacer_view::registry::WidgetRegistry
+impl core::marker::UnsafeUnpin for alacer_view::view::Painter
+impl core::marker::UnsafeUnpin for alacer_view::view::Pixels
+impl core::marker::UnsafeUnpin for alacer_view::view::PropValue
+impl core::marker::UnsafeUnpin for alacer_view::view::ViewNode
+impl core::panic::unwind_safe::RefUnwindSafe for alacer_view::mount::PatchReport
+impl core::panic::unwind_safe::RefUnwindSafe for alacer_view::view::Pixels
+impl core::panic::unwind_safe::UnwindSafe for alacer_view::mount::PatchReport
+impl core::panic::unwind_safe::UnwindSafe for alacer_view::view::Pixels
+impl<'a> !core::marker::Send for alacer_view::registry::ElementProps<'a>
+impl<'a> !core::marker::Sync for alacer_view::registry::ElementProps<'a>
+impl<'a> !core::panic::unwind_safe::RefUnwindSafe for alacer_view::registry::ElementProps<'a>
+impl<'a> !core::panic::unwind_safe::UnwindSafe for alacer_view::registry::ElementProps<'a>
+impl<'a> alacer_view::registry::ElementProps<'a>
+impl<'a> core::marker::Forget for alacer_view::registry::ElementProps<'a>
+impl<'a> core::marker::Freeze for alacer_view::registry::ElementProps<'a>
+impl<'a> core::marker::Move for alacer_view::registry::ElementProps<'a>
+impl<'a> core::marker::Unpin for alacer_view::registry::ElementProps<'a>
+impl<'a> core::marker::UnsafeUnpin for alacer_view::registry::ElementProps<'a>
+impl<F: core::ops::function::FnMut() + 'static> core::convert::From<F> for alacer_view::view::PropValue
+impl<K: core::clone::Clone> core::clone::Clone for alacer_view::DiffOp<K>
+impl<K: core::clone::Clone> core::clone::Clone for alacer_view::ReconcileRefusal<K>
+impl<K: core::clone::Clone> core::clone::Clone for alacer_view::ReconcileResult<K>
+impl<K: core::cmp::Eq> core::cmp::Eq for alacer_view::DiffOp<K>
+impl<K: core::cmp::Eq> core::cmp::Eq for alacer_view::ReconcileRefusal<K>
+impl<K: core::cmp::Eq> core::cmp::Eq for alacer_view::ReconcileResult<K>
+impl<K: core::cmp::PartialEq> core::cmp::PartialEq for alacer_view::DiffOp<K>
+impl<K: core::cmp::PartialEq> core::cmp::PartialEq for alacer_view::ReconcileRefusal<K>
+impl<K: core::cmp::PartialEq> core::cmp::PartialEq for alacer_view::ReconcileResult<K>
+impl<K: core::cmp::PartialEq> core::marker::StructuralPartialEq for alacer_view::DiffOp<K>
+impl<K: core::cmp::PartialEq> core::marker::StructuralPartialEq for alacer_view::ReconcileRefusal<K>
+impl<K: core::cmp::PartialEq> core::marker::StructuralPartialEq for alacer_view::ReconcileResult<K>
+impl<K: core::fmt::Debug> core::fmt::Debug for alacer_view::DiffOp<K>
+impl<K: core::fmt::Debug> core::fmt::Debug for alacer_view::ReconcileRefusal<K>
+impl<K: core::fmt::Debug> core::fmt::Debug for alacer_view::ReconcileResult<K>
+impl<K: core::fmt::Debug> core::fmt::Display for alacer_view::ReconcileRefusal<K>
+impl<K: core::marker::Copy> core::marker::Copy for alacer_view::DiffOp<K>
+impl<K: core::marker::Copy> core::marker::Copy for alacer_view::ReconcileRefusal<K>
+impl<K> core::marker::Forget for alacer_view::DiffOp<K>
+impl<K> core::marker::Forget for alacer_view::ReconcileRefusal<K>
+impl<K> core::marker::Forget for alacer_view::ReconcileResult<K>
+impl<K> core::marker::Freeze for alacer_view::DiffOp<K> where K: core::marker::Freeze
+impl<K> core::marker::Freeze for alacer_view::ReconcileRefusal<K> where K: core::marker::Freeze
+impl<K> core::marker::Freeze for alacer_view::ReconcileResult<K>
+impl<K> core::marker::Move for alacer_view::DiffOp<K>
+impl<K> core::marker::Move for alacer_view::ReconcileRefusal<K>
+impl<K> core::marker::Move for alacer_view::ReconcileResult<K>
+impl<K> core::marker::Send for alacer_view::DiffOp<K> where K: core::marker::Send
+impl<K> core::marker::Send for alacer_view::ReconcileRefusal<K> where K: core::marker::Send
+impl<K> core::marker::Send for alacer_view::ReconcileResult<K> where K: core::marker::Send
+impl<K> core::marker::Sync for alacer_view::DiffOp<K> where K: core::marker::Sync
+impl<K> core::marker::Sync for alacer_view::ReconcileRefusal<K> where K: core::marker::Sync
+impl<K> core::marker::Sync for alacer_view::ReconcileResult<K> where K: core::marker::Sync
+impl<K> core::marker::Unpin for alacer_view::DiffOp<K> where K: core::marker::Unpin
+impl<K> core::marker::Unpin for alacer_view::ReconcileRefusal<K> where K: core::marker::Unpin
+impl<K> core::marker::Unpin for alacer_view::ReconcileResult<K> where K: core::marker::Unpin
+impl<K> core::marker::UnsafeUnpin for alacer_view::DiffOp<K> where K: core::marker::UnsafeUnpin
+impl<K> core::marker::UnsafeUnpin for alacer_view::ReconcileRefusal<K> where K: core::marker::UnsafeUnpin
+impl<K> core::marker::UnsafeUnpin for alacer_view::ReconcileResult<K>
+impl<K> core::panic::unwind_safe::RefUnwindSafe for alacer_view::DiffOp<K> where K: core::panic::unwind_safe::RefUnwindSafe
+impl<K> core::panic::unwind_safe::RefUnwindSafe for alacer_view::ReconcileRefusal<K> where K: core::panic::unwind_safe::RefUnwindSafe
+impl<K> core::panic::unwind_safe::RefUnwindSafe for alacer_view::ReconcileResult<K> where K: core::panic::unwind_safe::RefUnwindSafe
+impl<K> core::panic::unwind_safe::UnwindSafe for alacer_view::DiffOp<K> where K: core::panic::unwind_safe::UnwindSafe
+impl<K> core::panic::unwind_safe::UnwindSafe for alacer_view::ReconcileRefusal<K> where K: core::panic::unwind_safe::UnwindSafe
+impl<K> core::panic::unwind_safe::UnwindSafe for alacer_view::ReconcileResult<K> where K: core::panic::unwind_safe::UnwindSafe
+pub alacer_view::DiffOp::Insert
+pub alacer_view::DiffOp::Insert::at: usize
+pub alacer_view::DiffOp::Insert::key: K
+pub alacer_view::DiffOp::Keep
+pub alacer_view::DiffOp::Keep::key: K
+pub alacer_view::DiffOp::Move
+pub alacer_view::DiffOp::Move::at: usize
+pub alacer_view::DiffOp::Move::key: K
+pub alacer_view::DiffOp::Remove
+pub alacer_view::DiffOp::Remove::key: K
+pub alacer_view::PatchReport::created: usize
+pub alacer_view::PatchReport::moved: usize
+pub alacer_view::PatchReport::patched: usize
+pub alacer_view::PatchReport::removed: usize
+pub alacer_view::Pixels::bytes: alloc::rcs::arc::Arc<[u8]>
+pub alacer_view::Pixels::height: u32
+pub alacer_view::Pixels::width: u32
+pub alacer_view::PropValue::Binding(alacer_core::flux::RenderBinding<alloc::string::String>)
+pub alacer_view::PropValue::Color(alacer_core::color::Color)
+pub alacer_view::PropValue::Flag(bool)
+pub alacer_view::PropValue::FlagHandler(alacer_view::view::SharedFlagHandler)
+pub alacer_view::PropValue::Handler(alloc::rcs::rc::Rc<core::cell::RefCell<dyn core::ops::function::FnMut()>>)
+pub alacer_view::PropValue::Number(f32)
+pub alacer_view::PropValue::NumberBinding(alacer_core::flux::RenderBinding<f32>)
+pub alacer_view::PropValue::NumberHandler(alacer_view::view::SharedNumberHandler)
+pub alacer_view::PropValue::Painter(alacer_view::view::Painter)
+pub alacer_view::PropValue::Pixels(alacer_view::view::Pixels)
+pub alacer_view::PropValue::Text(alloc::string::String)
+pub alacer_view::PropValue::TextHandler(alacer_view::view::SharedTextHandler)
+pub alacer_view::ReconcileRefusal::DuplicateKey
+pub alacer_view::ReconcileRefusal::DuplicateKey::first: usize
+pub alacer_view::ReconcileRefusal::DuplicateKey::key: K
+pub alacer_view::ReconcileRefusal::DuplicateKey::second: usize
+pub alacer_view::ReconcileResult::ops: alloc::vec::Vec<alacer_view::DiffOp<K>>
+pub alacer_view::ViewNode::children: alloc::vec::Vec<alacer_view::view::ViewNode>
+pub alacer_view::ViewNode::element: alloc::borrow::Cow<'static, str>
+pub alacer_view::ViewNode::key: core::option::Option<u64>
+pub alacer_view::ViewNode::props: alloc::vec::Vec<(alloc::borrow::Cow<'static, str>, alacer_view::view::PropValue)>
+pub alacer_view::mount::PatchReport::created: usize
+pub alacer_view::mount::PatchReport::moved: usize
+pub alacer_view::mount::PatchReport::patched: usize
+pub alacer_view::mount::PatchReport::removed: usize
+pub alacer_view::view::Pixels::bytes: alloc::rcs::arc::Arc<[u8]>
+pub alacer_view::view::Pixels::height: u32
+pub alacer_view::view::Pixels::width: u32
+pub alacer_view::view::PropValue::Binding(alacer_core::flux::RenderBinding<alloc::string::String>)
+pub alacer_view::view::PropValue::Color(alacer_core::color::Color)
+pub alacer_view::view::PropValue::Flag(bool)
+pub alacer_view::view::PropValue::FlagHandler(alacer_view::view::SharedFlagHandler)
+pub alacer_view::view::PropValue::Handler(alloc::rcs::rc::Rc<core::cell::RefCell<dyn core::ops::function::FnMut()>>)
+pub alacer_view::view::PropValue::Number(f32)
+pub alacer_view::view::PropValue::NumberBinding(alacer_core::flux::RenderBinding<f32>)
+pub alacer_view::view::PropValue::NumberHandler(alacer_view::view::SharedNumberHandler)
+pub alacer_view::view::PropValue::Painter(alacer_view::view::Painter)
+pub alacer_view::view::PropValue::Pixels(alacer_view::view::Pixels)
+pub alacer_view::view::PropValue::Text(alloc::string::String)
+pub alacer_view::view::PropValue::TextHandler(alacer_view::view::SharedTextHandler)
+pub alacer_view::view::ViewNode::children: alloc::vec::Vec<alacer_view::view::ViewNode>
+pub alacer_view::view::ViewNode::element: alloc::borrow::Cow<'static, str>
+pub alacer_view::view::ViewNode::key: core::option::Option<u64>
+pub alacer_view::view::ViewNode::props: alloc::vec::Vec<(alloc::borrow::Cow<'static, str>, alacer_view::view::PropValue)>
+pub const fn alacer_view::hot::HotView::root_id(&self) -> alacer_core::arena::NodeId
+pub const fn alacer_view::mount::ViewRoot::root_id(&self) -> alacer_core::arena::NodeId
+pub fn alacer_view::DiffOp<K>::clone(&self) -> Self
+pub fn alacer_view::DiffOp<K>::eq(&self, &Self) -> bool
+pub fn alacer_view::DiffOp<K>::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub fn alacer_view::ReconcileRefusal<K>::clone(&self) -> Self
+pub fn alacer_view::ReconcileRefusal<K>::eq(&self, &Self) -> bool
+pub fn alacer_view::ReconcileRefusal<K>::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub fn alacer_view::ReconcileResult<K>::clone(&self) -> Self
+pub fn alacer_view::ReconcileResult<K>::eq(&self, &Self) -> bool
+pub fn alacer_view::ReconcileResult<K>::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub fn alacer_view::apply<K: core::marker::Copy + core::cmp::Eq + core::hash::Hash>(&[K], &[alacer_view::DiffOp<K>]) -> alloc::vec::Vec<K>
+pub fn alacer_view::boundary(core::result::Result<alacer_view::view::ViewNode, alacer_core::error::Error>, impl core::ops::function::FnOnce(&alacer_core::error::Error) -> alacer_view::view::ViewNode) -> alacer_view::view::ViewNode
+pub fn alacer_view::hot::HotView::mount(&mut alacer_core::passes::PassPipeline, alacer_view::registry::WidgetRegistry, impl core::ops::function::FnMut() -> alacer_view::view::ViewNode + 'static) -> Self
+pub fn alacer_view::hot::HotView::regenerate(&mut self, &mut alacer_core::passes::PassPipeline) -> alacer_view::mount::PatchReport
+pub fn alacer_view::hot::HotView::set_generation(&mut self, impl core::ops::function::FnMut() -> alacer_view::view::ViewNode + 'static)
+pub fn alacer_view::longest_increasing_subsequence(&[usize]) -> alloc::vec::Vec<usize>
+pub fn alacer_view::mount::PatchReport::clone(&self) -> Self
+pub fn alacer_view::mount::PatchReport::default() -> Self
+pub fn alacer_view::mount::PatchReport::eq(&self, &Self) -> bool
+pub fn alacer_view::mount::PatchReport::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub fn alacer_view::mount::ViewRoot::mount(&alacer_view::view::ViewNode, &mut alacer_core::passes::PassPipeline, alacer_view::registry::WidgetRegistry) -> Self
+pub fn alacer_view::mount::ViewRoot::try_mount(&alacer_view::view::ViewNode, &mut alacer_core::passes::PassPipeline, alacer_view::registry::WidgetRegistry) -> core::result::Result<Self, alacer_core::error::Error>
+pub fn alacer_view::mount::ViewRoot::try_tick(&self, &mut alacer_core::passes::PassPipeline, alacer_core::geom::Size) -> core::result::Result<alacer_core::passes::FrameReport, alacer_core::error::Error>
+pub fn alacer_view::mount::ViewRoot::try_update(&mut self, &alacer_view::view::ViewNode, &mut alacer_core::passes::PassPipeline) -> core::result::Result<alacer_view::mount::PatchReport, alacer_core::error::Error>
+pub fn alacer_view::mount::ViewRoot::update(&mut self, &alacer_view::view::ViewNode, &mut alacer_core::passes::PassPipeline) -> alacer_view::mount::PatchReport
+pub fn alacer_view::reconcile<K: core::marker::Copy + core::cmp::Eq + core::hash::Hash + core::fmt::Debug>(&[K], &[K]) -> alacer_view::ReconcileResult<K>
+pub fn alacer_view::reconcile_checked<K: core::marker::Copy + core::cmp::Eq + core::hash::Hash + core::fmt::Debug>(&[K], &[K]) -> core::result::Result<alacer_view::ReconcileResult<K>, alacer_view::ReconcileRefusal<K>>
+pub fn alacer_view::registry::ElementProps<'a>::binding(&self) -> core::option::Option<alacer_core::flux::RenderBinding<alloc::string::String>>
+pub fn alacer_view::registry::ElementProps<'a>::color(&self, &str) -> core::option::Option<alacer_core::color::Color>
+pub fn alacer_view::registry::ElementProps<'a>::flag(&self, &str) -> core::option::Option<bool>
+pub fn alacer_view::registry::ElementProps<'a>::flag_handler(&self, &str) -> core::option::Option<alacer_view::registry::BoxedFlagHandler>
+pub fn alacer_view::registry::ElementProps<'a>::handler(&self, &str) -> core::option::Option<alloc::boxed::Box<dyn core::ops::function::FnMut()>>
+pub fn alacer_view::registry::ElementProps<'a>::number(&self, &str) -> core::option::Option<f32>
+pub fn alacer_view::registry::ElementProps<'a>::number_binding(&self) -> core::option::Option<alacer_core::flux::RenderBinding<f32>>
+pub fn alacer_view::registry::ElementProps<'a>::number_handler(&self, &str) -> core::option::Option<alacer_view::registry::BoxedNumberHandler>
+pub fn alacer_view::registry::ElementProps<'a>::of(&'a alacer_view::view::ViewNode) -> Self
+pub fn alacer_view::registry::ElementProps<'a>::painter(&self, &str) -> core::option::Option<alacer_view::view::SharedPainter>
+pub fn alacer_view::registry::ElementProps<'a>::pixels(&self, &str) -> core::option::Option<alacer_view::view::Pixels>
+pub fn alacer_view::registry::ElementProps<'a>::text(&self, &str) -> core::option::Option<&str>
+pub fn alacer_view::registry::ElementProps<'a>::text_handler(&self, &str) -> core::option::Option<alacer_view::registry::BoxedTextHandler>
+pub fn alacer_view::registry::WidgetRegistry::contains(&self, &str) -> bool
+pub fn alacer_view::registry::WidgetRegistry::create(&self, &alacer_view::view::ViewNode) -> alloc::boxed::Box<dyn alacer_core::widget::Widget>
+pub fn alacer_view::registry::WidgetRegistry::default() -> Self
+pub fn alacer_view::registry::WidgetRegistry::new() -> Self
+pub fn alacer_view::registry::WidgetRegistry::patch(&self, &mut dyn alacer_core::widget::Widget, &alacer_view::view::ViewNode) -> bool
+pub fn alacer_view::registry::WidgetRegistry::register<W: alacer_core::widget::Widget>(&mut self, impl core::convert::Into<alloc::borrow::Cow<'static, str>>, fn(&alacer_view::registry::ElementProps<'_>) -> W, fn(&mut W, &alacer_view::registry::ElementProps<'_>) -> bool)
+pub fn alacer_view::registry::WidgetRegistry::try_create(&self, &alacer_view::view::ViewNode) -> core::result::Result<alloc::boxed::Box<dyn alacer_core::widget::Widget>, alacer_core::error::ViewRefusal>
+pub fn alacer_view::view::Painter::clone(&self) -> Self
+pub fn alacer_view::view::Painter::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub fn alacer_view::view::Painter::new(impl for<'ctx> core::ops::function::Fn(&mut alacer_core::scene::PaintCtx<'ctx>) + 'static) -> Self
+pub fn alacer_view::view::Painter::shared(&self) -> alacer_view::view::SharedPainter
+pub fn alacer_view::view::Pixels::clone(&self) -> Self
+pub fn alacer_view::view::Pixels::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub fn alacer_view::view::Pixels::new(alloc::rcs::arc::Arc<[u8]>, u32, u32) -> Self
+pub fn alacer_view::view::PropValue::clone(&self) -> Self
+pub fn alacer_view::view::PropValue::eq(&self, &Self) -> bool
+pub fn alacer_view::view::PropValue::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub fn alacer_view::view::PropValue::from(&str) -> Self
+pub fn alacer_view::view::PropValue::from(F) -> Self
+pub fn alacer_view::view::PropValue::from(alacer_core::color::Color) -> Self
+pub fn alacer_view::view::PropValue::from(alacer_core::flux::RenderBinding<alloc::string::String>) -> Self
+pub fn alacer_view::view::PropValue::from(alacer_core::flux::RenderBinding<f32>) -> Self
+pub fn alacer_view::view::PropValue::from(alacer_view::view::Painter) -> Self
+pub fn alacer_view::view::PropValue::from(alloc::string::String) -> Self
+pub fn alacer_view::view::PropValue::from(bool) -> Self
+pub fn alacer_view::view::PropValue::from(f32) -> Self
+pub fn alacer_view::view::PropValue::from(i32) -> Self
+pub fn alacer_view::view::PropValue::from(usize) -> Self
+pub fn alacer_view::view::ViewNode::child(self, alacer_view::view::ViewNode) -> Self
+pub fn alacer_view::view::ViewNode::children(self, impl core::iter::traits::collect::IntoIterator<Item = alacer_view::view::ViewNode>) -> Self
+pub fn alacer_view::view::ViewNode::clear_children(&mut self)
+pub fn alacer_view::view::ViewNode::clone(&self) -> Self
+pub fn alacer_view::view::ViewNode::element(impl core::convert::Into<alloc::borrow::Cow<'static, str>>) -> Self
+pub fn alacer_view::view::ViewNode::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub fn alacer_view::view::ViewNode::key(self, impl core::convert::Into<u64>) -> Self
+pub fn alacer_view::view::ViewNode::prop(self, impl core::convert::Into<alloc::borrow::Cow<'static, str>>, impl core::convert::Into<alacer_view::view::PropValue>) -> Self
+pub fn alacer_view::view::ViewNode::props_map(&self) -> rustc_hash::FxHashMap<&str, &alacer_view::view::PropValue>
+pub fn alacer_view::view::boundary(core::result::Result<alacer_view::view::ViewNode, alacer_core::error::Error>, impl core::ops::function::FnOnce(&alacer_core::error::Error) -> alacer_view::view::ViewNode) -> alacer_view::view::ViewNode
+pub mod alacer_view
+pub mod alacer_view::hot
+pub mod alacer_view::mount
+pub mod alacer_view::registry
+pub mod alacer_view::view
+pub struct alacer_view::ElementProps<'a>
+pub struct alacer_view::HotView
+pub struct alacer_view::Painter
+pub struct alacer_view::PatchReport
+pub struct alacer_view::ViewRoot
+pub struct alacer_view::WidgetRegistry
+pub struct alacer_view::hot::HotView
+pub struct alacer_view::mount::PatchReport
+pub struct alacer_view::mount::ViewRoot
+pub struct alacer_view::registry::ElementProps<'a>
+pub struct alacer_view::registry::WidgetRegistry
+pub struct alacer_view::view::Painter
+pub type alacer_view::SharedPainter = alloc::rcs::rc::Rc<dyn for<'ctx> core::ops::function::Fn(&mut alacer_core::scene::PaintCtx<'ctx>)>
+pub type alacer_view::ViewGeneration = alloc::boxed::Box<dyn core::ops::function::FnMut() -> alacer_view::view::ViewNode>
+pub type alacer_view::hot::ViewGeneration = alloc::boxed::Box<dyn core::ops::function::FnMut() -> alacer_view::view::ViewNode>
+pub type alacer_view::registry::BoxedFlagHandler = alloc::boxed::Box<dyn core::ops::function::FnMut(bool)>
+pub type alacer_view::registry::BoxedNumberHandler = alloc::boxed::Box<dyn core::ops::function::FnMut(f32)>
+pub type alacer_view::registry::BoxedTextHandler = alloc::boxed::Box<dyn core::ops::function::FnMut(&str)>
+pub type alacer_view::view::SharedFlagHandler = alloc::rcs::rc::Rc<core::cell::RefCell<dyn core::ops::function::FnMut(bool)>>
+pub type alacer_view::view::SharedNumberHandler = alloc::rcs::rc::Rc<core::cell::RefCell<dyn core::ops::function::FnMut(f32)>>
+pub type alacer_view::view::SharedPainter = alloc::rcs::rc::Rc<dyn for<'ctx> core::ops::function::Fn(&mut alacer_core::scene::PaintCtx<'ctx>)>
+pub type alacer_view::view::SharedTextHandler = alloc::rcs::rc::Rc<core::cell::RefCell<dyn core::ops::function::FnMut(&str)>>

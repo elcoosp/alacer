@@ -1,0 +1,116 @@
+impl !core::panic::unwind_safe::RefUnwindSafe for alacer_render::screenshot::ScreenshotError
+impl !core::panic::unwind_safe::UnwindSafe for alacer_render::screenshot::ScreenshotError
+impl alacer_core::passes::SceneJournal for alacer_render::journal::SceneJournalImpl
+impl alacer_render::journal::SceneJournalImpl
+impl alacer_render::software::SoftwareRenderer
+impl core::clone::Clone for alacer_render::journal::SceneBatches
+impl core::cmp::PartialEq for alacer_render::journal::SceneBatches
+impl core::default::Default for alacer_render::journal::SceneBatches
+impl core::default::Default for alacer_render::journal::SceneJournalImpl
+impl core::default::Default for alacer_render::software::SoftwareRenderer
+impl core::error::Error for alacer_render::screenshot::ScreenshotError
+impl core::fmt::Debug for alacer_render::journal::SceneBatches
+impl core::fmt::Debug for alacer_render::journal::SceneJournalImpl
+impl core::fmt::Debug for alacer_render::screenshot::ScreenshotError
+impl core::fmt::Debug for alacer_render::software::SoftwareRenderer
+impl core::fmt::Display for alacer_render::screenshot::ScreenshotError
+impl core::marker::Forget for alacer_render::journal::SceneBatches
+impl core::marker::Forget for alacer_render::journal::SceneJournalImpl
+impl core::marker::Forget for alacer_render::screenshot::ScreenshotError
+impl core::marker::Forget for alacer_render::software::SoftwareRenderer
+impl core::marker::Freeze for alacer_render::journal::SceneBatches
+impl core::marker::Freeze for alacer_render::journal::SceneJournalImpl
+impl core::marker::Freeze for alacer_render::screenshot::ScreenshotError
+impl core::marker::Freeze for alacer_render::software::SoftwareRenderer
+impl core::marker::Move for alacer_render::journal::SceneBatches
+impl core::marker::Move for alacer_render::journal::SceneJournalImpl
+impl core::marker::Move for alacer_render::screenshot::ScreenshotError
+impl core::marker::Move for alacer_render::software::SoftwareRenderer
+impl core::marker::Send for alacer_render::journal::SceneBatches
+impl core::marker::Send for alacer_render::journal::SceneJournalImpl
+impl core::marker::Send for alacer_render::screenshot::ScreenshotError
+impl core::marker::Send for alacer_render::software::SoftwareRenderer
+impl core::marker::StructuralPartialEq for alacer_render::journal::SceneBatches
+impl core::marker::Sync for alacer_render::journal::SceneBatches
+impl core::marker::Sync for alacer_render::journal::SceneJournalImpl
+impl core::marker::Sync for alacer_render::screenshot::ScreenshotError
+impl core::marker::Sync for alacer_render::software::SoftwareRenderer
+impl core::marker::Unpin for alacer_render::journal::SceneBatches
+impl core::marker::Unpin for alacer_render::journal::SceneJournalImpl
+impl core::marker::Unpin for alacer_render::screenshot::ScreenshotError
+impl core::marker::Unpin for alacer_render::software::SoftwareRenderer
+impl core::marker::UnsafeUnpin for alacer_render::journal::SceneBatches
+impl core::marker::UnsafeUnpin for alacer_render::journal::SceneJournalImpl
+impl core::marker::UnsafeUnpin for alacer_render::screenshot::ScreenshotError
+impl core::marker::UnsafeUnpin for alacer_render::software::SoftwareRenderer
+impl core::panic::unwind_safe::RefUnwindSafe for alacer_render::journal::SceneBatches
+impl core::panic::unwind_safe::RefUnwindSafe for alacer_render::journal::SceneJournalImpl
+impl core::panic::unwind_safe::RefUnwindSafe for alacer_render::software::SoftwareRenderer
+impl core::panic::unwind_safe::UnwindSafe for alacer_render::journal::SceneBatches
+impl core::panic::unwind_safe::UnwindSafe for alacer_render::journal::SceneJournalImpl
+impl core::panic::unwind_safe::UnwindSafe for alacer_render::software::SoftwareRenderer
+impl<'a, F> !core::panic::unwind_safe::UnwindSafe for alacer_render::software::ClosureGlyphSource<'a, F>
+impl<'a, F> alacer_render::software::ClosureGlyphSource<'a, F> where F: core::ops::function::FnMut(u64, u32, f32) -> core::option::Option<alacer_core::scene::GlyphBitmap>
+impl<'a, F> core::marker::Forget for alacer_render::software::ClosureGlyphSource<'a, F>
+impl<'a, F> core::marker::Freeze for alacer_render::software::ClosureGlyphSource<'a, F>
+impl<'a, F> core::marker::Move for alacer_render::software::ClosureGlyphSource<'a, F>
+impl<'a, F> core::marker::Send for alacer_render::software::ClosureGlyphSource<'a, F> where F: core::marker::Send
+impl<'a, F> core::marker::Sync for alacer_render::software::ClosureGlyphSource<'a, F> where F: core::marker::Sync
+impl<'a, F> core::marker::Unpin for alacer_render::software::ClosureGlyphSource<'a, F>
+impl<'a, F> core::marker::UnsafeUnpin for alacer_render::software::ClosureGlyphSource<'a, F>
+impl<'a, F> core::panic::unwind_safe::RefUnwindSafe for alacer_render::software::ClosureGlyphSource<'a, F> where F: core::panic::unwind_safe::RefUnwindSafe
+impl<F> alacer_core::scene::GlyphSource for alacer_render::software::ClosureGlyphSource<'_, F> where F: core::ops::function::FnMut(u64, u32, f32) -> core::option::Option<alacer_core::scene::GlyphBitmap>
+pub alacer_render::SceneBatches::glyphs: alloc::vec::Vec<alacer_core::scene::Glyph>
+pub alacer_render::SceneBatches::images: alloc::vec::Vec<alacer_core::scene::Image>
+pub alacer_render::SceneBatches::quads: alloc::vec::Vec<alacer_core::scene::Quad>
+pub alacer_render::ScreenshotError::Encode
+pub alacer_render::ScreenshotError::Io(core::io::error::Error)
+pub alacer_render::ScreenshotError::Raster
+pub alacer_render::journal::SceneBatches::glyphs: alloc::vec::Vec<alacer_core::scene::Glyph>
+pub alacer_render::journal::SceneBatches::images: alloc::vec::Vec<alacer_core::scene::Image>
+pub alacer_render::journal::SceneBatches::quads: alloc::vec::Vec<alacer_core::scene::Quad>
+pub alacer_render::screenshot::ScreenshotError::Encode
+pub alacer_render::screenshot::ScreenshotError::Io(core::io::error::Error)
+pub alacer_render::screenshot::ScreenshotError::Raster
+pub enum alacer_render::ScreenshotError
+pub enum alacer_render::screenshot::ScreenshotError
+pub fn alacer_render::journal::SceneBatches::clone(&self) -> Self
+pub fn alacer_render::journal::SceneBatches::default() -> Self
+pub fn alacer_render::journal::SceneBatches::eq(&self, &Self) -> bool
+pub fn alacer_render::journal::SceneBatches::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub fn alacer_render::journal::SceneJournalImpl::clear(&mut self)
+pub fn alacer_render::journal::SceneJournalImpl::commit_layer(&mut self, alacer_core::arena::NodeId, alloc::vec::Vec<alacer_core::scene::Primitive>)
+pub fn alacer_render::journal::SceneJournalImpl::default() -> Self
+pub fn alacer_render::journal::SceneJournalImpl::drop_layer(&mut self, alacer_core::arena::NodeId)
+pub fn alacer_render::journal::SceneJournalImpl::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub fn alacer_render::journal::SceneJournalImpl::layer(&self, alacer_core::arena::NodeId) -> core::option::Option<alloc::vec::Vec<alacer_core::scene::Primitive>>
+pub fn alacer_render::journal::SceneJournalImpl::new() -> Self
+pub fn alacer_render::journal::SceneJournalImpl::retain(&mut self, &[alacer_core::arena::NodeId])
+pub fn alacer_render::journal::SceneJournalImpl::snapshot(&self, &[alacer_core::arena::NodeId]) -> alacer_core::scene::SceneSnapshot
+pub fn alacer_render::journal::SceneJournalImpl::stats(&self) -> alacer_core::passes::JournalStats
+pub fn alacer_render::journal::partition(&alacer_core::scene::SceneSnapshot) -> alacer_render::journal::SceneBatches
+pub fn alacer_render::partition(&alacer_core::scene::SceneSnapshot) -> alacer_render::journal::SceneBatches
+pub fn alacer_render::screenshot::ScreenshotError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub fn alacer_render::screenshot::ScreenshotError::source(&self) -> core::option::Option<&(dyn core::error::Error + 'static)>
+pub fn alacer_render::screenshot::save_png(&alacer_core::scene::SceneSnapshot, u32, u32, alacer_core::color::Color, &mut dyn alacer_core::scene::GlyphSource, &std::path::Path) -> core::result::Result<usize, alacer_render::screenshot::ScreenshotError>
+pub fn alacer_render::software::ClosureGlyphSource<'_, F>::glyph_bitmap(&mut self, u64, u32, f32) -> core::option::Option<alacer_core::scene::GlyphBitmap>
+pub fn alacer_render::software::ClosureGlyphSource<'a, F>::new(&'a mut F) -> Self
+pub fn alacer_render::software::SoftwareRenderer::default() -> Self
+pub fn alacer_render::software::SoftwareRenderer::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub fn alacer_render::software::SoftwareRenderer::new() -> Self
+pub fn alacer_render::software::SoftwareRenderer::render(&mut self, &alacer_core::scene::SceneSnapshot, u32, u32, alacer_core::color::Color, &mut dyn alacer_core::scene::GlyphSource) -> core::option::Option<tiny_skia::pixmap::Pixmap>
+pub fn alacer_render::software::SoftwareRenderer::render_partial(&mut self, &alacer_core::scene::SceneSnapshot, &mut tiny_skia::pixmap::Pixmap, &alacer_core::damage::Damage, alacer_core::color::Color, &mut dyn alacer_core::scene::GlyphSource) -> core::option::Option<()>
+pub fn alacer_render::software::decode_png_rgba(&[u8]) -> core::option::Option<(u32, u32, alloc::rcs::arc::Arc<[u8]>)>
+pub fn alacer_render::software::solid_bitmap(u32, u32, i32, i32) -> alacer_core::scene::GlyphBitmap
+pub mod alacer_render
+pub mod alacer_render::journal
+pub mod alacer_render::screenshot
+pub mod alacer_render::software
+pub struct alacer_render::ClosureGlyphSource<'a, F> where F: core::ops::function::FnMut(u64, u32, f32) -> core::option::Option<alacer_core::scene::GlyphBitmap>
+pub struct alacer_render::SceneBatches
+pub struct alacer_render::SceneJournalImpl
+pub struct alacer_render::SoftwareRenderer
+pub struct alacer_render::journal::SceneBatches
+pub struct alacer_render::journal::SceneJournalImpl
+pub struct alacer_render::software::ClosureGlyphSource<'a, F> where F: core::ops::function::FnMut(u64, u32, f32) -> core::option::Option<alacer_core::scene::GlyphBitmap>
+pub struct alacer_render::software::SoftwareRenderer

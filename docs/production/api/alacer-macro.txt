@@ -1,0 +1,3 @@
+pub mod alacer_macro
+pub proc macro alacer_macro::#[derive(Widget)]
+pub proc macro alacer_macro::rsx!()

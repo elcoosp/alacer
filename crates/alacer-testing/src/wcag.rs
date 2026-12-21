@@ -22,6 +22,11 @@
 use alacer_core::color::Color;
 use alacer_core::theme::{Palette, ThemeTokens};
 
+// The contrast math is core's (M277, ADR-0220): one implementation serves
+// the theme's own audit and this mapping, re-exported here so the M280
+// vocabulary keeps its names.
+pub use alacer_core::color::{contrast_ratio, relative_luminance};
+
 /// The AA minimum for text and images of text (WCAG 1.4.3).
 pub const TEXT_CONTRAST_MINIMUM: f64 = 4.5;
 
@@ -61,45 +66,6 @@ impl ContentKind {
 #[must_use]
 pub fn composite(foreground: Color, background: Color) -> Color {
     foreground.over(background)
-}
-
-/// The WCAG 2.2 relative luminance of an opaque color.
-///
-/// The alpha channel is not part of the formula: composite a translucent
-/// color first ([`composite`], or call [`contrast_ratio`], which does it).
-#[must_use]
-pub fn relative_luminance(color: Color) -> f64 {
-    let channel = |value: u8| {
-        let c = f64::from(value) / 255.0;
-        if c <= 0.040_45 {
-            c / 12.92
-        } else {
-            ((c + 0.055) / 1.055).powf(2.4)
-        }
-    };
-    0.2126_f64.mul_add(
-        channel(color.r),
-        0.7152_f64.mul_add(channel(color.g), 0.0722 * channel(color.b)),
-    )
-}
-
-/// The WCAG 2.2 contrast ratio between a foreground and a background,
-/// both composited to opaque first.
-///
-/// The ratio is `(L1 + 0.05) / (L2 + 0.05)` with `L1` the lighter
-/// luminance: always `1.0..=21.0`, order-independent, and symmetric.
-#[must_use]
-pub fn contrast_ratio(foreground: Color, background: Color) -> f64 {
-    let opaque_background = composite(background, Color::WHITE);
-    let opaque_foreground = composite(foreground, opaque_background);
-    let first = relative_luminance(opaque_foreground);
-    let second = relative_luminance(opaque_background);
-    let (lighter, darker) = if first >= second {
-        (first, second)
-    } else {
-        (second, first)
-    };
-    (lighter + 0.05) / (darker + 0.05)
 }
 
 /// A pair below its AA minimum: the measured ratio and the minimum it missed.

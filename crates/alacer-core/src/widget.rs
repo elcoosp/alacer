@@ -418,6 +418,19 @@ pub enum Role {
     /// box's active option, a state the model carries on the control
     /// (ARIA's `aria-activedescendant` has no node word here).
     Option,
+    /// The divider between two panes that resizes them (the split-pane
+    /// tier, M268, ADR-0234): the "reads as a movable separator" fact
+    /// AccessKit's own `Splitter` role spells (ARIA's focusable
+    /// `separator`). Not a container wearing no control word (the panes
+    /// are the app's widgets beside it) and not a scroll bar wearing the
+    /// wrong grab (a scroll bar moves a viewport; a splitter resizes the
+    /// panes themselves). The ratio rides the value tier's own
+    /// vocabulary — the M3 value word as a percentage, the M97 range
+    /// word, the M99 numeric word beside it, the orientation the M98
+    /// property carries — and the AT's steps ride the action tier
+    /// (`increment` / `decrement`). An unnamed splitter reads as a bare
+    /// mark — the ADR-5 rule the named roles carry.
+    Splitter,
 }
 
 impl Role {
@@ -509,6 +522,10 @@ impl Role {
                 // keeps the `ListItem` shape (its name is its content).
                 | Self::ComboBox
                 | Self::ListBox
+                // The split-pane tier (M268, ADR-0234): an unnamed
+                // splitter reads as a bare mark — the ADR-5 rule the
+                // named roles carry.
+                | Self::Splitter
         )
     }
 
@@ -563,6 +580,7 @@ impl Role {
             Self::ComboBox => "combo_box",
             Self::ListBox => "list_box",
             Self::Option => "option",
+            Self::Splitter => "splitter",
         }
     }
 
@@ -625,6 +643,7 @@ impl Role {
             "combo_box" => Some(Self::ComboBox),
             "list_box" => Some(Self::ListBox),
             "option" => Some(Self::Option),
+            "splitter" => Some(Self::Splitter),
             _ => None,
         }
     }

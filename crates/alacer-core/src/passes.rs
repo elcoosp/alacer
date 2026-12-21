@@ -4437,9 +4437,15 @@ impl PassPipeline {
             style_candidates
         }));
         // Style diffs join this frame's dirty set immediately — no one-frame
-        // delay, no lingering masks.
+        // delay, no lingering masks. A node already dirty for another reason
+        // (the a11y step's own `PAINT | A11Y` on a value control) must still
+        // absorb the layout invalidation: dropping it would leave the AT's
+        // write announced but never laid out (M268, ADR-0234).
         for (node, change) in &style_invalidated {
-            dirty.entry(*node).or_insert(*change);
+            dirty
+                .entry(*node)
+                .and_modify(|mask| *mask |= *change)
+                .or_insert(*change);
         }
 
         // Pass 6 — layout (incremental; the persistent Taffy tree is never

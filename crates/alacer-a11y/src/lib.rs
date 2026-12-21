@@ -229,6 +229,13 @@ pub fn map_role(role: Role) -> AccessKitRole {
         Role::ComboBox => AccessKitRole::ComboBox,
         Role::ListBox => AccessKitRole::ListBox,
         Role::Option => AccessKitRole::ListBoxOption,
+        // The splitter (M268, ADR-0234): the "reads as a movable
+        // separator" fact AccessKit's own splitter role spells. The ratio
+        // rides the value tier's properties (the M3 value word as a
+        // percentage, the M97 range, the M99 numeric value), the
+        // orientation the M98 property, and the AT's steps the action
+        // tier's increment/decrement word.
+        Role::Splitter => AccessKitRole::Splitter,
     }
 }
 

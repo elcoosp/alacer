@@ -138,7 +138,7 @@ fn partial_repaint_of_the_damaged_foreground_is_pixel_identical_to_the_full_rend
             &scene,
             f32_to_u32(VIEWPORT.width),
             f32_to_u32(VIEWPORT.height),
-            alacer_widgets::theme::SURFACE,
+            alacer_core::theme::Palette::CANON.surface,
             &mut glyphs,
         )
         .expect("the full render allocates");
@@ -164,7 +164,7 @@ fn partial_repaint_of_the_damaged_foreground_is_pixel_identical_to_the_full_rend
             &scene,
             &mut pixmap_partial,
             &damage,
-            alacer_widgets::theme::SURFACE,
+            alacer_core::theme::Palette::CANON.surface,
             &mut glyphs,
         )
         .expect("the partial repaint runs");
@@ -195,7 +195,7 @@ fn partial_repaint_over_a_stale_framebuffer_converges_on_the_new_full_render() {
             &scene,
             viewport_u.0,
             viewport_u.1,
-            alacer_widgets::theme::SURFACE,
+            alacer_core::theme::Palette::CANON.surface,
             &mut glyphs,
         )
         .expect("the new scene's full render allocates");
@@ -204,7 +204,7 @@ fn partial_repaint_over_a_stale_framebuffer_converges_on_the_new_full_render() {
             &stale_scene,
             viewport_u.0,
             viewport_u.1,
-            alacer_widgets::theme::SURFACE,
+            alacer_core::theme::Palette::CANON.surface,
             &mut glyphs,
         )
         .expect("the stale scene's full render allocates");
@@ -235,7 +235,7 @@ fn partial_repaint_over_a_stale_framebuffer_converges_on_the_new_full_render() {
             &scene,
             &mut framebuffer,
             &damage,
-            alacer_widgets::theme::SURFACE,
+            alacer_core::theme::Palette::CANON.surface,
             &mut glyphs,
         )
         .expect("the partial repaint runs");

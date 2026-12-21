@@ -103,27 +103,61 @@ use alacer_core::scene::PaintCtx;
 pub mod theme {
     use super::Color;
 
+    pub use alacer_core::theme::{
+        Density, Palette, Radius, RadiusStep, SpaceStep, Spacing, ThemeTokens, Typography,
+    };
+
     /// Window background.
-    pub const SURFACE: Color = Color::rgb(245, 246, 248);
+    #[deprecated(
+        note = "use `alacer_core::theme::Palette::CANON.surface` (or `ThemeTokens::COMFORTABLE.color.surface`)"
+    )]
+    pub const SURFACE: Color = Palette::CANON.surface;
     /// Container background.
-    pub const PANEL: Color = Color::rgb(255, 255, 255);
+    #[deprecated(
+        note = "use `alacer_core::theme::Palette::CANON.panel` (or `ThemeTokens::COMFORTABLE.color.panel`)"
+    )]
+    pub const PANEL: Color = Palette::CANON.panel;
     /// Primary button fill.
-    pub const ACCENT: Color = Color::rgb(37, 99, 235);
+    #[deprecated(
+        note = "use `alacer_core::theme::Palette::CANON.accent` (or `ThemeTokens::COMFORTABLE.color.accent`)"
+    )]
+    pub const ACCENT: Color = Palette::CANON.accent;
     /// Primary button fill while pressed.
-    pub const ACCENT_PRESSED: Color = Color::rgb(29, 78, 216);
+    #[deprecated(
+        note = "use `alacer_core::theme::Palette::CANON.accent_pressed` (or `ThemeTokens::COMFORTABLE.color.accent_pressed`)"
+    )]
+    pub const ACCENT_PRESSED: Color = Palette::CANON.accent_pressed;
     /// Text-selection highlight: the accent at a quarter opacity, behind
     /// the selected range (M11, ADR-0017).
-    pub const SELECTION: Color = Color::rgb(37, 99, 235).with_alpha(64);
+    #[deprecated(
+        note = "use `alacer_core::theme::Palette::CANON.selection` (or `ThemeTokens::COMFORTABLE.color.selection`)"
+    )]
+    pub const SELECTION: Color = Palette::CANON.selection;
     /// Body text.
-    pub const TEXT: Color = Color::rgb(15, 23, 42);
+    #[deprecated(
+        note = "use `alacer_core::theme::Palette::CANON.text` (or `ThemeTokens::COMFORTABLE.color.text`)"
+    )]
+    pub const TEXT: Color = Palette::CANON.text;
     /// Muted text.
-    pub const TEXT_MUTED: Color = Color::rgb(100, 116, 139);
+    #[deprecated(
+        note = "use `alacer_core::theme::Palette::CANON.text_muted` (or `ThemeTokens::COMFORTABLE.color.text_muted`)"
+    )]
+    pub const TEXT_MUTED: Color = Palette::CANON.text_muted;
     /// Hairline separators.
-    pub const BORDER: Color = Color::rgb(203, 213, 225);
+    #[deprecated(
+        note = "use `alacer_core::theme::Palette::CANON.border` (or `ThemeTokens::COMFORTABLE.color.border`)"
+    )]
+    pub const BORDER: Color = Palette::CANON.border;
     /// Base font size.
-    pub const FONT_SIZE: f32 = 16.0;
+    #[deprecated(
+        note = "use `alacer_core::theme::Typography::CANON.body` (or `ThemeTokens::COMFORTABLE.typography.body`)"
+    )]
+    pub const FONT_SIZE: f32 = Typography::CANON.body;
     /// Line height multiplier baked into text layout.
-    pub const LINE_HEIGHT: f32 = 1.25;
+    #[deprecated(
+        note = "use `alacer_core::theme::Typography::CANON.line_height` (or `ThemeTokens::COMFORTABLE.typography.line_height`)"
+    )]
+    pub const LINE_HEIGHT: f32 = Typography::CANON.line_height;
 }
 
 /// Paints a solid background quad for a widget's full bounds.
@@ -154,15 +188,17 @@ mod tests {
 
     #[test]
     fn theme_colors_are_distinct_enough_for_snapshots() {
-        assert_ne!(theme::SURFACE, theme::PANEL);
-        assert_ne!(theme::ACCENT, theme::ACCENT_PRESSED);
-        assert_ne!(theme::TEXT, theme::TEXT_MUTED);
+        let palette = theme::Palette::CANON;
+        assert_ne!(palette.surface, palette.panel);
+        assert_ne!(palette.accent, palette.accent_pressed);
+        assert_ne!(palette.text, palette.text_muted);
         const {
-            assert!(theme::FONT_SIZE > 0.0);
+            assert!(theme::Typography::CANON.body > 0.0);
         }
     }
 
     #[test]
+    #[allow(deprecated)]
     fn the_canon_palette_pins_the_widget_constants() {
         // ADR-0079's pin: the seam's canon palette is byte-identical to
         // the constants this crate shipped through 0.16 — a default

@@ -78,7 +78,7 @@ fn s01_hello_label(h: &mut TestHarness) {
 fn s02_styled_label(h: &mut TestHarness) {
     let view = rsx! {
         column { padding: 16.0,
-            label { text: "Large and tinted", font_size: 28.0, color: alacer_widgets::theme::ACCENT }
+            label { text: "Large and tinted", font_size: 28.0, color: alacer_core::theme::Palette::CANON.accent }
         }
     };
     let _root = mount(&view, h.pipeline_mut());
@@ -181,7 +181,7 @@ fn s10_nested_containers(h: &mut TestHarness) {
 fn s11_panel_card(h: &mut TestHarness) {
     let view = rsx! {
         column { padding: 16.0, gap: 8.0,
-            panel { height: 48.0, color: alacer_widgets::theme::PANEL }
+            panel { height: 48.0, color: alacer_core::theme::Palette::CANON.panel }
             label { text: "A card over a panel" }
         }
     };
@@ -206,7 +206,7 @@ fn s13_list_top(h: &mut TestHarness) {
         column { padding: 8.0,
             list { height: 220.0,
                 for i in 0_u64..10 {
-                    panel { key: i, height: 32.0, color: alacer_widgets::theme::PANEL }
+                    panel { key: i, height: 32.0, color: alacer_core::theme::Palette::CANON.panel }
                 }
             }
         }
@@ -223,7 +223,7 @@ fn s14_list_scrolled_120(h: &mut TestHarness) {
                 // clamp's real range for the scenario to mean what it says
                 // (ADR-0029's repair; ten panels capped the range at 100).
                 for i in 0_u64..12 {
-                    panel { key: i, height: 32.0, color: alacer_widgets::theme::PANEL }
+                    panel { key: i, height: 32.0, color: alacer_core::theme::Palette::CANON.panel }
                 }
             }
         }
@@ -241,7 +241,7 @@ fn s15_list_scrolled_400(h: &mut TestHarness) {
         column { padding: 8.0,
             list { height: 220.0,
                 for i in 0_u64..24 {
-                    panel { key: i, height: 32.0, color: alacer_widgets::theme::PANEL }
+                    panel { key: i, height: 32.0, color: alacer_core::theme::Palette::CANON.panel }
                 }
             }
         }
@@ -257,7 +257,7 @@ fn s16_list_few_items(h: &mut TestHarness) {
         column { padding: 8.0,
             list { height: 220.0,
                 for i in 0_u64..2 {
-                    panel { key: i, height: 48.0, color: alacer_widgets::theme::ACCENT_PRESSED }
+                    panel { key: i, height: 48.0, color: alacer_core::theme::Palette::CANON.accent_pressed }
                 }
             }
         }
@@ -268,10 +268,10 @@ fn s16_list_few_items(h: &mut TestHarness) {
 fn s17_theme_surfaces(h: &mut TestHarness) {
     let view = rsx! {
         column { padding: 10.0, gap: 6.0,
-            panel { height: 36.0, color: alacer_widgets::theme::SURFACE }
-            panel { height: 36.0, color: alacer_widgets::theme::PANEL }
-            panel { height: 36.0, color: alacer_widgets::theme::ACCENT }
-            panel { height: 36.0, color: alacer_widgets::theme::ACCENT_PRESSED }
+            panel { height: 36.0, color: alacer_core::theme::Palette::CANON.surface }
+            panel { height: 36.0, color: alacer_core::theme::Palette::CANON.panel }
+            panel { height: 36.0, color: alacer_core::theme::Palette::CANON.accent }
+            panel { height: 36.0, color: alacer_core::theme::Palette::CANON.accent_pressed }
         }
     };
     let _root = mount(&view, h.pipeline_mut());
@@ -326,9 +326,9 @@ fn s20_big_font_stack(h: &mut TestHarness) {
 fn s21_muted_text_colors(h: &mut TestHarness) {
     let view = rsx! {
         column { padding: 12.0, gap: 6.0,
-            label { text: "Primary", color: alacer_widgets::theme::TEXT }
-            label { text: "Muted", color: alacer_widgets::theme::TEXT_MUTED }
-            label { text: "Accent", color: alacer_widgets::theme::ACCENT }
+            label { text: "Primary", color: alacer_core::theme::Palette::CANON.text }
+            label { text: "Muted", color: alacer_core::theme::Palette::CANON.text_muted }
+            label { text: "Accent", color: alacer_core::theme::Palette::CANON.accent }
         }
     };
     let _root = mount(&view, h.pipeline_mut());
@@ -358,7 +358,7 @@ fn s23_two_buttons_row(h: &mut TestHarness) {
 fn s24_quiet_button(h: &mut TestHarness) {
     let view = rsx! {
         column { padding: 24.0,
-            button { text: "Quiet", color: alacer_widgets::theme::PANEL, text_color: alacer_widgets::theme::TEXT_MUTED }
+            button { text: "Quiet", color: alacer_core::theme::Palette::CANON.panel, text_color: alacer_core::theme::Palette::CANON.text_muted }
         }
     };
     let _root = mount(&view, h.pipeline_mut());
@@ -443,8 +443,8 @@ fn s30_mixed_grid(h: &mut TestHarness) {
     let view = rsx! {
         column { padding: 12.0, gap: 8.0,
             row { gap: 8.0,
-                panel { height: 40.0, color: alacer_widgets::theme::PANEL }
-                panel { height: 40.0, color: alacer_widgets::theme::ACCENT }
+                panel { height: 40.0, color: alacer_core::theme::Palette::CANON.panel }
+                panel { height: 40.0, color: alacer_core::theme::Palette::CANON.accent }
             }
             row { gap: 8.0,
                 label { text: "Name:" }

@@ -114,7 +114,7 @@ impl SpinButton {
             focused: false,
             accent: None,
             text_color: None,
-            font_size: crate::theme::FONT_SIZE,
+            font_size: crate::theme::Typography::CANON.body,
             style: Style::default(),
         }
     }
@@ -444,7 +444,7 @@ impl Widget for SpinButton {
 
     fn style(&self) -> Style {
         Style {
-            padding: 2.0,
+            padding: crate::theme::Spacing::COMFORTABLE.xs,
             ..self.style.clone()
         }
     }
@@ -552,7 +552,7 @@ impl Widget for SpinButton {
                 Size::new(Self::STEP_WIDTH, up_height),
             ),
             color: stepper,
-            corner_radius: 2.0,
+            corner_radius: crate::theme::Radius::CANON.sm,
             border_color: border,
             border_width: if self.focused { 2.0 } else { 1.0 },
             clip: None,
@@ -563,7 +563,7 @@ impl Widget for SpinButton {
                 Size::new(Self::STEP_WIDTH, Self::STEP_HEIGHT),
             ),
             color: stepper,
-            corner_radius: 2.0,
+            corner_radius: crate::theme::Radius::CANON.sm,
             border_color: border,
             border_width: if self.focused { 2.0 } else { 1.0 },
             clip: None,

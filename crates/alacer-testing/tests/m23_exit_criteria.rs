@@ -144,7 +144,7 @@ fn mounted_panel_list(
     for _ in 0..panels {
         let _ = harness.add_child(
             list_node,
-            Panel::new(32.0, alacer_widgets::theme::PANEL).boxed(),
+            Panel::new(32.0, alacer_core::theme::Palette::CANON.panel).boxed(),
         );
     }
     harness.settle();

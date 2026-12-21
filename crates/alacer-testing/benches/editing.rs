@@ -64,7 +64,7 @@ fn bench_editing_caret_route(c: &mut Criterion) {
         for _ in 0..FILLER {
             let _ = harness.add_child(
                 root,
-                Panel::new(PANEL_HEIGHT, alacer_widgets::theme::PANEL).boxed(),
+                Panel::new(PANEL_HEIGHT, alacer_core::theme::Palette::CANON.panel).boxed(),
             );
         }
         harness.settle();
@@ -117,7 +117,7 @@ fn bench_editing_word_route(c: &mut Criterion) {
         for _ in 0..FILLER {
             let _ = harness.add_child(
                 root,
-                Panel::new(PANEL_HEIGHT, alacer_widgets::theme::PANEL).boxed(),
+                Panel::new(PANEL_HEIGHT, alacer_core::theme::Palette::CANON.panel).boxed(),
             );
         }
         harness.settle();
@@ -171,7 +171,7 @@ fn bench_editing_clipboard_route(c: &mut Criterion) {
         for _ in 0..FILLER {
             let _ = harness.add_child(
                 root,
-                Panel::new(PANEL_HEIGHT, alacer_widgets::theme::PANEL).boxed(),
+                Panel::new(PANEL_HEIGHT, alacer_core::theme::Palette::CANON.panel).boxed(),
             );
         }
         harness.settle();
@@ -233,7 +233,7 @@ fn bench_editing_history_route(c: &mut Criterion) {
         for _ in 0..FILLER {
             let _ = harness.add_child(
                 root,
-                Panel::new(PANEL_HEIGHT, alacer_widgets::theme::PANEL).boxed(),
+                Panel::new(PANEL_HEIGHT, alacer_core::theme::Palette::CANON.panel).boxed(),
             );
         }
         harness.settle();
@@ -285,7 +285,7 @@ fn bench_editing_key_edit_route(c: &mut Criterion) {
         for _ in 0..FILLER {
             let _ = harness.add_child(
                 root,
-                Panel::new(PANEL_HEIGHT, alacer_widgets::theme::PANEL).boxed(),
+                Panel::new(PANEL_HEIGHT, alacer_core::theme::Palette::CANON.panel).boxed(),
             );
         }
         harness.settle();

@@ -217,7 +217,7 @@ impl TestHarness {
                 &scene,
                 u32_width(self.viewport.width),
                 u32_height(self.viewport.height),
-                alacer_widgets::theme::SURFACE,
+                alacer_core::theme::Palette::CANON.surface,
                 &mut self.glyph_source,
             )
             .expect("viewport pixmap")

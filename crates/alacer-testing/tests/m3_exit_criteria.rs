@@ -33,7 +33,7 @@ use alacer_widgets::{Button, Label, TextInput};
 use std::sync::Arc;
 
 const VIEWPORT: (f32, f32) = (240.0, 320.0);
-const BACKGROUND: alacer_core::color::Color = alacer_widgets::theme::SURFACE;
+const BACKGROUND: alacer_core::color::Color = alacer_core::theme::Palette::CANON.surface;
 
 /// One step of the equivalence script: a raw dispatch, no settle.
 type ScriptStep = Box<dyn Fn(&mut TestHarness)>;

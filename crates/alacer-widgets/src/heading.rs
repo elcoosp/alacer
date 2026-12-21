@@ -63,7 +63,7 @@ impl Heading {
             level: None,
             language: None,
             color: None,
-            font_size: crate::theme::FONT_SIZE,
+            font_size: crate::theme::Typography::CANON.body,
             style: Style::default(),
         }
     }

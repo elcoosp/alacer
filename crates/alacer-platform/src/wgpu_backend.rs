@@ -1517,7 +1517,7 @@ pub fn atlas_key(glyph: &Glyph) -> GlyphKey {
 /// [`BACKGROUND_COLOR_U8`] normalizes, computed without a `f64` cast.
 pub(crate) const BACKGROUND_RGBA_F32: [f32; 4] = [245.0 / 255.0, 246.0 / 255.0, 248.0 / 255.0, 1.0];
 
-/// The clear color: `alacer_widgets::theme::SURFACE` as raw wgpu RGB (the
+/// The clear color: `alacer_core::theme::Palette::CANON.surface` as raw wgpu RGB (the
 /// platform crate cannot depend on the widget crate's constants inside WGSL
 /// literals; the two must agree — a const test pins it in `softbuffer.rs`).
 /// The components are exact 1/255 fractions: an `Rgba8Unorm` target stores

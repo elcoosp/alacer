@@ -85,7 +85,7 @@ fn main() {
     // The widgets, painted by hand: the panel's card, the label's text
     // — the same `paint` methods the pass calls, the context the pass
     // builds (the canon palette, no OS facts overridden).
-    let panel = Panel::new(VIEWPORT.height * 0.5, theme::PANEL);
+    let panel = Panel::new(VIEWPORT.height * 0.5, theme::Palette::CANON.panel);
     let label = Label::new("painted by your sink");
 
     {

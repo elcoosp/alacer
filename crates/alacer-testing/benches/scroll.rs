@@ -103,7 +103,7 @@ fn bench_scroll_route(c: &mut Criterion) {
         for _ in 0..FILLER {
             let _ = harness.add_child(
                 list_node,
-                Panel::new(ROW_HEIGHT, alacer_widgets::theme::PANEL).boxed(),
+                Panel::new(ROW_HEIGHT, alacer_core::theme::Palette::CANON.panel).boxed(),
             );
         }
         handle.set_content_height(usize_to_f32(FILLER) * ROW_HEIGHT);

@@ -47,7 +47,7 @@ fn bench_trail_reader(c: &mut Criterion) {
         for i in 0..FILLER {
             let _ = harness.add_child(
                 root,
-                Panel::new(PANEL_HEIGHT, alacer_widgets::theme::PANEL).boxed(),
+                Panel::new(PANEL_HEIGHT, alacer_core::theme::Palette::CANON.panel).boxed(),
             );
             let _ = i;
         }
@@ -114,7 +114,7 @@ fn bench_trail_reader(c: &mut Criterion) {
         for i in 0..FILLER {
             let _ = harness.add_child(
                 root,
-                Panel::new(PANEL_HEIGHT, alacer_widgets::theme::PANEL).boxed(),
+                Panel::new(PANEL_HEIGHT, alacer_core::theme::Palette::CANON.panel).boxed(),
             );
             let _ = i;
         }

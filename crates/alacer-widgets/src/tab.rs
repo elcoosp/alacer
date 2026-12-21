@@ -81,7 +81,7 @@ impl Tab {
             focused: false,
             accent: None,
             text_color: None,
-            font_size: crate::theme::FONT_SIZE,
+            font_size: crate::theme::Typography::CANON.body,
             style: Style::default(),
         }
     }
@@ -262,7 +262,7 @@ impl Widget for Tab {
 
     fn style(&self) -> Style {
         Style {
-            padding: 2.0,
+            padding: crate::theme::Spacing::COMFORTABLE.xs,
             ..self.style.clone()
         }
     }

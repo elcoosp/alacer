@@ -505,17 +505,17 @@ fn gallery_view(
 
     rsx! {
         column { padding: 20.0, gap: 14.0,
-            label { text: "Alacer gallery", font_size: 24.0, color: alacer_widgets::theme::TEXT }
+            label { text: "Alacer gallery", font_size: 24.0, color: alacer_core::theme::Palette::CANON.text }
             label {
                 text: "Every core widget, one window. Type below, click, scroll.",
                 font_size: 13.0,
-                color: alacer_widgets::theme::TEXT_MUTED,
+                color: alacer_core::theme::Palette::CANON.text_muted,
             }
             label { binding: counter_binding }
             row { gap: 10.0,
                 button {
                     text: "Increment",
-                    color: alacer_widgets::theme::ACCENT,
+                    color: alacer_core::theme::Palette::CANON.accent,
                     on_click: move || {
                         alacer_core::flux::Flux::batch_of(|| {
                             let current = count_signal.try_get_untracked().unwrap_or_default();
@@ -525,8 +525,8 @@ fn gallery_view(
                 }
                 button {
                     text: "Reset",
-                    color: alacer_widgets::theme::BORDER,
-                    text_color: alacer_widgets::theme::TEXT,
+                    color: alacer_core::theme::Palette::CANON.border,
+                    text_color: alacer_core::theme::Palette::CANON.text,
                     on_click: move || {
                         alacer_core::flux::Flux::batch_of(|| count_signal.set(0_i32));
                     }
@@ -535,7 +535,7 @@ fn gallery_view(
             label {
                 binding: echo_binding,
                 font_size: 13.0,
-                color: alacer_widgets::theme::TEXT_MUTED,
+                color: alacer_core::theme::Palette::CANON.text_muted,
             }
             text_input {
                 name: "Gallery input",
@@ -549,7 +549,7 @@ fn gallery_view(
             label {
                 binding: toggle_binding,
                 font_size: 13.0,
-                color: alacer_widgets::theme::TEXT_MUTED,
+                color: alacer_core::theme::Palette::CANON.text_muted,
             }
             checkbox {
                 name: "Ship in bulk",
@@ -616,7 +616,7 @@ fn gallery_view(
                         label {
                             text: "item {index}",
                             font_size: 12.0,
-                            color: alacer_widgets::theme::TEXT_MUTED,
+                            color: alacer_core::theme::Palette::CANON.text_muted,
                         }
                     }
                 }
@@ -625,7 +625,7 @@ fn gallery_view(
             label {
                 text: "labels · buttons · bindings · text input · checkbox · table · canvas · image · panels · list · rows · spacers",
                 font_size: 11.0,
-                color: alacer_widgets::theme::BORDER,
+                color: alacer_core::theme::Palette::CANON.border,
             }
         }
     }

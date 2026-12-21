@@ -19,7 +19,7 @@
 //! [`PlatformWindow::display_handle`] (the `raw-window-handle` escape
 //! hatch, documented in ADR-0197).
 
-use crate::{PatchChannel, PlatformError, PlatformEvent, WindowConfig};
+use crate::{MenuAction, MenuModel, PatchChannel, PlatformError, PlatformEvent, WindowConfig};
 use alacer_core::clipboard::ClipboardSeam;
 use alacer_core::cursor::CursorStyle;
 use alacer_core::events::{ImeEvent, KeyEvent, MouseButton};
@@ -71,6 +71,14 @@ pub trait Platform {
     /// The default ignores it: a platform with no wake-up channel (a mock,
     /// a single-threaded embedder) simply never receives patch events.
     fn attach_patch_channel(&mut self, _channel: PatchChannel) {}
+
+    /// Attaches the native menubar model (M220, ADR-0241).
+    ///
+    /// The default ignores it: only a platform with a native menubar
+    /// consumes the tree. [`crate::WinitPlatform`] installs it on macOS when
+    /// the `native-menu` feature rides; every other target keeps the model
+    /// as the in-app vocabulary it already is.
+    fn attach_menu(&mut self, _menu: MenuModel) {}
 }
 
 /// The window the loop drives: the OS-facing half of the seam.
@@ -179,6 +187,13 @@ pub trait PlatformDriver {
 
     /// A user event from the loop (the hot-reload patch today).
     fn user_event(&mut self, event: PlatformEvent);
+
+    /// A native menu item was chosen (M220, ADR-0241).
+    ///
+    /// The provided default ignores it: an app with no menubar handler is a
+    /// legitimate app. [`crate::AlacerApp`] forwards it to the installed
+    /// [`crate::MenuDispatcher`], the same handler the keymap chords call.
+    fn menu(&mut self, _action: MenuAction) {}
 
     /// The loop is idle: ask for a redraw if the app owes one.
     fn about_to_wait(&mut self, window: &mut dyn PlatformWindow);

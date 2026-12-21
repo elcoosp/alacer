@@ -1,5 +1,7 @@
 # Dashboard
 
+**Goal:** drive a real pipeline frame by frame, headlessly: theme a window,
+bind a widget to a signal, and run the pass contract without a display.
 The dashboard is the launch demo: a live CPU/memory chart, a filter field, a
 theme toggle, and a headless beat that drives the same pipeline for 120
 deterministic frames. The full program is
@@ -7,12 +9,19 @@ deterministic frames. The full program is
 this chapter extracts the parts a first dashboard needs and runs them
 headlessly.
 
+Run the full example:
+
 ```sh
 cargo run -p alacer --example dashboard
 cargo run -p alacer --example dashboard -- --headless
 ```
 
-## The program
+## The code
+
+A marked subset of `crates/alacer/examples/dashboard.rs`: one theme seam, one
+bound progress bar, and the headless beat, without the chart, the service
+list, or the patch-channel driver. The `// =>` line is the block's expected
+output, asserted by `scripts/check_book_links.py`.
 
 ```rust
 use alacer::core::color::Color;
@@ -71,10 +80,11 @@ fn main() {
             .expect("the headless frame");
     }
     println!("four dashboard frames driven");
+    // => four dashboard frames driven
 }
 ```
 
-## What to notice
+## What happened in the pipeline
 
 - **The theme seam is one door.** `set_theme` installs a `ThemeSeam`; the
   paint pass resolves it once per frame, and roles that did not override a
@@ -83,10 +93,15 @@ fn main() {
   the bar's fill changes; the label's geometry does not.
 - **The frame is data.** `tick` runs the whole pass contract and returns a
   `FrameReport`; `--headless` in the real example asserts beats on exactly
-  this shape.
+  this shape. Nothing here needs a window or a GPU: the same pipeline the
+  window would drive runs to completion on a `Size`.
 
-The compose tier (fades and translations without re-measure) and the
-patch-channel driver are the full example's story. Read
-[paint and the scene journal](../concepts/paint-and-journal.md) next, or
-[performance](../performance.md) for the W3 workload the dashboard
-demonstrates.
+## Exercise
+
+Change the sample sequence and print the `FrameReport`'s pass fields after
+each tick. Which pass still ran when a sample repeated the previous value,
+and which one went idle? (The answer is the masks: an unchanged write queues
+nothing.)
+
+Next: [Shipping](shipping.md), or [paint and the scene journal](../concepts/paint-and-journal.md)
+for what the paint pass writes.

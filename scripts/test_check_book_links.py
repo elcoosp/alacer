@@ -127,5 +127,34 @@ class PlanTest(unittest.TestCase):
         self.assertIn("fn main()", units[0][2])
 
 
+class ExpectedOutputTest(unittest.TestCase):
+    def test_markers_are_extracted_and_trimmed(self) -> None:
+        body = ['println!("x");', "// => x", "//=>  y  "]
+        self.assertEqual(book.expected_outputs(body), ["x", "y"])
+
+    def test_empty_marker_is_not_an_assertion(self) -> None:
+        self.assertEqual(book.expected_outputs(["// =>", "let x = 1;"]), [])
+
+    def test_marked_block_is_a_unit_with_expected_output(self) -> None:
+        src = make_book(
+            {"a.md": '# A\n\n```rust\nprintln!("x");\n// => x\n```\n'}
+        )
+        units, errors = book.plan_code_blocks(src)
+        self.assertEqual(errors, [])
+        self.assertEqual(units[0][3], ["x"])
+
+    def test_unmarked_block_asserts_nothing(self) -> None:
+        src = make_book({"a.md": "# A\n\n```rust\nlet x = 1;\n```\n"})
+        units, _ = book.plan_code_blocks(src)
+        self.assertEqual(units[0][3], [])
+
+    def test_marked_units_are_also_written_as_binaries(self) -> None:
+        project = Path(tempfile.mkdtemp(prefix="book-project-"))
+        units = [(Path("a.md"), 1, "fn main() {}", ["x"])]
+        book.cargo_project(units, project)
+        self.assertTrue((project / "src" / "bin" / "block_000.rs").is_file())
+        self.assertTrue((project / "tests" / "block_000.rs").is_file())
+
+
 if __name__ == "__main__":
     unittest.main()

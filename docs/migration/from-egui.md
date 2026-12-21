@@ -204,6 +204,8 @@ windowing, no mocks (A4) — plus the blessed PNG corpus in `crates/alacer-testi
 today, including the M1 widget gallery, the tri-state group and the
 bidi/script snapshots). Porting notes:
 
+The snapshot corpus pins **37 styled scenarios** pixel-for-pixel (plus the a11y-tree, partial-repaint and journal-equivalence suites), so a migration regression is a red test, not a visual hunch.
+
 ```rust
 use alacer::testing::TestHarness;
 use alacer::widgets::{BoxedWidget as _, Button, Column};

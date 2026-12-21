@@ -255,6 +255,8 @@ Alacer's `alacer-testing` runs the *whole pipeline* headlessly — the real
 pass system, software raster, a11y tree — with a11y queries as the official
 API (ADR-10):
 
+The snapshot corpus pins **37 styled scenarios** pixel-for-pixel (plus the a11y-tree, partial-repaint and journal-equivalence suites), so a migration regression is a red test, not a visual hunch.
+
 ```rust
 use alacer::testing::TestHarness;
 use alacer::widgets::{BoxedWidget as _, Button, Column};

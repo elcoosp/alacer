@@ -225,6 +225,10 @@ const DISPLAY_ONLY: &[(&str, &str)] = &[
         "the window streams the adapter's echo to a bound label; there is no control to operate",
     ),
     (
+        "custom_font",
+        "a font-registration demo: it paints text in a registered family; there is no control to operate",
+    ),
+    (
         "value_view",
         "a value-target demo of bound labels; no interactive control is mounted",
     ),

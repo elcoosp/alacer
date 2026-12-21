@@ -152,6 +152,8 @@ and the G25 suite checks that the doc and the code name the same elements.
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `label` | P | N: paints no non-text indicator or boundary | N: not a focus candidate | N: not a focus candidate: nothing to keep unobscured | N: not a pointer target | P | U: no user text-spacing override channel in a native toolkit; needs a manual audit | N: no user-operable functionality | P |
 | `button` | P | P | P | P | P | P | U: no user text-spacing override channel in a native toolkit; needs a manual audit | P | P |
+| `auto_complete` | P | P | P | P | P | P | U: no user text-spacing override channel in a native toolkit; needs a manual audit | P | P |
+| `combo_box` | P | P | P | P | P | P | U: no user text-spacing override channel in a native toolkit; needs a manual audit | P | P |
 | `column` | N: paints no text of its own | N: paints no non-text indicator or boundary | N: not a focus candidate | N: not a focus candidate: nothing to keep unobscured | N: not a pointer target | P | N: no text block of its own | N: no user-operable functionality | P |
 | `row` | N: paints no text of its own | N: paints no non-text indicator or boundary | N: not a focus candidate | N: not a focus candidate: nothing to keep unobscured | N: not a pointer target | P | N: no text block of its own | N: no user-operable functionality | P |
 | `spacer` | N: paints no text of its own | N: paints no non-text indicator or boundary | N: not a focus candidate | N: not a focus candidate: nothing to keep unobscured | N: not a pointer target | P | N: no text block of its own | N: no user-operable functionality | N: decoration: no name or value to expose |

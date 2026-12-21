@@ -598,6 +598,14 @@ pub const MATRIX: &[WidgetRow] = &[
         verdicts: [P, P, P, P, P, P, U_TEXT_SPACING, P, P],
     },
     WidgetRow {
+        element: "auto_complete",
+        verdicts: [P, P, P, P, P, P, U_TEXT_SPACING, P, P],
+    },
+    WidgetRow {
+        element: "combo_box",
+        verdicts: [P, P, P, P, P, P, U_TEXT_SPACING, P, P],
+    },
+    WidgetRow {
         element: "column",
         verdicts: [
             NA_NO_TEXT,

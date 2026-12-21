@@ -81,3 +81,26 @@ until §13.5 declares the rig's.
   declared rig still owns any absolute startup budget.
 - No windowed/GPU startup measurement: the probe is the headless software
   raster path, as in M165.
+
+## Reversal (2026-12-21): the a11y adapter stays eager
+
+The first cut made `LazyAccessKitSink` the harness and pipeline default.
+Two findings reversed that half of the decision, the inspector half stands:
+
+1. **No measured startup win.** Interleaved pairs of before/after probes
+   showed +2.03 ms (inside the spread): first-layout text shaping (~40 ms of
+   the first tick) dominates, the a11y pass is ~6 µs.
+2. **It retains state the warm-frame contract refuses.** To answer a later
+   read the deferred adapter must keep a window of snapshots; the retained-
+   growth bound in `zero_alloc_interaction` and `zero_alloc_warm_frame`
+   exists exactly to catch that, and it went red (net +2,392 bytes for one
+   keystroke). Buffering a delta per frame allocated too.
+
+Decision: `AccessKitSink` is the default again in `pipeline_default` and
+`TestHarness`. `LazyAccessKitSink` stays as an opt-in type (it now keeps a
+bounded ring of `Arc<TreeSnapshot>` and materializes by one initialize over
+the newest snapshot, so it no longer clones a delta per frame); the
+`LazyInspector` stays the default for inspector attachment - it is not in
+the frame path and its laziness is the real, tested win. The m256 suite pins
+both halves: the harness sink is eager, the lazy type still defers and
+rebuilds completely, and the inspector attaches on first use.

@@ -169,7 +169,7 @@ pub fn pipeline_default() -> PassPipeline {
             alacer_text::ThreadLocalMeasurer,
         ))),
         Box::new(alacer_render::SceneJournalImpl::new()),
-        Box::new(alacer_a11y::LazyAccessKitSink::new()),
+        Box::new(alacer_a11y::AccessKitSink::new()),
     )
 }
 

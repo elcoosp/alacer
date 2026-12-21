@@ -16,6 +16,7 @@ use std::collections::HashSet;
 use std::path::PathBuf;
 
 use alacer_a11y::AccessKitSink;
+use alacer_core::A11ySink;
 use alacer_inspect::{InspectorOptions, LazyInspector};
 use alacer_testing::TestHarness;
 use alacer_widgets::{BoxedWidget as _, Button, Column, Label};
@@ -91,49 +92,58 @@ fn m256_the_startup_probe_number_is_recorded_with_its_host() {
 }
 
 #[test]
-fn m256_the_a11y_adapter_is_not_initialized_until_first_use() {
+fn m256_the_a11y_adapter_stays_eager_and_the_lazy_type_still_defers() {
+    // Reversal of the first cut (ADR-0216): the harness default is the eager
+    // sink. A deferred adapter would have to retain a snapshot window to
+    // answer a later read, and the warm-frame retained-growth contract
+    // (`zero_alloc_interaction`, `zero_alloc_warm_frame`) refuses exactly
+    // that - and the measured startup win was nil.
     let mut harness = counter_harness();
     harness.settle();
-    assert_eq!(
-        harness.a11y_initializations(),
-        0,
-        "a settled app that never reads its a11y updates has not built the adapter"
-    );
-
-    // The first read is the use: downcast to the concrete sink, exactly as
-    // the platform's frame-boundary drain does.
-    let updates = {
-        let sink = harness
+    assert!(
+        harness
             .pipeline_mut()
             .a11y_sink_mut()
             .as_any_mut()
             .and_then(|any| any.downcast_mut::<AccessKitSink>())
-            .expect("the harness installs the AccessKit sink behind the lazy cell");
-        sink.drain_updates()
-    };
-    assert_eq!(
-        harness.a11y_initializations(),
-        1,
-        "the first read materialized the adapter"
-    );
-    assert!(!updates.is_empty(), "the buffered frame replayed");
-    assert!(
-        updates.iter().any(|update| !update.nodes.is_empty()),
-        "the replayed update carries the mounted widgets"
+            .is_some(),
+        "the harness installs the eager AccessKit sink"
     );
 
-    // A second use is free: the adapter is a once cell, not a rebuild.
-    let _ = harness
-        .pipeline_mut()
-        .a11y_sink_mut()
+    // The lazy type is still an honest opt-in: it defers until first use and
+    // rebuilds the same complete tree from the newest snapshot.
+    let snapshot = std::sync::Arc::new(
+        harness
+            .pipeline()
+            .a11y_snapshot()
+            .expect("the settled tree")
+            .clone(),
+    );
+    let mut lazy = alacer_a11y::LazyAccessKitSink::new();
+    let probe = lazy.probe();
+    lazy.apply(
+        std::sync::Arc::clone(&snapshot),
+        &alacer_core::passes::A11yDelta {
+            initializes: true,
+            ..alacer_core::passes::A11yDelta::empty()
+        },
+    );
+    assert_eq!(probe.count(), 0, "applying buffers, it does not build");
+    let updates = lazy
+        .as_any_mut()
+        .and_then(|any| any.downcast_mut::<AccessKitSink>())
+        .expect("the first read materializes the adapter")
+        .drain_updates();
+    assert_eq!(probe.count(), 1, "the first read materialized the adapter");
+    assert!(
+        updates.iter().any(|update| update.nodes.len() >= 3),
+        "the materialized update carries the mounted widgets"
+    );
+    let _ = lazy
         .as_any_mut()
         .and_then(|any| any.downcast_mut::<AccessKitSink>())
         .expect("the adapter stays reachable");
-    assert_eq!(
-        harness.a11y_initializations(),
-        1,
-        "later reads do not re-initialize"
-    );
+    assert_eq!(probe.count(), 1, "later reads do not re-initialize");
 }
 
 #[test]
@@ -161,14 +171,9 @@ fn m256_the_inspector_attach_is_deferred_until_first_use() {
 }
 
 #[test]
-fn m256_the_first_frame_renders_correctly_through_the_lazy_path() {
+fn m256_the_first_frame_renders_correctly() {
     let mut harness = counter_harness();
     harness.settle();
-    assert_eq!(
-        harness.a11y_initializations(),
-        0,
-        "the render path does not need the adapter"
-    );
 
     let pixmap = harness.pixels();
     assert_eq!((pixmap.width(), pixmap.height()), (800, 600));
@@ -183,8 +188,8 @@ fn m256_the_first_frame_renders_correctly_through_the_lazy_path() {
         colors.len()
     );
 
-    // The same frame's a11y tree is complete when finally read: every
-    // mounted node is in the replayed update.
+    // The same frame's a11y tree is complete: every mounted node is in
+    // the update.
     let update = {
         let sink = harness
             .pipeline_mut()

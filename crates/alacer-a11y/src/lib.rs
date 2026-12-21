@@ -1037,17 +1037,20 @@ impl LazyInitProbe {
 /// updates, yet an eager [`AccessKitSink`] converts every frame's snapshot
 /// into AccessKit nodes regardless. This wrapper records the `(snapshot,
 /// delta)` pairs instead (bounded exactly like the sink's own ring) and
-/// replays them, in order, the first time the adapter is reached through
-/// [`A11ySink::as_any_mut`] or its resolved tree is read. The replay is the
-/// eager sequence verbatim, so a consumer that does attach sees the same
-/// updates it always would have; a consumer that never does pays one
-/// bounded buffer, not a tree build.
+/// keeps, the first time the adapter is reached through
+/// [`A11ySink::as_any_mut`] or its resolved tree is read, only the newest
+/// snapshot of that window and rebuilds the whole tree from it (the same
+/// initialize path [`AccessKitSink::full_tree_update`] uses - the tree is a
+/// pure function of the snapshot). A consumer that attaches sees the tree
+/// it always would have; a consumer that never does pays one bounded ring
+/// of `Arc` clones, not a tree build and not a per-frame delta clone (the
+/// warm-frame zero-allocation contract).
 ///
 /// [`TreeUpdate`]: accesskit::TreeUpdate
 #[derive(Debug, Default)]
 pub struct LazyAccessKitSink {
     inner: Option<AccessKitSink>,
-    pending: VecDeque<(std::sync::Arc<TreeSnapshot>, A11yDelta)>,
+    pending: VecDeque<std::sync::Arc<TreeSnapshot>>,
     probe: LazyInitProbe,
 }
 
@@ -1079,9 +1082,20 @@ impl LazyAccessKitSink {
                 .count
                 .set(self.probe.count.get().saturating_add(1));
             let mut sink = AccessKitSink::new();
-            for (snapshot, delta) in self.pending.drain(..) {
-                sink.apply(snapshot, &delta);
+            if let Some(snapshot) = self.pending.back().cloned() {
+                // The newest snapshot is the complete state: an initialize
+                // delta over it builds exactly the tree the eager sequence
+                // would have reached, without replaying (and cloning) every
+                // intermediate delta.
+                sink.apply(
+                    snapshot,
+                    &A11yDelta {
+                        initializes: true,
+                        ..A11yDelta::empty()
+                    },
+                );
             }
+            self.pending.clear();
             sink
         })
     }
@@ -1094,17 +1108,18 @@ impl A11ySink for LazyAccessKitSink {
             return;
         }
         // The eager sink's ring evicts its oldest past the cap; the buffer
-        // mirrors that window so a long-undrained app stays bounded.
+        // mirrors that window so a long-undrained app stays bounded. An
+        // `Arc` clone is not a heap allocation: the warm frame pays nothing.
         if self.pending.len() == UPDATE_RING_CAP {
             self.pending.pop_front();
         }
-        self.pending.push_back((snapshot, delta.clone()));
+        self.pending.push_back(snapshot);
     }
 
     fn resolved_tree(&self) -> Option<&TreeSnapshot> {
         match self.inner.as_ref() {
             Some(inner) => inner.resolved_tree(),
-            None => self.pending.back().map(|(snapshot, _)| snapshot.as_ref()),
+            None => self.pending.back().map(std::sync::Arc::as_ref),
         }
     }
 

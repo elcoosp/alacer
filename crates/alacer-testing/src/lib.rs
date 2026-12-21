@@ -48,7 +48,7 @@ pub use recording::{
 // type through here so a test never depends on the rasterizer directly.
 pub use tiny_skia::Pixmap;
 
-use alacer_a11y::{LazyAccessKitSink, LazyInitProbe};
+use alacer_a11y::AccessKitSink;
 use alacer_core::arena::NodeId;
 use alacer_core::events::{EventCtx, MouseButton, PointerEvent};
 use alacer_core::flux::Flux;
@@ -70,7 +70,6 @@ pub struct TestHarness {
     renderer: SoftwareRenderer,
     glyph_source: ThreadLocalGlyphSource,
     clipboard: Rc<alacer_core::clipboard::MemoryClipboard>,
-    a11y_probe: LazyInitProbe,
 }
 
 impl TestHarness {
@@ -127,28 +126,19 @@ impl TestHarness {
         ));
         let flux = Flux::new();
         let journal = SceneJournalImpl::new();
-        // The a11y adapter is deferred (M256, ADR-0216): the pipeline
-        // records the bounded (snapshot, delta) window, and AccessKit builds
-        // its tree only when a consumer actually reads it. The probe is the
-        // observable half: it counts materializations without being a use.
-        let a11y = LazyAccessKitSink::new();
-        let a11y_probe = a11y.probe();
+        // The a11y adapter is eager (M256, ADR-0216, reversal): a deferred
+        // adapter must retain a snapshot window to answer a later read, and
+        // the warm-frame retained-growth contract refuses exactly that. The
+        // measured startup win was nil too, so the lazy type stays an
+        // opt-in and the pipeline keeps the eager sink.
+        let a11y = AccessKitSink::new();
         Self {
             pipeline: PassPipeline::new(flux, layout, Box::new(journal), Box::new(a11y)),
             viewport: Size::new(width, height),
             renderer: SoftwareRenderer::new(),
             glyph_source: ThreadLocalGlyphSource,
             clipboard,
-            a11y_probe,
         }
-    }
-
-    /// How many times the harness's lazy a11y adapter materialized: `0`
-    /// while nothing has read the produced updates, `1` after the first
-    /// read. Reading this is not a use (M256, ADR-0216).
-    #[must_use]
-    pub fn a11y_initializations(&self) -> u64 {
-        self.a11y_probe.count()
     }
 
     /// The wrapped pipeline.

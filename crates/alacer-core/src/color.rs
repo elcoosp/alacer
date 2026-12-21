@@ -72,9 +72,50 @@ impl Color {
     }
 }
 
+/// The WCAG 2.2 relative luminance of an opaque color.
+///
+/// The alpha channel is not part of the formula: composite a translucent
+/// color first ([`Color::over`], or call [`contrast_ratio`], which does it).
+#[must_use]
+pub fn relative_luminance(color: Color) -> f64 {
+    let channel = |value: u8| {
+        let c = f64::from(value) / 255.0;
+        if c <= 0.040_45 {
+            c / 12.92
+        } else {
+            ((c + 0.055) / 1.055).powf(2.4)
+        }
+    };
+    0.2126_f64.mul_add(
+        channel(color.r),
+        0.7152_f64.mul_add(channel(color.g), 0.0722 * channel(color.b)),
+    )
+}
+
+/// The WCAG 2.2 contrast ratio between a foreground and a background,
+/// both composited to opaque first.
+///
+/// The ratio is `(L1 + 0.05) / (L2 + 0.05)` with `L1` the lighter
+/// luminance: always `1.0..=21.0`, order-independent, and symmetric. This
+/// is the one implementation the theme's audit and the testing crate's
+/// WCAG mapping share.
+#[must_use]
+pub fn contrast_ratio(foreground: Color, background: Color) -> f64 {
+    let opaque_background = background.over(Color::WHITE);
+    let opaque_foreground = foreground.over(opaque_background);
+    let first = relative_luminance(opaque_foreground);
+    let second = relative_luminance(opaque_background);
+    let (lighter, darker) = if first >= second {
+        (first, second)
+    } else {
+        (second, first)
+    };
+    (lighter + 0.05) / (darker + 0.05)
+}
+
 #[cfg(test)]
 mod tests {
-    use super::Color;
+    use super::{Color, contrast_ratio};
 
     #[test]
     fn with_alpha_preserves_channels() {
@@ -98,5 +139,31 @@ mod tests {
         let half = Color::new(0, 0, 0, 128).over(Color::WHITE);
         assert_eq!(half.a, 255, "the composite is opaque");
         assert_eq!(half, Color::rgb(127, 127, 127));
+    }
+
+    #[test]
+    fn contrast_ratio_is_the_wcag_formula() {
+        let white = Color::WHITE;
+        let black = Color::BLACK;
+        assert!((contrast_ratio(white, black) - 21.0).abs() < 1e-9);
+        assert!((contrast_ratio(black, white) - 21.0).abs() < 1e-9);
+        assert!((contrast_ratio(white, white) - 1.0).abs() < 1e-9);
+        assert!(
+            (contrast_ratio(white, black) - contrast_ratio(black, white)).abs() < 1e-9,
+            "the ratio is symmetric"
+        );
+    }
+
+    #[test]
+    fn a_translucent_foreground_composites_before_measuring() {
+        let background = Color::rgb(200, 100, 50);
+        let translucent = Color::new(10, 20, 30, 128);
+        assert!(
+            (contrast_ratio(translucent, background)
+                - contrast_ratio(translucent.over(background), background))
+            .abs()
+                < 1e-9,
+            "the measured color is the painted composite"
+        );
     }
 }

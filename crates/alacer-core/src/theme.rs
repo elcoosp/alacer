@@ -40,8 +40,9 @@
 use std::cell::Cell;
 use std::cell::RefCell;
 use std::collections::VecDeque;
+use std::fmt::Write as _;
 
-use crate::color::Color;
+use crate::color::{Color, contrast_ratio};
 use crate::inspect::ThemeRecord;
 
 /// One step on the spacing scale.
@@ -295,6 +296,336 @@ impl Default for ThemeTokens {
     fn default() -> Self {
         Self::COMFORTABLE
     }
+}
+
+/// The AA minimum for text and images of text (WCAG 1.4.3), as the theme
+/// audit measures it.
+pub const TEXT_CONTRAST_MINIMUM: f32 = 4.5;
+
+/// The AA minimum for non-text content: UI component boundaries, states,
+/// and graphics (WCAG 1.4.11), as the theme audit measures it.
+pub const NON_TEXT_CONTRAST_MINIMUM: f32 = 3.0;
+
+/// One pair's audit verdict: its stable name, the measured WCAG ratio, and
+/// the AA minimum it had to meet.
+pub type ContrastVerdict = (&'static str, f32, f32);
+
+impl ThemeTokens {
+    /// The WCAG 2.2 contrast ratio of one `(foreground, background)` pair,
+    /// as `f32` for the theme tier's callers.
+    ///
+    /// Both colors are composited to opaque first (the selection highlight
+    /// is translucent), so the answer is exactly what [`crate::color::contrast_ratio`]
+    /// measures. The ratio is symmetric and always `1.0..=21.0`.
+    #[must_use]
+    #[expect(
+        clippy::cast_possible_truncation,
+        reason = "the ratio is a bounded 1.0..=21.0 measure; f32 keeps more precision than a contrast verdict needs"
+    )]
+    pub fn contrast(pair: (Color, Color)) -> f32 {
+        contrast_ratio(pair.0, pair.1) as f32
+    }
+
+    /// Every required AA pair this palette paints that falls below its
+    /// minimum: the audit an app runs on its own palette.
+    ///
+    /// The pair table is the theme's documented set (body, muted, accent,
+    /// selection and on-accent text; accent, indicator, border and popup
+    /// non-text boundaries), each measured against [`TEXT_CONTRAST_MINIMUM`]
+    /// or [`NON_TEXT_CONTRAST_MINIMUM`]. The disabled-label pair is not
+    /// audited: WCAG exempts inactive components. The returned verdicts are
+    /// `(name, ratio, minimum)`; an empty vector is a passing audit.
+    #[must_use]
+    pub fn audit(&self) -> Vec<ContrastVerdict> {
+        aa_pairs(self.color)
+            .into_iter()
+            .filter_map(|(name, foreground, background, minimum)| {
+                let ratio = Self::contrast((foreground, background));
+                (ratio < minimum).then_some((name, ratio, minimum))
+            })
+            .collect()
+    }
+
+    /// The audit as a checked result: `Ok(())` when every required pair
+    /// meets AA, the failing verdicts otherwise.
+    ///
+    /// # Errors
+    ///
+    /// Returns the non-empty [`Self::audit`] verdict set when at least one
+    /// required pair is below its AA minimum.
+    pub fn assert_aa(&self) -> Result<(), Vec<ContrastVerdict>> {
+        let failures = self.audit();
+        if failures.is_empty() {
+            Ok(())
+        } else {
+            Err(failures)
+        }
+    }
+
+    /// The token set as JSON: the stable `alacer.theme-tokens` schema,
+    /// version 1 (ADR-0220).
+    ///
+    /// Colors are strings: `#RRGGBB` for an opaque color, `#RRGGBBAA` when
+    /// the alpha is not 255 (the canon selection is the one translucent
+    /// token). Scales are numbers under unit-named keys: `spacing_px` and
+    /// `radius_px` are logical pixels, `typography.body_px` is pixels, and
+    /// `typography.line_height` is the unitless multiplier. A non-finite
+    /// number serializes as `null` (JSON has no NaN or infinity).
+    #[must_use]
+    pub fn to_json(&self) -> String {
+        let mut out = String::from("{\n");
+        out.push_str("  \"schema\": \"alacer.theme-tokens\",\n");
+        out.push_str("  \"version\": 1,\n");
+        let _ = writeln!(out, "  \"density\": \"{}\",", density_name(self.density));
+
+        out.push_str("  \"color\": {\n");
+        let colors = [
+            ("surface", self.color.surface),
+            ("panel", self.color.panel),
+            ("accent", self.color.accent),
+            ("accent_pressed", self.color.accent_pressed),
+            ("selection", self.color.selection),
+            ("text", self.color.text),
+            ("text_muted", self.color.text_muted),
+            ("border", self.color.border),
+            ("on_accent", self.color.on_accent),
+        ];
+        for (index, (name, color)) in colors.iter().enumerate() {
+            let comma = if index + 1 == colors.len() { "" } else { "," };
+            let _ = writeln!(out, "    \"{name}\": \"{}\"{comma}", hex(*color));
+        }
+        out.push_str("  },\n");
+
+        out.push_str("  \"spacing_px\": {\n");
+        let spacing = [
+            ("xs", self.spacing.xs),
+            ("sm", self.spacing.sm),
+            ("md", self.spacing.md),
+            ("lg", self.spacing.lg),
+            ("xl", self.spacing.xl),
+        ];
+        for (index, (name, value)) in spacing.iter().enumerate() {
+            let comma = if index + 1 == spacing.len() { "" } else { "," };
+            let _ = writeln!(out, "    \"{name}\": {}{comma}", json_number(*value));
+        }
+        out.push_str("  },\n");
+
+        out.push_str("  \"radius_px\": {\n");
+        let radius = [
+            ("sm", self.radius.sm),
+            ("md", self.radius.md),
+            ("lg", self.radius.lg),
+            ("pill", self.radius.pill),
+        ];
+        for (index, (name, value)) in radius.iter().enumerate() {
+            let comma = if index + 1 == radius.len() { "" } else { "," };
+            let _ = writeln!(out, "    \"{name}\": {}{comma}", json_number(*value));
+        }
+        out.push_str("  },\n");
+
+        out.push_str("  \"typography\": {\n");
+        let _ = writeln!(
+            out,
+            "    \"body_px\": {},",
+            json_number(self.typography.body)
+        );
+        let _ = writeln!(
+            out,
+            "    \"line_height\": {}",
+            json_number(self.typography.line_height)
+        );
+        out.push_str("  }\n");
+        out.push_str("}\n");
+        out
+    }
+
+    /// The token set as CSS custom properties on `:root`, the stable
+    /// `--alacer-*` vocabulary (ADR-0220).
+    ///
+    /// Every token is exactly one declaration: colors are hex strings (the
+    /// same six/eight-digit rule as [`Self::to_json`]), spacing, radius and
+    /// the body size carry a `px` unit, the line height is unitless, and
+    /// the density is a bare word.
+    #[must_use]
+    pub fn to_css(&self) -> String {
+        let mut out = String::from(
+            "/* Alacer theme tokens: alacer.theme-tokens v1 (ADR-0220). */\n:root {\n",
+        );
+
+        let colors = [
+            ("surface", self.color.surface),
+            ("panel", self.color.panel),
+            ("accent", self.color.accent),
+            ("accent-pressed", self.color.accent_pressed),
+            ("selection", self.color.selection),
+            ("text", self.color.text),
+            ("text-muted", self.color.text_muted),
+            ("border", self.color.border),
+            ("on-accent", self.color.on_accent),
+        ];
+        for (name, color) in colors {
+            let _ = writeln!(out, "  --alacer-color-{name}: {};", hex(color));
+        }
+
+        let spacing = [
+            ("xs", self.spacing.xs),
+            ("sm", self.spacing.sm),
+            ("md", self.spacing.md),
+            ("lg", self.spacing.lg),
+            ("xl", self.spacing.xl),
+        ];
+        for (name, value) in spacing {
+            let _ = writeln!(out, "  --alacer-spacing-{name}: {value}px;");
+        }
+
+        let radius = [
+            ("sm", self.radius.sm),
+            ("md", self.radius.md),
+            ("lg", self.radius.lg),
+            ("pill", self.radius.pill),
+        ];
+        for (name, value) in radius {
+            let _ = writeln!(out, "  --alacer-radius-{name}: {value}px;");
+        }
+
+        let _ = writeln!(
+            out,
+            "  --alacer-typography-body: {}px;",
+            self.typography.body
+        );
+        let _ = writeln!(
+            out,
+            "  --alacer-typography-line-height: {};",
+            self.typography.line_height
+        );
+        let _ = writeln!(out, "  --alacer-density: {};", density_name(self.density));
+        out.push_str("}\n");
+        out
+    }
+}
+
+/// The CSS/JSON word for a density variant.
+const fn density_name(density: Density) -> &'static str {
+    match density {
+        Density::Comfortable => "comfortable",
+        Density::Compact => "compact",
+    }
+}
+
+/// A color as hex: `#RRGGBB` when opaque, `#RRGGBBAA` otherwise.
+fn hex(color: Color) -> String {
+    if color.a == 255 {
+        format!("#{:02X}{:02X}{:02X}", color.r, color.g, color.b)
+    } else {
+        format!(
+            "#{:02X}{:02X}{:02X}{:02X}",
+            color.r, color.g, color.b, color.a
+        )
+    }
+}
+
+/// A token number as JSON: the shortest decimal form, `null` when non-finite.
+fn json_number(value: f32) -> String {
+    if value.is_finite() {
+        format!("{value}")
+    } else {
+        String::from("null")
+    }
+}
+
+/// The required AA pair table: `(name, foreground, background, minimum)`.
+///
+/// The selection pair composites the translucent highlight over the surface
+/// first, exactly as the paint pass does; the disabled-label pair is absent
+/// because WCAG exempts inactive components.
+fn aa_pairs(palette: Palette) -> Vec<(&'static str, Color, Color, f32)> {
+    let selection_on_surface = palette.selection.over(palette.surface);
+    vec![
+        (
+            "text on surface",
+            palette.text,
+            palette.surface,
+            TEXT_CONTRAST_MINIMUM,
+        ),
+        (
+            "text on panel",
+            palette.text,
+            palette.panel,
+            TEXT_CONTRAST_MINIMUM,
+        ),
+        (
+            "muted text on panel",
+            palette.text_muted,
+            palette.panel,
+            TEXT_CONTRAST_MINIMUM,
+        ),
+        (
+            "muted text on surface",
+            palette.text_muted,
+            palette.surface,
+            TEXT_CONTRAST_MINIMUM,
+        ),
+        (
+            "on-accent text on accent",
+            palette.on_accent,
+            palette.accent,
+            TEXT_CONTRAST_MINIMUM,
+        ),
+        (
+            "on-accent text on accent-pressed",
+            palette.on_accent,
+            palette.accent_pressed,
+            TEXT_CONTRAST_MINIMUM,
+        ),
+        (
+            "accent text on surface",
+            palette.accent,
+            palette.surface,
+            TEXT_CONTRAST_MINIMUM,
+        ),
+        (
+            "text on selection",
+            palette.text,
+            selection_on_surface,
+            TEXT_CONTRAST_MINIMUM,
+        ),
+        (
+            "accent fill on surface",
+            palette.accent,
+            palette.surface,
+            NON_TEXT_CONTRAST_MINIMUM,
+        ),
+        (
+            "accent outline on panel",
+            palette.accent,
+            palette.panel,
+            NON_TEXT_CONTRAST_MINIMUM,
+        ),
+        (
+            "light indicator on accent",
+            palette.on_accent,
+            palette.accent,
+            NON_TEXT_CONTRAST_MINIMUM,
+        ),
+        (
+            "border outline on surface",
+            palette.border,
+            palette.surface,
+            NON_TEXT_CONTRAST_MINIMUM,
+        ),
+        (
+            "border outline on panel",
+            palette.border,
+            palette.panel,
+            NON_TEXT_CONTRAST_MINIMUM,
+        ),
+        (
+            "menu surface on window surface",
+            palette.panel,
+            palette.surface,
+            NON_TEXT_CONTRAST_MINIMUM,
+        ),
+    ]
 }
 
 /// The theme trail's cap: facts carried per thread before the oldest

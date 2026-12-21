@@ -287,3 +287,26 @@ fn the_input_storm_the_frame_cannot_afford_postpones_its_remainder() {
         harness.counters().events_routed
     );
 }
+
+/// Beat 4 (M255): the rungs stay observable at 100k. The stress tree mounts
+/// through the real pipeline, a deliberately small budget arms the ladder,
+/// and the inspector's frame journal records each rung in the ladder's
+/// documented order: the input storm postpones its remainder
+/// ([`DegradationStep::DropInput`]), the partial paint overrun presents full
+/// ([`DegradationStep::ForceFullPaint`]), the a11y delta defers one frame
+/// ([`DegradationStep::SkipA11y`]), and the recovery frame lands it
+/// ([`DegradationStep::None`]). Scale changes the price, not the contract.
+#[test]
+fn the_ladder_rungs_are_journaled_at_100k() {
+    let phases = alacer_testing::stress::ladder_rungs_at_100k();
+    assert_eq!(
+        phases,
+        vec![
+            DegradationStep::DropInput,
+            DegradationStep::ForceFullPaint,
+            DegradationStep::SkipA11y,
+            DegradationStep::None,
+        ],
+        "each rung fired in order, and the frame journal recorded it"
+    );
+}

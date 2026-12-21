@@ -36,6 +36,7 @@ pub mod monkey;
 pub mod recording;
 pub mod rsx_seed;
 pub mod soak;
+pub mod stress;
 pub mod wcag;
 
 pub use fuzz_scene::{FUZZ_VIEWPORT, FuzzGlyphs, Lcg, SceneGenerator};

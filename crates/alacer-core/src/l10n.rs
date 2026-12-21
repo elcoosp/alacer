@@ -351,6 +351,31 @@ pub fn with_plural_rules<R>(f: impl FnOnce(&dyn PluralRules) -> R) -> R {
     })
 }
 
+thread_local! {
+    /// The document's active locale (M250, ADR-0203): the language the app
+    /// is currently showing its messages in. Absent until an assembly site
+    /// installs one; the a11y tier reads the absence as [`DEFAULT_LOCALE`].
+    static ACTIVE_LOCALE: RefCell<Option<Locale>> = const { RefCell::new(None) };
+}
+
+/// Installs the thread's active locale (M250, ADR-0203): the document
+/// language messages format in and the a11y tier announces by default.
+///
+/// Re-installing replaces it — an app switching language installs again;
+/// production installs once at assembly. The absence is not an error: the
+/// a11y tier reads no installed locale as [`DEFAULT_LOCALE`] (`en`), the
+/// same tail every [`Locale::fallback_chain`] ends at.
+pub fn install_active_locale(locale: Locale) {
+    ACTIVE_LOCALE.with(|cell| *cell.borrow_mut() = Some(locale));
+}
+
+/// The thread's active locale, when an assembly site installed one (M250,
+/// ADR-0203).
+#[must_use]
+pub fn active_locale() -> Option<Locale> {
+    ACTIVE_LOCALE.with_borrow(Clone::clone)
+}
+
 /// A catalogued message: its id, the locale it is written in, and its
 /// template.
 #[derive(Debug, Clone, PartialEq, Eq)]

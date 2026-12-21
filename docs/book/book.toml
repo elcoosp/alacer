@@ -1,0 +1,18 @@
+[book]
+title = "The Alacer Book"
+authors = ["The Alacer contributors"]
+language = "en"
+description = "The user-facing guide to Alacer: getting started, concepts, the widget vocabulary, accessibility, performance, testing, the inspector, tutorials and migration."
+src = "src"
+
+[build]
+build-dir = "book"
+create-missing = false
+
+[output.html]
+default-theme = "light"
+preferred-dark-theme = "navy"
+git-repository-url = "https://github.com/elcoosp/alacer"
+
+[rust]
+edition = "2024"

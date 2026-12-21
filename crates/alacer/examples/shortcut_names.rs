@@ -1,3 +1,4 @@
+#![allow(deprecated)]
 //! The binding names itself in the record (§13.3, ADR-0043): every
 //! fired keymap consult's [`KeyRecord`] carries the binding's prose
 //! name beside its chord and outcome — the hook ADR-0042's re-open

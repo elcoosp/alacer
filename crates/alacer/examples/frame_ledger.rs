@@ -1,3 +1,4 @@
+#![allow(deprecated)]
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 //! The frame's ledger as a consumer's vocabulary (§9.1, ADR-0029): what
 //! one write batch costs. A static label and a bound ticker ride one

@@ -1,3 +1,4 @@
+#![allow(deprecated)]
 //! The reported value as a consumer's vocabulary (§11.5, ADR-0027): the
 //! value tier's read half demonstrated from the consumer side, the way
 //! `slider.rs` demonstrates the write tier. A `Progress` — role

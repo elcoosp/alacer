@@ -1,3 +1,4 @@
+#![allow(deprecated)]
 //! The set tier as a consumer's vocabulary (M119, ADR-0123): the
 //! member's place and the collection's size said by the a11y tree at
 //! last — AccessKit's `PositionInSet` property (ARIA's

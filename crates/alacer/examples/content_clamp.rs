@@ -1,3 +1,4 @@
+#![allow(deprecated)]
 //! The content clamp's story joins the log (§13.3, ADR-0057): the
 //! content's own door — `ListHandle::set_content_height`, the resize
 //! every app rides after a structural change — answers on the causal

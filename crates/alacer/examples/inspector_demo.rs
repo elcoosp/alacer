@@ -1,3 +1,4 @@
+#![allow(deprecated)]
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 //! The M4 Causality inspector demo (§13.3, ADR-0010): the counter app with
 //! the inspector riding on it. Every frame's pass ledger, dirty-node mask

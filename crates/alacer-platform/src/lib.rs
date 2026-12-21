@@ -55,7 +55,12 @@ use std::sync::Arc;
 use winit::application::ApplicationHandler;
 use winit::event::{ElementState, MouseButton, MouseScrollDelta, StartCause, WindowEvent};
 use winit::event_loop::{ActiveEventLoop, ControlFlow, EventLoop, EventLoopProxy};
-use winit::window::{Theme, Window, WindowId};
+use winit::window::{Theme, Window, WindowId, WindowLevel};
+
+/// The window icon type [`WindowConfig::with_icon`] takes: winit's own,
+/// re-exported so a consumer configures the window without depending on
+/// winit directly.
+pub use winit::window::Icon;
 
 /// User events flowing through the loop: AccessKit's messages plus our own
 /// redraw nudge (the adapter's activation handler uses the proxy).
@@ -137,6 +142,430 @@ impl BackendPreference {
                 self
             }
         }
+    }
+}
+
+/// How the app's window opens (M185): the attributes `run_window` used to
+/// take as loose arguments, plus the ones the winit default carried.
+///
+/// A consuming builder: [`WindowConfig::default`] is the shape the old
+/// `run_window` path produced (a resizable, decorated, opaque window with no
+/// icon and no explicit position), and every `with_*` returns the config so
+/// calls chain. Sizes and positions are **logical** pixels (winit scales
+/// them by the monitor's factor), never physical.
+///
+/// ```no_run
+/// use alacer_platform::WindowConfig;
+///
+/// let config = WindowConfig::default()
+///     .with_title("Alacer")
+///     .with_size((640.0, 480.0))
+///     .with_min_size((320.0, 240.0))
+///     .with_resizable(true);
+/// assert_eq!(config.size(), (640.0, 480.0));
+/// ```
+#[derive(Clone, Debug)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "the window's attributes are genuinely independent platform flags (winit's own shape); packing them into bitflags would obscure every call site"
+)]
+pub struct WindowConfig {
+    title: String,
+    size: (f32, f32),
+    min_size: Option<(f32, f32)>,
+    max_size: Option<(f32, f32)>,
+    resizable: bool,
+    decorations: bool,
+    transparent: bool,
+    always_on_top: bool,
+    icon: Option<Icon>,
+    position: Option<(f32, f32)>,
+}
+
+impl Default for WindowConfig {
+    /// The defaults the old `run_window` path inherited: winit's own
+    /// default attributes (`resizable`, `decorations`, no transparency or
+    /// always-on-top, no icon, no position) plus the documented title and
+    /// inner size. `run_window` took the title and size from its caller;
+    /// the builder's are the constants below so a bare
+    /// [`AppBuilder`](crate::AppBuilder) still opens a sane window.
+    fn default() -> Self {
+        Self {
+            title: "Alacer".to_owned(),
+            size: (800.0, 600.0),
+            min_size: None,
+            max_size: None,
+            resizable: true,
+            decorations: true,
+            transparent: false,
+            always_on_top: false,
+            icon: None,
+            position: None,
+        }
+    }
+}
+
+impl WindowConfig {
+    /// The default config, the same value [`WindowConfig::default`] gives.
+    #[must_use]
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    /// Sets the title bar / taskbar text.
+    ///
+    /// Every platform shows it in its own chrome; a decorationless window
+    /// may show it only in the task switcher.
+    #[must_use]
+    pub fn with_title(mut self, title: impl Into<String>) -> Self {
+        self.title = title.into();
+        self
+    }
+
+    /// Sets the initial inner size in logical pixels.
+    ///
+    /// The layout viewport follows the window's actual size once it opens
+    /// (the app ticks at `window.inner_size`), so this is the opening size,
+    /// not a clamp.
+    #[must_use]
+    pub const fn with_size(mut self, size: (f32, f32)) -> Self {
+        self.size = size;
+        self
+    }
+
+    /// Sets the minimum inner size in logical pixels.
+    ///
+    /// Honored by the windowing system on all three platforms; a window
+    /// manager may still allow a smaller size programmatically.
+    #[must_use]
+    pub const fn with_min_size(mut self, size: (f32, f32)) -> Self {
+        self.min_size = Some(size);
+        self
+    }
+
+    /// Sets the maximum inner size in logical pixels.
+    ///
+    /// Honored by the windowing system on all three platforms; the maximum
+    /// may be smaller than the initial size, in which case the platform
+    /// clamps on show.
+    #[must_use]
+    pub const fn with_max_size(mut self, size: (f32, f32)) -> Self {
+        self.max_size = Some(size);
+        self
+    }
+
+    /// Sets whether the user may resize the window.
+    ///
+    /// On every platform this only removes the user's grip: a programmatic
+    /// resize still lands.
+    #[must_use]
+    pub const fn with_resizable(mut self, resizable: bool) -> Self {
+        self.resizable = resizable;
+        self
+    }
+
+    /// Sets whether the window carries the platform's decorations (title
+    /// bar, borders, close/minimize buttons).
+    ///
+    /// With decorations off the app owns dragging and closing; a window
+    /// manager may still draw its own frame (some tiling setups do).
+    #[must_use]
+    pub const fn with_decorations(mut self, decorations: bool) -> Self {
+        self.decorations = decorations;
+        self
+    }
+
+    /// Sets whether the window's background is transparent.
+    ///
+    /// Transparency needs a compositing window manager on Linux and is
+    /// subject to the OS's reduced-transparency preference
+    /// ([`alacer_core::settings::SettingSeam`]); the default opaque path
+    /// is the one every platform guarantees.
+    #[must_use]
+    pub const fn with_transparent(mut self, transparent: bool) -> Self {
+        self.transparent = transparent;
+        self
+    }
+
+    /// Keeps the window above the other windows.
+    ///
+    /// Maps to winit's [`WindowLevel::AlwaysOnTop`]. macOS and Windows
+    /// honor it per-window; on Wayland it depends on the compositor's
+    /// support for the layer-shell protocol, so a compositor may ignore it.
+    #[must_use]
+    pub const fn with_always_on_top(mut self, always_on_top: bool) -> Self {
+        self.always_on_top = always_on_top;
+        self
+    }
+
+    /// Sets the window icon (title bar / taskbar).
+    ///
+    /// `Icon::from_rgba` validates the bitmap. Linux window managers read
+    /// it from the window property; macOS shows it in the Dock and the
+    /// app switcher (a bundled `.icns` usually wins there).
+    #[must_use]
+    pub fn with_icon(mut self, icon: Icon) -> Self {
+        self.icon = Some(icon);
+        self
+    }
+
+    /// Sets the opening position in logical pixels, top-left of the window.
+    ///
+    /// The window manager may refuse or adjust it (most do on Wayland,
+    /// where the client cannot place windows); the platform answers with
+    /// the position it actually chose.
+    #[must_use]
+    pub const fn with_position(mut self, position: (f32, f32)) -> Self {
+        self.position = Some(position);
+        self
+    }
+
+    /// The configured title.
+    #[must_use]
+    pub fn title(&self) -> &str {
+        &self.title
+    }
+
+    /// The configured inner size, logical pixels.
+    #[must_use]
+    pub const fn size(&self) -> (f32, f32) {
+        self.size
+    }
+
+    /// The configured minimum inner size, logical pixels.
+    #[must_use]
+    pub const fn min_size(&self) -> Option<(f32, f32)> {
+        self.min_size
+    }
+
+    /// The configured maximum inner size, logical pixels.
+    #[must_use]
+    pub const fn max_size(&self) -> Option<(f32, f32)> {
+        self.max_size
+    }
+
+    /// Whether the user may resize the window.
+    #[must_use]
+    pub const fn resizable(&self) -> bool {
+        self.resizable
+    }
+
+    /// Whether the window carries platform decorations.
+    #[must_use]
+    pub const fn decorations(&self) -> bool {
+        self.decorations
+    }
+
+    /// Whether the window background is transparent.
+    #[must_use]
+    pub const fn transparent(&self) -> bool {
+        self.transparent
+    }
+
+    /// Whether the window stays above the other windows.
+    #[must_use]
+    pub const fn always_on_top(&self) -> bool {
+        self.always_on_top
+    }
+
+    /// The configured icon, when one was set.
+    #[must_use]
+    pub const fn icon(&self) -> Option<&Icon> {
+        self.icon.as_ref()
+    }
+
+    /// The configured opening position, logical pixels.
+    #[must_use]
+    pub const fn position(&self) -> Option<(f32, f32)> {
+        self.position
+    }
+
+    /// The winit attributes this config describes: the one place the
+    /// builder's logical values become the platform's request.
+    fn attributes(&self) -> winit::window::WindowAttributes {
+        let mut attributes = Window::default_attributes()
+            .with_title(self.title.clone())
+            .with_inner_size(winit::dpi::LogicalSize::new(self.size.0, self.size.1))
+            .with_resizable(self.resizable)
+            .with_decorations(self.decorations)
+            .with_transparent(self.transparent)
+            .with_window_level(if self.always_on_top {
+                WindowLevel::AlwaysOnTop
+            } else {
+                WindowLevel::Normal
+            })
+            // The window is shown once the AccessKit adapter exists
+            // (ADR-5): `resumed` flips it visible.
+            .with_visible(false);
+        if let Some((width, height)) = self.min_size {
+            attributes =
+                attributes.with_min_inner_size(winit::dpi::LogicalSize::new(width, height));
+        }
+        if let Some((width, height)) = self.max_size {
+            attributes =
+                attributes.with_max_inner_size(winit::dpi::LogicalSize::new(width, height));
+        }
+        if let Some(icon) = self.icon.clone() {
+            attributes = attributes.with_window_icon(Some(icon));
+        }
+        if let Some((x, y)) = self.position {
+            attributes = attributes.with_position(winit::dpi::LogicalPosition::new(x, y));
+        }
+        attributes
+    }
+}
+
+/// One root to mount before the first frame: a widget the builder owns, or
+/// a caller's mount step (the view tier's `ViewRoot::mount`, without the
+/// platform depending on the view crate).
+enum AppRoot {
+    Widget(Box<dyn alacer_core::Widget>),
+    Mount(Box<dyn FnOnce(&mut PassPipeline)>),
+}
+
+impl AppRoot {
+    fn mount(self, pipeline: &mut PassPipeline) {
+        match self {
+            Self::Widget(widget) => {
+                let _ = pipeline.mount_root(widget);
+            }
+            Self::Mount(mount) => mount(pipeline),
+        }
+    }
+}
+
+/// Assembles a running app (M185): a pipeline, a root to mount, and the
+/// window configuration.
+///
+/// The builder is the one place an app is wired, so `run_window` could
+/// become a shim over it. Multi-window is M213: [`windows`](Self::window)
+/// already collects a list, but [`run`](Self::run) opens the first config
+/// and holds the rest for that milestone (a warning names the extras).
+///
+/// ```no_run
+/// use alacer_core::passes::PassPipeline;
+/// use alacer_platform::{AppBuilder, WindowConfig};
+/// # fn pipeline() -> PassPipeline { todo!() }
+///
+/// AppBuilder::new(pipeline())
+///     .window(WindowConfig::default().with_title("Alacer").with_size((640.0, 480.0)))
+///     .run();
+/// ```
+pub struct AppBuilder {
+    pipeline: PassPipeline,
+    root: Option<AppRoot>,
+    windows: Vec<WindowConfig>,
+    backend: BackendPreference,
+    patch_channel: Option<PatchChannel>,
+}
+
+impl AppBuilder {
+    /// Starts a builder around a fully-wired [`PassPipeline`] (seams
+    /// installed by the caller, root mounted by [`widget`](Self::widget) /
+    /// [`mount`](Self::mount) or already in place).
+    #[must_use]
+    pub fn new(pipeline: PassPipeline) -> Self {
+        Self {
+            pipeline,
+            root: None,
+            windows: Vec::new(),
+            backend: BackendPreference::default(),
+            patch_channel: None,
+        }
+    }
+
+    /// Mounts a widget as the pipeline's root before the first frame.
+    #[must_use]
+    pub fn widget(mut self, widget: Box<dyn alacer_core::Widget>) -> Self {
+        self.root = Some(AppRoot::Widget(widget));
+        self
+    }
+
+    /// Mounts a caller-supplied root: the closure runs once against the
+    /// pipeline before the first frame. This is the view door without a
+    /// platform → view dependency (`|pipeline| {
+    /// alacer_view::ViewRoot::mount(&view, pipeline, registry); }`).
+    #[must_use]
+    pub fn mount<F>(mut self, mount: F) -> Self
+    where
+        F: FnOnce(&mut PassPipeline) + 'static,
+    {
+        self.root = Some(AppRoot::Mount(Box::new(mount)));
+        self
+    }
+
+    /// Adds a window configuration. Multi-window lands at M213; today the
+    /// first config opens and the rest are held.
+    #[must_use]
+    pub fn window(mut self, config: WindowConfig) -> Self {
+        self.windows.push(config);
+        self
+    }
+
+    /// Sets the present-path preference (`ALACER_SOFTWARE=1` still
+    /// overrides it at startup, [`BackendPreference::software_env`]).
+    #[must_use]
+    pub const fn backend(mut self, backend: BackendPreference) -> Self {
+        self.backend = backend;
+        self
+    }
+
+    /// Attaches the hot-reload patch channel (§13.2, ADR-0010).
+    #[must_use]
+    pub fn patch_channel(mut self, channel: PatchChannel) -> Self {
+        self.patch_channel = Some(channel);
+        self
+    }
+
+    /// Runs the app until its window closes.
+    ///
+    /// # Errors
+    ///
+    /// [`PlatformError`] from the window, backend, or event loop.
+    pub fn run(mut self) -> Result<(), PlatformError> {
+        let mut windows = std::mem::take(&mut self.windows).into_iter();
+        let window = windows.next().unwrap_or_default();
+        let extra = windows.count();
+        if extra > 0 {
+            tracing::warn!(
+                target: "alacer::platform",
+                extra,
+                "multi-window lands at M213; only the first WindowConfig opens"
+            );
+        }
+        if let Some(root) = self.root.take() {
+            root.mount(&mut self.pipeline);
+        }
+        let app = AlacerApp::with_window_config(self.pipeline, window, self.backend);
+        let app = match self.patch_channel {
+            Some(channel) => app.with_patch_channel(channel),
+            None => app,
+        };
+        app.run()
+    }
+
+    /// Runs exactly one frame without opening a window, at the configured
+    /// window's viewport size (the headless probe the M185 exit suite
+    /// drives).
+    ///
+    /// Returns the frame's report beside the viewport it laid out at, so a
+    /// caller can prove the configured size reached the layout.
+    ///
+    /// # Errors
+    ///
+    /// The layout error [`PassPipeline::tick`] answers (a non-finite or
+    /// negative viewport, a failing layout engine).
+    pub fn run_headless_once(
+        mut self,
+    ) -> Result<(FrameReport, Size), alacer_core::passes::LayoutError> {
+        let window = self.windows.first().cloned().unwrap_or_default();
+        let (width, height) = window.size();
+        let viewport = Size::new(width, height);
+        if let Some(root) = self.root.take() {
+            root.mount(&mut self.pipeline);
+        }
+        let report = self.pipeline.tick(viewport)?;
+        Ok((report, viewport))
     }
 }
 
@@ -269,8 +698,7 @@ struct WgpuBackend {
 pub struct AlacerApp {
     pipeline: PassPipeline,
     backend_preference: BackendPreference,
-    title: String,
-    start_size: (f32, f32),
+    window_config: WindowConfig,
     window: Option<Arc<Window>>,
     backend: Option<Backend>,
     adapter: Option<Adapter>,
@@ -361,6 +789,25 @@ impl AlacerApp {
         size: (f32, f32),
         backend: BackendPreference,
     ) -> Self {
+        Self::with_window_config(
+            pipeline,
+            WindowConfig::default().with_title(title).with_size(size),
+            backend,
+        )
+    }
+
+    /// Assembles the app around a fully-wired [`PassPipeline`] and a
+    /// [`WindowConfig`] (M185): the config carries every window attribute,
+    /// so a caller never grows this signature again.
+    ///
+    /// The platform layer is an assembly site: it installs this thread's
+    /// text seam so widgets (core-only dependencies) can shape text (ADR-9).
+    #[must_use]
+    pub fn with_window_config(
+        pipeline: PassPipeline,
+        window_config: WindowConfig,
+        backend: BackendPreference,
+    ) -> Self {
         alacer_core::text_seam::install(std::rc::Rc::new(ThreadLocalTextSeam));
         // The clipboard seam's engine rides here (ADR-0020): the platform
         // owns the arboard adapter dependency (ADR-9), widgets only ever
@@ -374,8 +821,7 @@ impl AlacerApp {
             // the env names the software path.
             backend_preference: backend
                 .software_env(std::env::var_os("ALACER_SOFTWARE").as_deref()),
-            title: title.into(),
-            start_size: size,
+            window_config,
             window: None,
             backend: None,
             adapter: None,
@@ -460,11 +906,9 @@ impl AlacerApp {
             .create_surface(window.clone())
             .map_err(BackendError::SurfaceCreation)
             .map_err(PlatformError::Backend)?;
-        let (renderer, _config) = WgpuRenderer::new(
-            &surface,
-            (size_px(self.start_size.0), size_px(self.start_size.1)),
-        )
-        .map_err(PlatformError::Backend)?;
+        let (width, height) = self.window_config.size();
+        let (renderer, _config) = WgpuRenderer::new(&surface, (size_px(width), size_px(height)))
+            .map_err(PlatformError::Backend)?;
         self.backend = Some(Backend::Wgpu(Box::new(WgpuBackend { surface, renderer })));
         Ok(())
     }
@@ -481,8 +925,9 @@ impl AlacerApp {
         let window_handle: Arc<dyn raw_window_handle::HasWindowHandle> = Arc::new(window);
         let mut presenter =
             SoftbufferPresenter::new(display, window_handle).map_err(PlatformError::Softbuffer)?;
+        let (width, height) = self.window_config.size();
         presenter
-            .resize(size_px(self.start_size.0), size_px(self.start_size.1))
+            .resize(size_px(width), size_px(height))
             .map_err(PlatformError::Softbuffer)?;
         self.backend = Some(Backend::Softbuffer(presenter));
         Ok(())
@@ -773,9 +1218,10 @@ impl AlacerApp {
     }
 
     fn viewport_size(&self) -> Size {
+        let (width, height) = self.window_config.size();
         self.window
             .as_ref()
-            .map_or(Size::new(self.start_size.0, self.start_size.1), |window| {
+            .map_or(Size::new(width, height), |window| {
                 let size = window.inner_size();
                 Size::new(
                     f32::from(u16::try_from(size.width).unwrap_or(u16::MAX)),
@@ -1094,13 +1540,7 @@ impl alacer_core::settings::SettingSeam for WinitSettings {
 
 impl ApplicationHandler<PlatformEvent> for AlacerApp {
     fn resumed(&mut self, event_loop: &ActiveEventLoop) {
-        let attrs = Window::default_attributes()
-            .with_title(self.title.clone())
-            .with_inner_size(winit::dpi::LogicalSize::new(
-                self.start_size.0,
-                self.start_size.1,
-            ))
-            .with_visible(false);
+        let attrs = self.window_config.attributes();
         let window = match event_loop.create_window(attrs) {
             Ok(window) => Arc::new(window),
             Err(error) => {

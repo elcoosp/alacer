@@ -1,3 +1,4 @@
+#![allow(deprecated)]
 //! The multiline tier as a consumer's vocabulary (M122, ADR-0126): the
 //! field's line capacity, said by the a11y tree at last — AccessKit's
 //! `MultilineTextInput` role (ARIA's `aria-multiline` beside the

@@ -1,3 +1,4 @@
+#![allow(deprecated)]
 //! The availability tier as a consumer's vocabulary (§11.5, ADR-0028):
 //! what a form does when a control must refuse. A `Button` the app
 //! disables until the form is ready — the AT reads the unavailable

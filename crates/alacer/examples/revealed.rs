@@ -1,3 +1,4 @@
+#![allow(deprecated)]
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 //! The reveal tier as a consumer's vocabulary (M102, ADR-0106): the
 //! "show password" toggle said by the a11y tree at last — ADR-0104's

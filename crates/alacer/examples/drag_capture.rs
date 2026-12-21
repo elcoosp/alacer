@@ -1,3 +1,4 @@
+#![allow(deprecated)]
 //! The pointer capture as a consumer's vocabulary (§10.1, ADR-0025): the
 //! drag that holds its target demonstrated from the consumer side, the way
 //! `input_storm.rs` demonstrates the coalescer. A `DragPanel` — a custom

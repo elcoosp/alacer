@@ -1,3 +1,4 @@
+#![allow(deprecated)]
 //! The keyboard's jumps are named facts (§13.3, ADR-0053, ADR-0051's
 //! kill arm): the slider's `Home`/`End` stream the bound's own named
 //! species — [`alacer_core::inspect::ValueAction::JumpToMin`] and

@@ -1,3 +1,4 @@
+#![allow(deprecated)]
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 //! The replay cursor (M140): the counter runs with the inspector
 //! attached, the clicks stream live — and the walkthrough shows what the

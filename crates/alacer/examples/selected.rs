@@ -1,3 +1,4 @@
+#![allow(deprecated)]
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 //! The selected tier as a consumer's vocabulary (M108, ADR-0112): the
 //! collection's pick said by the a11y tree at last — AccessKit's

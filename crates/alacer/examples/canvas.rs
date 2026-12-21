@@ -1,3 +1,4 @@
+#![allow(deprecated)]
 //! The canvas (M82): the app's own paint closure through the paint seam —
 //! a tone's level bar that follows the slider, one signal write away, over
 //! a procedural raster the closure blits through `push_image` — the same

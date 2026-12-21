@@ -1,3 +1,4 @@
+#![allow(deprecated)]
 //! The language tier as a consumer's vocabulary (M123, ADR-0127): the
 //! language the text is written in, said by the a11y tree at last —
 //! AccessKit's `Language` property (the BCP 47 tag the platform AT

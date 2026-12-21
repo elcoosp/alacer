@@ -1,3 +1,4 @@
+#![allow(deprecated)]
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 //! The late client's replay (M139): the counter runs with the inspector
 //! attached, the clicks stream live — and after the window closes, a

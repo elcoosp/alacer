@@ -1,3 +1,4 @@
+#![allow(deprecated)]
 //! The live tier as a consumer's vocabulary (M120, ADR-0124): the
 //! declared live region said by the a11y tree at last — AccessKit's
 //! `Live` property (ARIA's `aria-live`) beside the name, the word every

@@ -1,3 +1,4 @@
+#![allow(deprecated)]
 //! The scroll position tier as a consumer's vocabulary (M101, ADR-0105):
 //! the scroll container's resolved position and extent — where the
 //! doors landed and the walls they clamp to — carried by the a11y tree

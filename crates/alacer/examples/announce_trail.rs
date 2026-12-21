@@ -1,3 +1,4 @@
+#![allow(deprecated)]
 //! The announcement rides the causal log (§13.3, ADR-0039): every speech
 //! act the pipeline answers — a delivered announcement, a refused one,
 //! an act the last-write-wins rule replaced — streams one

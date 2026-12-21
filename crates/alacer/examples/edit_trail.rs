@@ -1,3 +1,4 @@
+#![allow(deprecated)]
 //! The journal rides the causal log (§13.3, ADR-0037): every
 //! [`EditHistory`] action — an applied step, a refused chord, the app's
 //! reset — streams one `InspectEvent::Edit` the tick after it resolves,

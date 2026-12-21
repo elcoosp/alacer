@@ -1,3 +1,4 @@
+#![allow(deprecated)]
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 //! The wheel's line count joins the scroll record (§13.3, ADR-0059):
 //! ADR-0058's second kill rule cashes — a consumer needs the wheel's

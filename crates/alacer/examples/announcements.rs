@@ -1,3 +1,4 @@
+#![allow(deprecated)]
 //! The M18 announcement seam driven from the consumer side (§11.6,
 //! ADR-0024): the app's voice — state changes that own no widget — ships
 //! as the reserved live-region node in the a11y snapshot, the same delta

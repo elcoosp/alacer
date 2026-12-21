@@ -1,3 +1,4 @@
+#![allow(deprecated)]
 //! The M15 journal driven directly (§10.3, ADR-0021): `EditHistory` as a
 //! consumer's vocabulary, no `TextInput` riding along. The buttons route
 //! the same record/undo/redo calls a custom widget's edit funnel would —

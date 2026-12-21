@@ -1,3 +1,4 @@
+#![allow(deprecated)]
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 //! The value tier rides the causal log (§13.3, ADR-0046): every
 //! value-tier write the AT asks — a `SetValue`, an `Increment`, a

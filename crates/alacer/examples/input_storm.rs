@@ -1,3 +1,4 @@
+#![allow(deprecated)]
 //! The M8 coalescer as a consumer's vocabulary (§10.2, ADR-0014, ADR-0023):
 //! the frame-batched input queue demonstrated from the consumer side, the
 //! way `undo_redo.rs` demonstrates the journal. A `StormPanel` — a custom

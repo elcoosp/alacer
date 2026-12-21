@@ -1,3 +1,4 @@
+#![allow(deprecated)]
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 //! The app's text write joins the causal log (§13.3, ADR-0062):
 //! ADR-0061's second kill rule cashes — a consumer needs the app's own

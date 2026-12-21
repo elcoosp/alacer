@@ -1,3 +1,4 @@
+#![allow(deprecated)]
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 //! The directional focus walk as a consumer's vocabulary (§10.3,
 //! ADR-0032): the walk reads the window, not only the tree. A two-by-two

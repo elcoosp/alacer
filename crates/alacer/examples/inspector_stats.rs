@@ -1,3 +1,4 @@
+#![allow(deprecated)]
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 //! The rings' stats ask (M141): the counter runs with the inspector
 //! attached, the clicks stream live — and after the window closes, a

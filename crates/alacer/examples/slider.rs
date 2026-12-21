@@ -1,3 +1,4 @@
+#![allow(deprecated)]
 //! The slider as a consumer's vocabulary (§11.5, ADR-0026): the value
 //! tier's widget demonstrated from the consumer side, the way
 //! `announcements.rs` demonstrates the announcement seam. A `Slider` —

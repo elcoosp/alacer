@@ -1,3 +1,4 @@
+#![allow(deprecated)]
 //! The trail's provided reader as a consumer's vocabulary (§13.3,
 //! ADR-0069): the app reads its own causal log through the
 //! [`alacer_core::TrailLog`] the seam provides — no hand-rolled

@@ -57,6 +57,7 @@ pub use alacer_macro::rsx;
 // prelude below brings; the derive is the macro-namespace import here.
 pub use alacer_macro::Widget;
 pub use alacer_platform as platform;
+pub use alacer_platform::{AppBuilder, WindowConfig};
 pub use alacer_render as render;
 pub use alacer_testing as testing;
 pub use alacer_text as text;
@@ -133,11 +134,22 @@ pub fn mount_view(
 /// # Errors
 ///
 /// Propagates [`alacer_platform::PlatformError`] from the platform layer.
+#[deprecated(
+    since = "0.17.0",
+    note = "use `AppBuilder` with `WindowConfig` instead: `AppBuilder::new(pipeline).window(config).run()`"
+)]
 pub fn run_window(
     pipeline: PassPipeline,
     title: &str,
     size: (f32, f32),
     backend: alacer_platform::BackendPreference,
 ) -> Result<(), alacer_platform::PlatformError> {
-    alacer_platform::AlacerApp::new(pipeline, title, size, backend).run()
+    alacer_platform::AppBuilder::new(pipeline)
+        .window(
+            alacer_platform::WindowConfig::default()
+                .with_title(title)
+                .with_size(size),
+        )
+        .backend(backend)
+        .run()
 }

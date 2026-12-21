@@ -1,3 +1,4 @@
+#![allow(deprecated)]
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 //! The composition door driven from the consumer side (§7.2 pass 8,
 //! ADR-0081): the palette that *follows* the OS's facts is a seam — the

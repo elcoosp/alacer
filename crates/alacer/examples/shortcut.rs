@@ -1,3 +1,4 @@
+#![allow(deprecated)]
 //! The shortcut tier as a consumer's vocabulary (M121, ADR-0125): the
 //! chord the keymap rides, said by the a11y tree at last — AccessKit's
 //! `KeyboardShortcut` property (ARIA's `aria-keyshortcuts`) beside the

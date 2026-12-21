@@ -234,7 +234,7 @@ mod tests {
         canvas.paint(&mut ctx);
 
         let [Primitive::Quad(quad)] = &sink[..] else {
-            panic!("the painter recorded exactly one quad, got {:?}", sink);
+            panic!("the painter recorded exactly one quad, got {sink:?}");
         };
         assert_eq!(quad.color, Color::rgb(31, 122, 77));
         // The pass translates to absolute coordinates: the canvas sits at
@@ -308,7 +308,7 @@ mod tests {
         canvas.paint(&mut ctx);
 
         let [Primitive::Image(image)] = &sink[..] else {
-            panic!("the painter recorded exactly one image, got {:?}", sink);
+            panic!("the painter recorded exactly one image, got {sink:?}");
         };
         // The app's own closure reaches the raster tier through the same
         // paint seam the `Image` widget rides: the blit translates to the

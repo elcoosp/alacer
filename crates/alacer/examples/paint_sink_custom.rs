@@ -49,6 +49,10 @@ struct Ledger {
 
 impl Ledger {
     /// Prices one primitive: the sink's work, now closure-shaped.
+    #[expect(
+        clippy::needless_pass_by_value,
+        reason = "the PaintSink trait fixes the by-value signature; the ledger only reads the primitive"
+    )]
     fn record(&mut self, primitive: Primitive) {
         // Order defines paint order (the trait's own rule): the ledger
         // records the stream as it crossed.

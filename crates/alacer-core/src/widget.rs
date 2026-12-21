@@ -1258,6 +1258,70 @@ pub struct ScrollLanding {
 
 /// The retained widget contract.
 ///
+/// # Method set (frozen at 1.0, M188, ADR-0193)
+///
+/// The contract's complete method set. `role`, `label` and `as_any_mut` are
+/// required; every other method is a **defaulted hook - overriding is
+/// optional**. The table is the freeze's record: the m188 exit-criteria
+/// suite checks it against this trait's declarations, so a method added,
+/// removed or turned required without the table is a failing build.
+///
+/// | Method | Kind | Stability |
+/// | --- | --- | --- |
+/// | `role` | required | frozen at 1.0 |
+/// | `label` | required | frozen at 1.0 |
+/// | `style` | defaulted hook - overriding is optional | frozen at 1.0 |
+/// | `paint` | defaulted hook - overriding is optional | frozen at 1.0 |
+/// | `scroll_offset` | defaulted hook - overriding is optional | frozen at 1.0 |
+/// | `is_scroll_container` | defaulted hook - overriding is optional | frozen at 1.0 |
+/// | `compose` | defaulted hook - overriding is optional | frozen at 1.0 |
+/// | `bring_into_view` | defaulted hook - overriding is optional | frozen at 1.0 |
+/// | `measure_spec` | defaulted hook - overriding is optional | frozen at 1.0 |
+/// | `on_pointer_event` | defaulted hook - overriding is optional | frozen at 1.0 |
+/// | `on_key_event` | defaulted hook - overriding is optional | frozen at 1.0 |
+/// | `on_ime_event` | defaulted hook - overriding is optional | frozen at 1.0 |
+/// | `set_focused` | defaulted hook - overriding is optional | frozen at 1.0 |
+/// | `ime_purpose` | defaulted hook - overriding is optional | frozen at 1.0 |
+/// | `value` | defaulted hook - overriding is optional | frozen at 1.0 |
+/// | `enabled` | defaulted hook - overriding is optional | frozen at 1.0 |
+/// | `description` | defaulted hook - overriding is optional | frozen at 1.0 |
+/// | `placeholder` | defaulted hook - overriding is optional | frozen at 1.0 |
+/// | `value_range` | defaulted hook - overriding is optional | frozen at 1.0 |
+/// | `numeric_value` | defaulted hook - overriding is optional | frozen at 1.0 |
+/// | `secure_entry` | defaulted hook - overriding is optional | frozen at 1.0 |
+/// | `secure_revealed` | defaulted hook - overriding is optional | frozen at 1.0 |
+/// | `search_field` | defaulted hook - overriding is optional | frozen at 1.0 |
+/// | `scroll_orientation` | defaulted hook - overriding is optional | frozen at 1.0 |
+/// | `scroll_position` | defaulted hook - overriding is optional | frozen at 1.0 |
+/// | `read_only` | defaulted hook - overriding is optional | frozen at 1.0 |
+/// | `required` | defaulted hook - overriding is optional | frozen at 1.0 |
+/// | `invalid` | defaulted hook - overriding is optional | frozen at 1.0 |
+/// | `selected` | defaulted hook - overriding is optional | frozen at 1.0 |
+/// | `multiselectable` | defaulted hook - overriding is optional | frozen at 1.0 |
+/// | `busy` | defaulted hook - overriding is optional | frozen at 1.0 |
+/// | `size_of_set` | defaulted hook - overriding is optional | frozen at 1.0 |
+/// | `live` | defaulted hook - overriding is optional | frozen at 1.0 |
+/// | `expanded` | defaulted hook - overriding is optional | frozen at 1.0 |
+/// | `auto_complete` | defaulted hook - overriding is optional | frozen at 1.0 |
+/// | `multiline` | defaulted hook - overriding is optional | frozen at 1.0 |
+/// | `sort_direction` | defaulted hook - overriding is optional | frozen at 1.0 |
+/// | `level` | defaulted hook - overriding is optional | frozen at 1.0 |
+/// | `position_in_set` | defaulted hook - overriding is optional | frozen at 1.0 |
+/// | `current` | defaulted hook - overriding is optional | frozen at 1.0 |
+/// | `has_popup` | defaulted hook - overriding is optional | frozen at 1.0 |
+/// | `role_description` | defaulted hook - overriding is optional | frozen at 1.0 |
+/// | `keyboard_shortcut` | defaulted hook - overriding is optional | frozen at 1.0 |
+/// | `language` | defaulted hook - overriding is optional | frozen at 1.0 |
+/// | `toggled` | defaulted hook - overriding is optional | frozen at 1.0 |
+/// | `table_slot` | defaulted hook - overriding is optional | frozen at 1.0 |
+/// | `selection` | defaulted hook - overriding is optional | frozen at 1.0 |
+/// | `a11y_actions` | defaulted hook - overriding is optional | frozen at 1.0 |
+/// | `on_a11y_action` | defaulted hook - overriding is optional | frozen at 1.0 |
+/// | `accepts_pointer` | defaulted hook - overriding is optional | frozen at 1.0 |
+/// | `cursor_style` | defaulted hook - overriding is optional | frozen at 1.0 |
+/// | `focusable` | defaulted hook - overriding is optional | frozen at 1.0 |
+/// | `as_any_mut` | required | frozen at 1.0 |
+///
 /// Widgets are never re-created on state change (§6.1): they are created once,
 /// mounted into the [`crate::arena::Arena`], and mutated in place. Reactive
 /// updates land through `alacer-core::flux::RenderBinding`s, not through this

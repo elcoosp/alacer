@@ -9,6 +9,10 @@
 //! the derived widget exactly as honest as the hand-written one beside
 //! it, and the AT's press meeting the trait's own refusal.
 //!
+//! The attribute surface is frozen at `role` and `label` (M188, ADR-0193):
+//! this example uses every entry the derive accepts, including both label
+//! forms (a string and `from_children`).
+//!
 //! Run with `cargo run -p alacer --example derive_widget`. The example
 //! is headless — the real pass pipeline (A4) — so the same beats run
 //! anywhere the tests do.

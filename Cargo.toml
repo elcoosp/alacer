@@ -93,6 +93,11 @@ tree_arena = { version = "0.2", default-features = false }
 # seam's engine rides — the platform owns the adapter dependency (ADR-9),
 # widgets only ever see the seam in core.
 arboard = "3.7.0"
+# Native dialogs and the tray status item (M221, ADR-0242): rfd draws the
+# OS's own file panels and alerts, tray-icon the status item with its menu.
+# Adopted cores behind platform features, never forked (A2/A5).
+rfd = "0.18.0"
+tray-icon = "0.27.0"
 # UAX #29 word segmentation — the text seam's word contract (ADR-0019).
 # Already in the graph through parley's engine; alacer-text adopts it
 # explicitly for the word-boundary tables the seam answers with.

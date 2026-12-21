@@ -24,6 +24,11 @@ hot-reload = ["dep:subsecond"]
 # every non-default shape at once — both backends beside the hot-reload
 # wiring — so `--features ci-bundle` covers what `--all-features` covers.
 ci-bundle = ["backend-wgpu", "backend-softbuffer", "hot-reload"]
+# Native dialogs and tray (M221, ADR-0242): forwarded to the platform's own
+# feature gates. Off by default: the default build stays winit-only, and the
+# example that shows them declares them as required features.
+dialogs = ["alacer-platform/dialogs"]
+tray = ["alacer-platform/tray"]
 
 [dependencies]
 alacer-core.workspace = true
@@ -49,3 +54,9 @@ subsecond = { workspace = true, optional = true }
 # The observability idiom the examples demonstrate (ADR-0022): tracing at
 # the documented targets — a dev-dependency, so nothing published moves.
 tracing.workspace = true
+
+# The native dialog and tray example needs the OS panels and status item
+# (M221, ADR-0242), so it is built only when both features ride.
+[[example]]
+name = "native_dialogs"
+required-features = ["dialogs", "tray"]

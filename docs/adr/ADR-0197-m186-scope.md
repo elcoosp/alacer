@@ -81,6 +81,7 @@ The app's side: normalized events in, frame work out. The vocabulary is
 | `initial_tree` | the full a11y tree an AT asked for |
 | `a11y_action` | one a11y action request |
 | `a11y_updates` | the a11y updates since the last frame |
+| `menu` | a native menu action (M220) |
 
 **Placement.** The window, its present target (`wgpu` surface or
 `softbuffer` presenter), the persistent softbuffer framebuffer, the AccessKit

@@ -1381,6 +1381,11 @@
       "id": "stress_layout_incremental_100k",
       "baseline": "stress/layout_incremental_100k",
       "scope": "same-host"
+    },
+    {
+      "id": "virtual_list_scroll_100k",
+      "baseline": "virtual_list/scroll_100k",
+      "scope": "same-host"
     }
   ],
   "test_enforced_gates": [

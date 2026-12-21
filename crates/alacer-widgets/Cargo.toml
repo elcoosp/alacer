@@ -89,3 +89,7 @@ harness = false
 [[bench]]
 name = "landmark"
 harness = false
+
+[[bench]]
+name = "virtual_list"
+harness = false

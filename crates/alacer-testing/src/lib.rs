@@ -25,6 +25,7 @@
 
 pub mod alc_replay;
 pub mod alloc;
+pub mod at_loop;
 pub mod edit_canon;
 pub mod fuzz_scene;
 pub mod hot_patch;

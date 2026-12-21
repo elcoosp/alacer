@@ -38,3 +38,8 @@ M187 done fab5f48 corpus=208 adr=ADR-0192 note="typed theme tokens (palette, spa
 M188 done 12c3994 corpus=208 adr=ADR-0193 note="Widget extension contract frozen: 53-method table (3 required, 50 defaulted), derive attribute surface pinned with an unknown-attribute compile-fail case; docs/production/custom-widgets.md"
 M240 done f62e678 corpus=208 adr=ADR-0194 note="Direction::Rtl mapped to taffy; logical start/end padding/margin/border; scroll origins and bring-into-view mirrored; LTR unchanged; RTL snapshot blessed"
 M241 done a3b07c6 corpus=208 adr=ADR-0195 note="fontique system fallback per script + explicit app fallback list (precedence documented); multi-script snapshot; every script covered on macOS, other OSes labelled unverified"
+M183 done 66541a1 corpus=208 adr=ADR-0196 note="prelude curated to 26 explicit names (no glob), root glob replaced by a deliberate re-export set with a deprecated legacy block; compile probe over every prelude item"
+M186 done 1cd009d corpus=208 adr=ADR-0197 note="Platform/PlatformWindow/PlatformDriver seam behind AlacerApp (WinitPlatform default, run_on(MockPlatform) drives a frame headlessly); raw-window-handle escape hatch documented"
+M189 done e1d325f corpus=208 adr=ADR-0198 note="frozen rsx grammar doc; labeled primary spans + did-you-mean for elements/props/roles/attributes; the lone-} interpolation hang fixed as RSX-TEXT-04"
+M244 done caa6843 corpus=208 adr=ADR-0199 note="UAX #14 break table pinned; kinsoku verified over 10k strings with no post-pass needed; hyphenation refusal documented"
+M245 done 0b27076 corpus=208 adr=ADR-0200 note="locale/message/plural seam over icu_plurals (minimal own grammar chosen over Fluent/MF2 in ADR-0200); fr-CA->fr->en fallback, named misses, localized example"

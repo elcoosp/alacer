@@ -671,7 +671,7 @@ fn m154_the_living_documents_re_agree() {
         "the architecture carries the transparency fact's decision"
     );
     assert!(
-        architecture.contains("a hundred and ninety-six decision records"),
+        architecture.contains("two hundred and one decision records"),
         "the register grew the M154 row"
     );
     let baselines = serde_json::from_str::<serde_json::Value>(&read_workspace_file(

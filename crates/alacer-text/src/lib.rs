@@ -213,7 +213,7 @@ impl TextContext {
         max_width: Option<f32>,
     ) -> TextLayout {
         let font_size = font_size * self.scale;
-        let key = cache::CacheKey::new(text, font_size, max_width);
+        let key = cache::CacheKey::with_font(text, font_size, max_width, self.font_key());
         if let Some(hit) = self.cache.get(&key) {
             return hit;
         }
@@ -413,6 +413,30 @@ impl TextContext {
         } else {
             FontFamily::List(Cow::Owned(families))
         }
+    }
+
+    /// The font request as a cache-key component (M248): the family list
+    /// (primary, system UI, app fallback), the weight, the style, and the
+    /// variation axes. Every field the shaper reads when it resolves a font
+    /// is here, so two requests that could resolve different fonts never
+    /// share a shaped entry.
+    fn font_key(&self) -> cache::FontKey {
+        // The generic family is a marker, not a name: it is constant for a
+        // context, but hashing it keeps the list shape identical to the
+        // shaper's own.
+        let families = self
+            .primary_family
+            .iter()
+            .map(String::as_str)
+            .chain(std::iter::once("system-ui"))
+            .chain(self.fallback.iter().map(String::as_str));
+        let (family, variations) = cache::font_fingerprints(families, &self.variations);
+        cache::FontKey::new(
+            family,
+            crate::fonts::weight_u16(self.weight),
+            cache::style_code(self.style),
+            variations,
+        )
     }
 
     /// One shape at an effective size: the builder every door shares.

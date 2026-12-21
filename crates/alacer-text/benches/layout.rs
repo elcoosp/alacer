@@ -39,6 +39,33 @@ fn bench_layout(c: &mut Criterion) {
     group.finish();
 }
 
+/// The W2 multi-script corpus (M248): one paragraph mixing Latin, CJK,
+/// Arabic and emoji, shaped at a few sizes. `shape_mixed` is a cold shape
+/// (a fresh context per iteration); `cached_mixed` is the same paragraph
+/// re-laid through a warm context, the cache-hit floor the budget prices.
+fn bench_w2_i18n(c: &mut Criterion) {
+    const MIXED: &str = "Alacer shapes a mixed paragraph: 日本語のテキスト, العربية, \
+                         emoji 🎉🌍 and back to Latin. Every run resolves its own font.";
+    let mut group = c.benchmark_group("w2_i18n");
+    group.throughput(Throughput::Bytes(MIXED.len() as u64));
+    for size in [12.0_f32, 16.0, 24.0] {
+        group.bench_with_input(BenchmarkId::new("shape_mixed", size), &size, |b, &size| {
+            b.iter(|| {
+                let mut ctx = TextContext::new();
+                black_box(ctx.layout_text(MIXED, size, None));
+            });
+        });
+        group.bench_with_input(BenchmarkId::new("cached_mixed", size), &size, |b, &size| {
+            let mut ctx = TextContext::new();
+            let _ = ctx.layout_text(MIXED, size, None);
+            b.iter(|| {
+                black_box(ctx.layout_text(MIXED, size, None));
+            });
+        });
+    }
+    group.finish();
+}
+
 fn bench_measure(c: &mut Criterion) {
     let mut group = c.benchmark_group("text/measure");
     group.throughput(Throughput::Elements(1));
@@ -77,5 +104,5 @@ fn bench_measure(c: &mut Criterion) {
     group.finish();
 }
 
-criterion_group!(benches, bench_layout, bench_measure);
+criterion_group!(benches, bench_layout, bench_w2_i18n, bench_measure);
 criterion_main!(benches);

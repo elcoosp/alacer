@@ -6,25 +6,141 @@
 //! within a single frame. Both policies are test-proven.
 
 use crate::TextLayout;
+use parley::{FontStyle, FontVariation};
 use rustc_hash::FxHashMap;
 use std::hash::{Hash, Hasher};
 
-/// Cache key: text identity + shaping width bucket.
+/// The font request a shape resolves against, as a fingerprint (M248).
+///
+/// Every input the shaper's font resolution reads lives here: the family
+/// list (primary family, system UI, app fallback), the weight, the style,
+/// and the variation axes. Two shapes that differ in any of them may
+/// resolve different fonts and therefore different glyphs, so they must
+/// never share a cache entry.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash)]
+pub struct FontKey {
+    family: u64,
+    weight: u16,
+    style: u64,
+    variations: u64,
+}
+
+impl FontKey {
+    /// Builds a font key from its components: a family-list fingerprint,
+    /// the OpenType weight, a style code (normal 0, italic 1, oblique
+    /// `1 << 32` with the angle's bits below it), and a variation-list
+    /// fingerprint.
+    #[must_use]
+    pub const fn new(family: u64, weight: u16, style: u64, variations: u64) -> Self {
+        Self {
+            family,
+            weight,
+            style,
+            variations,
+        }
+    }
+
+    /// The family-list fingerprint.
+    #[must_use]
+    pub const fn family(&self) -> u64 {
+        self.family
+    }
+
+    /// The requested weight.
+    #[must_use]
+    pub const fn weight(&self) -> u16 {
+        self.weight
+    }
+
+    /// The requested style code.
+    #[must_use]
+    pub const fn style(&self) -> u64 {
+        self.style
+    }
+
+    /// The variation-list fingerprint.
+    #[must_use]
+    pub const fn variations(&self) -> u64 {
+        self.variations
+    }
+}
+
+/// The style code a [`FontKey`] stores: normal 0, italic 1, and oblique
+/// `1 << 32` with the angle's bit pattern below it (an absent angle is
+/// `u32::MAX`, so every real angle is distinct and none reads as normal or
+/// italic).
+#[must_use]
+pub fn style_code(style: FontStyle) -> u64 {
+    match style {
+        FontStyle::Normal => 0,
+        FontStyle::Italic => 1,
+        FontStyle::Oblique(angle) => {
+            (1_u64 << 32) | u64::from(angle.map_or(u32::MAX, f32::to_bits))
+        }
+    }
+}
+
+/// Hashes a family list and a variation list into the fingerprints a
+/// [`FontKey`] carries. The families are an iterator so the shaping path
+/// can hash its request in place without building a list.
+#[must_use]
+pub fn font_fingerprints<'a>(
+    families: impl IntoIterator<Item = &'a str>,
+    variations: &[FontVariation],
+) -> (u64, u64) {
+    let mut family_hasher = rustc_hash::FxHasher::default();
+    for family in families {
+        family.hash(&mut family_hasher);
+    }
+    let mut variation_hasher = rustc_hash::FxHasher::default();
+    for variation in variations {
+        variation.tag.to_bytes().hash(&mut variation_hasher);
+        variation.value.to_bits().hash(&mut variation_hasher);
+    }
+    (family_hasher.finish(), variation_hasher.finish())
+}
+
+/// Cache key: text identity, script fingerprint, font request, size, and
+/// shaping width bucket (M248).
+///
+/// The key names every input that can change the shaped output. Text and
+/// script ride the same classification: the script fingerprint hashes each
+/// character's Unicode script, so a paragraph mixing Latin, CJK, emoji and
+/// Arabic keys apart from any single-script text, and two scripts in one
+/// font never collide. The font request is the [`FontKey`] (family list,
+/// weight, style, variations); the size is exact bits; the width buckets to
+/// 8 px (§8.3 integer wrap discipline).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct CacheKey {
     content: u64,
+    script: u64,
+    font: FontKey,
     size_bits: u32,
     width_bucket: u32,
 }
 
 impl CacheKey {
-    /// Builds a key; widths bucket to 8 px (§8.3 integer wrap discipline).
+    /// Builds a font-agnostic key; widths bucket to 8 px.
+    ///
+    /// The shaping cache uses [`Self::with_font`] instead: a shape's glyphs
+    /// depend on the font request, so a caller that varies fonts must key
+    /// them. This constructor is the font-neutral form for caches that do
+    /// not (the default [`FontKey`] is the zero request).
     #[must_use]
     pub fn new(text: &str, font_size: f32, max_width: Option<f32>) -> Self {
+        Self::with_font(text, font_size, max_width, FontKey::default())
+    }
+
+    /// Builds the shaping key: text, its script fingerprint, the font
+    /// request, the exact size bits, and the 8 px width bucket.
+    #[must_use]
+    pub fn with_font(text: &str, font_size: f32, max_width: Option<f32>, font: FontKey) -> Self {
         let mut hasher = rustc_hash::FxHasher::default();
         text.hash(&mut hasher);
         Self {
             content: hasher.finish(),
+            script: script_fingerprint(text),
+            font,
             size_bits: font_size.to_bits(),
             // `None` (unbounded) is bucket 0 and every bounded width lives
             // strictly above it — the old `unwrap_or(0.0)` fold keyed a
@@ -48,6 +164,45 @@ impl CacheKey {
     pub const fn width_bucket(&self) -> u32 {
         self.width_bucket
     }
+
+    /// Text-content fingerprint.
+    #[must_use]
+    pub const fn content(&self) -> u64 {
+        self.content
+    }
+
+    /// Script fingerprint: a hash of every character's Unicode script.
+    #[must_use]
+    pub const fn script(&self) -> u64 {
+        self.script
+    }
+
+    /// The font request.
+    #[must_use]
+    pub const fn font(&self) -> FontKey {
+        self.font
+    }
+
+    /// The exact font-size bits.
+    #[must_use]
+    pub const fn size_bits(&self) -> u32 {
+        self.size_bits
+    }
+}
+
+/// Hashes each character's Unicode script into one fingerprint.
+///
+/// The property data is ICU4X's (the same adopted core as the word
+/// segmenter); `Common` and `Inherited` characters hash as themselves, so a
+/// mixed paragraph keeps the exact script sequence it shapes as.
+fn script_fingerprint(text: &str) -> u64 {
+    let map = icu_properties::CodePointMapData::<icu_properties::props::Script>::new();
+    let mut hasher = rustc_hash::FxHasher::default();
+    for ch in text.chars() {
+        let script: icu_locale_core::subtags::Script = map.get(ch).into();
+        hasher.write(script.as_str().as_bytes());
+    }
+    hasher.finish()
 }
 
 /// An LRU + frame-windowed cache of shaped text layouts.
@@ -276,11 +431,47 @@ impl<K: Eq + std::hash::Hash + Copy> Default for Lru<K> {
 
 #[cfg(test)]
 mod tests {
-    use super::{CacheKey, LayoutCache, Lru};
+    use super::{CacheKey, FontKey, LayoutCache, Lru};
     use crate::TextLayout;
 
     fn key(text: &str) -> CacheKey {
         CacheKey::new(text, 16.0, None)
+    }
+
+    #[test]
+    fn keys_name_script_font_and_size() {
+        let font_a = FontKey::new(0x1111, 400, 0, 0);
+        let font_b = FontKey::new(0x2222, 400, 0, 0);
+
+        // Two scripts, one font: never one entry.
+        let latin = CacheKey::with_font("abc", 16.0, None, font_a);
+        let arabic = CacheKey::with_font("عربي", 16.0, None, font_a);
+        assert_ne!(latin, arabic);
+        assert_ne!(
+            latin.script(),
+            arabic.script(),
+            "script is its own component"
+        );
+
+        // Two fonts, one script: never one entry.
+        assert_ne!(
+            CacheKey::with_font("abc", 16.0, None, font_a),
+            CacheKey::with_font("abc", 16.0, None, font_b)
+        );
+
+        // Two sizes, one text and font: never one entry.
+        assert_ne!(
+            CacheKey::with_font("abc", 16.0, None, font_a),
+            CacheKey::with_font("abc", 17.0, None, font_a),
+            "the exact size bits are part of the identity"
+        );
+
+        // Each font field alone moves the key.
+        let base = FontKey::new(0x1111, 400, 0, 0);
+        assert_ne!(base, FontKey::new(0x2222, 400, 0, 0), "family");
+        assert_ne!(base, FontKey::new(0x1111, 700, 0, 0), "weight");
+        assert_ne!(base, FontKey::new(0x1111, 400, 1, 0), "style");
+        assert_ne!(base, FontKey::new(0x1111, 400, 0, 9), "variations");
     }
 
     #[test]

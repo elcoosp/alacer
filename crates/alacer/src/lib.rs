@@ -96,6 +96,10 @@ pub use alacer_core::prelude::{
 /// channel the loop answers with one scoped re-render.
 pub mod hot;
 
+/// The async bridge (M272, ADR-0235): the executor-independent spawn and
+/// the flux signal helpers, re-exported from core.
+pub mod task;
+
 /// The public prelude: one import for the view-and-widget vocabulary.
 ///
 /// The list is explicit and curated (M183, ADR-0196) - never a glob over

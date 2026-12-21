@@ -200,6 +200,7 @@ dependencies = [
 name = "alacer-core"
 version = "0.17.0"
 dependencies = [
+ "any_spawner",
  "bitflags 2.13.2",
  "criterion",
  "euclid",

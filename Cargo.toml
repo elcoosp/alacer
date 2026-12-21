@@ -113,6 +113,10 @@ fixed_decimal = "0.7.3"
 unicode-bidi = "0.3.18"
 
 # Small, permissive utilities.
+# The async bridge (M272, ADR-0235): the executor-independent spawn the
+# reactive graph already rides transitively. Adopted as-is, no feature:
+# an app plugs its runtime through any_spawner's global executor init.
+any_spawner = "0.3.0"
 # The error taxonomy (M168, ADR-0179): one Display/Error derive per seam
 # refusal, so the taxonomy's messages and sources are written once.
 thiserror = "2.0.21"

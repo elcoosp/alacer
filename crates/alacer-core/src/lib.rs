@@ -85,6 +85,8 @@
 //!   [`key_edit`], [`route_drop`], [`scroll`], [`text_write`],
 //!   [`value`], [`view_patch`], and the announcement trail beside
 //!   [`announce`].
+//! - The async bridge: [`task`] (the executor-independent spawn and the flux
+//!   helpers that land a future's output in a signal, M272 / ADR-0235).
 //!
 //! The layering is a DAG: this crate depends on no other Alacer crate.
 
@@ -119,6 +121,7 @@ pub mod scene;
 pub mod scroll;
 pub mod settings;
 pub mod style;
+pub mod task;
 pub mod text_seam;
 pub mod text_write;
 pub mod theme;

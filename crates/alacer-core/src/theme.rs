@@ -272,6 +272,14 @@ impl ThemeTokens {
         ..Self::COMFORTABLE
     };
 
+    /// The high-contrast token set: the [`Palette::HIGH_CONTRAST`] paint
+    /// roles with every canon scale unchanged (M285). Selecting it is a
+    /// palette decision, never a spacing or type one.
+    pub const HIGH_CONTRAST: Self = Self {
+        color: Palette::HIGH_CONTRAST,
+        ..Self::COMFORTABLE
+    };
+
     /// The same tokens with `density` applied to the spacing scale.
     #[must_use]
     pub const fn with_density(self, density: Density) -> Self {
@@ -351,6 +359,71 @@ impl Palette {
         border: Color::rgb(203, 213, 225),
         on_accent: Color::WHITE,
     };
+
+    /// The high-contrast variant (M285): a dark palette whose every
+    /// documented text pair clears 4.5:1 and every non-text pair clears
+    /// 3:1, including the four canon pairs that are below AA
+    /// (`text_muted` on `surface`, `border` on both backgrounds, and the
+    /// outline-less menu surface). The values are the M280 proposals
+    /// applied as a *variant*, so the canon palette and the blessed
+    /// snapshot corpus never move: a consumer selects this palette by
+    /// the OS fact through [`Self::for_high_contrast`].
+    ///
+    /// The disabled-label pair (`text_muted` on `border`) stays below AA
+    /// exactly as it does in the canon: WCAG exempts inactive components,
+    /// and no palette can make a boundary role both a visible outline and
+    /// a readable disabled fill.
+    pub const HIGH_CONTRAST: Self = Self {
+        surface: Color::rgb(0, 0, 0),
+        panel: Color::rgb(90, 90, 90),
+        accent: Color::rgb(102, 178, 255),
+        accent_pressed: Color::rgb(70, 150, 240),
+        selection: Color::new(102, 178, 255, 64),
+        text: Color::WHITE,
+        text_muted: Color::rgb(224, 224, 224),
+        border: Color::rgb(176, 176, 176),
+        on_accent: Color::BLACK,
+    };
+
+    /// The palette for the OS's high-contrast fact: the canon when the
+    /// fact is off (the default build's byte-identical answer), the
+    /// [`Self::HIGH_CONTRAST`] variant when it is on.
+    #[must_use]
+    pub const fn for_high_contrast(high_contrast: bool) -> Self {
+        if high_contrast {
+            Self::HIGH_CONTRAST
+        } else {
+            Self::CANON
+        }
+    }
+
+    /// Resolves the OS's reduced-transparency fact: when it is on, the
+    /// palette's one translucent role (the text-selection highlight) is
+    /// composited over the window surface and made opaque, so nothing
+    /// behind the selection shows through. The painted color on the
+    /// surface is unchanged (the composite is exactly what the renderer
+    /// blended before); only its alpha representation moves to 255. When
+    /// the fact is off the palette is returned unchanged.
+    #[must_use]
+    pub fn with_reduced_transparency(self, reduced_transparency: bool) -> Self {
+        if !reduced_transparency {
+            return self;
+        }
+        Self {
+            selection: self.selection.over(self.surface),
+            ..self
+        }
+    }
+
+    /// Both accessibility facts at once: the high-contrast variant
+    /// selected by [`Self::for_high_contrast`], then the transparency
+    /// resolution applied by [`Self::with_reduced_transparency`] (the
+    /// order is irrelevant: the selection's composite base is the
+    /// variant's own surface).
+    #[must_use]
+    pub fn resolved(high_contrast: bool, reduced_transparency: bool) -> Self {
+        Self::for_high_contrast(high_contrast).with_reduced_transparency(reduced_transparency)
+    }
 }
 
 /// The theme seam: implemented by the app (or by any palette library
@@ -534,6 +607,66 @@ mod tests {
         assert_eq!(canon.on_accent, Color::WHITE);
         assert_eq!(CanonPalette.palette(), canon);
         assert_eq!(CanonPalette.name(), "canon");
+    }
+
+    /// The high-contrast variant is selected by the OS fact and leaves
+    /// every non-color token alone.
+    #[test]
+    fn the_high_contrast_variant_selects_by_the_fact() {
+        assert_eq!(Palette::for_high_contrast(false), Palette::CANON);
+        assert_eq!(Palette::for_high_contrast(true), Palette::HIGH_CONTRAST);
+        assert_ne!(
+            Palette::HIGH_CONTRAST,
+            Palette::CANON,
+            "the variant is a real palette, not an alias"
+        );
+        let tokens = ThemeTokens::HIGH_CONTRAST;
+        assert_eq!(tokens.color, Palette::HIGH_CONTRAST);
+        assert_eq!(
+            tokens.spacing,
+            Spacing::COMFORTABLE,
+            "contrast never re-spaces"
+        );
+        assert_eq!(tokens.radius, Radius::CANON);
+        assert_eq!(tokens.typography, Typography::CANON);
+        assert_eq!(tokens.density, Density::Comfortable);
+        assert_eq!(ThemeTokens::default(), ThemeTokens::COMFORTABLE);
+    }
+
+    /// Reduced transparency makes the selection opaque at exactly the
+    /// color the renderer already blended on the surface; the off fact is
+    /// the identity.
+    #[test]
+    fn reduced_transparency_makes_the_selection_opaque_in_place() {
+        let canon = Palette::CANON;
+        assert_eq!(canon.selection.a, 64, "the canon selection is translucent");
+        assert_eq!(
+            canon.with_reduced_transparency(false),
+            canon,
+            "the off fact is the identity"
+        );
+        let resolved = canon.with_reduced_transparency(true);
+        assert_eq!(resolved.selection.a, 255, "the resolved fill is opaque");
+        assert_eq!(
+            resolved.selection,
+            canon.selection.over(canon.surface),
+            "the painted color on the surface is preserved"
+        );
+        assert_eq!(resolved.surface, canon.surface);
+        assert_eq!(resolved.text, canon.text);
+
+        let high = Palette::HIGH_CONTRAST.with_reduced_transparency(true);
+        assert_eq!(high.selection.a, 255);
+        assert_eq!(
+            high.selection,
+            Palette::HIGH_CONTRAST.selection.over(high.surface)
+        );
+        assert_eq!(
+            Palette::resolved(true, true),
+            high,
+            "the combined resolution is the variant then the fact"
+        );
+        assert_eq!(Palette::resolved(false, false), canon);
     }
 
     /// The disabled trail is a no-op: nothing queues, the drain answers

@@ -28,8 +28,8 @@ use std::cell::RefCell;
 use std::rc::Rc;
 
 /// The announcement the tests stream — the ambient route's own fact.
-fn speak() {
-    assert!(announce("Saved", Politeness::Polite));
+fn speak(text: &str) {
+    assert!(announce(text, Politeness::Polite));
 }
 
 /// The arrival ledger the order test shares: one tag per observation,
@@ -64,7 +64,7 @@ fn the_tee_feeds_both_doors() {
     let _ = harness.add_child(root, Label::new("The tee's own column").boxed());
     harness.settle();
 
-    speak();
+    speak("Saved");
     harness.settle();
 
     for (name, log) in [("first", &first), ("second", &second)] {
@@ -107,9 +107,9 @@ fn the_tee_forwards_first_then_second() {
     let _ = harness.add_child(root, Label::new("The order's own column").boxed());
     harness.settle();
 
-    speak();
+    speak("Saved");
     harness.settle();
-    speak();
+    speak("Saved again");
     harness.settle();
 
     let order = ledger.0.borrow().clone();
@@ -134,7 +134,7 @@ fn the_recorder_and_the_reader_share_the_slot() {
     let _ = harness.add_child(root, Label::new("The shared slot's column").boxed());
     harness.settle();
 
-    speak();
+    speak("Saved");
     harness.settle();
 
     let wire = recorder.announces();
@@ -168,7 +168,7 @@ fn the_nested_tee_serves_three() {
     let _ = harness.add_child(root, Label::new("The nest's own column").boxed());
     harness.settle();
 
-    speak();
+    speak("Saved");
     harness.settle();
 
     for (name, log) in [("a", &a), ("b", &b), ("c", &c)] {

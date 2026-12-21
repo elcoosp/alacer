@@ -119,7 +119,7 @@ fn main() {
 }
 ```
 
-## What does not map
+## Interop limits
 
 - **The `.slint` language and its compiler.** Slint ships a large compiler
   for its own DSL plus an LSP; Alacer deliberately has no external DSL

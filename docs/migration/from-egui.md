@@ -227,7 +227,7 @@ fn main() {
 Kittest's snapshot-review workflow (`KITTEST_BLESS=1`) maps to
 `ALACER_BLESS=1 cargo test -p alacer-testing`.
 
-## What does not map
+## Interop limits
 
 Be honest about what does not translate 1:1:
 

@@ -260,6 +260,7 @@ three crates. `alacer-core` and `alacer-view` are the M181 seal targets;
 | `PluralRules` | trait | keep-open | T3 |
 | `Radius` | struct | keep | S2 |
 | `RadiusStep` | enum | keep-exhaustive | E2 |
+| `Relevance` | struct | keep | S2 |
 | `SceneJournal` | trait | keep-open | T3 |
 | `SettingComposer` | trait | keep-open | T2 |
 | `SettingSeam` | trait | keep-open | T2 |

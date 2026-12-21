@@ -278,7 +278,7 @@ Bless with `ALACER_BLESS=1`; the corpus lives in
 `crates/alacer-testing/blessed/` (44 blessed PNGs today, including the M1
 widget gallery, the tri-state group and the bidi/script snapshots).
 
-## What does not map
+## Interop limits
 
 - **No `Element`/custom widget-compiler layer.** Iced's `Element<Message,
   Theme, Renderer>` generics do not exist; custom widgets implement the

@@ -195,7 +195,7 @@ Both ecosystems use `subsecond`, but the workflows differ:
   (`docs/production/hot-reload.md`). The `dx serve --hotpatch` path is an
   external tool this repository does not ship, wrap or test.
 
-## What does not map
+## Interop limits
 
 - **Web and server targets, SSR and hydration.** Dioxus can compile one app to
   desktop, web and a server; Alacer has one target, a native desktop window.

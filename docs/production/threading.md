@@ -61,6 +61,7 @@ and the two source files and fails if the sets differ.
 | `PassPipeline::scroll_into_view`   |
 | `PassPipeline::queue_pointer`      |
 | `PassPipeline::announce`           |
+| `PassPipeline::clear_announcement`  |
 | `PassPipeline::dispatch_pointer`   |
 | `PassPipeline::dispatch_key`       |
 | `PassPipeline::dispatch_ime`       |

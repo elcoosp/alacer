@@ -6,7 +6,7 @@
 //!
 //! - **the guides and the index exist** — one long-form guide per competitor,
 //!   linked from `docs/migration/README.md` with a "best for" line;
-//! - **each guide names its limits** — a `## What does not map` section is
+//! - **each guide names its limits** — a `## Interop limits` section is
 //!   mandatory, not a footnote;
 //! - **every Rust fence is honest** — an Alacer fence is the only kind left
 //!   un-ignored (and carries no competitor import), and every ignored fence
@@ -247,8 +247,8 @@ fn every_guide_maps_its_competitor_and_states_its_limits() {
         let path = guide_path(guide);
         let text = read(&path);
         assert!(
-            text.contains("## What does not map"),
-            "{path} must have a `## What does not map` section"
+            text.contains("## Interop limits"),
+            "{path} must have a `## Interop limits` section"
         );
         assert!(
             text.to_lowercase().contains(guide.competitor),

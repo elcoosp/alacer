@@ -315,6 +315,7 @@ pub(crate) struct Instance {
 
 /// Backend failures, surfaced with the failing stage named.
 #[derive(Debug, thiserror::Error)]
+#[non_exhaustive]
 pub enum BackendError {
     /// No adapter matched the surface.
     #[error(

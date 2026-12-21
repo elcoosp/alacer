@@ -304,6 +304,7 @@ dependencies = [
  "serde_json",
  "tiny-skia 0.12.0",
  "tracing",
+ "trybuild",
 ]
 
 [[package]]

@@ -32,6 +32,7 @@ use crate::passes::{FocusMove, FocusRefusal, LayoutError, ScrollIntoViewRefusal}
 /// The seam a species belongs to: the first dotted segment of every
 /// species name.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[non_exhaustive]
 pub enum Seam {
     /// The frame tier: the tick's layout stage and the present ladder.
     Frame,
@@ -81,6 +82,7 @@ impl Seam {
 /// `alacer-platform` is an exhaustive `match`, so a new platform variant
 /// fails to compile until it is named here.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, thiserror::Error)]
+#[non_exhaustive]
 pub enum PlatformRefusal {
     /// The winit loop failed to start or run.
     #[error("the event loop failed")]
@@ -128,6 +130,7 @@ impl PlatformRefusal {
 /// The wgpu backend's refusal vocabulary (M168): the species of
 /// `alacer_platform::BackendError`, mirrored in core for the taxonomy.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, thiserror::Error)]
+#[non_exhaustive]
 pub enum BackendRefusal {
     /// No adapter matched the surface.
     #[error("no wgpu adapter matched the surface")]
@@ -176,6 +179,7 @@ impl BackendRefusal {
 /// seam refused. It never collapses a species: [`Error::species`] returns
 /// the inner refusal's qualified name unchanged.
 #[derive(Debug, thiserror::Error)]
+#[non_exhaustive]
 pub enum Error {
     /// The frame tier refused (the tick's layout stage).
     #[error(transparent)]

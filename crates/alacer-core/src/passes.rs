@@ -748,6 +748,7 @@ pub enum HitAnswer<'a> {
 /// into an empty answer (the named-refusals rule, the focus walk's
 /// species vocabulary at the geometry tier).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum HitMiss {
     /// No tree stands (before the first a11y pass resolved one).
     NoTree,
@@ -795,6 +796,7 @@ pub enum PathAnswer<'a> {
 /// into an empty answer (the named-refusals rule, the point ask's
 /// species vocabulary at the address tier).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum PathMiss {
     /// No tree stands (before the first a11y pass resolved one).
     NoTree,
@@ -916,6 +918,7 @@ pub trait A11ySink {
 /// Why the platform's Input Method Editor is needed for the focused widget
 /// (§10.3, the IME contract's request half).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Hash)]
+#[non_exhaustive]
 pub enum ImePurpose {
     /// No IME: the focused widget does not accept text.
     #[default]
@@ -939,6 +942,7 @@ impl ImePurpose {
 /// The platform IME request derived from the focused widget each frame
 /// (§10.3): what the windowing system must do about input methods now.
 #[derive(Debug, Clone, PartialEq)]
+#[non_exhaustive]
 pub struct ImeRequest {
     /// The focused editable widget's id-path hash (the AccessKit identity).
     pub node: u64,
@@ -999,6 +1003,7 @@ pub struct JournalStats {
 
 /// Counters for the frame-level scheduling contract.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+#[non_exhaustive]
 pub struct FrameCounters {
     /// Layout passes run.
     pub layout_runs: u64,
@@ -1013,6 +1018,7 @@ pub struct FrameCounters {
 /// The ten named passes of the pass contract (§7.2) — each explicit, ordered,
 /// and independently traceable. Masonry's pass system as contract.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[non_exhaustive]
 pub enum PassKind {
     /// Hit-test + capture→bubble routing (§10.1). Dispatch-driven.
     Event,
@@ -1073,6 +1079,7 @@ impl PassKind {
 
 /// One pass's ledger entry: did it run, and how long did its span take.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[non_exhaustive]
 pub struct PassRun {
     /// Which pass.
     pub kind: PassKind,
@@ -1096,6 +1103,7 @@ pub struct PassRun {
 /// pass 6 wrote and select the neighbor the *geometry* names, while the
 /// two tree-order moves keep the pre-order list and its wrap.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum FocusMove {
     /// The next candidate in tree order (Tab's direction); wraps from the
     /// last candidate back to the first.
@@ -1275,6 +1283,7 @@ impl FocusMoveOutcome {
 /// question outside the tier is not a tier fact, so these refuse as
 /// data on this door's typed answer alone and stream no record).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, thiserror::Error)]
+#[non_exhaustive]
 pub enum ScrollIntoViewRefusal {
     /// The aimed id is not a live node — the sentinel, a stale handle,
     /// an id the tree never allocated. The honest absence: no geometry
@@ -1308,6 +1317,7 @@ pub enum ScrollIntoViewRefusal {
 /// answer rides beside them ([`crate::widget::ScrollAxisLanding`], the
 /// same shape flattened from the container's answer).
 #[derive(Debug, Clone, Copy, PartialEq)]
+#[non_exhaustive]
 pub struct ScrollIntoViewLanding {
     /// The nearest scrollable ancestor whose offset moved — the
     /// [`NodeId`] the ask resolved to (the record's `target` stamp
@@ -1332,6 +1342,7 @@ pub struct ScrollIntoViewLanding {
 /// at the scroll tier: the ask is data at every landing, the landed
 /// offset beside the outcome, the named refusal beside the silence.
 #[derive(Debug, Clone, Copy, PartialEq)]
+#[non_exhaustive]
 pub enum ScrollIntoViewOutcome {
     /// The ask landed: the container's clamp answered the minimal ask
     /// the bounds ledger priced, the landing carrying the container
@@ -1360,6 +1371,7 @@ pub enum ScrollIntoViewOutcome {
 /// shipped shape is byte-for-byte the pre-ladder tick's and no pass ever
 /// skips uninvited.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum DegradationStep {
     /// Every pass ran inside the budget — nothing was given up.
     None,
@@ -1421,6 +1433,7 @@ const DEGRADATION_INPUT_BATCH: usize = 32;
     clippy::struct_excessive_bools,
     reason = "a frame report is genuinely independent pass verdicts plus focus state; packing them into bitflags would trade every match site's readability for nothing"
 )]
+#[non_exhaustive]
 pub struct FrameReport {
     /// `true` when the layout pass ran.
     pub layout_ran: bool,
@@ -5021,6 +5034,8 @@ impl PassPipeline {
         struct JournalVec<'a> {
             out: &'a mut Vec<Primitive>,
         }
+        impl crate::scene::sealed::Sealed for JournalVec<'_> {}
+
         impl crate::scene::PaintSink for JournalVec<'_> {
             fn push(&mut self, primitive: Primitive) {
                 self.out.push(primitive);

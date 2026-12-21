@@ -4,6 +4,7 @@
 ///
 /// Storage is non-premultiplied; renderers convert at the boundary.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Default)]
+#[non_exhaustive]
 pub struct Color {
     /// Red channel, 0–255.
     pub r: u8,

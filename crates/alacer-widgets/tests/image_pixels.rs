@@ -9,7 +9,7 @@
 //! never move them.
 
 use alacer_core::geom::{Point, Rect, Size};
-use alacer_core::scene::{PaintCtx, PaintSink, Primitive};
+use alacer_core::scene::{PaintCtx, Primitive};
 use alacer_core::theme::Palette;
 use alacer_core::widget::{Role, Widget};
 use alacer_widgets::Image;
@@ -36,17 +36,11 @@ fn tiny_bytes() -> Arc<[u8]> {
     Arc::from(vec![255_u8, 255, 255, 255].into_boxed_slice())
 }
 
-struct Collector(Vec<Primitive>);
-
-impl PaintSink for Collector {
-    fn push(&mut self, primitive: Primitive) {
-        self.0.push(primitive);
-    }
-}
-
 /// Paints `image` at origin (10, 5) over a 40×20 box, no clip.
 fn painted(image: &Image) -> Vec<Primitive> {
-    let mut sink = Collector(Vec::new());
+    // `Vec<Primitive>` is a provided sink (the M182 seal keeps the trait's
+    // method set the framework's).
+    let mut sink = Vec::new();
     let mut ctx = PaintCtx::new(
         &mut sink,
         Point::new(10.0, 5.0),
@@ -61,7 +55,7 @@ fn painted(image: &Image) -> Vec<Primitive> {
         None,
     );
     image.paint(&mut ctx);
-    sink.0
+    sink
 }
 
 #[test]

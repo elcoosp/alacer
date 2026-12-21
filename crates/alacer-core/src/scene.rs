@@ -24,6 +24,7 @@ use crate::num::f32_to_u8;
 /// pre-compose pipeline recorded — the byte-identical baseline the
 /// compose-opacity suite pins.
 #[derive(Debug, Clone, Copy, PartialEq)]
+#[non_exhaustive]
 pub struct Compose {
     /// The node's paint opacity, clamped to 0.0–1.0 at use; 1.0 paints
     /// untouched.
@@ -193,9 +194,51 @@ pub enum Primitive {
 /// [`crate::passes::SceneJournal`] — the layer store whose production
 /// implementation is `alacer-render`'s journal. The renderer replays
 /// the recorded layers; it never implements this trait itself.
-pub trait PaintSink {
+///
+/// Sealed (M182, ADR-0188): the method set is the framework's to grow, so
+/// only this crate names an implementation. A consumer that wants its own
+/// sink composes one of the provided ones — [`Vec<Primitive>`] collects
+/// the stream, [`FnSink`] wraps a closure — and the methods stay usable
+/// through the trait object like any other.
+pub trait PaintSink: sealed::Sealed {
     /// Records one primitive; order defines paint order.
     fn push(&mut self, primitive: Primitive);
+}
+
+/// The seal behind [`PaintSink`]: private, so no downstream crate can name
+/// an implementation.
+pub(crate) mod sealed {
+    /// Implemented only inside this crate; the trait is the seal.
+    pub trait Sealed {}
+}
+
+impl sealed::Sealed for Vec<Primitive> {}
+
+impl PaintSink for Vec<Primitive> {
+    fn push(&mut self, primitive: Primitive) {
+        Vec::push(self, primitive);
+    }
+}
+
+/// A paint sink over a closure: the consumer's extension point now that
+/// [`PaintSink`] is sealed (M182, ADR-0188). Everything a hand-written
+/// `impl` did — counting kinds, recording order, forwarding to a renderer
+/// — a closure does, and the framework owns the method set.
+pub struct FnSink<F>(F);
+
+impl<F> FnSink<F> {
+    /// Wraps `f` as a sink.
+    pub fn new(f: F) -> Self {
+        Self(f)
+    }
+}
+
+impl<F: FnMut(Primitive)> sealed::Sealed for FnSink<F> {}
+
+impl<F: FnMut(Primitive)> PaintSink for FnSink<F> {
+    fn push(&mut self, primitive: Primitive) {
+        (self.0)(primitive);
+    }
 }
 
 /// The paint pass hands this to [`crate::widget::Widget::paint`].
@@ -579,6 +622,8 @@ mod tests {
 
     #[derive(Default)]
     struct Collector(Vec<Primitive>);
+
+    impl super::sealed::Sealed for Collector {}
 
     impl PaintSink for Collector {
         fn push(&mut self, primitive: Primitive) {

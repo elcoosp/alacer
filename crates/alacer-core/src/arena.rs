@@ -75,6 +75,7 @@ impl fmt::Display for NodeId {
 }
 
 /// One retained node: parent link, children, widget, merged mask, geometry.
+#[non_exhaustive]
 pub struct Slot {
     /// This slot's id.
     pub id: NodeId,

@@ -1,21 +1,24 @@
-//! The macOS system menubar (M220, ADR-0241) driven from the consumer side:
-//! one menu model, one dispatcher, two sources.
+//! The native menubar (M220 macOS, M231 Windows; ADR-0241, ADR-0252) driven
+//! from the consumer side: one menu model, one dispatcher, two sources.
 //!
 //! The App menu (About/Quit), the Edit menu (undo/redo/cut/copy/paste/select
 //! all) and the Window menu (minimize/zoom/close) are built from
 //! `MenuModel::standard`. The same dispatcher is bound into the in-app
 //! keymap, so a chord and a menubar click log the same action id. On macOS
-//! with the `native-menu` feature the menubar is the system one; everywhere
-//! else the app still runs and the chords still fire (the native module is
-//! gated off, ADR-0241).
+//! with the `native-menu` feature the menubar is the system one; on Windows
+//! the adapter builds the Win32 menu and routes its ids, while attaching the
+//! `HMENU` is the platform loop's `unsafe` call (the workspace forbids unsafe
+//! code, see `docs/production/windows-menus.md`). Everywhere else the app
+//! still runs and the chords still fire (the native module is gated off,
+//! ADR-0241).
 //!
 //! Run with `cargo run -p alacer --example native_menu --features native-menu`
-//! on macOS. `ALACER_SOFTWARE=1` forces the softbuffer path.
+//! on macOS or Windows. `ALACER_SOFTWARE=1` forces the softbuffer path.
 //!
 //! # Human verify `[H]`
 //!
-//! The live `NSMenu` leg is a human check: open the window on macOS, confirm
-//! the Alacer / Edit / Window menus appear in the system menubar, click an
+//! The live native leg is a human check: open the window on macOS or Windows,
+//! confirm the Alacer / Edit / Window menus appear in the menubar, click an
 //! item, and confirm the same action id that the chord logs is printed.
 
 use alacer::platform::menu::{MenuDispatcher, MenuModel};

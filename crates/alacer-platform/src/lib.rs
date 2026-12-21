@@ -16,7 +16,10 @@ pub mod menu;
 // The macOS system menubar (M220, ADR-0241): the native adapter exists only
 // where the menubar is the OS's and the feature is on. Every other OS keeps
 // the toolkit-free model in `menu` and gates this module off.
-#[cfg(all(feature = "native-menu", target_os = "macos"))]
+#[cfg(all(
+    feature = "native-menu",
+    any(target_os = "macos", target_os = "windows")
+))]
 pub mod native_menu;
 pub mod platform;
 // The tray seam (M221, ADR-0242): the status item's model is this crate's,
@@ -551,8 +554,8 @@ impl AppBuilder {
     /// platform builds its items from, and the one dispatcher both the
     /// native events and the keymap chords call.
     ///
-    /// The model is always accepted; only a macOS build with the
-    /// `native-menu` feature shows it, and every other target keeps it as
+    /// The model is always accepted; only a macOS or Windows build with the
+    /// `native-menu` feature installs it, and every other target keeps it as
     /// the in-app vocabulary ([`Platform::attach_menu`]).
     #[must_use]
     pub fn menu(mut self, model: MenuModel, dispatcher: MenuDispatcher) -> Self {
@@ -1523,12 +1526,19 @@ pub struct WinitPlatform {
     proxy: Option<EventLoopProxy<PlatformEvent>>,
     patch_channel: Option<PatchChannel>,
     modifiers: alacer_core::events::Modifiers,
-    /// The menubar tree waiting for the loop (M220): installed in `resumed`,
-    /// where the `ActiveEventLoop` (and its proxy) exists.
-    #[cfg(all(feature = "native-menu", target_os = "macos"))]
+    /// The menubar tree waiting for the loop (M220 macOS, M231 Windows):
+    /// installed in `resumed`, where the `ActiveEventLoop` (and its proxy)
+    /// exists.
+    #[cfg(all(
+        feature = "native-menu",
+        any(target_os = "macos", target_os = "windows")
+    ))]
     menu_model: Option<MenuModel>,
-    /// The installed system menubar, kept alive for the app's lifetime.
-    #[cfg(all(feature = "native-menu", target_os = "macos"))]
+    /// The installed native menubar, kept alive for the app's lifetime.
+    #[cfg(all(
+        feature = "native-menu",
+        any(target_os = "macos", target_os = "windows")
+    ))]
     native_menu: Option<crate::native_menu::NativeMenu>,
 }
 
@@ -1549,9 +1559,15 @@ impl WinitPlatform {
             proxy: None,
             patch_channel: None,
             modifiers: alacer_core::events::Modifiers::default(),
-            #[cfg(all(feature = "native-menu", target_os = "macos"))]
+            #[cfg(all(
+                feature = "native-menu",
+                any(target_os = "macos", target_os = "windows")
+            ))]
             menu_model: None,
-            #[cfg(all(feature = "native-menu", target_os = "macos"))]
+            #[cfg(all(
+                feature = "native-menu",
+                any(target_os = "macos", target_os = "windows")
+            ))]
             native_menu: None,
         }
     }
@@ -1601,18 +1617,25 @@ impl Platform for WinitPlatform {
     }
 
     fn attach_menu(&mut self, menu: MenuModel) {
-        #[cfg(all(feature = "native-menu", target_os = "macos"))]
+        #[cfg(all(
+            feature = "native-menu",
+            any(target_os = "macos", target_os = "windows")
+        ))]
         {
             self.menu_model = Some(menu);
         }
-        #[cfg(not(all(feature = "native-menu", target_os = "macos")))]
+        #[cfg(not(all(
+            feature = "native-menu",
+            any(target_os = "macos", target_os = "windows")
+        )))]
         {
             // Documented no-op (ADR-0241): the model is the in-app
-            // vocabulary everywhere else; only macOS owns a system menubar.
+            // vocabulary everywhere else; only macOS and Windows own a
+            // native menubar.
             let _ = menu;
             tracing::debug!(
                 target: "alacer::platform",
-                "native menus are macOS-only (M220); the model is accepted and not shown"
+                "native menus are macOS/Windows-only (M220/M231); the model is accepted and not shown"
             );
         }
     }
@@ -1643,11 +1666,17 @@ impl ApplicationHandler<PlatformEvent> for WinitHandler<'_> {
                 event_loop, &window, proxy,
             ));
         }
-        // M220: the system menubar, once the loop (and its proxy) exists.
-        // The model was handed over by the app before `run`; a native
+        // M220/M231: the native menubar, once the loop (and its proxy)
+        // exists. The model was handed over by the app before `run`; a native
         // failure is logged and the window still opens (the menubar is
-        // platform chrome, never a reason to lose the frame).
-        #[cfg(all(feature = "native-menu", target_os = "macos"))]
+        // platform chrome, never a reason to lose the frame). On Windows the
+        // adapter builds the `HMENU` menu and routes its ids; the platform
+        // loop's `unsafe` attach is the documented live leg
+        // (`docs/production/windows-menus.md`).
+        #[cfg(all(
+            feature = "native-menu",
+            any(target_os = "macos", target_os = "windows")
+        ))]
         if let Some(model) = self.platform.menu_model.take()
             && let Some(proxy) = self.platform.proxy.clone()
         {

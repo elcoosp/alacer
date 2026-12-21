@@ -72,12 +72,12 @@ pub trait Platform {
     /// a single-threaded embedder) simply never receives patch events.
     fn attach_patch_channel(&mut self, _channel: PatchChannel) {}
 
-    /// Attaches the native menubar model (M220, ADR-0241).
+    /// Attaches the native menubar model (M220, M231; ADR-0241, ADR-0252).
     ///
     /// The default ignores it: only a platform with a native menubar
-    /// consumes the tree. [`crate::WinitPlatform`] installs it on macOS when
-    /// the `native-menu` feature rides; every other target keeps the model
-    /// as the in-app vocabulary it already is.
+    /// consumes the tree. [`crate::WinitPlatform`] installs it on macOS and
+    /// Windows when the `native-menu` feature rides; every other target
+    /// keeps the model as the in-app vocabulary it already is.
     fn attach_menu(&mut self, _menu: MenuModel) {}
 }
 

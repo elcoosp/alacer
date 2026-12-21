@@ -1,12 +1,17 @@
-//! The macOS system menubar (M220, ADR-0241): the [`MenuModel`] mapped
-//! onto `muda`'s `NSMenu` items.
+//! The native menubar (M220 macOS, M231 Windows; ADR-0241, ADR-0252): the
+//! [`MenuModel`] mapped onto `muda`'s native items.
 //!
-//! Compiled only on macOS with the `native-menu` feature
-//! (`#[cfg(all(feature = "native-menu", target_os = "macos"))]` in the crate
-//! root). On every other OS the model in [`crate::menu`] still builds, and
-//! this module does not exist: macOS is where the menubar is the system one,
-//! and the later platform milestones (M231 Windows, M265 context menus) own
-//! their own native paths.
+//! Compiled on macOS and Windows with the `native-menu` feature
+//! (`#[cfg(all(feature = "native-menu", any(target_os = "macos",
+//! target_os = "windows")))]` in the crate root). On every other OS the model
+//! in [`crate::menu`] still builds, and this module does not exist.
+//!
+//! macOS installs the menu as the system menubar (`Menu::init_for_nsapp`).
+//! Windows builds the same `muda` Win32 menu (its `HMENU`) and routes its ids,
+//! but attaching it to the window is `Menu::init_for_hwnd`, an `unsafe` call
+//! this workspace forbids: the app's platform loop owns that one call (the
+//! ADR-0248 precedent), and `docs/production/windows-menus.md` carries the
+//! live-leg ask.
 //!
 //! The adapter is deliberately thin. Every item is created from the model
 //! with its [`MenuAction::id`] as the `MenuId`, so a click comes back as the
@@ -33,21 +38,30 @@ pub enum NativeMenuError {
     Muda(#[from] muda::Error),
 }
 
-/// The installed macOS menubar. Keeps the `muda::Menu` alive for the app's
+/// The installed native menubar. Keeps the `muda::Menu` alive for the app's
 /// lifetime: dropping it would tear the native items down.
 pub struct NativeMenu {
-    _menu: Menu,
+    menu: Menu,
 }
 
 impl NativeMenu {
-    /// Builds `model` into the system menubar and routes its clicks into
+    /// Builds `model` into the native menubar and routes its clicks into
     /// `proxy` as [`PlatformEvent::Menu`].
     ///
-    /// The first submenu is the app menu (`About`/`Quit`), installed with
-    /// [`Menu::init_for_nsapp`]; the submenu titled `Window` is registered
-    /// as the OS's Window menu so macOS owns its placement and standard
-    /// behavior. Every item carries its action id, and its accelerator comes
-    /// from the same [`MenuAction::chord`] the keymap binds.
+    /// The tree is built once by the shared `build_menubar` on every OS:
+    /// the same submenus, the same item ids and the same accelerators. The OS
+    /// half is the only difference:
+    ///
+    /// - **macOS**: the first submenu is the app menu and the submenu titled
+    ///   `Window` is registered as the OS's Window menu, installed with
+    ///   `Menu::init_for_nsapp`.
+    /// - **Windows**: the `muda` menu owns a Win32 `HMENU`, and the same
+    ///   [`MenuEvent`] handler routes its ids. Attaching the `HMENU` to the
+    ///   window is `Menu::init_for_hwnd`, an `unsafe` call this workspace
+    ///   forbids; the platform loop owns it (see the module docs).
+    ///
+    /// Every item carries its action id, and its accelerator comes from the
+    /// same [`MenuAction::chord`] the keymap binds.
     ///
     /// # Errors
     ///
@@ -56,22 +70,7 @@ impl NativeMenu {
         model: &MenuModel,
         proxy: EventLoopProxy<PlatformEvent>,
     ) -> Result<Self, NativeMenuError> {
-        let menu = Menu::new();
-        let mut window_menu = None;
-        for submenu_model in model.submenus() {
-            let submenu = build_submenu(submenu_model)?;
-            menu.append(&submenu)?;
-            if submenu_model.title() == "Window" {
-                window_menu = Some(submenu);
-            }
-        }
-        // The system menubar: muda installs the first submenu as the app menu
-        // and the rest beside it in macOS's own order.
-        menu.init_for_nsapp();
-        if let Some(window_menu) = &window_menu {
-            window_menu.set_as_windows_menu_for_nsapp();
-        }
-
+        let (menu, window_menu) = build_menubar(model)?;
         // The one handler: a native click becomes the same action id the
         // keymap chord carries, then a loop event the app dispatches.
         MenuEvent::set_event_handler(Some(Arc::new(move |event: MenuEvent| {
@@ -80,20 +79,76 @@ impl NativeMenu {
             }
         })));
 
-        Ok(Self { _menu: menu })
+        #[cfg(target_os = "macos")]
+        {
+            // The system menubar: muda installs the first submenu as the app
+            // menu and the rest beside it in macOS's own order.
+            menu.init_for_nsapp();
+            if let Some(window_menu) = &window_menu {
+                window_menu.set_as_windows_menu_for_nsapp();
+            }
+        }
+        #[cfg(target_os = "windows")]
+        {
+            // The Win32 menubar is built (the HMENU exists) and its ids are
+            // routed by the handler above. The Window submenu has no special
+            // Win32 role: the window commands are ordinary menubar items.
+            let _ = window_menu;
+        }
+
+        Ok(Self { menu })
     }
+
+    /// The underlying `muda` menu.
+    ///
+    /// On Windows this owns the `HMENU` the platform loop attaches with
+    /// `Menu::init_for_hwnd` (an `unsafe` call outside this crate's
+    /// contract); on macOS it is already installed as the system menubar.
+    #[must_use]
+    pub const fn menu(&self) -> &Menu {
+        &self.menu
+    }
+
+    /// The Win32 accelerator table for the attached menubar, for the event
+    /// loop's `TranslateAcceleratorW`.
+    ///
+    /// This is a raw `HACCEL` as `isize`; it is only meaningful once the
+    /// platform loop has attached the menu.
+    #[cfg(target_os = "windows")]
+    #[must_use]
+    pub fn haccel(&self) -> isize {
+        self.menu.haccel()
+    }
+}
+
+/// Builds the whole menubar from the model, answering the root menu and the
+/// `Window` submenu (macOS registers the latter as its OS Window menu).
+///
+/// This is the one model-to-`muda` mapping: the macOS and Windows paths share
+/// it, so their trees, ids and accelerators cannot drift.
+fn build_menubar(model: &MenuModel) -> Result<(Menu, Option<Submenu>), NativeMenuError> {
+    let menu = Menu::new();
+    let mut window_menu = None;
+    for submenu_model in model.submenus() {
+        let submenu = build_submenu(submenu_model)?;
+        menu.append(&submenu)?;
+        if submenu_model.title() == "Window" {
+            window_menu = Some(submenu);
+        }
+    }
+    Ok((menu, window_menu))
 }
 
 /// A native context menu built from the shared [`MenuModel`] (M265,
 /// ADR-0248): the same command vocabulary, the same ids and accelerators,
 /// flattened into one popup list with a separator between submenus.
 ///
-/// The model half is safe and headless. *Showing* it is the OS call
-/// [`muda::ContextMenu::show_context_menu_for_nsview`], which is `unsafe`
-/// (it takes a raw `NSView` pointer) and therefore outside this crate's
-/// `unsafe_code = "deny"` contract. The app's platform loop owns that call;
-/// this stands as the documented native route, the in-app popup the
-/// verifiable one. The tradeoff is in ADR-0248.
+/// The model half is safe and headless. *Showing* it is an OS call
+/// (`show_context_menu_for_nsview` on macOS, `show_context_menu_for_hwnd` on
+/// Windows), which is `unsafe` (it takes a raw view or window handle) and
+/// therefore outside this crate's `unsafe_code = "forbid"` contract. The
+/// app's platform loop owns that call; this stands as the documented native
+/// route, the in-app popup the verifiable one. The tradeoff is in ADR-0248.
 pub struct NativeContextMenu {
     menu: Menu,
 }

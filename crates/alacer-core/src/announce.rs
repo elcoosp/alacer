@@ -19,6 +19,21 @@
 //!   region's content — one batch, one spoken fact, never an unbounded
 //!   queue inside a frame. An app that needs sequencing announces once
 //!   per state change.
+//! - **The same fact speaks once (M287).** Announcing the exact
+//!   `(text, politeness)` pair the region already carries re-emits
+//!   nothing: the region keeps its content, no a11y delta runs, and the
+//!   AT is not made to repeat itself. The pair is remembered for the
+//!   lifetime of the region's content — until a different act replaces
+//!   it or the app clears it ([`PassPipeline::clear_announcement`]);
+//!   after a clear the same text speaks again. A changed text replaces
+//!   (last write wins) and a clear empties the region's name.
+//! - **The live-region policy (M287).** The politeness decides the ARIA
+//!   word: polite is `aria-live="polite"` with `role="status"`,
+//!   non-atomic, relevant for additions and text; assertive is
+//!   `aria-live="assertive"` with `role="alert"`, atomic, the same
+//!   relevance. The sink maps the `Live` and `LiveAtomic` properties;
+//!   AccessKit carries no `aria-relevant` property, so that word stays in
+//!   the core snapshot and the policy alone (the M287 ADR records it).
 //! - **Refuse, don't munge** (the M10 discipline): an empty or
 //!   whitespace announcement is refused (`announce` returns `false`),
 //!   and an announcement before a root exists is refused too — there is
@@ -40,6 +55,7 @@
 //! nobody listens.
 //!
 //! [`PassPipeline::announce`]: crate::passes::PassPipeline::announce
+//! [`PassPipeline::clear_announcement`]: crate::passes::PassPipeline::clear_announcement
 //! [`announce`]: announce
 
 use std::cell::Cell;
@@ -75,6 +91,56 @@ impl Politeness {
             Self::Assertive => "assertive",
         }
     }
+
+    /// The M287 `aria-atomic` policy: whether the AT presents the whole
+    /// region as one unit.
+    ///
+    /// An assertive announcement interrupts, so it is spoken whole
+    /// (`true`): a partial alert ("... lost") would be worse than none.
+    /// A polite announcement is a status line the AT may read piecemeal
+    /// (`false`) — the ARIA default, and the honest shape for a counter
+    /// that changes one digit at a time.
+    #[must_use]
+    pub const fn atomic(self) -> bool {
+        matches!(self, Self::Assertive)
+    }
+
+    /// The M287 `aria-relevant` policy: which region mutations the AT
+    /// treats as relevant.
+    ///
+    /// Every announcement is relevant for additions and text changes
+    /// ([`Relevance::ADDITIONS_TEXT`], the ARIA default): the region's
+    /// content is replaced, never removed by an announcement, so the
+    /// removal token would describe a change the seam never makes.
+    #[must_use]
+    pub const fn relevance(self) -> Relevance {
+        Relevance::ADDITIONS_TEXT
+    }
+}
+
+/// Which mutations of a live region an assistive technology treats as
+/// relevant (ARIA `aria-relevant`, the M287 policy): the tokens the region's
+/// changes are announced for.
+///
+/// AccessKit 0.25.2 carries no `aria-relevant` property (the M287 ADR records
+/// the gap), so this word rides the core snapshot and the announcement
+/// policy alone; the platform AT hears the same content through the `Live`
+/// property and the region's name changes.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
+pub struct Relevance {
+    /// New content was added to the region.
+    pub additions: bool,
+    /// Existing text in the region changed.
+    pub text: bool,
+}
+
+impl Relevance {
+    /// The ARIA default (`additions text`) and the M287 policy: the two
+    /// mutations an announcement makes.
+    pub const ADDITIONS_TEXT: Self = Self {
+        additions: true,
+        text: true,
+    };
 }
 
 /// An announcement awaiting its delta: the text the AT speaks and the
@@ -87,6 +153,23 @@ pub struct Announcement {
     pub text: String,
     /// The `aria-live` priority.
     pub politeness: Politeness,
+}
+
+impl Announcement {
+    /// The M287 `aria-atomic` policy the announcement carries
+    /// ([`Politeness::atomic`]): the whole region speaks as one unit for an
+    /// assertive act, only the changed part for a polite one.
+    #[must_use]
+    pub const fn atomic(&self) -> bool {
+        self.politeness.atomic()
+    }
+
+    /// The M287 `aria-relevant` policy the announcement carries
+    /// ([`Politeness::relevance`]): additions and text changes.
+    #[must_use]
+    pub const fn relevance(&self) -> Relevance {
+        self.politeness.relevance()
+    }
 }
 
 thread_local! {
@@ -218,7 +301,7 @@ pub(crate) fn take_announce_trail() -> Vec<AnnounceRecord> {
 #[cfg(test)]
 mod tests {
     use super::{
-        ANNOUNCEMENT_NODE_HASH, Announcement, Politeness, announce, take_announce_trail,
+        ANNOUNCEMENT_NODE_HASH, Announcement, Politeness, Relevance, announce, take_announce_trail,
         take_pending,
     };
 
@@ -226,6 +309,28 @@ mod tests {
     fn politeness_names_itself() {
         assert_eq!(Politeness::Polite.name(), "polite");
         assert_eq!(Politeness::Assertive.name(), "assertive");
+    }
+
+    #[test]
+    fn the_m287_policy_table_is_polite_status_and_assertive_alert() {
+        // The policy table (M287): politeness decides the ARIA word.
+        assert!(
+            !Politeness::Polite.atomic(),
+            "a status line may be read piecemeal"
+        );
+        assert!(Politeness::Assertive.atomic(), "an alert is spoken whole");
+        assert_eq!(
+            Politeness::Polite.relevance(),
+            Relevance::ADDITIONS_TEXT,
+            "additions and text changes, the ARIA default"
+        );
+        assert_eq!(Politeness::Assertive.relevance(), Relevance::ADDITIONS_TEXT);
+        let announcement = Announcement {
+            text: "Connection lost".to_string(),
+            politeness: Politeness::Assertive,
+        };
+        assert!(announcement.atomic());
+        assert_eq!(announcement.relevance(), Relevance::ADDITIONS_TEXT);
     }
 
     #[test]

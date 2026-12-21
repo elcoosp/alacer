@@ -136,7 +136,7 @@ pub use animation::{
     AnimatedProperty, AnimatedValue, Animation, AnimationId, AnimationReport, Easing, Lerp, Spring,
     Timeline, TimelineFrame, Tween,
 };
-pub use announce::{ANNOUNCEMENT_NODE_HASH, Announcement, Politeness};
+pub use announce::{ANNOUNCEMENT_NODE_HASH, Announcement, Politeness, Relevance};
 pub use arena::{Arena, NodeId, WidgetMut};
 pub use clipboard::CLIPBOARD_TRAIL_CAP;
 pub use color::Color;

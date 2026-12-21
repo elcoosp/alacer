@@ -465,6 +465,14 @@ impl AccessKitSink {
             access_node.set_live(map_live(politeness));
             if node.role == Role::LiveRegion {
                 access_node.set_role(map_announcement_role(politeness));
+                // The M287 `aria-atomic` policy: an assertive region
+                // (an alert) is spoken whole, a polite one (a status)
+                // piecemeal. AccessKit spells the word as the
+                // `LiveAtomic` flag; the absence is the ARIA default
+                // (`false`) the fresh node already carries.
+                if politeness.atomic() {
+                    access_node.set_live_atomic();
+                }
             }
         }
         if let Some(value) = &node.value {
@@ -1957,6 +1965,10 @@ mod tests {
             "the AT reads the priority"
         );
         assert_eq!(region.role(), AkRole::Alert, "the AT reads the ARIA role");
+        assert!(
+            region.is_live_atomic(),
+            "an assertive announcement is spoken whole (M287)"
+        );
         assert_eq!(region.label(), Some("Saved"));
     }
 

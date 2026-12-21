@@ -20,7 +20,8 @@
 //!   guessed default.
 //! - [`Step`] is one AT act: walk (`Tab`), focus, read, type, press,
 //!   invoke an advertised ask, an app-side declaration through the mutate
-//!   seam, or an announcement.
+//!   seam, an announcement (`Announce`, its duplicate `AnnounceDuplicate`,
+//!   a rapid `AnnounceSequence`, or `ClearAnnouncement`), or a trap walk.
 //!
 //! The five scripts in [`SCRIPTS`] are the patterns the live matrices
 //! walk (form, menu, dialog, table, list). They assert the tree facts an
@@ -30,6 +31,7 @@
 //! into a step is `docs/production/at-regression.md`.
 
 use crate::TestHarness;
+use alacer_a11y::{AccessKitSink, find_in_update, map_announcement_role, map_live};
 use alacer_core::Change;
 use alacer_core::announce::{ANNOUNCEMENT_NODE_HASH, Politeness};
 use alacer_core::events::Key;
@@ -498,6 +500,24 @@ pub enum Step {
         /// The `aria-live` priority.
         politeness: Politeness,
     },
+    /// Announce the text the region already carries again and expect it to
+    /// collapse: no a11y update, no second spoken fact (M287's dedup, keyed
+    /// on the `(text, politeness)` pair).
+    AnnounceDuplicate {
+        /// The repeated text.
+        text: &'static str,
+        /// The repeated priority.
+        politeness: Politeness,
+    },
+    /// Queue several announcements before one settle: the frame's batch
+    /// drains last-write-wins, so the region ends with the final act.
+    AnnounceSequence {
+        /// The acts, oldest first; the last one is the survivor.
+        acts: &'static [(&'static str, Politeness)],
+    },
+    /// Clear the reserved region's content and expect the node to re-emit
+    /// with an empty name (the dedup pair is forgotten with it).
+    ClearAnnouncement,
 }
 
 /// The fixture's arena id for `at` (the mutate seam and the focus door take
@@ -517,10 +537,107 @@ fn arena_id(
         })
 }
 
+/// The reserved announcement region in the resolved tree (M287: the same
+/// node the sink converts, read as the AT reads it).
+fn region_node(harness: &TestHarness) -> Result<TreeNode, String> {
+    harness
+        .pipeline()
+        .a11y_snapshot()
+        .and_then(|tree| tree.by_id(ANNOUNCEMENT_NODE_HASH))
+        .cloned()
+        .ok_or_else(|| "the announcement region is missing".to_owned())
+}
+
+/// How many AccessKit updates the sink has produced: the re-emit probe the
+/// dedup and clear steps read (`0` if the harness's sink is not the
+/// AccessKit one, which no real harness cuts).
+fn a11y_update_count(harness: &mut TestHarness) -> u64 {
+    harness
+        .pipeline_mut()
+        .a11y_sink_mut()
+        .as_any_mut()
+        .and_then(|any| any.downcast_mut::<AccessKitSink>())
+        .map_or(0, |sink| sink.update_count())
+}
+
+/// The announcement policy the region carries (M287): the politeness and
+/// the words derived from it (`atomic`, `relevant`), read off the pipeline's
+/// last announcement.
+fn check_policy(harness: &TestHarness, politeness: Politeness) -> Result<(), String> {
+    let announcement = harness
+        .pipeline()
+        .announcement()
+        .ok_or_else(|| "the region carries no announcement".to_owned())?;
+    if announcement.politeness != politeness {
+        return Err(format!(
+            "the policy says {:?}, expected {politeness:?}",
+            announcement.politeness
+        ));
+    }
+    if announcement.atomic() != politeness.atomic() {
+        return Err(format!(
+            "atomic is {}, expected {}",
+            announcement.atomic(),
+            politeness.atomic()
+        ));
+    }
+    if announcement.relevance() != politeness.relevance() {
+        return Err(format!(
+            "relevant is {:?}, expected {:?}",
+            announcement.relevance(),
+            politeness.relevance()
+        ));
+    }
+    Ok(())
+}
+
+/// The AccessKit words the AT consumes from the region (M287): the `Live`
+/// property, the ARIA role pairing and the `LiveAtomic` flag. `aria-relevant`
+/// has no AccessKit 0.25.2 property, so it is checked through the policy
+/// ([`check_policy`]) instead.
+fn check_region_accesskit(harness: &mut TestHarness, politeness: Politeness) -> Result<(), String> {
+    let sink = harness
+        .pipeline_mut()
+        .a11y_sink_mut()
+        .as_any_mut()
+        .and_then(|any| any.downcast_mut::<AccessKitSink>())
+        .ok_or_else(|| "the harness's a11y sink is not the AccessKit sink".to_owned())?;
+    let update = sink
+        .last_update()
+        .ok_or_else(|| "the AccessKit sink produced no update".to_owned())?;
+    let node = find_in_update(update, ANNOUNCEMENT_NODE_HASH)
+        .ok_or_else(|| "the announcement region is missing from the last update".to_owned())?;
+    if node.live() != Some(map_live(politeness)) {
+        return Err(format!(
+            "AccessKit Live is {:?}, expected {politeness:?}",
+            node.live()
+        ));
+    }
+    if node.role() != map_announcement_role(politeness) {
+        return Err(format!(
+            "AccessKit role is {:?}, expected {:?}",
+            node.role(),
+            map_announcement_role(politeness)
+        ));
+    }
+    if node.is_live_atomic() != politeness.atomic() {
+        return Err(format!(
+            "AccessKit LiveAtomic is {}, expected {}",
+            node.is_live_atomic(),
+            politeness.atomic()
+        ));
+    }
+    Ok(())
+}
+
 impl Step {
     /// Runs one step on the harness, naming the first miss. `handles` is the
     /// fixture's arena-id table: the mutate seam takes an arena id, while the
     /// AT only ever knows the snapshot's wire id.
+    #[expect(
+        clippy::too_many_lines,
+        reason = "one flat match over the script vocabulary, one arm per AT act; splitting it would scatter the format's contract across helpers"
+    )]
     fn run(
         self,
         harness: &mut TestHarness,
@@ -606,18 +723,85 @@ impl Step {
                 Ok(())
             }
             Self::Announce { text, politeness } => {
+                let before = a11y_update_count(harness);
                 let _ = alacer_core::announce::announce(text, politeness);
                 harness.settle();
-                let region = harness
-                    .pipeline()
-                    .a11y_snapshot()
-                    .and_then(|tree| tree.by_id(ANNOUNCEMENT_NODE_HASH))
-                    .ok_or_else(|| "the announcement region is missing".to_owned())?;
+                let after = a11y_update_count(harness);
+                if after <= before {
+                    return Err(format!("announcing {text:?} re-emitted nothing"));
+                }
+                let region = region_node(harness)?;
                 if region.label != text || region.live != Some(politeness) {
                     return Err(format!(
                         "the live region says {:?} ({:?}), expected {text:?} ({politeness:?})",
                         region.label, region.live
                     ));
+                }
+                check_policy(harness, politeness)?;
+                check_region_accesskit(harness, politeness)
+            }
+            Self::AnnounceDuplicate { text, politeness } => {
+                let region = region_node(harness)?;
+                if region.label != text || region.live != Some(politeness) {
+                    return Err(format!(
+                        "the region does not carry the duplicate's pair: {:?} ({:?}), expected {text:?} ({politeness:?})",
+                        region.label, region.live
+                    ));
+                }
+                let before = a11y_update_count(harness);
+                let accepted = alacer_core::announce::announce(text, politeness);
+                harness.settle();
+                let after = a11y_update_count(harness);
+                if !accepted {
+                    return Err("the duplicate was refused, expected accepted-but-quiet".to_owned());
+                }
+                if after != before {
+                    return Err(format!(
+                        "the duplicate re-emitted {} update(s), expected none (no double-speak)",
+                        after - before
+                    ));
+                }
+                Ok(())
+            }
+            Self::AnnounceSequence { acts } => {
+                let Some(&(last_text, last_politeness)) = acts.last() else {
+                    return Err("the announcement sequence is empty (a script bug)".to_owned());
+                };
+                let before = a11y_update_count(harness);
+                for (text, politeness) in acts.iter().copied() {
+                    let _ = alacer_core::announce::announce(text, politeness);
+                }
+                harness.settle();
+                let after = a11y_update_count(harness);
+                if after <= before {
+                    return Err("the announcement sequence re-emitted nothing".to_owned());
+                }
+                let region = region_node(harness)?;
+                if region.label != last_text || region.live != Some(last_politeness) {
+                    return Err(format!(
+                        "the rapid sequence ended on {:?} ({:?}), expected {last_text:?} ({last_politeness:?})",
+                        region.label, region.live
+                    ));
+                }
+                check_policy(harness, last_politeness)?;
+                check_region_accesskit(harness, last_politeness)
+            }
+            Self::ClearAnnouncement => {
+                let before = a11y_update_count(harness);
+                if !harness.pipeline_mut().clear_announcement() {
+                    return Err("the clear found nothing to remove (a script bug)".to_owned());
+                }
+                harness.settle();
+                let after = a11y_update_count(harness);
+                if after <= before {
+                    return Err("the clear re-emitted nothing".to_owned());
+                }
+                let region = region_node(harness)?;
+                if !region.label.is_empty() {
+                    return Err(format!("the cleared region still says {:?}", region.label));
+                }
+                if harness.pipeline().announcement().is_some() {
+                    return Err("the clear left an announcement behind".to_owned());
                 }
                 Ok(())
             }

@@ -146,6 +146,52 @@ impl ScaleFactor {
     pub fn physical_px(self, logical: f32) -> u32 {
         crate::num::f32_to_u32(self.to_physical(logical))
     }
+
+    /// Whether the factor has a fractional part (M206, ADR-0256).
+    ///
+    /// A fractional factor maps whole logical edges onto non-integer physical
+    /// ones, so the scene needs the snapping rule; an integer factor
+    /// (including `1.0`) multiplies exactly and keeps the pre-M206 geometry,
+    /// which is also the byte-identical baseline at `1.0`.
+    #[must_use]
+    pub fn is_fractional(self) -> bool {
+        self.0.fract() != 0.0
+    }
+
+    /// A logical point snapped onto the physical pixel grid (M206,
+    /// ADR-0256): the glyph-origin rule. Each component scales and rounds to
+    /// the nearest whole pixel, so a glyph origin lands on the grid its
+    /// coverage is rasterized against instead of sitting on a half pixel at a
+    /// fractional DPI.
+    #[must_use]
+    pub fn point_to_physical_snapped(self, point: Point) -> Point {
+        Point::new(
+            self.to_physical(point.x).round(),
+            self.to_physical(point.y).round(),
+        )
+    }
+
+    /// A logical rect mapped to physical pixels and snapped to the pixel grid
+    /// (M206, ADR-0256): each edge rounds independently and the extent is
+    /// derived from the rounded edges.
+    ///
+    /// The rule is the adjacency invariant: two rects sharing a logical edge
+    /// scale that edge through the same arithmetic, so both round it to the
+    /// same physical coordinate and the shared boundary has no gap and no
+    /// overlap. Rounding the origin and the extent separately would not have
+    /// that property — each rounded on its own, an adjacent pair can leave a
+    /// one-pixel seam or double-cover a column.
+    #[must_use]
+    pub fn rect_to_physical_snapped(self, rect: Rect) -> Rect {
+        let left = self.to_physical(rect.min_x()).round();
+        let top = self.to_physical(rect.min_y()).round();
+        let right = self.to_physical(rect.max_x()).round();
+        let bottom = self.to_physical(rect.max_y()).round();
+        Rect::new(
+            Point::new(left, top),
+            Size::new((right - left).max(0.0), (bottom - top).max(0.0)),
+        )
+    }
 }
 
 /// A 2D point in pixels.
@@ -270,6 +316,28 @@ pub fn snap_region_to_pixels(region: &Rect, width: u32, height: u32) -> Option<R
         Point::new(left, top),
         Size::new(right - left, bottom - top),
     ))
+}
+
+/// Expands a region outward to whole pixels (M206, ADR-0256): the floor of the
+/// left/top edge and the ceil of the right/bottom.
+///
+/// This is the damage rule. A region names pixels a change may have touched,
+/// so it must cover every one of them and may cover more — outward is the
+/// conservative direction, never less. A non-finite region is returned
+/// unchanged: the damage builder's poison path owns it (M169, ADR-0173).
+#[must_use]
+pub fn expand_region_to_pixels(region: Rect) -> Rect {
+    if !rect_is_finite(region) {
+        return region;
+    }
+    let left = region.min_x().floor();
+    let top = region.min_y().floor();
+    let right = region.max_x().ceil();
+    let bottom = region.max_y().ceil();
+    Rect::new(
+        Point::new(left, top),
+        Size::new((right - left).max(0.0), (bottom - top).max(0.0)),
+    )
 }
 
 #[cfg(test)]

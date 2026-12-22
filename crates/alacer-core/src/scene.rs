@@ -557,39 +557,63 @@ pub struct SceneSnapshot {
 ///
 /// [`ScaleFactor::ONE`] returns the scene unchanged (a clone), so the 1.0
 /// path is byte-identical to the pre-M205 baseline.
+///
+/// At a **fractional** factor (M206, ADR-0256) rect edges round to the pixel
+/// grid independently and the extent is derived from the rounded edges
+/// ([`ScaleFactor::rect_to_physical_snapped`]), and glyph origins round to
+/// the grid ([`ScaleFactor::point_to_physical_snapped`]). Adjacent rects keep
+/// sharing their boundary, so the physical present has no seam and no
+/// double-covered column. Integer factors multiply exactly (the pre-M206
+/// geometry).
 #[must_use]
 pub fn scale_scene(scene: &SceneSnapshot, scale: ScaleFactor) -> SceneSnapshot {
     if scale.is_one() {
         return scene.clone();
     }
+    let snap = scale.is_fractional();
     SceneSnapshot {
         primitives: scene
             .primitives
             .iter()
-            .map(|primitive| scale_primitive(primitive, scale))
+            .map(|primitive| scale_primitive(primitive, scale, snap))
             .collect(),
     }
 }
 
 /// One primitive scaled into physical pixels (see [`scale_scene`]).
-fn scale_primitive(primitive: &Primitive, scale: ScaleFactor) -> Primitive {
+///
+/// `snap` selects the M206 pixel-grid rounding for rect edges and glyph
+/// origins; the primitive's own metrics (font size, corner radius, stroke
+/// width) scale exactly either way.
+fn scale_primitive(primitive: &Primitive, scale: ScaleFactor, snap: bool) -> Primitive {
+    let rect = |r: Rect| {
+        if snap {
+            scale.rect_to_physical_snapped(r)
+        } else {
+            scale.rect_to_physical(r)
+        }
+    };
     match primitive {
         Primitive::Quad(quad) => Primitive::Quad(Quad {
-            rect: scale.rect_to_physical(quad.rect),
+            rect: rect(quad.rect),
             corner_radius: scale.to_physical(quad.corner_radius),
             border_width: scale.to_physical(quad.border_width),
-            clip: quad.clip.map(|clip| scale.rect_to_physical(clip)),
+            clip: quad.clip.map(rect),
             ..*quad
         }),
         Primitive::Glyph(glyph) => Primitive::Glyph(Glyph {
-            position: scale.point_to_physical(glyph.position),
+            position: if snap {
+                scale.point_to_physical_snapped(glyph.position)
+            } else {
+                scale.point_to_physical(glyph.position)
+            },
             size: scale.to_physical(glyph.size),
-            clip: glyph.clip.map(|clip| scale.rect_to_physical(clip)),
+            clip: glyph.clip.map(rect),
             ..*glyph
         }),
         Primitive::Image(image) => Primitive::Image(Image {
-            dst: scale.rect_to_physical(image.dst),
-            clip: image.clip.map(|clip| scale.rect_to_physical(clip)),
+            dst: rect(image.dst),
+            clip: image.clip.map(rect),
             ..image.clone()
         }),
     }

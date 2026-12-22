@@ -51,7 +51,9 @@ pub use dialogs::{
 };
 pub use keys::{ime_cursor_utf16, map_ime_event, map_key, map_logical_key};
 pub use menu::{MenuAction, MenuDispatcher, MenuEntry, MenuItemModel, MenuModel, SubmenuModel};
-pub use platform::{Platform, PlatformDriver, PlatformWindow};
+pub use platform::{
+    MultiWindowDriver, MultiWindowPlatform, Platform, PlatformDriver, PlatformWindow,
+};
 pub use recovery::{
     DeviceAction, DeviceLoss, LossSignal, PendingFrame, PresentOutcome, RecoveryState,
     SurfaceAction, SurfaceFault,
@@ -86,6 +88,8 @@ use alacer_text::{ThreadLocalGlyphSource, ThreadLocalTextSeam};
 use raw_window_handle::{
     HandleError, HasDisplayHandle, HasWindowHandle, RawDisplayHandle, RawWindowHandle,
 };
+use std::cell::RefCell;
+use std::rc::Rc;
 use std::sync::Arc;
 use winit::application::ApplicationHandler;
 use winit::event::{ElementState, MouseScrollDelta, WindowEvent};
@@ -474,12 +478,14 @@ impl AppRoot {
 }
 
 /// Assembles a running app (M185): a pipeline, a root to mount, and the
-/// window configuration.
+/// window configurations.
 ///
 /// The builder is the one place an app is wired, so `run_window` could
-/// become a shim over it. Multi-window is M213: [`windows`](Self::window)
-/// already collects a list, but [`run`](Self::run) opens the first config
-/// and holds the rest for that milestone (a warning names the extras).
+/// become a shim over it. Since M213 the window list is real: the first
+/// configured window opens on the builder's own pipeline, and
+/// [`window_with`](Self::window_with) pairs an extra config with the
+/// pipeline that window drives. Windows share signals when their pipelines
+/// were assembled over forked flux ([`Flux::fork`](alacer_core::Flux::fork)).
 ///
 /// ```no_run
 /// use alacer_core::passes::PassPipeline;
@@ -493,7 +499,7 @@ impl AppRoot {
 pub struct AppBuilder {
     pipeline: PassPipeline,
     root: Option<AppRoot>,
-    windows: Vec<WindowConfig>,
+    windows: Vec<(WindowConfig, Option<PassPipeline>)>,
     backend: BackendPreference,
     patch_channel: Option<PatchChannel>,
     menu: Option<(MenuModel, MenuDispatcher)>,
@@ -528,6 +534,10 @@ impl AppBuilder {
     /// pipeline before the first frame. This is the view door without a
     /// platform → view dependency (`|pipeline| {
     /// alacer_view::ViewRoot::mount(&view, pipeline, registry); }`).
+    ///
+    /// It mounts into the builder's own pipeline (window 0's); an extra
+    /// window added with [`window_with`](Self::window_with) arrives fully
+    /// wired, root included.
     #[must_use]
     pub fn mount<F>(mut self, mount: F) -> Self
     where
@@ -537,11 +547,22 @@ impl AppBuilder {
         self
     }
 
-    /// Adds a window configuration. Multi-window lands at M213; today the
-    /// first config opens and the rest are held.
+    /// Adds a window configuration. Window 0 (the first config) drives the
+    /// builder's own pipeline; a later config with no pipeline of its own
+    /// is warned about and skipped, because a window without its own view
+    /// state cannot present.
     #[must_use]
     pub fn window(mut self, config: WindowConfig) -> Self {
-        self.windows.push(config);
+        self.windows.push((config, None));
+        self
+    }
+
+    /// Adds a window with the pipeline it drives (M213): the multi-window
+    /// door. Each window keeps its own arena, focus, a11y sink and damage;
+    /// pipelines assembled over forked flux share signals.
+    #[must_use]
+    pub fn window_with(mut self, config: WindowConfig, pipeline: PassPipeline) -> Self {
+        self.windows.push((config, Some(pipeline)));
         self
     }
 
@@ -581,23 +602,31 @@ impl AppBuilder {
     /// The slot is [`NativeDialogs::owner_slot`]'s clone. On Windows it
     /// becomes the `HWND` `IFileDialog::Show` and the message box take;
     /// on macOS the sheet's parent window; on the XDG portal the window
-    /// identifier.
+    /// identifier. Window 0 owns it in a multi-window app (the per-window
+    /// owner is ADR-0253's noted follow-up).
     #[must_use]
     pub fn dialog_owner(mut self, slot: crate::dialogs::DialogOwnerSlot) -> Self {
         self.dialog_owner = Some(slot);
         self
     }
 
-    /// Runs the app on the default platform (stock winit) until its window
-    /// closes.
+    /// Runs the app on the default platform (stock winit) until its last
+    /// window closes.
     ///
     /// # Errors
     ///
     /// [`PlatformError`] from the window, backend, or event loop.
-    pub fn run(mut self) -> Result<(), PlatformError> {
-        let window = self.take_window();
-        let platform = WinitPlatform::new(window.clone(), self.backend);
-        self.run_with(window, platform)
+    pub fn run(self) -> Result<(), PlatformError> {
+        let first = self
+            .windows
+            .first()
+            .map_or_else(WindowConfig::default, |(config, _)| config.clone());
+        let platform = WinitPlatform::new(first, self.backend);
+        if self.windows.len() > 1 {
+            self.run_windows_on(platform)
+        } else {
+            self.run_on(platform)
+        }
     }
 
     /// Runs the app on `platform` until the platform's loop exits (M186).
@@ -610,46 +639,65 @@ impl AppBuilder {
     /// # Errors
     ///
     /// [`PlatformError`] from the window, backend, or event loop.
-    pub fn run_on<P: Platform>(mut self, platform: P) -> Result<(), PlatformError> {
-        let window = self.take_window();
-        self.run_with(window, platform)
+    pub fn run_on<P: Platform>(self, platform: P) -> Result<(), PlatformError> {
+        self.assemble(platform).run()
     }
 
-    /// Pops the first configured window, warning about the rest (M213).
-    fn take_window(&mut self) -> WindowConfig {
-        let mut windows = std::mem::take(&mut self.windows).into_iter();
-        let window = windows.next().unwrap_or_default();
-        let extra = windows.count();
-        if extra > 0 {
-            tracing::warn!(
-                target: "alacer::platform",
-                extra,
-                "multi-window lands at M213; only the first WindowConfig opens"
-            );
-        }
-        window
-    }
-
-    /// Mounts the root and runs the assembled app on `platform`.
-    fn run_with<P: Platform>(
-        mut self,
-        window: WindowConfig,
+    /// Runs N windows on a platform that has the multi-window loop (M213,
+    /// [`MultiWindowPlatform`]).
+    ///
+    /// The exit suite's door: its mock scripts two windows and proves the
+    /// routing. [`run`](Self::run) picks this path for the winit platform
+    /// when more than one window was configured.
+    ///
+    /// # Errors
+    ///
+    /// [`PlatformError`] from the window, backend, or event loop.
+    pub fn run_windows_on<P: Platform + MultiWindowPlatform>(
+        self,
         platform: P,
     ) -> Result<(), PlatformError> {
+        self.assemble(platform).run_windows()
+    }
+
+    /// Mounts the root, pairs configs with pipelines, and builds the app.
+    fn assemble<P: Platform>(mut self, platform: P) -> AlacerApp<P> {
         if let Some(root) = self.root.take() {
             root.mount(&mut self.pipeline);
         }
-        let mut app = AlacerApp::with_platform(self.pipeline, platform);
-        app.window_config = window;
+        let configs = std::mem::take(&mut self.windows);
+        let mut base = Some(self.pipeline);
+        let mut windows: Vec<(WindowConfig, PassPipeline)> = Vec::new();
+        for (config, pipeline) in configs {
+            let Some(pipeline) = pipeline.or_else(|| base.take()) else {
+                tracing::warn!(
+                    target: "alacer::platform",
+                    title = config.title(),
+                    "a window config had no pipeline of its own; skipped (use `window_with`)"
+                );
+                continue;
+            };
+            windows.push((config, pipeline));
+        }
+        if windows.is_empty()
+            && let Some(pipeline) = base.take()
+        {
+            windows.push((WindowConfig::default(), pipeline));
+        }
+        let mut app = AlacerApp::with_windows(windows, platform);
         if let Some(channel) = self.patch_channel {
             app = app.with_patch_channel(channel);
         }
         if let Some((model, dispatcher)) = self.menu {
             app.menu_model = Some(model);
-            app.menu_dispatcher = Some(dispatcher);
+            if let Some(slot) = app.windows.first() {
+                *slot.menu_dispatcher.borrow_mut() = Some(dispatcher);
+            }
         }
-        app.dialog_owner = self.dialog_owner;
-        app.run()
+        if let Some(slot) = app.windows.first_mut() {
+            slot.dialog_owner = self.dialog_owner;
+        }
+        app
     }
 
     /// Runs exactly one frame without opening a window, at the configured
@@ -666,7 +714,10 @@ impl AppBuilder {
     pub fn run_headless_once(
         mut self,
     ) -> Result<(FrameReport, Size), alacer_core::passes::LayoutError> {
-        let window = self.windows.first().cloned().unwrap_or_default();
+        let window = self
+            .windows
+            .first()
+            .map_or_else(WindowConfig::default, |(config, _)| config.clone());
         let (width, height) = window.size();
         let viewport = Size::new(width, height);
         if let Some(root) = self.root.take() {
@@ -802,18 +853,16 @@ struct WgpuBackend {
     renderer: WgpuRenderer,
 }
 
-/// The running app: pipeline + the platform it drives (M186).
+/// One window's app state (M213, ADR-0258): its own pipeline (arena, focus,
+/// a11y sink, damage) and the input bookkeeping that belongs to that window.
 ///
-/// Generic over the platform, defaulting to [`WinitPlatform`] so the common
-/// `AlacerApp::new(..).run()` keeps its signature and type. The app owns the
-/// pipeline and input state; the platform owns the window, the present
-/// target, and the event loop. [`PlatformDriver`] is the app's side of the
-/// seam.
-pub struct AlacerApp<P: Platform = WinitPlatform> {
+/// The flux inside the pipeline may be shared with the other windows'
+/// pipelines (a [`Flux::fork`](alacer_core::Flux::fork) of one root): signal
+/// writes cross windows, mask queues do not. Focus, the IME/cursor deltas,
+/// the click chain, and the a11y sink are this slot's own, so two windows
+/// never move each other's focus.
+struct WindowSlot {
     pipeline: PassPipeline,
-    /// The platform, taken out while its loop runs (the driver borrows the
-    /// app, so the platform cannot stay inside it) and put back after.
-    platform: Option<P>,
     window_config: WindowConfig,
     cursor: Point,
     needs_present: bool,
@@ -830,19 +879,61 @@ pub struct AlacerApp<P: Platform = WinitPlatform> {
     /// on the delta frame over frame (M152, ADR-0156, §10.3's own rule):
     /// the hover resolves per frame, the window hears only the moves.
     applied_cursor: Option<alacer_core::cursor::CursorStyle>,
+    /// The hot-reload patch hook, shared by every window: a patch is a
+    /// source change, so every window's view regenerates.
+    patch_hook: Rc<RefCell<Option<PatchHook>>>,
+    /// The one menu handler both sources call (M220, ADR-0241), shared:
+    /// one action, one dispatch, whichever window delivered it.
+    menu_dispatcher: Rc<RefCell<Option<MenuDispatcher>>>,
+    /// The dialog owner slot (M232): the live window handle, filled on
+    /// resume. Window 0 carries it (ADR-0253's per-window owner note is the
+    /// follow-up); a headless or second window has none.
+    dialog_owner: Option<crate::dialogs::DialogOwnerSlot>,
+}
+
+impl WindowSlot {
+    fn new(
+        window_config: WindowConfig,
+        pipeline: PassPipeline,
+        patch_hook: Rc<RefCell<Option<PatchHook>>>,
+        menu_dispatcher: Rc<RefCell<Option<MenuDispatcher>>>,
+    ) -> Self {
+        Self {
+            pipeline,
+            window_config,
+            cursor: Point::zero(),
+            needs_present: true,
+            glyph_source: ThreadLocalGlyphSource,
+            clicks: ClickCounter::default(),
+            applied_ime: None,
+            applied_cursor: None,
+            patch_hook,
+            menu_dispatcher,
+            dialog_owner: None,
+        }
+    }
+}
+
+/// The running app: one pipeline per window plus the platform that drives
+/// them (M186, M213).
+///
+/// Generic over the platform, defaulting to [`WinitPlatform`] so the common
+/// `AlacerApp::new(..).run()` keeps its signature and type. Each window owns
+/// its pipeline and input state; the platform owns the windows, the present
+/// targets, and the event loop. [`PlatformDriver`] is one window's side of
+/// the seam and [`MultiWindowDriver`] the app's whole-window side.
+pub struct AlacerApp<P: Platform = WinitPlatform> {
+    /// The platform, taken out while its loop runs (the driver borrows the
+    /// app, so the platform cannot stay inside it) and put back after.
+    platform: Option<P>,
+    /// The open windows, in the builder's order. Index 0 is the single-window
+    /// path's window, byte for byte.
+    windows: Vec<WindowSlot>,
     /// The hot-reload patch channel: `Patch` user events wake the loop for
     /// the patch hook (§13.2). `None` in every default path.
     patch_channel: Option<PatchChannel>,
-    /// The patch hook: re-renders the view scoped, exactly once per patch
-    /// event. `None` in every default path.
-    patch_hook: Option<PatchHook>,
     /// The native menubar tree (M220): handed to the platform on `run`.
     menu_model: Option<MenuModel>,
-    /// The one menu handler both sources call (M220, ADR-0241).
-    menu_dispatcher: Option<MenuDispatcher>,
-    /// The dialog owner slot (M232): filled with the live window handle when
-    /// the loop resumes, read by the app's `NativeDialogs` on each request.
-    dialog_owner: Option<crate::dialogs::DialogOwnerSlot>,
 }
 
 /// The patch hook type: one scoped re-render per patch event (§13.2).
@@ -919,9 +1010,7 @@ impl AlacerApp<WinitPlatform> {
         backend: BackendPreference,
     ) -> Self {
         let platform = WinitPlatform::new(window_config.clone(), backend);
-        let mut app = Self::with_platform(pipeline, platform);
-        app.window_config = window_config;
-        app
+        Self::with_windows([(window_config, pipeline)], platform)
     }
 }
 
@@ -934,23 +1023,43 @@ impl<P: Platform> AlacerApp<P> {
     /// widget's.
     #[must_use]
     pub fn with_platform(pipeline: PassPipeline, platform: P) -> Self {
+        Self::with_windows([(WindowConfig::default(), pipeline)], platform)
+    }
+
+    /// Assembles the app around N windows and any [`Platform`] (M213): each
+    /// pair is one window's config and its own pipeline. Windows share
+    /// signals when their pipelines were assembled over forked flux
+    /// ([`Flux::fork`](alacer_core::Flux::fork)); the app never re-wires a
+    /// pipeline's flux behind the caller.
+    ///
+    /// The seams are installed once (they are thread-global): the text seam
+    /// and the platform's clipboard engine ride the first window's assembly
+    /// exactly as the single-window path's did.
+    #[must_use]
+    pub fn with_windows(
+        windows: impl IntoIterator<Item = (WindowConfig, PassPipeline)>,
+        platform: P,
+    ) -> Self {
         alacer_core::text_seam::install(std::rc::Rc::new(ThreadLocalTextSeam));
         alacer_core::clipboard::install(platform.clipboard());
+        let patch_hook = Rc::new(RefCell::new(None));
+        let menu_dispatcher = Rc::new(RefCell::new(None));
+        let windows: Vec<WindowSlot> = windows
+            .into_iter()
+            .map(|(config, pipeline)| {
+                WindowSlot::new(
+                    config,
+                    pipeline,
+                    Rc::clone(&patch_hook),
+                    Rc::clone(&menu_dispatcher),
+                )
+            })
+            .collect();
         Self {
-            pipeline,
             platform: Some(platform),
-            window_config: WindowConfig::default(),
-            cursor: Point::zero(),
-            needs_present: true,
-            glyph_source: ThreadLocalGlyphSource,
-            clicks: ClickCounter::default(),
-            applied_ime: None,
-            applied_cursor: None,
+            windows,
             patch_channel: None,
-            patch_hook: None,
             menu_model: None,
-            menu_dispatcher: None,
-            dialog_owner: None,
         }
     }
 
@@ -964,9 +1073,30 @@ impl<P: Platform> AlacerApp<P> {
 
     /// Installs the patch hook — the closure that answers one `Patch` event
     /// with one scoped re-render (`HotView::regenerate` in the facade's hot
-    /// runtime). Exactly one hook call per event.
+    /// runtime). Exactly one hook call per event, per window.
     pub fn set_patch_hook(&mut self, hook: PatchHook) {
-        self.patch_hook = Some(hook);
+        if let Some(slot) = self.windows.first() {
+            *slot.patch_hook.borrow_mut() = Some(hook);
+        }
+    }
+
+    /// The pipeline of window `index`, when it is open (the per-window view
+    /// state: focus, arena, a11y sink, damage).
+    #[must_use]
+    pub fn pipeline(&self, index: usize) -> Option<&PassPipeline> {
+        self.windows.get(index).map(|slot| &slot.pipeline)
+    }
+
+    /// The mutable pipeline of window `index`, when it is open.
+    #[must_use]
+    pub fn pipeline_mut(&mut self, index: usize) -> Option<&mut PassPipeline> {
+        self.windows.get_mut(index).map(|slot| &mut slot.pipeline)
+    }
+
+    /// The number of windows still open.
+    #[must_use]
+    pub fn window_count(&self) -> usize {
+        self.windows.len()
     }
 
     /// Runs on this app's platform until its loop exits.
@@ -975,14 +1105,22 @@ impl<P: Platform> AlacerApp<P> {
     /// callback borrows the app, so the platform cannot remain inside it.
     /// It is put back when the loop returns.
     ///
+    /// One window runs the single-window path unchanged; N windows run the
+    /// multi-window loop ([`Platform::run_windows`]).
+    ///
     /// # Errors
     ///
     /// [`PlatformError`] for loop, window, or backend startup failures.
     pub fn run(mut self) -> Result<(), PlatformError> {
+        if self.windows.is_empty() {
+            return Ok(());
+        }
         let Some(mut platform) = self.platform.take() else {
             return Ok(());
         };
-        platform.open_window(&self.window_config)?;
+        for slot in &self.windows {
+            platform.open_window(&slot.window_config)?;
+        }
         if let Some(channel) = self.patch_channel.take() {
             platform.attach_patch_channel(channel);
         }
@@ -996,6 +1134,42 @@ impl<P: Platform> AlacerApp<P> {
         result
     }
 
+    /// Runs N windows on a platform that has the multi-window loop
+    /// ([`MultiWindowPlatform`], M213).
+    ///
+    /// Each window's events route to its own slot; the app's windows keep
+    /// their own pipelines and share signals through forked flux. The
+    /// single-window [`run`](Self::run) is unchanged.
+    ///
+    /// # Errors
+    ///
+    /// [`PlatformError`] for loop, window, or backend startup failures.
+    pub fn run_windows(mut self) -> Result<(), PlatformError>
+    where
+        P: MultiWindowPlatform,
+    {
+        if self.windows.is_empty() {
+            return Ok(());
+        }
+        let Some(mut platform) = self.platform.take() else {
+            return Ok(());
+        };
+        for slot in &self.windows {
+            platform.open_window(&slot.window_config)?;
+        }
+        if let Some(channel) = self.patch_channel.take() {
+            platform.attach_patch_channel(channel);
+        }
+        if let Some(menu) = self.menu_model.take() {
+            platform.attach_menu(menu);
+        }
+        let result = platform.run_windows(&mut self);
+        self.platform = Some(platform);
+        result
+    }
+}
+
+impl WindowSlot {
     /// Renders one frame through `window` and presents it: the redraw's
     /// whole body, shared by every platform.
     fn render_frame(&mut self, window: &mut dyn PlatformWindow) {
@@ -1118,9 +1292,10 @@ impl<P: Platform> AlacerApp<P> {
     }
 }
 
-/// The app's side of the platform seam (M186): normalized events in, the
-/// pipeline's work out. The winit path and the mock both drive this.
-impl<P: Platform> PlatformDriver for AlacerApp<P> {
+/// One window's side of the platform seam (M186, M213): normalized events
+/// in, that window's pipeline work out. The winit path and the mock both
+/// drive this, one `WindowSlot` per window.
+impl PlatformDriver for WindowSlot {
     fn resumed(&mut self, window: &mut dyn PlatformWindow) {
         // M232: the window exists now, so the dialogs' owner slot can hold
         // it. The app fills the slot before any request reads it.
@@ -1228,7 +1403,7 @@ impl<P: Platform> PlatformDriver for AlacerApp<P> {
         // §13.2: the patch lands, the hook re-renders scoped — one
         // regenerate per patch event, then one layout+paint cycle.
         if let PlatformEvent::Patch = event {
-            if let Some(hook) = self.patch_hook.as_mut() {
+            if let Some(hook) = self.patch_hook.borrow_mut().as_mut() {
                 hook(&mut self.pipeline);
             }
             self.needs_present = true;
@@ -1238,7 +1413,7 @@ impl<P: Platform> PlatformDriver for AlacerApp<P> {
     fn menu(&mut self, action: MenuAction) {
         // One vocabulary, two sources (M220, ADR-0241): the native item's
         // click reaches the same dispatcher the keymap chord runs.
-        if let Some(dispatcher) = &self.menu_dispatcher {
+        if let Some(dispatcher) = self.menu_dispatcher.borrow().as_ref() {
             dispatcher.dispatch(action);
             self.needs_present = true;
         }
@@ -1273,6 +1448,124 @@ impl<P: Platform> PlatformDriver for AlacerApp<P> {
 
     fn a11y_updates(&mut self) -> Vec<accesskit::TreeUpdate> {
         drain_a11y_updates(&mut self.pipeline)
+    }
+}
+
+/// The single-window door (M186): the app drives its first window, so
+/// `AppBuilder::run` and the one-window examples are unchanged by M213.
+impl<P: Platform> PlatformDriver for AlacerApp<P> {
+    fn resumed(&mut self, window: &mut dyn PlatformWindow) {
+        if let Some(slot) = self.windows.first_mut() {
+            slot.resumed(window);
+        }
+    }
+
+    fn resized(&mut self, window: &mut dyn PlatformWindow, width: u32, height: u32) {
+        if let Some(slot) = self.windows.first_mut() {
+            slot.resized(window, width, height);
+        }
+    }
+
+    fn redraw(&mut self, window: &mut dyn PlatformWindow) {
+        if let Some(slot) = self.windows.first_mut() {
+            slot.redraw(window);
+        }
+    }
+
+    fn theme_changed(&mut self, dark: bool) {
+        if let Some(slot) = self.windows.first_mut() {
+            slot.theme_changed(dark);
+        }
+    }
+
+    fn cursor_moved(&mut self, position: Point) {
+        if let Some(slot) = self.windows.first_mut() {
+            slot.cursor_moved(position);
+        }
+    }
+
+    fn cursor_left(&mut self, window: &mut dyn PlatformWindow) {
+        if let Some(slot) = self.windows.first_mut() {
+            slot.cursor_left(window);
+        }
+    }
+
+    fn mouse_input(&mut self, pressed: bool, button: MouseButton) {
+        if let Some(slot) = self.windows.first_mut() {
+            slot.mouse_input(pressed, button);
+        }
+    }
+
+    fn wheel(&mut self, delta: Vector) {
+        if let Some(slot) = self.windows.first_mut() {
+            slot.wheel(delta);
+        }
+    }
+
+    fn key(&mut self, event: KeyEvent) {
+        if let Some(slot) = self.windows.first_mut() {
+            slot.key(event);
+        }
+    }
+
+    fn ime(&mut self, event: ImeEvent) {
+        if let Some(slot) = self.windows.first_mut() {
+            slot.ime(event);
+        }
+    }
+
+    fn user_event(&mut self, event: PlatformEvent) {
+        if let Some(slot) = self.windows.first_mut() {
+            slot.user_event(event);
+        }
+    }
+
+    fn menu(&mut self, action: MenuAction) {
+        if let Some(slot) = self.windows.first_mut() {
+            slot.menu(action);
+        }
+    }
+
+    fn about_to_wait(&mut self, window: &mut dyn PlatformWindow) {
+        if let Some(slot) = self.windows.first_mut() {
+            slot.about_to_wait(window);
+        }
+    }
+
+    fn initial_tree(&mut self) -> Option<accesskit::TreeUpdate> {
+        self.windows.first_mut().and_then(WindowSlot::initial_tree)
+    }
+
+    fn a11y_action(&mut self, request: &accesskit::ActionRequest) {
+        if let Some(slot) = self.windows.first_mut() {
+            slot.a11y_action(request);
+        }
+    }
+
+    fn a11y_updates(&mut self) -> Vec<accesskit::TreeUpdate> {
+        self.windows
+            .first_mut()
+            .map(WindowSlot::a11y_updates)
+            .unwrap_or_default()
+    }
+}
+
+/// The whole-window door (M213): the platform routes each window's events to
+/// its slot and drops a closed window's state.
+impl<P: Platform> MultiWindowDriver for AlacerApp<P> {
+    fn window_count(&self) -> usize {
+        self.windows.len()
+    }
+
+    fn window_driver(&mut self, index: usize) -> &mut dyn PlatformDriver {
+        &mut self.windows[index]
+    }
+
+    fn window_closed(&mut self, index: usize) -> bool {
+        if index < self.windows.len() {
+            self.windows.remove(index);
+        }
+        self.windows.is_empty()
     }
 }
 
@@ -1556,13 +1849,17 @@ impl alacer_core::settings::SettingSeam for WinitSettings {
 /// window (with its present target), the AccessKit adapter, and the hot-reload
 /// proxy; the app owns what the events mean.
 pub struct WinitPlatform {
+    /// The config `new` was given: the fallback when the loop is started
+    /// without a per-window [`open_window`](Platform::open_window) call.
     config: WindowConfig,
+    /// The configs the app opened, in window order (M213). Drained by the
+    /// first `resumed`, which creates one winit window per config.
+    configs: Vec<WindowConfig>,
     backend_preference: BackendPreference,
-    window: Option<WinitWindow>,
-    adapter: Option<Adapter>,
+    /// The live windows, in the same order as the app's drivers.
+    windows: Vec<WinitWindowEntry>,
     proxy: Option<EventLoopProxy<PlatformEvent>>,
     patch_channel: Option<PatchChannel>,
-    modifiers: alacer_core::events::Modifiers,
     /// The menubar tree waiting for the loop (M220 macOS, M231 Windows):
     /// installed in `resumed`, where the `ActiveEventLoop` (and its proxy)
     /// exists.
@@ -1579,6 +1876,34 @@ pub struct WinitPlatform {
     native_menu: Option<crate::native_menu::NativeMenu>,
 }
 
+/// One winit window and the state that belongs to it (M213): its present
+/// target, its AccessKit adapter, and its keyboard modifiers. The app's
+/// matching slot owns the pipeline and focus; this owns the native window.
+struct WinitWindowEntry {
+    id: WindowId,
+    window: WinitWindow,
+    adapter: Adapter,
+    modifiers: alacer_core::events::Modifiers,
+}
+
+/// The single-window adapter (M186): presents one [`PlatformDriver`] as the
+/// whole window set, so `Platform::run` stays the one-window door.
+struct SingleWindowDriver<'a>(&'a mut dyn PlatformDriver);
+
+impl MultiWindowDriver for SingleWindowDriver<'_> {
+    fn window_count(&self) -> usize {
+        1
+    }
+
+    fn window_driver(&mut self, _index: usize) -> &mut dyn PlatformDriver {
+        self.0
+    }
+
+    fn window_closed(&mut self, _index: usize) -> bool {
+        true
+    }
+}
+
 impl WinitPlatform {
     /// A platform that will open `config`'s window with `backend`'s present
     /// path (the env override still applies, [`BackendPreference::software_env`]).
@@ -1586,16 +1911,15 @@ impl WinitPlatform {
     pub fn new(config: WindowConfig, backend: BackendPreference) -> Self {
         Self {
             config,
+            configs: Vec::new(),
             // The env's own override (the docs' `ALACER_SOFTWARE=1`, now
             // the platform's own): the caller's preference stands unless
             // the env names the software path.
             backend_preference: backend
                 .software_env(std::env::var_os("ALACER_SOFTWARE").as_deref()),
-            window: None,
-            adapter: None,
+            windows: Vec::new(),
             proxy: None,
             patch_channel: None,
-            modifiers: alacer_core::events::Modifiers::default(),
             #[cfg(all(
                 feature = "native-menu",
                 any(target_os = "macos", target_os = "windows")
@@ -1608,17 +1932,9 @@ impl WinitPlatform {
             native_menu: None,
         }
     }
-}
 
-impl Platform for WinitPlatform {
-    fn open_window(&mut self, config: &WindowConfig) -> Result<(), PlatformError> {
-        // winit creates the window in `resumed`, where the ActiveEventLoop
-        // exists; recording the config is the whole pre-loop step.
-        self.config = config.clone();
-        Ok(())
-    }
-
-    fn run(&mut self, driver: &mut dyn PlatformDriver) -> Result<(), PlatformError> {
+    /// Runs the one winit loop over every window, routing by `WindowId`.
+    fn run_loop(&mut self, driver: &mut dyn MultiWindowDriver) -> Result<(), PlatformError> {
         // Windows DPI awareness (M234, ADR-0244): these are the default
         // event-loop attributes, and winit's Windows default is
         // `dpi_aware: true`. Building the loop therefore calls winit's
@@ -1643,6 +1959,21 @@ impl Platform for WinitPlatform {
         event_loop
             .run_app(&mut handler)
             .map_err(PlatformError::Loop)
+    }
+}
+
+impl Platform for WinitPlatform {
+    fn open_window(&mut self, config: &WindowConfig) -> Result<(), PlatformError> {
+        // winit creates the window in `resumed`, where the ActiveEventLoop
+        // exists; recording the config is the whole pre-loop step. One call
+        // per window (M213).
+        self.config = config.clone();
+        self.configs.push(config.clone());
+        Ok(())
+    }
+
+    fn run(&mut self, driver: &mut dyn PlatformDriver) -> Result<(), PlatformError> {
+        self.run_loop(&mut SingleWindowDriver(driver))
     }
 
     fn clipboard(&self) -> std::rc::Rc<dyn alacer_core::clipboard::ClipboardSeam> {
@@ -1678,34 +2009,30 @@ impl Platform for WinitPlatform {
     }
 }
 
-/// The winit event-loop adapter (M186): translates winit's events into the
-/// seam's normalized [`PlatformDriver`] calls.
+impl MultiWindowPlatform for WinitPlatform {
+    fn run_windows(&mut self, driver: &mut dyn MultiWindowDriver) -> Result<(), PlatformError> {
+        self.run_loop(driver)
+    }
+}
+
+/// The winit event-loop adapter (M186, M213): translates winit's events into
+/// the seam's normalized [`PlatformDriver`] calls, one window at a time.
 struct WinitHandler<'a> {
     platform: &'a mut WinitPlatform,
-    driver: &'a mut dyn PlatformDriver,
+    driver: &'a mut dyn MultiWindowDriver,
 }
 
 impl ApplicationHandler<PlatformEvent> for WinitHandler<'_> {
     fn resumed(&mut self, event_loop: &ActiveEventLoop) {
-        let attrs = self.platform.config.attributes();
-        let window = match event_loop.create_window(attrs) {
-            Ok(window) => Arc::new(window),
-            Err(error) => {
-                tracing::error!("window creation failed: {error}");
-                return;
-            }
+        let Self { platform, driver } = self;
+        let configs = if platform.configs.is_empty() {
+            vec![platform.config.clone()]
+        } else {
+            std::mem::take(&mut platform.configs)
         };
-
-        // ADR-5 + accesskit contract: the adapter must exist before the window
-        // is shown for the first time.
-        if let Some(proxy) = self.platform.proxy.clone() {
-            self.platform.adapter = Some(Adapter::with_event_loop_proxy::<PlatformEvent>(
-                event_loop, &window, proxy,
-            ));
-        }
         // M220/M231: the native menubar, once the loop (and its proxy)
         // exists. The model was handed over by the app before `run`; a native
-        // failure is logged and the window still opens (the menubar is
+        // failure is logged and the windows still open (the menubar is
         // platform chrome, never a reason to lose the frame). On Windows the
         // adapter builds the `HMENU` menu and routes its ids; the platform
         // loop's `unsafe` attach is the documented live leg
@@ -1714,52 +2041,80 @@ impl ApplicationHandler<PlatformEvent> for WinitHandler<'_> {
             feature = "native-menu",
             any(target_os = "macos", target_os = "windows")
         ))]
-        if let Some(model) = self.platform.menu_model.take()
-            && let Some(proxy) = self.platform.proxy.clone()
+        if let Some(model) = platform.menu_model.take()
+            && let Some(proxy) = platform.proxy.clone()
         {
             match crate::native_menu::NativeMenu::install(&model, proxy) {
-                Ok(menu) => self.platform.native_menu = Some(menu),
+                Ok(menu) => platform.native_menu = Some(menu),
                 Err(error) => tracing::error!(
                     target: "alacer::platform",
                     "native menu install failed: {error}"
                 ),
             }
         }
-        window.set_visible(true);
-        // The present target is the window's physical extent (M205): the
-        // config's size is logical, winit already scaled it by the
-        // monitor's factor when it created the window. A window the OS has
-        // not mapped yet may report a zero extent; the configured logical
-        // size, scaled, is the honest fallback.
-        let scale = ScaleFactor::new(window.scale_factor());
-        let size = window.inner_size();
-        let (width, height) = if size.width == 0 || size.height == 0 {
-            let (configured_width, configured_height) = self.platform.config.size();
-            (
-                scale.physical_px(configured_width).max(1),
-                scale.physical_px(configured_height).max(1),
-            )
-        } else {
-            (size.width, size.height)
-        };
-        let mut winit_window = WinitWindow {
-            scale,
-            window,
-            backend: None,
-            #[cfg(feature = "backend-softbuffer")]
-            framebuffer: None,
-            pending: PendingFrame::new(),
-            recovery: RecoveryState::new(),
-        };
-        if let Err(error) =
-            winit_window.ensure_backend(self.platform.backend_preference, (width, height))
+        for config in configs
+            .into_iter()
+            .take(driver.window_count().saturating_sub(platform.windows.len()))
         {
-            tracing::error!("backend startup failed: {error}");
-            return;
-        }
-        self.platform.window = Some(winit_window);
-        if let Some(window) = self.platform.window.as_mut() {
-            self.driver.resumed(window);
+            let attrs = config.attributes();
+            let window = match event_loop.create_window(attrs) {
+                Ok(window) => Arc::new(window),
+                Err(error) => {
+                    tracing::error!("window creation failed: {error}");
+                    continue;
+                }
+            };
+            let id = window.id();
+            // ADR-5 + accesskit contract: the adapter must exist before the
+            // window is shown for the first time.
+            let Some(proxy) = platform.proxy.clone() else {
+                tracing::error!("no event-loop proxy: the window cannot be shown");
+                continue;
+            };
+            let adapter =
+                Adapter::with_event_loop_proxy::<PlatformEvent>(event_loop, &window, proxy);
+            window.set_visible(true);
+            // The present target is the window's physical extent (M205):
+            // the config's size is logical, winit already scaled it by the
+            // monitor's factor when it created the window. A window the OS
+            // has not mapped yet may report a zero extent; the configured
+            // logical size, scaled, is the honest fallback.
+            let scale = ScaleFactor::new(window.scale_factor());
+            let size = window.inner_size();
+            let (width, height) = if size.width == 0 || size.height == 0 {
+                let (configured_width, configured_height) = config.size();
+                (
+                    scale.physical_px(configured_width).max(1),
+                    scale.physical_px(configured_height).max(1),
+                )
+            } else {
+                (size.width, size.height)
+            };
+            let mut winit_window = WinitWindow {
+                scale,
+                window,
+                backend: None,
+                #[cfg(feature = "backend-softbuffer")]
+                framebuffer: None,
+                pending: PendingFrame::new(),
+                recovery: RecoveryState::new(),
+            };
+            if let Err(error) =
+                winit_window.ensure_backend(platform.backend_preference, (width, height))
+            {
+                tracing::error!("backend startup failed: {error}");
+                continue;
+            }
+            let index = platform.windows.len();
+            platform.windows.push(WinitWindowEntry {
+                id,
+                window: winit_window,
+                adapter,
+                modifiers: alacer_core::events::Modifiers::default(),
+            });
+            driver
+                .window_driver(index)
+                .resumed(&mut platform.windows[index].window);
         }
     }
 
@@ -1769,16 +2124,32 @@ impl ApplicationHandler<PlatformEvent> for WinitHandler<'_> {
         window_id: WindowId,
         event: WindowEvent,
     ) {
-        let Some(window) = self.platform.window.as_mut() else {
+        let Self { platform, driver } = self;
+        let Some(index) = platform
+            .windows
+            .iter()
+            .position(|entry| entry.id == window_id)
+        else {
             return;
         };
-        if window.window.id() != window_id {
+        if matches!(event, WindowEvent::CloseRequested) {
+            // One window closed: drop its state, keep the rest. The loop
+            // ends only when the last one is gone (M213).
+            platform.windows.remove(index);
+            if driver.window_closed(index) {
+                event_loop.exit();
+            }
             return;
         }
-        // AccessKit observes every platform event.
-        if let Some(adapter) = &mut self.platform.adapter {
-            adapter.process_event(&window.window, &event);
-        }
+        let WinitWindowEntry {
+            window,
+            adapter,
+            modifiers,
+            ..
+        } = &mut platform.windows[index];
+        // AccessKit observes every platform event, per window.
+        adapter.process_event(&window.window, &event);
+        let driver = driver.window_driver(index);
 
         match event {
             WindowEvent::Resized(size) => {
@@ -1790,7 +2161,7 @@ impl ApplicationHandler<PlatformEvent> for WinitHandler<'_> {
                 let width = size.width.max(1);
                 let height = size.height.max(1);
                 window.resize(width, height);
-                self.driver.resized(window, width, height);
+                driver.resized(window, width, height);
             }
             // A scale change is a resize in physical space (M205,
             // ADR-0225): the same logical layout maps onto a different
@@ -1816,22 +2187,22 @@ impl ApplicationHandler<PlatformEvent> for WinitHandler<'_> {
                 let width = width.max(1);
                 let height = height.max(1);
                 window.resize(width, height);
-                self.driver.resized(window, width, height);
+                driver.resized(window, width, height);
                 window.request_redraw();
             }
             WindowEvent::RedrawRequested => {
-                self.driver.redraw(window);
+                driver.redraw(window);
                 // The a11y frame boundary (ADR-0015): the tick produced this
                 // frame's delta and the sink holds its `TreeUpdate`; drain it
-                // now, while the pass that built it is still this frame.
-                for update in self.driver.a11y_updates() {
-                    if let Some(adapter) = &mut self.platform.adapter {
-                        adapter.update_if_active(|| update);
-                    }
+                // now, while the pass that built it is still this frame. Each
+                // window drains its own sink into its own adapter.
+                let updates = driver.a11y_updates();
+                for update in updates {
+                    adapter.update_if_active(|| update);
                 }
             }
             WindowEvent::ThemeChanged(theme) => {
-                self.driver.theme_changed(theme == Theme::Dark);
+                driver.theme_changed(theme == Theme::Dark);
             }
             WindowEvent::CursorMoved { position, .. } => {
                 // The pointer arrives in physical pixels; the app hit-tests
@@ -1842,29 +2213,27 @@ impl ApplicationHandler<PlatformEvent> for WinitHandler<'_> {
                     alacer_core::num::i32_to_f32(f64_to_i32(position.x)),
                     alacer_core::num::i32_to_f32(f64_to_i32(position.y)),
                 );
-                self.driver
-                    .cursor_moved(window.scale().point_to_logical(physical));
+                driver.cursor_moved(window.scale().point_to_logical(physical));
             }
             WindowEvent::CursorLeft { .. } => {
-                self.driver.cursor_left(window);
+                driver.cursor_left(window);
             }
             WindowEvent::MouseInput { state, button, .. } => {
                 if let Some(button) = mouse_button(button) {
-                    self.driver
-                        .mouse_input(state == ElementState::Pressed, button);
+                    driver.mouse_input(state == ElementState::Pressed, button);
                 }
             }
             WindowEvent::MouseWheel { delta, .. } => {
                 // Pixel deltas are physical; line deltas are already
                 // logical lines (M205, ADR-0225).
-                self.driver.wheel(wheel_delta(delta, window.scale()));
+                driver.wheel(wheel_delta(delta, window.scale()));
             }
-            WindowEvent::ModifiersChanged(modifiers) => {
-                let state = modifiers.state();
-                self.platform.modifiers.shift = state.shift_key();
-                self.platform.modifiers.control = state.control_key();
-                self.platform.modifiers.alt = state.alt_key();
-                self.platform.modifiers.meta = state.super_key();
+            WindowEvent::ModifiersChanged(changed) => {
+                let state = changed.state();
+                modifiers.shift = state.shift_key();
+                modifiers.control = state.control_key();
+                modifiers.alt = state.alt_key();
+                modifiers.meta = state.super_key();
             }
             // Keyboard routes to the focused widget (§10.3) — focus-routed,
             // never hit-tested. Editing acts on presses; releases pass too
@@ -1874,48 +2243,67 @@ impl ApplicationHandler<PlatformEvent> for WinitHandler<'_> {
                     &event.logical_key,
                     event.text.as_deref(),
                     event.state,
-                    self.platform.modifiers,
+                    *modifiers,
                 );
-                self.driver.key(mapped);
+                driver.key(mapped);
             }
             // IME composition (§10.3): preedit is composing input; commit is
             // final text. Enabled/Disabled carry no widget-level meaning —
             // the pipeline's ImeRequest owns the attachment decision.
             WindowEvent::Ime(ime) => {
                 if let Some(mapped) = keys::map_ime_event(&ime) {
-                    self.driver.ime(mapped);
+                    driver.ime(mapped);
                 }
-            }
-            WindowEvent::CloseRequested => {
-                event_loop.exit();
             }
             _ => {}
         }
     }
 
     fn user_event(&mut self, _event_loop: &ActiveEventLoop, event: PlatformEvent) {
+        let Self { platform, driver } = self;
         match event {
-            PlatformEvent::AccessKit(access) => match access.window_event {
-                AccessKitWindowEvent::InitialTreeRequested => {
-                    if let Some(update) = self.driver.initial_tree()
-                        && let Some(adapter) = &mut self.platform.adapter
-                    {
-                        adapter.update_if_active(|| update);
+            PlatformEvent::AccessKit(access) => {
+                let Some(index) = platform
+                    .windows
+                    .iter()
+                    .position(|entry| entry.id == access.window_id)
+                else {
+                    return;
+                };
+                match access.window_event {
+                    AccessKitWindowEvent::InitialTreeRequested => {
+                        if let Some(update) = driver.window_driver(index).initial_tree() {
+                            platform.windows[index].adapter.update_if_active(|| update);
+                        }
                     }
+                    AccessKitWindowEvent::ActionRequested(request) => {
+                        driver.window_driver(index).a11y_action(&request);
+                    }
+                    AccessKitWindowEvent::AccessibilityDeactivated => {}
                 }
-                AccessKitWindowEvent::ActionRequested(request) => {
-                    self.driver.a11y_action(&request);
+            }
+            // A patch is a source change, not a window's: every window
+            // regenerates its view, each against its own pipeline.
+            PlatformEvent::Patch => {
+                for index in 0..driver.window_count() {
+                    driver.window_driver(index).user_event(PlatformEvent::Patch);
                 }
-                AccessKitWindowEvent::AccessibilityDeactivated => {}
-            },
-            PlatformEvent::Patch => self.driver.user_event(PlatformEvent::Patch),
-            PlatformEvent::Menu(action) => self.driver.menu(action),
+            }
+            // The menubar is app-global: one dispatch, through window 0's
+            // shared dispatcher.
+            PlatformEvent::Menu(action) => {
+                if driver.window_count() > 0 {
+                    driver.window_driver(0).menu(action);
+                }
+            }
         }
     }
 
     fn about_to_wait(&mut self, _event_loop: &ActiveEventLoop) {
-        if let Some(window) = self.platform.window.as_mut() {
-            self.driver.about_to_wait(window);
+        let Self { platform, driver } = self;
+        for index in 0..platform.windows.len() {
+            let window = &mut platform.windows[index].window;
+            driver.window_driver(index).about_to_wait(window);
         }
     }
 }

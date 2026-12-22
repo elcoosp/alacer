@@ -161,6 +161,48 @@ pub trait PlatformWindow {
     }
 }
 
+/// The app's side of the seam for N windows (M213, ADR-0258): the platform
+/// addresses one window's driver at a time and tells the app when one closes.
+///
+/// Each window keeps its own [`PlatformDriver`] (its pipeline, focus, a11y
+/// sink, damage). The app behind this trait owns the windows and their
+/// order; the platform owns the native windows and routes events.
+pub trait MultiWindowDriver {
+    /// The number of windows still open.
+    fn window_count(&self) -> usize;
+
+    /// The per-window driver at `index` (0-based, the opening order).
+    ///
+    /// # Panics
+    ///
+    /// A platform only asks for indexes it was told about by
+    /// [`window_count`](Self::window_count); an out-of-range ask is the
+    /// platform's bug.
+    fn window_driver(&mut self, index: usize) -> &mut dyn PlatformDriver;
+
+    /// The platform closed window `index`: the app drops its pipeline and
+    /// view state. Answers `true` when it was the last window, so the loop
+    /// knows to exit.
+    fn window_closed(&mut self, index: usize) -> bool;
+}
+
+/// A platform that can run more than one window in one event loop (M213,
+/// ADR-0258).
+///
+/// Kept beside [`Platform`] rather than folded into it so the single-window
+/// contract (and every embedder implementing it) stays exactly the trait it
+/// was: the multi-window door is opt-in, and `AppBuilder::run_windows_on`
+/// names it.
+pub trait MultiWindowPlatform {
+    /// Runs the event loop for an app with N windows, routing each window's
+    /// events to its own [`PlatformDriver`].
+    ///
+    /// # Errors
+    ///
+    /// [`PlatformError`] when the loop fails to start or run.
+    fn run_windows(&mut self, driver: &mut dyn MultiWindowDriver) -> Result<(), PlatformError>;
+}
+
 /// The app's side of the seam: normalized events in, frame work out.
 ///
 /// [`crate::AlacerApp`] is the one production implementation. The methods

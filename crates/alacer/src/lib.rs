@@ -152,6 +152,26 @@ use std::sync::Arc;
 /// widgets (core-only dependencies) can shape and measure text (ADR-9).
 #[must_use]
 pub fn pipeline_default() -> PassPipeline {
+    pipeline_with_flux(alacer_core::Flux::new())
+}
+
+/// Assembles the default pipeline over `flux` instead of a fresh one
+/// (M213, ADR-0258): the multi-window door. Two pipelines assembled from
+/// [`Flux::fork`](alacer_core::Flux::fork) of one root share the signal
+/// graph, so a write in either window reruns both windows' effects, while
+/// each pipeline keeps its own arena, focus, a11y sink, and damage.
+///
+/// ```no_run
+/// use alacer::prelude::Flux;
+///
+/// let flux = Flux::new();
+/// let count = flux.signal(0_i32);
+/// let left = alacer::pipeline_with_flux(flux.fork());
+/// let right = alacer::pipeline_with_flux(flux.fork());
+/// # let _ = (count, left, right);
+/// ```
+#[must_use]
+pub fn pipeline_with_flux(flux: alacer_core::Flux) -> PassPipeline {
     alacer_core::text_seam::install(Rc::new(alacer_text::ThreadLocalTextSeam));
     // The localization seam's plural rules ride the adopted ICU core
     // (ADR-0200): core owns the vocabulary, the assembly installs the
@@ -168,7 +188,7 @@ pub fn pipeline_default() -> PassPipeline {
     let clipboard = Rc::new(alacer_platform::clipboard::ArboardClipboard::new());
     alacer_core::clipboard::install(clipboard);
     alacer_core::passes::PassPipeline::new(
-        alacer_core::Flux::new(),
+        flux,
         Box::new(alacer_layout::LayoutHost::new(Arc::new(
             alacer_text::ThreadLocalMeasurer,
         ))),

@@ -357,6 +357,28 @@ impl Flux {
         self.owner.with(|| RwSignal::new(value))
     }
 
+    /// Forks the reactive graph for another window (M213, ADR-0258): the
+    /// fork shares this flux's [`Owner`], so every signal created on either
+    /// handle is visible to both and one write reruns the effects of every
+    /// fork. The mask queue and the causal capture are the fork's own, so
+    /// each window's `NodeId`s stay in its own arena's namespace, and the
+    /// effects a fork's bindings register are dropped with it (closing a
+    /// window unsubscribes that window, never the others).
+    ///
+    /// The counters are shared: the scheduling-contract tests read one
+    /// number for the whole app, and an effect rerun is an effect rerun
+    /// whichever window's binding caused it.
+    #[must_use]
+    pub fn fork(&self) -> Self {
+        Self {
+            queue: Arc::new(Mutex::new(MaskQueue::default())),
+            counters: Arc::clone(&self.counters),
+            capture: Arc::new(Mutex::new(CausalCapture::default())),
+            owner: self.owner.clone(),
+            effects: Vec::new(),
+        }
+    }
+
     /// Creates a memo with automatic dependency tracking.
     pub fn memo<T, F>(&self, fun: F) -> Memo<T>
     where
@@ -580,6 +602,32 @@ mod tests {
             flux.take_pending_masks().is_empty(),
             "drain empties the queue"
         );
+    }
+
+    #[test]
+    fn a_fork_shares_signals_but_keeps_its_own_mask_queue() {
+        let _guard = super::batch_test_lock();
+        let root = Flux::new();
+        let signal = root.signal(0i32);
+        let mut left = root.fork();
+        let mut right = root.fork();
+        // The same NodeId in two windows: the mask queues must not merge,
+        // because each id means a different node in a different arena.
+        let node = crate::arena::NodeId::INVALID;
+        left.bind(signal, node, |_| Change::PAINT);
+        right.bind(signal, node, |_| Change::LAYOUT);
+        assert!(left.take_pending_masks().contains_key(&node));
+        assert!(right.take_pending_masks().contains_key(&node));
+
+        // One write reaches both windows' effects.
+        signal.set(1);
+        assert_eq!(left.take_pending_masks().get(&node), Some(&Change::PAINT));
+        assert_eq!(right.take_pending_masks().get(&node), Some(&Change::LAYOUT));
+
+        // Dropping one fork drops only its effects: the other still hears.
+        drop(left);
+        signal.set(2);
+        assert_eq!(right.take_pending_masks().get(&node), Some(&Change::LAYOUT));
     }
 
     #[test]

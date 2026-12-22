@@ -74,7 +74,9 @@ impl Damage {
     /// Rebuilding through [`DamageBuilder`] can only merge regions, never
     /// shrink one: the physical repaint covers at least the scaled logical
     /// damage (over-paint is safe, under-paint is the bug the damage model
-    /// refuses).
+    /// refuses). Each mapped region is expanded outward to whole pixels
+    /// (M206, ADR-0256, [`crate::geom::expand_region_to_pixels`]) before the
+    /// merge, so a region covers every pixel the scaled change touches.
     #[must_use]
     pub fn scaled(&self, scale: ScaleFactor, viewport: Size) -> Damage {
         if scale.is_one() || self.full {
@@ -84,7 +86,7 @@ impl Damage {
         builder.extend(
             self.regions(viewport)
                 .into_iter()
-                .map(|region| scale.rect_to_physical(region)),
+                .map(|region| crate::geom::expand_region_to_pixels(scale.rect_to_physical(region))),
         );
         builder.finish(scale.size_to_physical(viewport))
     }

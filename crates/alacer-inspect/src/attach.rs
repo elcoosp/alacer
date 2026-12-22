@@ -10,29 +10,41 @@
 //! [`attach_inspector`]'s rustdoc and `crates/alacer/examples/inspector_attach.rs`.
 
 use crate::recorder::CausalRecorder;
-use crate::server::InspectorServer;
+use crate::server::{InspectorServer, OriginAllowlist};
 use alacer_core::passes::PassPipeline;
 use std::fmt;
 
-/// Options the attach call takes: the address to serve on and the app name
-/// the greeting carries.
+/// Options the attach call takes: the address to serve on, the app name
+/// the greeting carries, and the inspector's security policy (the browser
+/// origin allowlist and the optional token, M200).
 ///
-/// The defaults are the demo canon — the port `inspector_demo` printed and
-/// `docs/inspector-protocol.md` documents — with port `0` picking a free
-/// one for tests and parallel apps.
-#[derive(Debug, Clone)]
+/// The defaults are the demo canon and the secure canon: the port
+/// `inspector_demo` printed (and `docs/inspector-protocol.md` documents,
+/// with port `0` picking a free one for tests and parallel apps), no
+/// browser origin allowed, and no token (the environment's
+/// `ALACER_INSPECT_TOKEN` still applies when set). A native client that
+/// sends no `Origin` connects by default; a browser page must be
+/// allowlisted.
+#[derive(Clone)]
 pub struct InspectorOptions {
     addr: String,
     app: String,
+    origins: Vec<String>,
+    allow_any_origin: bool,
+    token: Option<String>,
 }
 
 impl InspectorOptions {
-    /// The canon options: `127.0.0.1:9217`, the app named "alacer app".
+    /// The canon options: `127.0.0.1:9217`, the app named "alacer app", no
+    /// allowed browser origin, no token option.
     #[must_use]
     pub fn new() -> Self {
         Self {
             addr: "127.0.0.1:9217".to_string(),
             app: "alacer app".to_string(),
+            origins: Vec::new(),
+            allow_any_origin: false,
+            token: None,
         }
     }
 
@@ -50,6 +62,45 @@ impl InspectorOptions {
     pub fn app(mut self, app: impl Into<String>) -> Self {
         self.app = app.into();
         self
+    }
+
+    /// Allows one browser origin through the handshake (M200). The default
+    /// allowlist is empty: every `http(s)://` origin is refused.
+    #[must_use]
+    pub fn allow_origin(mut self, origin: impl Into<String>) -> Self {
+        self.origins.push(origin.into());
+        self
+    }
+
+    /// Allows every browser origin: the explicit wildcard opt-in, never a
+    /// default (M200).
+    #[must_use]
+    pub fn allow_any_origin(mut self) -> Self {
+        self.allow_any_origin = true;
+        self
+    }
+
+    /// Requires the token as `/ws?token=…` (M200), overriding
+    /// `ALACER_INSPECT_TOKEN`. The token is never logged and never rides a
+    /// wire event.
+    #[must_use]
+    pub fn token(mut self, token: impl Into<String>) -> Self {
+        self.token = Some(token.into());
+        self
+    }
+}
+
+impl fmt::Debug for InspectorOptions {
+    // The token is a secret: it never prints, even through a `{:?}` in a
+    // log line.
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("InspectorOptions")
+            .field("addr", &self.addr)
+            .field("app", &self.app)
+            .field("origins", &self.origins)
+            .field("allow_any_origin", &self.allow_any_origin)
+            .field("token", &self.token.as_ref().map(|_| "<redacted>"))
+            .finish()
     }
 }
 
@@ -207,10 +258,17 @@ pub fn attach_inspector(
     pipeline: &mut PassPipeline,
     options: InspectorOptions,
 ) -> Result<InspectorHandle, InspectorAttachError> {
-    // The options move in: the name and the address are the attach's own
-    // facts now (the recorder labels itself with the name; the refusal
-    // carries the address verbatim).
-    let InspectorOptions { addr, app } = options;
+    // The options move in: the name, the address, and the security policy
+    // are the attach's own facts now (the recorder labels itself with the
+    // name; the refusal carries the address verbatim; the token never
+    // prints).
+    let InspectorOptions {
+        addr,
+        app,
+        origins,
+        allow_any_origin,
+        token,
+    } = options;
 
     // One recorder, two shapes: the observer handle forwards into the
     // shared rings; the caller's clone reads them in-process (the same
@@ -219,14 +277,27 @@ pub fn attach_inspector(
     let observer = recorder.clone_handle();
     let reader = recorder.clone();
 
+    // The origin policy: the explicit origins, then the wildcard only when
+    // the caller opted in (never a default).
+    let mut allowlist = OriginAllowlist::new();
+    for origin in origins {
+        allowlist = allowlist.allow(origin);
+    }
+    if allow_any_origin {
+        allowlist = allowlist.allow_any();
+    }
+
     // The bind first: a refused attach changes nothing (the failure
     // discipline above).
-    let server = InspectorServer::bind(&addr, recorder, app.as_str()).map_err(|source| {
-        InspectorAttachError::Bind {
+    let mut server = InspectorServer::bind(&addr, recorder, app.as_str())
+        .map(|server| server.origin_allowlist(allowlist))
+        .map_err(|source| InspectorAttachError::Bind {
             addr: addr.clone(),
             source,
-        }
-    })?;
+        })?;
+    if let Some(token) = token {
+        server = server.token(token);
+    }
     let port = server.port();
 
     pipeline.set_observer(Box::new(observer));

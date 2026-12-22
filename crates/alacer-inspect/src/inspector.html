@@ -211,7 +211,7 @@ const MAX_HEATMAP = 120;
 // The protocol this client speaks: it must agree with the server's
 // PROTOCOL_VERSION (alacer_inspect::wire) or the panels may read fields
 // the server never sends. The m276 suite pins the two constants together.
-const PROTOCOL_VERSION = 2;
+const PROTOCOL_VERSION = 3;
 const logEl = document.getElementById("log");
 const logSeed = logEl.innerHTML;
 let latestFrame = null;
@@ -507,7 +507,11 @@ function renderFrame(frame) {
 
 function connect() {
   const state = document.getElementById("state");
-  const wsUrl = (location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/ws";
+  // The optional token rides the page's own query (`/?token=…`), presented
+  // to the server as `/ws?token=…` (the documented handshake credential).
+  const token = new URLSearchParams(location.search).get("token");
+  const query = token ? "?token=" + encodeURIComponent(token) : "";
+  const wsUrl = (location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/ws" + query;
   socket = new WebSocket(wsUrl);
   socket.onopen = () => {
     state.textContent = "connected"; state.className = "on";

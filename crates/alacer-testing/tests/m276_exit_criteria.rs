@@ -171,7 +171,7 @@ fn the_frame_event_carries_the_viewport() {
 
 #[test]
 fn the_version_bump_is_consistent() {
-    assert_eq!(PROTOCOL_VERSION, 2, "the server speaks protocol version 2");
+    assert_eq!(PROTOCOL_VERSION, 3, "the server speaks protocol version 3");
     assert_eq!(
         client_version(),
         PROTOCOL_VERSION,
@@ -182,7 +182,7 @@ fn the_version_bump_is_consistent() {
         "the protocol document names the same version"
     );
     assert!(
-        PROTOCOL.contains(r#"{"kind":"hello","version":2"#),
+        PROTOCOL.contains(r#"{"kind":"hello","version":3"#),
         "the documented greeting carries the bumped version"
     );
 }

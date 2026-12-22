@@ -48,6 +48,6 @@ pub use attach::{
     attach_inspector,
 };
 pub use recorder::{CausalRecorder, RecorderHandle};
-pub use server::InspectorServer;
+pub use server::{InspectorServer, OriginAllowlist};
 pub use trace::{TRACE_DISPLAY_TIME_UNIT, TRACE_PROCESS_ID, TRACE_THREAD_ID, chrome_trace};
 pub use wire::{PROTOCOL_VERSION, WireEvent};

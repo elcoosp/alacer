@@ -16,13 +16,14 @@ use std::collections::HashSet;
 
 /// The protocol version this server speaks. Clients gate on it.
 ///
-/// Version 2 (M276, ADR-0205) adds the inspector panel v2 vocabulary:
-/// the `provenance` ask and its answer (the signal writes, the reactive
-/// edges, and the latest frame's pass ledger in one event), and the
-/// `frame` event's `viewport` field (the mask heatmap's coordinate
-/// space). Version 1 clients that ignore unknown kinds and fields keep
-/// working; the additions are additive by the rule below.
-pub const PROTOCOL_VERSION: u32 = 2;
+/// Version 3 (M200, ADR-0255) adds the handshake's security policy: the
+/// `Origin` allowlist (browser origins refused by default) and the
+/// optional `/ws?token=…` credential. The message vocabulary is unchanged
+/// from version 2 (M276, ADR-0205: the `provenance` ask and answer, the
+/// `frame` event's `viewport` field). Older clients that ignore unknown
+/// kinds and fields keep working; a stale client sees the version
+/// disagreement in its log.
+pub const PROTOCOL_VERSION: u32 = 3;
 
 /// The server's greeting, sent on every accepted connection.
 #[derive(Debug, Clone, Serialize, PartialEq)]
@@ -2604,7 +2605,7 @@ mod tests {
         };
         let json = serde_json::to_string(&hello).expect("hello json");
         assert_eq!(
-            json, r#"{"kind":"hello","version":2,"app":"demo","facts":0,"gate":null}"#,
+            json, r#"{"kind":"hello","version":3,"app":"demo","facts":0,"gate":null}"#,
             "the documented greeting shape — the fact count beside the app, the gate beside the cursor source"
         );
         // A gated greeting names the tiers the session starts under
@@ -2620,7 +2621,7 @@ mod tests {
         let json = serde_json::to_string(&gated).expect("hello json");
         assert_eq!(
             json,
-            r#"{"kind":"hello","version":2,"app":"demo","facts":0,"gate":["themes","frames"]}"#,
+            r#"{"kind":"hello","version":3,"app":"demo","facts":0,"gate":["themes","frames"]}"#,
             "the gate rides the tier vocabulary"
         );
     }

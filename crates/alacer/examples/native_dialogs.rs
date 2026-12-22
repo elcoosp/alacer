@@ -1,9 +1,16 @@
-//! M221 (ADR-0242): the native dialog and tray seams driven from a window.
+//! M221 (ADR-0242), Windows specifics M232 (ADR-0253): the native dialog
+//! and tray seams driven from a window.
 //!
 //! Every button asks the real OS: `rfd`'s file panels and alerts through
 //! [`NativeDialogs`], and the tray's status item through [`TrayHost`]. The
 //! tray menu's choices are routed back into the app and drained by the
 //! *Drain tray events* button (a production app drains on its idle hook).
+//!
+//! On Windows the panels are `IFileOpenDialog`/`IFileDialog` and the alerts
+//! are `TaskDialogIndirect`; the tray is the notification area
+//! (`Shell_NotifyIcon`). The dialog handle's owner slot is handed to the
+//! app loop ([`AppBuilder::dialog_owner`]), so the panels open owned by the
+//! Alacer window instead of the foreground window.
 //!
 //! Run with:
 //! `cargo run -p alacer --example native_dialogs --features dialogs,tray`
@@ -11,7 +18,8 @@
 //!
 //! [H] The live leg is human-verified: the panels, alerts and the status item
 //! are real OS windows, so a human at the desktop must answer them. The model
-//! and its routing are covered headlessly by `m221_exit_criteria.rs`.
+//! and its routing are covered headlessly by `m221_exit_criteria.rs` and
+//! `m232_exit_criteria.rs`.
 
 use std::cell::RefCell;
 use std::rc::Rc;
@@ -112,6 +120,9 @@ fn main() {
     }
 
     let dialogs = Rc::new(RefCell::new(NativeDialogs::new()));
+    // The app loop owns the window; this slot lets it hand the dialog seam
+    // the owner handle once the window exists (M232).
+    let dialogs_owner = dialogs.borrow().owner_slot();
     let tray_hide = Rc::clone(&tray);
     let tray_show = Rc::clone(&tray);
     let tray_drain = Rc::clone(&tray);
@@ -119,6 +130,7 @@ fn main() {
     let config_for_toggle = tray_config.clone();
 
     let result = AppBuilder::new(pipeline)
+        .dialog_owner(dialogs_owner)
         .mount(move |pipeline| {
             let root = pipeline.mount_root(Column::new().gap(8.0).padding(16.0).boxed());
             let status = pipeline.flux().signal(String::from("ready"));

@@ -146,6 +146,19 @@ pub trait PlatformWindow {
     ///
     /// [`HandleError`] when the platform has no handle to give.
     fn display_handle(&self) -> Result<RawDisplayHandle, HandleError>;
+
+    /// The native window as a dialog owner (M232): the parent handle
+    /// `rfd` attaches its panels to on Windows (`IFileDialog::Show`'s
+    /// `HWND`), macOS (the sheet's window) and the XDG portal.
+    ///
+    /// The default answers `None`: a platform with no native window (a
+    /// mock, a headless host) has nothing to own a dialog.
+    /// [`crate::WinitPlatform`] answers the live window, so a
+    /// [`NativeDialogs`](crate::NativeDialogs) request made while a window
+    /// exists rides it.
+    fn dialog_owner(&self) -> Option<crate::dialogs::DialogOwner> {
+        None
+    }
 }
 
 /// The app's side of the seam: normalized events in, frame work out.

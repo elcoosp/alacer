@@ -568,7 +568,7 @@ impl AppBuilder {
 
     /// Shares the dialog owner slot with the app (M232): once the window
     /// exists, the loop writes the live window handle into `slot`, so the
-    /// [`NativeDialogs`](crate::NativeDialogs) handle that owns it attaches
+    /// [`NativeDialogs`] handle that owns it attaches
     /// its panels to the window on the next request.
     ///
     /// The slot is [`NativeDialogs::owner_slot`]'s clone. On Windows it

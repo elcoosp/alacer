@@ -57,6 +57,7 @@ resize, present, and the native handles.
 | `resize` | resize the present target |
 | `present` | present a frame (the damage ladder lives behind it) |
 | `window_handle` | the native window handle (escape hatch) |
+| `dialog_owner` | the dialog parent window (M232): the owner handle the OS attaches a panel to |
 | `display_handle` | the native display handle (escape hatch) |
 
 #### `PlatformDriver`

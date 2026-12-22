@@ -517,16 +517,38 @@ impl MessageCatalog {
     /// locale it was found in.
     #[must_use]
     pub fn lookup(&self, locale: &Locale, id: &str) -> Option<(&Locale, &str)> {
-        for candidate in locale.fallback_chain() {
-            if let Some(entry) = self
-                .entries
-                .iter()
-                .find(|entry| entry.id == id && entry.locale == candidate)
-            {
-                return Some((&entry.locale, &entry.template));
+        self.lookup_entry(locale, id)
+            .map(|entry| (&entry.locale, entry.template.as_str()))
+    }
+
+    /// The entry `id` resolves to on `locale`'s fallback chain.
+    ///
+    /// This walks the chain as borrowed tag slices instead of materializing
+    /// [`Locale::fallback_chain`]'s vector: a warm format asks the same
+    /// chain every frame and must not allocate to do it.
+    fn lookup_entry(&self, locale: &Locale, id: &str) -> Option<&CatalogEntry> {
+        let mut candidate = locale.as_str();
+        loop {
+            if let Some(entry) = self.find(id, candidate) {
+                return Some(entry);
+            }
+            match candidate.rfind('-') {
+                Some(index) => candidate = &candidate[..index],
+                None => break,
             }
         }
-        None
+        if candidate == DEFAULT_LOCALE {
+            None
+        } else {
+            self.find(id, DEFAULT_LOCALE)
+        }
+    }
+
+    /// The first entry for `id` written in exactly `tag`.
+    fn find(&self, id: &str, tag: &str) -> Option<&CatalogEntry> {
+        self.entries
+            .iter()
+            .find(|entry| entry.id == id && entry.locale.as_str() == tag)
     }
 
     /// Formats `id` for `locale`, or answers a named miss.
@@ -537,18 +559,42 @@ impl MessageCatalog {
     /// seam is installed ([`with_plural_rules`]).
     #[must_use]
     pub fn format(&self, locale: &Locale, id: &str, args: &Arguments<'_>) -> Message {
-        match self.lookup(locale, id) {
-            Some((resolved, template)) => Message {
-                text: render(template, args, resolved, None),
-                miss: None,
-            },
-            None => Message {
-                text: format!("[missing: {id}]"),
-                miss: Some(MessageMiss {
-                    id: id.to_string(),
-                    locale: locale.clone(),
-                }),
-            },
+        let mut text = String::new();
+        let miss = self.format_into(locale, id, args, &mut text);
+        Message { text, miss }
+    }
+
+    /// Formats `id` for `locale` into a caller-owned buffer, reusing its
+    /// capacity, and answers the miss when the lookup resolved nowhere.
+    ///
+    /// `out` is cleared first and then filled; a caller that formats the same
+    /// message every frame keeps one `String` and pays no allocation after its
+    /// first growth. This is [`Self::format`] with the text buffer hoisted out
+    /// of the loop, and its rendered text is identical.
+    ///
+    /// # Panics
+    ///
+    /// Panics when the template carries a plural block and no plural-rules
+    /// seam is installed ([`with_plural_rules`]).
+    pub fn format_into(
+        &self,
+        locale: &Locale,
+        id: &str,
+        args: &Arguments<'_>,
+        out: &mut String,
+    ) -> Option<MessageMiss> {
+        out.clear();
+        if let Some(entry) = self.lookup_entry(locale, id) {
+            render_into(&entry.template, args, &entry.locale, None, out);
+            None
+        } else {
+            out.push_str("[missing: ");
+            out.push_str(id);
+            out.push(']');
+            Some(MessageMiss {
+                id: id.to_string(),
+                locale: locale.clone(),
+            })
         }
     }
 }
@@ -596,12 +642,27 @@ impl Message {
 /// no-ICU fallback of [`format_number`], and the message grammar's stable
 /// number form.
 fn render_number(number: f64) -> String {
-    number.to_string()
+    let mut out = String::new();
+    write_number(&mut out, number);
+    out
 }
 
-/// Renders `template`, replacing `#` with `number` when a plural supplied it.
-fn render(template: &str, args: &Arguments<'_>, locale: &Locale, number: Option<f64>) -> String {
-    let mut out = String::new();
+/// Writes a number in the message grammar's stable decimal form into `out`,
+/// without the intermediate `String` `to_string` would allocate.
+fn write_number(out: &mut String, number: f64) {
+    use std::fmt::Write as _;
+    let _ = write!(out, "{number}");
+}
+
+/// Renders `template` into `out`, replacing `#` with `number` when a plural
+/// supplied it.
+fn render_into(
+    template: &str,
+    args: &Arguments<'_>,
+    locale: &Locale,
+    number: Option<f64>,
+    out: &mut String,
+) {
     let mut rest = template;
     while let Some(current) = rest.chars().next() {
         match current {
@@ -615,7 +676,7 @@ fn render(template: &str, args: &Arguments<'_>, locale: &Locale, number: Option<
             }
             '{' => {
                 if let Some(length) = matching_brace(rest) {
-                    out.push_str(&render_field(&rest[1..length - 1], args, locale));
+                    render_field_into(&rest[1..length - 1], args, locale, out);
                     rest = &rest[length..];
                 } else {
                     out.push('{');
@@ -624,7 +685,7 @@ fn render(template: &str, args: &Arguments<'_>, locale: &Locale, number: Option<
             }
             '#' => {
                 if let Some(count) = number {
-                    out.push_str(&render_number(count));
+                    write_number(out, count);
                 } else {
                     out.push('#');
                 }
@@ -636,7 +697,6 @@ fn render(template: &str, args: &Arguments<'_>, locale: &Locale, number: Option<
             }
         }
     }
-    out
 }
 
 /// The length of the brace-delimited run starting at `input`'s first `{`,
@@ -658,94 +718,131 @@ fn matching_brace(input: &str) -> Option<usize> {
     None
 }
 
-/// Splits `input` on top-level commas (commas inside braces stay in place).
-fn split_top_level(input: &str) -> Vec<&str> {
-    let mut parts = Vec::new();
+/// Splits a `{...}` field at its first two top-level commas (commas inside
+/// braces stay in place), borrowing the slices instead of collecting them.
+///
+/// The first answer is the name; the second, when the field has a second
+/// top-level comma, is the kind and the remainder exactly as it was spelled
+/// (the selectors, joined by the commas that stayed in place).
+fn split_field(field: &str) -> (&str, Option<(&str, &str)>) {
     let mut depth = 0_usize;
-    let mut start = 0_usize;
-    for (index, character) in input.char_indices() {
+    let mut first = None;
+    for (index, character) in field.char_indices() {
         match character {
             '{' => depth += 1,
             '}' => depth = depth.saturating_sub(1),
             ',' if depth == 0 => {
-                parts.push(&input[start..index]);
-                start = index + 1;
+                if let Some(start) = first {
+                    return (
+                        &field[..start],
+                        Some((&field[start + 1..index], &field[index + 1..])),
+                    );
+                }
+                first = Some(index);
             }
             _ => {}
         }
     }
-    parts.push(&input[start..]);
-    parts
-}
-
-/// Renders one `{...}` field: an interpolation or a plural block.
-fn render_field(field: &str, args: &Arguments<'_>, locale: &Locale) -> String {
-    let parts = split_top_level(field);
-    match parts.as_slice() {
-        [name] => {
-            let name = name.trim();
-            args.get(name)
-                .map_or_else(|| format!("{{{name}}}"), Argument::render)
-        }
-        [name, kind, selectors @ ..] if kind.trim() == "plural" && !selectors.is_empty() => {
-            render_plural(name.trim(), &selectors.join(","), args, locale)
-        }
-        _ => format!("{{{field}}}"),
+    match first {
+        Some(start) => (&field[..start], Some((&field[start + 1..], ""))),
+        None => (field, None),
     }
 }
 
-/// Renders a plural block: the exact `=N` selector, then the category the
-/// seam answers, then `other` (CLDR's required fallback); with no matching
-/// body, the number alone (never the empty string).
-fn render_plural(name: &str, body: &str, args: &Arguments<'_>, locale: &Locale) -> String {
+/// Renders one `{...}` field into `out`: an interpolation or a plural block.
+fn render_field_into(field: &str, args: &Arguments<'_>, locale: &Locale, out: &mut String) {
+    match split_field(field) {
+        (name, None) => {
+            let name = name.trim();
+            if let Some(argument) = args.get(name) {
+                write_argument(out, argument);
+            } else {
+                out.push('{');
+                out.push_str(name);
+                out.push('}');
+            }
+        }
+        (name, Some((kind, selectors))) if kind.trim() == "plural" && !selectors.is_empty() => {
+            render_plural_into(name.trim(), selectors, args, locale, out);
+        }
+        _ => {
+            out.push('{');
+            out.push_str(field);
+            out.push('}');
+        }
+    }
+}
+
+/// Writes one interpolated argument into `out` without an intermediate
+/// `String`.
+fn write_argument(out: &mut String, argument: Argument<'_>) {
+    match argument {
+        Argument::Text(text) => out.push_str(text),
+        Argument::Number(number) => write_number(out, number),
+    }
+}
+
+/// Renders a plural block into `out`: the exact `=N` selector, then the
+/// category the seam answers, then `other` (CLDR's required fallback); with
+/// no matching body, the number alone (never the empty string).
+fn render_plural_into(
+    name: &str,
+    body: &str,
+    args: &Arguments<'_>,
+    locale: &Locale,
+    out: &mut String,
+) {
     let Some(Argument::Number(count)) = args.get(name) else {
-        return format!("{{{name}, plural, {body}}}");
+        out.push('{');
+        out.push_str(name);
+        out.push_str(", plural, ");
+        out.push_str(body);
+        out.push('}');
+        return;
     };
-    let selectors = parse_selectors(body);
     let category = with_plural_rules(|rules| rules.category(locale, count));
-    let chosen = selectors
-        .iter()
-        .find(|(selector, _)| {
-            selector
+    let mut exact = None;
+    let mut matching_category = None;
+    let mut other = None;
+    for (selector, selected) in (Selectors { body }) {
+        if exact.is_none()
+            && selector
                 .strip_prefix('=')
                 .and_then(|exact| exact.trim().parse::<f64>().ok())
                 .is_some_and(|exact| exact.total_cmp(&count) == Ordering::Equal)
-        })
-        .or_else(|| {
-            selectors
-                .iter()
-                .find(|(selector, _)| PluralCategory::from_name(selector) == Some(category))
-        })
-        .or_else(|| {
-            selectors
-                .iter()
-                .find(|(selector, _)| selector.trim() == "other")
-        });
-    match chosen {
-        Some((_, selected)) => render(selected, args, locale, Some(count)),
-        None => render_number(count),
+        {
+            exact = Some(selected);
+        }
+        if matching_category.is_none() && PluralCategory::from_name(selector) == Some(category) {
+            matching_category = Some(selected);
+        }
+        if other.is_none() && selector.trim() == "other" {
+            other = Some(selected);
+        }
+    }
+    match exact.or(matching_category).or(other) {
+        Some(selected) => render_into(selected, args, locale, Some(count), out),
+        None => write_number(out, count),
     }
 }
 
-/// Parses `one {…} other {…}` into `(selector, body)` pairs.
-fn parse_selectors(mut body: &str) -> Vec<(&str, &str)> {
-    let mut selectors = Vec::new();
-    loop {
-        body = body.trim_start();
-        if body.is_empty() {
-            break;
-        }
-        let Some(open) = body.find('{') else {
-            break;
-        };
+/// `one {…} other {…}` parsed lazily into `(selector, body)` pairs.
+struct Selectors<'a> {
+    body: &'a str,
+}
+
+impl<'a> Iterator for Selectors<'a> {
+    type Item = (&'a str, &'a str);
+
+    fn next(&mut self) -> Option<Self::Item> {
+        let body = self.body.trim_start();
+        let open = body.find('{')?;
         let selector = body[..open].trim();
-        let Some(length) = matching_brace(&body[open..]) else {
-            break;
-        };
-        selectors.push((selector, &body[open + 1..open + length - 1]));
-        body = &body[open + length..];
+        let length = matching_brace(&body[open..])?;
+        let selected = &body[open + 1..open + length - 1];
+        self.body = &body[open + length..];
+        Some((selector, selected))
     }
-    selectors
 }
 
 #[cfg(test)]

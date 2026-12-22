@@ -1,0 +1,13 @@
+# GitHub issue configuration.
+#
+# The security route is private and is not an issue at all: a vulnerability
+# report goes through GitHub's private Security Advisories, never a public
+# issue. See SECURITY.md.
+blank_issues_enabled: true
+contact_links:
+  - name: Report a security vulnerability (private)
+    url: https://github.com/elcoosp/alacer/security/advisories/new
+    about: Do not file security issues publicly. This opens a private advisory visible only to you and the maintainers.
+  - name: Security policy
+    url: https://github.com/elcoosp/alacer/blob/main/SECURITY.md
+    about: Supported versions, scope, and what counts as a vulnerability.

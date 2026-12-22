@@ -456,7 +456,7 @@ fn m22_the_living_documents_re_agree() {
     for fragment in [
         "All 218 criterion cases",
         "M0 through M156",
-        "two hundred and fifty-three decision records",
+        "two hundred and fifty-eight decision records",
     ] {
         assert!(readme.contains(fragment), "the README names {fragment}");
     }
@@ -484,7 +484,7 @@ fn m22_the_living_documents_re_agree() {
     let architecture = read_workspace_file("docs/architecture.md");
     for fragment in [
         "ADR-0028",
-        "two hundred and fifty-three decision records",
+        "two hundred and fifty-eight decision records",
         "the availability tier joins the widget contract",
     ] {
         assert!(

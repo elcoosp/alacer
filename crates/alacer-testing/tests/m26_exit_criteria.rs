@@ -427,7 +427,7 @@ fn m26_the_living_documents_re_agree() {
     for fragment in [
         "version-0.17.0",
         "M0 through M156",
-        "two hundred and fifty-three decision records",
+        "two hundred and fifty-eight decision records",
     ] {
         assert!(readme.contains(fragment), "the README names {fragment}");
     }
@@ -448,7 +448,7 @@ fn m26_the_living_documents_re_agree() {
     let architecture = read_workspace_file("docs/architecture.md");
     for fragment in [
         "ADR-0032",
-        "two hundred and fifty-three decision records",
+        "two hundred and fifty-eight decision records",
         "the directional focus walk",
     ] {
         assert!(
@@ -487,7 +487,7 @@ fn m26_the_living_documents_re_agree() {
         ));
         assert!(
             source.contains("M0 through M156")
-                && source.contains("two hundred and fifty-three decision records"),
+                && source.contains("two hundred and fifty-eight decision records"),
             "the {suite} suite's README and register pins moved with the documents"
         );
     }
@@ -496,7 +496,7 @@ fn m26_the_living_documents_re_agree() {
             "crates/alacer-testing/tests/{suite}_exit_criteria.rs"
         ));
         assert!(
-            source.contains("two hundred and fifty-three decision records"),
+            source.contains("two hundred and fifty-eight decision records"),
             "the {suite} suite's README ADR-count pin moved with the documents"
         );
     }

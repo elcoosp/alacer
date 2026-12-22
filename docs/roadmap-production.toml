@@ -608,10 +608,10 @@ crates = ["docs"]
 deps = []
 agent_days = 1
 kind = "agent"
-status = "pending"
-evidence = []
+status = "done"
+evidence = ["SECURITY.md", "crates/alacer-testing/tests/m199_exit_criteria.rs"]
 corpus_added = 0
-adr = ""
+adr = "ADR-0254"
 block = ""
 
 [[milestone]]
@@ -622,10 +622,10 @@ crates = ["inspect"]
 deps = ["M168"]
 agent_days = 3
 kind = "agent"
-status = "pending"
-evidence = []
+status = "done"
+evidence = ["docs/production/inspector-security.md", "crates/alacer-testing/tests/m200_exit_criteria.rs"]
 corpus_added = 0
-adr = ""
+adr = "ADR-0255"
 block = ""
 
 [[milestone]]
@@ -706,10 +706,10 @@ crates = ["platform/render"]
 deps = ["M205"]
 agent_days = 3
 kind = "agent"
-status = "pending"
-evidence = []
+status = "done"
+evidence = ["crates/alacer-testing/tests/m206_exit_criteria.rs"]
 corpus_added = 0
-adr = ""
+adr = "ADR-0256"
 block = ""
 
 [[milestone]]
@@ -762,10 +762,10 @@ crates = ["platform"]
 deps = ["M186"]
 agent_days = 4
 kind = "agent"
-status = "pending"
-evidence = []
+status = "done"
+evidence = ["crates/alacer-platform/src/recovery.rs", "crates/alacer-testing/tests/m210_exit_criteria.rs"]
 corpus_added = 0
-adr = ""
+adr = "ADR-0257"
 block = ""
 
 [[milestone]]
@@ -804,10 +804,10 @@ crates = ["platform/alacer"]
 deps = ["M186"]
 agent_days = 6
 kind = "agent"
-status = "pending"
-evidence = []
+status = "done"
+evidence = ["crates/alacer-testing/tests/m213_exit_criteria.rs", "crates/alacer/examples/multi_window.rs"]
 corpus_added = 0
-adr = ""
+adr = "ADR-0258"
 block = ""
 
 [[milestone]]

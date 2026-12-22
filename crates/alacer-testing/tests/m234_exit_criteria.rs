@@ -91,7 +91,7 @@ fn the_scale_handler_honors_the_os_suggested_rect() {
         "the new factor is applied to the window"
     );
     assert!(
-        arm.contains("self.driver.resized"),
+        arm.contains("driver.resized("),
         "the resize path is driven so the frame is marked dirty (no lost damage)"
     );
     assert!(arm.contains("request_redraw"));

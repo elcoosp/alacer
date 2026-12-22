@@ -1106,7 +1106,7 @@ impl<P: Platform> AlacerApp<P> {
     /// It is put back when the loop returns.
     ///
     /// One window runs the single-window path unchanged; N windows run the
-    /// multi-window loop ([`Platform::run_windows`]).
+    /// multi-window loop ([`MultiWindowPlatform::run_windows`]).
     ///
     /// # Errors
     ///

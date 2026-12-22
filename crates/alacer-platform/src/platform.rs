@@ -19,7 +19,10 @@
 //! [`PlatformWindow::display_handle`] (the `raw-window-handle` escape
 //! hatch, documented in ADR-0197).
 
-use crate::{MenuAction, MenuModel, PatchChannel, PlatformError, PlatformEvent, WindowConfig};
+use crate::{
+    MenuAction, MenuModel, MonitorId, MonitorList, PatchChannel, PlatformError, PlatformEvent,
+    WindowConfig,
+};
 use alacer_core::clipboard::ClipboardSeam;
 use alacer_core::cursor::CursorStyle;
 use alacer_core::events::{ImeEvent, KeyEvent, MouseButton};
@@ -158,6 +161,35 @@ pub trait PlatformWindow {
     /// exists rides it.
     fn dialog_owner(&self) -> Option<crate::dialogs::DialogOwner> {
         None
+    }
+
+    /// The monitors as the platform last saw them (M215, ADR-0266).
+    ///
+    /// `winit` 0.30 has no monitor-hotplug event, so this is a polled fact:
+    /// the platform refreshes the list on resume, on every window move or
+    /// resize, and through [`refresh_monitors`](Self::refresh_monitors). The
+    /// default is the empty list: a platform with no monitor concept (a mock,
+    /// a headless host) is honest about it.
+    fn monitors(&self) -> MonitorList {
+        MonitorList::default()
+    }
+
+    /// The monitor the window currently sits on, as of the last refresh.
+    ///
+    /// The default answers `None` (no monitor model).
+    fn current_monitor(&self) -> Option<MonitorId> {
+        None
+    }
+
+    /// Re-queries the OS for the monitor list and returns the reconciled
+    /// model (M215, ADR-0266).
+    ///
+    /// The explicit refresh door: because hotplug has no event, a long-lived
+    /// app polls here at its own cadence; the platform also refreshes on the
+    /// move/resize events it already receives. [`monitors`](Self::monitors)
+    /// reads the model without polling. The default returns the empty list.
+    fn refresh_monitors(&mut self) -> MonitorList {
+        self.monitors()
     }
 }
 

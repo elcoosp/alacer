@@ -87,14 +87,18 @@ fn the_scale_handler_honors_the_os_suggested_rect() {
         "the arm documents that the suggested rect is honored"
     );
     assert!(
-        arm.contains("set_scale"),
-        "the new factor is applied to the window"
+        arm.contains("stage_scale"),
+        "the new factor is staged and applied at the frame boundary"
     );
     assert!(
         arm.contains("driver.resized("),
         "the resize path is driven so the frame is marked dirty (no lost damage)"
     );
     assert!(arm.contains("request_redraw"));
+    assert!(
+        source.contains("fn apply_pending_scale") && source.contains("self.set_scale(scale)"),
+        "the staged factor is applied at the frame boundary"
+    );
 }
 
 // ----------------------------------------------------------------------

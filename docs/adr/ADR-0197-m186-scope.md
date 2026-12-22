@@ -46,6 +46,8 @@ resize, present, and the native handles.
 
 | Method | Operation |
 | --- | --- |
+
+
 | `request_redraw` | ask the OS for a frame |
 | `inner_size` | the window's inner extent (physical pixels) |
 | `scale_factor` | the DPI query |
@@ -57,8 +59,15 @@ resize, present, and the native handles.
 | `resize` | resize the present target |
 | `present` | present a frame (the damage ladder lives behind it) |
 | `window_handle` | the native window handle (escape hatch) |
-| `dialog_owner` | the dialog parent window (M232): the owner handle the OS attaches a panel to |
 | `display_handle` | the native display handle (escape hatch) |
+| `dialog_owner` | the dialog parent window (M232): the owner handle the OS attaches a panel to |
+| `monitors` | the monitor model as last polled (M215) |
+| `current_monitor` | the monitor the window sits on (M215) |
+| `refresh_monitors` | the explicit poll door (M215) |
+| `set_minimized` | minimize/restore (M214) |
+| `set_maximized` | maximize/restore (M214) |
+| `set_fullscreen` | fullscreen on/off (M214) |
+| `outer_position` | the window's physical position (M214) |
 
 #### `PlatformDriver`
 
@@ -67,6 +76,12 @@ The app's side: normalized events in, frame work out. The vocabulary is
 
 | Method | Operation |
 | --- | --- |
+| `moved` | the window moved (monitor refresh, M215) |
+| `close_requested` | the close ask, vetoable (M214) |
+| `window_state` | the current state of the window (M214) |
+| `set_window_state` | apply a minimize/maximize/fullscreen command (M214) |
+| `focused` | the window gained or lost focus (M214) |
+| `occluded` | the window is hidden behind others: stop wanting frames (M214) |
 | `resumed` | the window exists and is visible |
 | `resized` | the extent changed |
 | `redraw` | render and present one frame |
@@ -135,3 +150,4 @@ the stable door; winit's concrete `Window` stays an implementation detail.
   menus, dialogs, or tray (M220–M221); extra mouse buttons still answer no
   widget contract (the pointer vocabulary names left/right/middle). The mock
   is a test fixture, not a shipped platform.
+

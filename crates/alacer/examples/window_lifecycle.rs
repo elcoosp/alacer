@@ -57,15 +57,16 @@ fn load(path: &Path) -> Option<WindowState> {
 
 /// Writes the persisted half of `state`: the four facts a next run restores.
 fn save(path: &Path, state: WindowState) {
+    use std::fmt::Write as _;
     let mut text = String::new();
     if let Some((w, h)) = state.size {
-        text.push_str(&format!("size {w} {h}\n"));
+        let _ = writeln!(text, "size {w} {h}");
     }
     if let Some((x, y)) = state.position {
-        text.push_str(&format!("position {x} {y}\n"));
+        let _ = writeln!(text, "position {x} {y}");
     }
-    text.push_str(&format!("maximized {}\n", u8::from(state.maximized)));
-    text.push_str(&format!("fullscreen {}\n", u8::from(state.fullscreen)));
+    let _ = writeln!(text, "maximized {}", u8::from(state.maximized));
+    let _ = writeln!(text, "fullscreen {}", u8::from(state.fullscreen));
     if let Err(error) = std::fs::write(path, text) {
         eprintln!("alacer: could not save window state: {error}");
     }

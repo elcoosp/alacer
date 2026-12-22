@@ -373,7 +373,7 @@ fn m25_the_living_documents_re_agree() {
     for fragment in [
         "version-0.17.0",
         "M0 through M156",
-        "two hundred and sixty-one decision records",
+        "two hundred and sixty-three decision records",
     ] {
         assert!(readme.contains(fragment), "the README names {fragment}");
     }
@@ -394,7 +394,7 @@ fn m25_the_living_documents_re_agree() {
     let architecture = read_workspace_file("docs/architecture.md");
     for fragment in [
         "ADR-0031",
-        "two hundred and sixty-one decision records",
+        "two hundred and sixty-three decision records",
         "the focus walk bounds to a subtree",
     ] {
         assert!(
@@ -433,11 +433,11 @@ fn m25_the_living_documents_re_agree() {
         ));
         assert!(
             source.contains("M0 through M156")
-                && source.contains("two hundred and sixty-one decision records"),
+                && source.contains("two hundred and sixty-three decision records"),
             "the {suite} suite's README pins moved with the documents"
         );
         assert!(
-            source.contains("two hundred and sixty-one decision records"),
+            source.contains("two hundred and sixty-three decision records"),
             "the {suite} suite's architecture pin moved with the register"
         );
     }

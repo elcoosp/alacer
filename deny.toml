@@ -19,6 +19,12 @@ allow = [
   # BSL-1.0 — Boost, OSI-approved, FSF free/libre, permissive: not the
   # GPL-family the comment below refuses, and not an unknown license.
   "BSL-1.0",
+  # MPL-2.0 (M202, ADR-0264): file-level weak copyleft. The crates that carry
+  # it (usvg/resvg for SVG, option-ext via rfd's directory lookup) are
+  # unmodified crates.io dependencies, never vendored or edited: the MPL's
+  # source-sharing obligation attaches to modified MPL files, and there are
+  # none. Not GPL-family: it does not reach Alacer's own source.
+  "MPL-2.0",
   "CC0-1.0",
   "CDLA-Permissive-2.0",
 ]

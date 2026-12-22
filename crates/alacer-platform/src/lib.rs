@@ -13,6 +13,9 @@ pub mod clipboard;
 pub mod dialogs;
 pub mod keys;
 pub mod menu;
+// The monitor model (M215, ADR-0266): the OS's monitor list as a reconciled
+// fact and the frame-boundary scale rule. Pure: no winit type in the model.
+pub mod monitor;
 // The macOS system menubar (M220, ADR-0241): the native adapter exists only
 // where the menubar is the OS's and the feature is on. Every other OS keeps
 // the toolkit-free model in `menu` and gates this module off.
@@ -51,6 +54,7 @@ pub use dialogs::{
 };
 pub use keys::{ime_cursor_utf16, map_ime_event, map_key, map_logical_key};
 pub use menu::{MenuAction, MenuDispatcher, MenuEntry, MenuItemModel, MenuModel, SubmenuModel};
+pub use monitor::{Monitor, MonitorDelta, MonitorId, MonitorList, MonitorSpec, PendingScale};
 pub use platform::{
     MultiWindowDriver, MultiWindowPlatform, Platform, PlatformDriver, PlatformWindow,
 };
@@ -2092,6 +2096,9 @@ impl ApplicationHandler<PlatformEvent> for WinitHandler<'_> {
             };
             let mut winit_window = WinitWindow {
                 scale,
+                pending_scale: PendingScale::new(),
+                monitors: MonitorList::default(),
+                current_monitor: None,
                 window,
                 backend: None,
                 #[cfg(feature = "backend-softbuffer")]
@@ -2099,6 +2106,7 @@ impl ApplicationHandler<PlatformEvent> for WinitHandler<'_> {
                 pending: PendingFrame::new(),
                 recovery: RecoveryState::new(),
             };
+            winit_window.refresh_monitor_list();
             if let Err(error) =
                 winit_window.ensure_backend(platform.backend_preference, (width, height))
             {
@@ -2156,12 +2164,24 @@ impl ApplicationHandler<PlatformEvent> for WinitHandler<'_> {
                 // Per-monitor DPI (M205): the window's scale is the
                 // monitor's, and winit keeps it current across a move.
                 // Re-read it here so a resize racing the scale event
-                // never lays out against a stale factor.
+                // never lays out against a stale factor. M215: a resize is
+                // also a documented monitor-refresh point, since winit 0.30
+                // reports no hotplug event.
                 window.sync_scale();
+                window.refresh_monitor_list();
                 let width = size.width.max(1);
                 let height = size.height.max(1);
                 window.resize(width, height);
                 driver.resized(window, width, height);
+            }
+            // A move can cross monitors (and the monitor arrangement can
+            // change while the window is there). winit 0.30 has no hotplug
+            // event, so this is a documented refresh point (M215): re-read
+            // the monitor list and the window's current monitor. The scale
+            // adoption itself is `ScaleFactorChanged`, which winit emits when
+            // the destination monitor's DPI differs.
+            WindowEvent::Moved(_position) => {
+                window.refresh_monitor_list();
             }
             // A scale change is a resize in physical space (M205,
             // ADR-0225): the same logical layout maps onto a different
@@ -2182,7 +2202,14 @@ impl ApplicationHandler<PlatformEvent> for WinitHandler<'_> {
                 inner_size_writer,
             } => {
                 drop(inner_size_writer);
-                window.set_scale(ScaleFactor::new(scale_factor));
+                // M215 (ADR-0266): stage the monitor's factor instead of
+                // applying it mid-frame. Input reads the staged fact
+                // (`WinitWindow::scale`), and the present applies it once at
+                // the frame boundary, so a frame laid out at one factor is
+                // never painted at another. The present target still resizes
+                // now to the OS's physical extent (the M205 conversion).
+                window.stage_scale(ScaleFactor::new(scale_factor));
+                window.refresh_monitor_list();
                 let (width, height) = window.inner_size();
                 let width = width.max(1);
                 let height = height.max(1);
@@ -2317,6 +2344,15 @@ struct WinitWindow {
     /// [`WindowEvent::ScaleFactorChanged`] is one field write, not a
     /// re-query through every seam.
     scale: ScaleFactor,
+    /// A scale the OS reported between passes (M215, ADR-0266): applied once at
+    /// the next frame boundary so one frame converts with one factor.
+    pending_scale: PendingScale,
+    /// The monitors as the OS last reported them (M215): refreshed on resume,
+    /// on every move and resize, and through the explicit door. `winit` 0.30
+    /// has no hotplug event, so this is a polled fact.
+    monitors: MonitorList,
+    /// The monitor the window sits on, as of the last refresh.
+    current_monitor: Option<MonitorId>,
     backend: Option<Backend>,
     /// The softbuffer path's persistent framebuffer: partial paint repaints
     /// damage regions onto this instead of re-rasterizing everything (§9.3).
@@ -2330,12 +2366,15 @@ struct WinitWindow {
 }
 
 impl WinitWindow {
-    /// The window's carried DPI factor.
+    /// The window's DPI factor for a conversion *now* (M205, M215): the
+    /// staged monitor fact if the OS already reported it, else the carried
+    /// one. Input never waits for the frame boundary; paint does.
     fn scale(&self) -> ScaleFactor {
-        self.scale
+        self.pending_scale.effective(self.scale)
     }
 
-    /// Records a scale the platform reported.
+    /// Records a scale at the frame boundary (M215): the one place the
+    /// carried factor moves.
     fn set_scale(&mut self, scale: ScaleFactor) {
         if self.scale != scale {
             tracing::debug!(
@@ -2348,10 +2387,77 @@ impl WinitWindow {
         }
     }
 
+    /// Stages a scale the OS reported between passes (M215, ADR-0266).
+    fn stage_scale(&mut self, scale: ScaleFactor) {
+        self.pending_scale.stage(scale);
+    }
+
+    /// Applies a staged scale at the frame boundary: the top of the present,
+    /// before any geometry converts.
+    fn apply_pending_scale(&mut self) {
+        if let Some(scale) = self.pending_scale.take() {
+            self.set_scale(scale);
+        }
+    }
+
     /// Re-reads the scale winit reports (the monitor's): the per-monitor DPI
-    /// query, synced on resize so the carried fact never goes stale.
+    /// query, staged so the next frame boundary applies it.
     fn sync_scale(&mut self) {
-        self.set_scale(ScaleFactor::new(self.window.scale_factor()));
+        self.stage_scale(ScaleFactor::new(self.window.scale_factor()));
+    }
+
+    /// Reconciles the monitor model with the OS's current view (M215,
+    /// ADR-0266) and follows the window's current monitor.
+    ///
+    /// `winit` 0.30 has no `MonitorAdded`/`MonitorRemoved` event, so this is
+    /// called at the documented refresh points: resume (the first query),
+    /// every `Moved` and `Resized` (the OS's own hints that the arrangement
+    /// may have changed), and the explicit [`PlatformWindow::refresh_monitors`]
+    /// door. A monitor that stayed keeps its id through a scale change; a
+    /// plugged or unplugged one appears in the returned delta.
+    fn refresh_monitor_list(&mut self) -> MonitorList {
+        let handles: Vec<winit::monitor::MonitorHandle> =
+            self.window.available_monitors().collect();
+        let specs: Vec<MonitorSpec> = handles
+            .iter()
+            .map(|handle| {
+                let position = handle.position();
+                let size = handle.size();
+                MonitorSpec::new(
+                    handle.name(),
+                    Point::new(
+                        alacer_core::num::i32_to_f32(position.x),
+                        alacer_core::num::i32_to_f32(position.y),
+                    ),
+                    Size::new(
+                        alacer_core::num::u32_to_f32(size.width),
+                        alacer_core::num::u32_to_f32(size.height),
+                    ),
+                    ScaleFactor::new(handle.scale_factor()),
+                )
+            })
+            .collect();
+        let primary = self
+            .window
+            .primary_monitor()
+            .and_then(|primary| handles.iter().position(|handle| *handle == primary));
+        let current = self
+            .window
+            .current_monitor()
+            .and_then(|current| handles.iter().position(|handle| *handle == current));
+        let delta = self.monitors.refresh(&specs, primary);
+        if delta.has_hotplug() {
+            tracing::debug!(
+                target: "alacer::platform",
+                added = delta.added().len(),
+                removed = delta.removed().len(),
+                "the monitor set changed (polled: winit 0.30 has no hotplug event)"
+            );
+        }
+        self.current_monitor = current
+            .and_then(|index| self.monitors.monitors().get(index))
+            .map(Monitor::id);
+        self.monitors.clone()
     }
 
     /// Builds the present target at `size`, in **physical** pixels (M205:
@@ -2731,6 +2837,10 @@ impl PlatformWindow for WinitWindow {
         height: u32,
         glyph_source: &mut ThreadLocalGlyphSource,
     ) {
+        // The frame boundary (M215, ADR-0266): a scale the OS reported
+        // between passes is applied here, once, before any geometry
+        // converts. One frame therefore lays out and paints at one factor.
+        self.apply_pending_scale();
         // The one logical-to-physical conversion on the paint side (M205,
         // ADR-0225): the scene and its damage leave the pipeline logical
         // and reach the renderer in the window's physical pixels. At 1.0
@@ -2779,6 +2889,18 @@ impl PlatformWindow for WinitWindow {
         // The Arc is cloneable and implements both handle traits, so the
         // owner outlives this borrow (M232).
         Some(crate::dialogs::DialogOwner::new(self.window.clone()))
+    }
+
+    fn monitors(&self) -> MonitorList {
+        self.monitors.clone()
+    }
+
+    fn current_monitor(&self) -> Option<MonitorId> {
+        self.current_monitor
+    }
+
+    fn refresh_monitors(&mut self) -> MonitorList {
+        self.refresh_monitor_list()
     }
 }
 

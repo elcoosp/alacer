@@ -56,7 +56,8 @@ pub use keys::{ime_cursor_utf16, map_ime_event, map_key, map_logical_key};
 pub use menu::{MenuAction, MenuDispatcher, MenuEntry, MenuItemModel, MenuModel, SubmenuModel};
 pub use monitor::{Monitor, MonitorDelta, MonitorId, MonitorList, MonitorSpec, PendingScale};
 pub use platform::{
-    MultiWindowDriver, MultiWindowPlatform, Platform, PlatformDriver, PlatformWindow,
+    CloseRequest, MultiWindowDriver, MultiWindowPlatform, Platform, PlatformDriver, PlatformWindow,
+    WindowCommand, WindowState,
 };
 pub use recovery::{
     DeviceAction, DeviceLoss, LossSignal, PendingFrame, PresentOutcome, RecoveryState,
@@ -227,6 +228,8 @@ pub struct WindowConfig {
     always_on_top: bool,
     icon: Option<Icon>,
     position: Option<(f32, f32)>,
+    maximized: bool,
+    fullscreen: bool,
 }
 
 impl Default for WindowConfig {
@@ -248,6 +251,8 @@ impl Default for WindowConfig {
             always_on_top: false,
             icon: None,
             position: None,
+            maximized: false,
+            fullscreen: false,
         }
     }
 }
@@ -367,6 +372,47 @@ impl WindowConfig {
         self
     }
 
+    /// Opens the window maximized (M214).
+    ///
+    /// The window manager decides the maximized extent; the configured size
+    /// is the restore size it returns to.
+    #[must_use]
+    pub const fn with_maximized(mut self, maximized: bool) -> Self {
+        self.maximized = maximized;
+        self
+    }
+
+    /// Opens the window fullscreen (M214), borderless on the current
+    /// monitor.
+    #[must_use]
+    pub const fn with_fullscreen(mut self, fullscreen: bool) -> Self {
+        self.fullscreen = fullscreen;
+        self
+    }
+
+    /// Applies a persisted [`WindowState`] to this config (M214): the
+    /// restore hook's landing. Position and size are taken when the state
+    /// carries them; maximized and fullscreen always are. A minimized state
+    /// is not restored (a window opening iconified is not an app's intent).
+    #[must_use]
+    pub fn with_state(mut self, state: &WindowState) -> Self {
+        self.apply_state(state);
+        self
+    }
+
+    /// Applies a persisted [`WindowState`] in place (M214): the restore
+    /// hook's landing on a config the builder already owns.
+    pub fn apply_state(&mut self, state: &WindowState) {
+        if let Some(position) = state.position {
+            self.position = Some(position);
+        }
+        if let Some(size) = state.size {
+            self.size = size;
+        }
+        self.maximized = state.maximized;
+        self.fullscreen = state.fullscreen;
+    }
+
     /// The configured title.
     #[must_use]
     pub fn title(&self) -> &str {
@@ -427,6 +473,18 @@ impl WindowConfig {
         self.position
     }
 
+    /// Whether the window opens maximized.
+    #[must_use]
+    pub const fn maximized(&self) -> bool {
+        self.maximized
+    }
+
+    /// Whether the window opens fullscreen.
+    #[must_use]
+    pub const fn fullscreen(&self) -> bool {
+        self.fullscreen
+    }
+
     /// The winit attributes this config describes: the one place the
     /// builder's logical values become the platform's request.
     fn attributes(&self) -> winit::window::WindowAttributes {
@@ -457,6 +515,13 @@ impl WindowConfig {
         }
         if let Some((x, y)) = self.position {
             attributes = attributes.with_position(winit::dpi::LogicalPosition::new(x, y));
+        }
+        // M214: the lifecycle's opening state. Fullscreen is borderless on
+        // the current monitor; the window manager owns the maximized extent.
+        attributes = attributes.with_maximized(self.maximized);
+        if self.fullscreen {
+            attributes =
+                attributes.with_fullscreen(Some(winit::window::Fullscreen::Borderless(None)));
         }
         attributes
     }
@@ -508,6 +573,9 @@ pub struct AppBuilder {
     patch_channel: Option<PatchChannel>,
     menu: Option<(MenuModel, MenuDispatcher)>,
     dialog_owner: Option<crate::dialogs::DialogOwnerSlot>,
+    state_hook: Option<WindowStateHook>,
+    restore_hook: Option<WindowRestoreHook>,
+    close_hook: Option<CloseRequestHook>,
 }
 
 impl AppBuilder {
@@ -524,6 +592,9 @@ impl AppBuilder {
             patch_channel: None,
             menu: None,
             dialog_owner: None,
+            state_hook: None,
+            restore_hook: None,
+            close_hook: None,
         }
     }
 
@@ -614,6 +685,44 @@ impl AppBuilder {
         self
     }
 
+    /// Installs the state-persistence hook (M214): each window's identity
+    /// and lifecycle state reach `hook` when it closes, and for windows
+    /// still open when the loop exits.
+    ///
+    /// The framework never picks a storage location: the app writes the
+    /// state wherever it reads it back from.
+    #[must_use]
+    pub fn on_window_state(mut self, hook: impl FnMut(usize, WindowState) + 'static) -> Self {
+        self.state_hook = Some(Box::new(hook));
+        self
+    }
+
+    /// Installs the state-restore hook (M214): before a window opens, its
+    /// identity is asked for a persisted [`WindowState`], which folds into
+    /// the window's [`WindowConfig`] ([`WindowConfig::with_state`]).
+    ///
+    /// The same identity space as [`on_window_state`](Self::on_window_state)
+    /// (the opening order), so a save and a load key the same window.
+    #[must_use]
+    pub fn restore_window_state(
+        mut self,
+        hook: impl Fn(usize) -> Option<WindowState> + 'static,
+    ) -> Self {
+        self.restore_hook = Some(Box::new(hook));
+        self
+    }
+
+    /// Installs the close-request hook (M214): the OS's close of a window
+    /// asks `hook` first, and [`CloseRequest::KeepOpen`] vetoes it.
+    ///
+    /// No hook (or [`CloseRequest::Close`]) closes, exactly as before the
+    /// milestone; the last window's accepted close still ends the loop.
+    #[must_use]
+    pub fn on_close_request(mut self, hook: impl FnMut(usize) -> CloseRequest + 'static) -> Self {
+        self.close_hook = Some(Box::new(hook));
+        self
+    }
+
     /// Runs the app on the default platform (stock winit) until its last
     /// window closes.
     ///
@@ -688,7 +797,18 @@ impl AppBuilder {
         {
             windows.push((WindowConfig::default(), pipeline));
         }
+        // M214: the restore hook lands on the final window list, so its
+        // identity is the same opening order the persistence hook reports.
+        if let Some(load) = self.restore_hook.take() {
+            for (index, (config, _)) in windows.iter_mut().enumerate() {
+                if let Some(state) = load(index) {
+                    config.apply_state(&state);
+                }
+            }
+        }
         let mut app = AlacerApp::with_windows(windows, platform);
+        app.state_hook = self.state_hook.take();
+        app.close_hook = self.close_hook.take();
         if let Some(channel) = self.patch_channel {
             app = app.with_patch_channel(channel);
         }
@@ -868,6 +988,12 @@ struct WgpuBackend {
 struct WindowSlot {
     pipeline: PassPipeline,
     window_config: WindowConfig,
+    /// The window's stable identity (M214): its opening order, unchanged by
+    /// other windows closing. The state hooks key on it.
+    identity: usize,
+    /// The lifecycle state the platform has reported (M214): persisted on
+    /// close, restored into the config on open.
+    state: WindowState,
     cursor: Point,
     needs_present: bool,
     /// The frame's glyph source (the text seam's rasterizer side): the
@@ -897,14 +1023,24 @@ struct WindowSlot {
 
 impl WindowSlot {
     fn new(
+        identity: usize,
         window_config: WindowConfig,
         pipeline: PassPipeline,
         patch_hook: Rc<RefCell<Option<PatchHook>>>,
         menu_dispatcher: Rc<RefCell<Option<MenuDispatcher>>>,
     ) -> Self {
+        let state = WindowState {
+            position: window_config.position(),
+            size: Some(window_config.size()),
+            maximized: window_config.maximized(),
+            fullscreen: window_config.fullscreen(),
+            ..WindowState::default()
+        };
         Self {
             pipeline,
             window_config,
+            identity,
+            state,
             cursor: Point::zero(),
             needs_present: true,
             glyph_source: ThreadLocalGlyphSource,
@@ -938,10 +1074,31 @@ pub struct AlacerApp<P: Platform = WinitPlatform> {
     patch_channel: Option<PatchChannel>,
     /// The native menubar tree (M220): handed to the platform on `run`.
     menu_model: Option<MenuModel>,
+    /// The state-persistence hook (M214): each window's identity and state
+    /// on close, and for windows still open at exit.
+    state_hook: Option<WindowStateHook>,
+    /// The close-request hook (M214): consulted before a window closes.
+    close_hook: Option<CloseRequestHook>,
 }
 
 /// The patch hook type: one scoped re-render per patch event (§13.2).
 pub type PatchHook = Box<dyn FnMut(&mut PassPipeline)>;
+
+/// The state-persistence hook (M214): receives one window's stable identity
+/// and its lifecycle state when it closes or the loop exits. The app writes
+/// it wherever it likes (a file, a settings store); the framework never
+/// chooses a location.
+pub type WindowStateHook = Box<dyn FnMut(usize, WindowState)>;
+
+/// The state-restore hook (M214): answers the persisted state for one
+/// window identity before it opens. The framework folds it into the
+/// window's [`WindowConfig`] through [`WindowConfig::with_state`].
+pub type WindowRestoreHook = Box<dyn Fn(usize) -> Option<WindowState>>;
+
+/// The close-request hook (M214): answers whether one window may close.
+/// [`CloseRequest::Close`] is the default; [`CloseRequest::KeepOpen`] vetoes
+/// this one request.
+pub type CloseRequestHook = Box<dyn FnMut(usize) -> CloseRequest>;
 
 /// A thread-safe wake-up channel for hot-reload patches (§13.2, ADR-0010).
 ///
@@ -1050,8 +1207,10 @@ impl<P: Platform> AlacerApp<P> {
         let menu_dispatcher = Rc::new(RefCell::new(None));
         let windows: Vec<WindowSlot> = windows
             .into_iter()
-            .map(|(config, pipeline)| {
+            .enumerate()
+            .map(|(identity, (config, pipeline))| {
                 WindowSlot::new(
+                    identity,
                     config,
                     pipeline,
                     Rc::clone(&patch_hook),
@@ -1064,6 +1223,8 @@ impl<P: Platform> AlacerApp<P> {
             windows,
             patch_channel: None,
             menu_model: None,
+            state_hook: None,
+            close_hook: None,
         }
     }
 
@@ -1103,6 +1264,45 @@ impl<P: Platform> AlacerApp<P> {
         self.windows.len()
     }
 
+    /// Window `index`'s lifecycle state word (M214), when it is open: the
+    /// flags the platform reported, `word()` naming the most specific one.
+    #[must_use]
+    pub fn window_state(&self, index: usize) -> Option<WindowState> {
+        self.windows.get(index).map(|slot| slot.state)
+    }
+
+    /// Hands one window's state to the persistence hook (M214).
+    fn persist_window(&mut self, index: usize) {
+        let Some(slot) = self.windows.get(index) else {
+            return;
+        };
+        let (identity, state) = (slot.identity, slot.state);
+        if let Some(hook) = self.state_hook.as_mut() {
+            hook(identity, state);
+        }
+    }
+
+    /// Persists every window still open when the loop exits (M214): a
+    /// window closed earlier already reached the hook from
+    /// [`window_closed`](MultiWindowDriver::window_closed).
+    fn persist_open_windows(&mut self) {
+        for index in 0..self.windows.len() {
+            self.persist_window(index);
+        }
+    }
+
+    /// The app's answer to closing window `index` (M214): the installed
+    /// hook's, or the default close.
+    fn close_request(&mut self, index: usize) -> CloseRequest {
+        let Some(identity) = self.windows.get(index).map(|slot| slot.identity) else {
+            return CloseRequest::Close;
+        };
+        match self.close_hook.as_mut() {
+            Some(hook) => hook(identity),
+            None => CloseRequest::Close,
+        }
+    }
+
     /// Runs on this app's platform until its loop exits.
     ///
     /// The platform is taken out for the loop's duration: the driver
@@ -1135,6 +1335,7 @@ impl<P: Platform> AlacerApp<P> {
         }
         let result = platform.run(&mut self);
         self.platform = Some(platform);
+        self.persist_open_windows();
         result
     }
 
@@ -1169,6 +1370,7 @@ impl<P: Platform> AlacerApp<P> {
         }
         let result = platform.run_windows(&mut self);
         self.platform = Some(platform);
+        self.persist_open_windows();
         result
     }
 }
@@ -1177,6 +1379,11 @@ impl WindowSlot {
     /// Renders one frame through `window` and presents it: the redraw's
     /// whole body, shared by every platform.
     fn render_frame(&mut self, window: &mut dyn PlatformWindow) {
+        // M214 (A7): an occluded or minimized window asks for no frames; a
+        // redraw the OS delivers anyway is answered with nothing.
+        if !self.state.wants_frames() {
+            return;
+        }
         let viewport = Self::viewport_size(window);
         let report = match self.pipeline.tick(viewport) {
             Ok(report) => report,
@@ -1294,6 +1501,54 @@ impl WindowSlot {
         );
         ScaleFactor::new(window.scale_factor()).size_to_logical(physical)
     }
+
+    /// Re-reads the facts the window owns into this slot's state (M214):
+    /// the logical inner size and the outer position, converted at this one
+    /// boundary (ADR-0225's rule).
+    fn sync_state(&mut self, window: &dyn PlatformWindow) {
+        let scale = ScaleFactor::new(window.scale_factor());
+        let size = Self::viewport_size(window);
+        self.state.size = Some((size.width, size.height));
+        self.state.position = window.outer_position().map(|(x, y)| {
+            let physical = Point::new(
+                alacer_core::num::i32_to_f32(x),
+                alacer_core::num::i32_to_f32(y),
+            );
+            let logical = scale.point_to_logical(physical);
+            (logical.x, logical.y)
+        });
+    }
+
+    /// Applies one lifecycle command to `window` and records the new state
+    /// (M214). An occluded or minimized window stops requesting frames, so
+    /// the pending present follows the state's own answer (A7).
+    fn apply_window_command(&mut self, window: &mut dyn PlatformWindow, command: WindowCommand) {
+        match command {
+            WindowCommand::Minimize => {
+                window.set_minimized(true);
+                self.state.minimized = true;
+            }
+            WindowCommand::Maximize => {
+                window.set_minimized(false);
+                window.set_maximized(true);
+                self.state.minimized = false;
+                self.state.maximized = true;
+            }
+            WindowCommand::Restore => {
+                window.set_minimized(false);
+                window.set_maximized(false);
+                window.set_fullscreen(false);
+                self.state.minimized = false;
+                self.state.maximized = false;
+                self.state.fullscreen = false;
+            }
+            WindowCommand::Fullscreen(fullscreen) => {
+                window.set_fullscreen(fullscreen);
+                self.state.fullscreen = fullscreen;
+            }
+        }
+        self.needs_present = self.state.wants_frames();
+    }
 }
 
 /// One window's side of the platform seam (M186, M213): normalized events
@@ -1314,10 +1569,16 @@ impl PlatformDriver for WindowSlot {
         if let Some(dark) = window.theme() {
             self.pipeline.set_settings(Box::new(WinitSettings { dark }));
         }
+        // M214: the opening extent is the platform's fact, not the config's
+        // guess (a window manager may have clamped or maximized it).
+        self.sync_state(window);
         window.request_redraw();
     }
 
-    fn resized(&mut self, _window: &mut dyn PlatformWindow, _width: u32, _height: u32) {
+    fn resized(&mut self, window: &mut dyn PlatformWindow, _width: u32, _height: u32) {
+        // M214: the extent is a state fact (persisted on close), and a
+        // resize owes a frame.
+        self.sync_state(window);
         self.needs_present = true;
     }
 
@@ -1424,9 +1685,34 @@ impl PlatformDriver for WindowSlot {
     }
 
     fn about_to_wait(&mut self, window: &mut dyn PlatformWindow) {
-        if self.needs_present {
+        // M214 (A7): an occluded or minimized window stops requesting
+        // frames; becoming visible again flips `needs_present` and the next
+        // wait resumes the loop.
+        if self.needs_present && self.state.wants_frames() {
             window.request_redraw();
         }
+    }
+
+    fn window_state(&self) -> WindowState {
+        self.state
+    }
+
+    fn set_window_state(&mut self, window: &mut dyn PlatformWindow, command: WindowCommand) {
+        self.apply_window_command(window, command);
+    }
+
+    fn occluded(&mut self, occluded: bool) {
+        self.state.occluded = occluded;
+        // Visible again: a frame is owed. Occluded: nothing is (A7).
+        self.needs_present = !occluded;
+    }
+
+    fn focused(&mut self, focused: bool) {
+        self.state.focused = focused;
+    }
+
+    fn moved(&mut self, position: Point) {
+        self.state.position = Some((position.x, position.y));
     }
 
     fn initial_tree(&mut self) -> Option<accesskit::TreeUpdate> {
@@ -1536,6 +1822,40 @@ impl<P: Platform> PlatformDriver for AlacerApp<P> {
         }
     }
 
+    fn window_state(&self) -> WindowState {
+        self.windows
+            .first()
+            .map_or_else(WindowState::default, |slot| slot.state)
+    }
+
+    fn set_window_state(&mut self, window: &mut dyn PlatformWindow, command: WindowCommand) {
+        if let Some(slot) = self.windows.first_mut() {
+            slot.apply_window_command(window, command);
+        }
+    }
+
+    fn close_requested(&mut self) -> CloseRequest {
+        self.close_request(0)
+    }
+
+    fn occluded(&mut self, occluded: bool) {
+        if let Some(slot) = self.windows.first_mut() {
+            slot.occluded(occluded);
+        }
+    }
+
+    fn focused(&mut self, focused: bool) {
+        if let Some(slot) = self.windows.first_mut() {
+            slot.focused(focused);
+        }
+    }
+
+    fn moved(&mut self, position: Point) {
+        if let Some(slot) = self.windows.first_mut() {
+            slot.moved(position);
+        }
+    }
+
     fn initial_tree(&mut self) -> Option<accesskit::TreeUpdate> {
         self.windows.first_mut().and_then(WindowSlot::initial_tree)
     }
@@ -1567,9 +1887,16 @@ impl<P: Platform> MultiWindowDriver for AlacerApp<P> {
 
     fn window_closed(&mut self, index: usize) -> bool {
         if index < self.windows.len() {
+            // M214: the window's state reaches the persistence hook before
+            // its slot (and pipeline) is dropped.
+            self.persist_window(index);
             self.windows.remove(index);
         }
         self.windows.is_empty()
+    }
+
+    fn close_requested(&mut self, index: usize) -> CloseRequest {
+        self.close_request(index)
     }
 }
 
@@ -1906,6 +2233,10 @@ impl MultiWindowDriver for SingleWindowDriver<'_> {
     fn window_closed(&mut self, _index: usize) -> bool {
         true
     }
+
+    fn close_requested(&mut self, _index: usize) -> CloseRequest {
+        self.0.close_requested()
+    }
 }
 
 impl WinitPlatform {
@@ -2126,6 +2457,10 @@ impl ApplicationHandler<PlatformEvent> for WinitHandler<'_> {
         }
     }
 
+    #[expect(
+        clippy::too_many_lines,
+        reason = "the winit event dispatcher is one match over the platform's vocabulary; splitting it would scatter the per-window routing order the loop depends on"
+    )]
     fn window_event(
         &mut self,
         event_loop: &ActiveEventLoop,
@@ -2141,6 +2476,15 @@ impl ApplicationHandler<PlatformEvent> for WinitHandler<'_> {
             return;
         };
         if matches!(event, WindowEvent::CloseRequested) {
+            // M214: the app may veto this close; the default is close.
+            if driver.close_requested(index).keeps_open() {
+                tracing::debug!(
+                    target: "alacer::platform",
+                    window = index,
+                    "close request vetoed: the window stays open"
+                );
+                return;
+            }
             // One window closed: drop its state, keep the rest. The loop
             // ends only when the last one is gone (M213).
             platform.windows.remove(index);
@@ -2158,6 +2502,11 @@ impl ApplicationHandler<PlatformEvent> for WinitHandler<'_> {
         // AccessKit observes every platform event, per window.
         adapter.process_event(&window.window, &event);
         let driver = driver.window_driver(index);
+        // M214: the lifecycle facts the OS owns route first; a handled
+        // event never falls through to the input arms.
+        if route_lifecycle(driver, window, &event) {
+            return;
+        }
 
         match event {
             WindowEvent::Resized(size) => {
@@ -2333,6 +2682,29 @@ impl ApplicationHandler<PlatformEvent> for WinitHandler<'_> {
             driver.window_driver(index).about_to_wait(window);
         }
     }
+}
+
+/// Routes the lifecycle events the OS owns (M214): occlusion (the A7 idle
+/// contract's input), focus, and position. Answers whether the event was
+/// one of them, so the input arms never see it.
+fn route_lifecycle(
+    driver: &mut dyn PlatformDriver,
+    window: &WinitWindow,
+    event: &WindowEvent,
+) -> bool {
+    match event {
+        WindowEvent::Occluded(occluded) => driver.occluded(*occluded),
+        WindowEvent::Focused(focused) => driver.focused(*focused),
+        WindowEvent::Moved(position) => {
+            let physical = Point::new(
+                alacer_core::num::i32_to_f32(position.x),
+                alacer_core::num::i32_to_f32(position.y),
+            );
+            driver.moved(window.scale().point_to_logical(physical));
+        }
+        _ => return false,
+    }
+    true
 }
 
 /// The winit window and its present target (M186): the [`PlatformWindow`]
@@ -2901,6 +3273,26 @@ impl PlatformWindow for WinitWindow {
 
     fn refresh_monitors(&mut self) -> MonitorList {
         self.refresh_monitor_list()
+    }
+
+    fn set_minimized(&self, minimized: bool) {
+        self.window.set_minimized(minimized);
+    }
+
+    fn set_maximized(&self, maximized: bool) {
+        self.window.set_maximized(maximized);
+    }
+
+    fn set_fullscreen(&self, fullscreen: bool) {
+        self.window
+            .set_fullscreen(fullscreen.then(|| winit::window::Fullscreen::Borderless(None)));
+    }
+
+    fn outer_position(&self) -> Option<(i32, i32)> {
+        self.window
+            .outer_position()
+            .ok()
+            .map(|position| (position.x, position.y))
     }
 }
 

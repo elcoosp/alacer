@@ -32,6 +32,105 @@ use alacer_text::ThreadLocalGlyphSource;
 use raw_window_handle::{HandleError, RawDisplayHandle, RawWindowHandle};
 use std::rc::Rc;
 
+/// A window's lifecycle state (M214, ADR-0265): the word the app reads,
+/// persists, and restores.
+///
+/// The first four facts are the persisted shape a state hook saves and a
+/// restore hook loads back into a [`WindowConfig`]; the last three are the
+/// live facts the platform reports as events arrive. One struct carries
+/// both so the word is always the whole truth, and a persistence hook
+/// simply chooses which facts to write.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "the window's lifecycle facts are genuinely independent OS flags; a state machine would lose the combinations (a minimized fullscreen window) the persistence hook must see"
+)]
+pub struct WindowState {
+    /// The window's outer position in logical pixels, when the platform
+    /// reports one.
+    pub position: Option<(f32, f32)>,
+    /// The window's inner size in logical pixels, when the platform
+    /// reports one.
+    pub size: Option<(f32, f32)>,
+    /// The window is maximized.
+    pub maximized: bool,
+    /// The window is fullscreen.
+    pub fullscreen: bool,
+    /// The window is minimized.
+    pub minimized: bool,
+    /// The window has keyboard focus.
+    pub focused: bool,
+    /// The window is occluded (hidden behind another window).
+    pub occluded: bool,
+}
+
+impl WindowState {
+    /// The state word, most specific first: `"minimized"`, `"fullscreen"`,
+    /// `"maximized"`, `"occluded"`, `"focused"`, or `"normal"`.
+    ///
+    /// The a11y/tree tier and any log line can carry this one word instead
+    /// of seven flags; the flags stay the inspectable truth beside it.
+    #[must_use]
+    pub const fn word(&self) -> &'static str {
+        if self.minimized {
+            "minimized"
+        } else if self.fullscreen {
+            "fullscreen"
+        } else if self.maximized {
+            "maximized"
+        } else if self.occluded {
+            "occluded"
+        } else if self.focused {
+            "focused"
+        } else {
+            "normal"
+        }
+    }
+
+    /// Whether this window should be requesting frames: not occluded and
+    /// not minimized (the A7 idle contract, M214).
+    #[must_use]
+    pub const fn wants_frames(&self) -> bool {
+        !self.occluded && !self.minimized
+    }
+}
+
+/// A lifecycle change the app asks of one window (M214).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum WindowCommand {
+    /// Minimize the window (iconify).
+    Minimize,
+    /// Maximize the window.
+    Maximize,
+    /// Restore the window: un-minimize, un-maximize, and leave fullscreen.
+    Restore,
+    /// Enter (`true`) or leave (`false`) fullscreen.
+    Fullscreen(bool),
+}
+
+/// The answer to an OS close request (M214).
+///
+/// The default is [`CloseRequest::Close`]: an app that installs no hook
+/// closes, exactly as every window did before the milestone. A hook that
+/// answers [`CloseRequest::KeepOpen`] vetoes this one close; the window
+/// stays and the loop keeps running.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum CloseRequest {
+    /// Accept the close.
+    #[default]
+    Close,
+    /// Veto the close: keep the window open.
+    KeepOpen,
+}
+
+impl CloseRequest {
+    /// Whether the request keeps the window open.
+    #[must_use]
+    pub const fn keeps_open(self) -> bool {
+        matches!(self, Self::KeepOpen)
+    }
+}
+
 /// The OS operations the frame loop needs (architecture §12).
 ///
 /// The trait is object-safe: a consumer can hold a `Box<dyn Platform>` (or,
@@ -191,6 +290,26 @@ pub trait PlatformWindow {
     fn refresh_monitors(&mut self) -> MonitorList {
         self.monitors()
     }
+
+    /// Minimizes or restores the window (M214).
+    ///
+    /// The default does nothing: a headless window has no window manager
+    /// to ask. The app's state still records the request, so a mock proves
+    /// the routing without a desktop.
+    fn set_minimized(&self, _minimized: bool) {}
+
+    /// Maximizes or restores the window (M214). The default does nothing.
+    fn set_maximized(&self, _maximized: bool) {}
+
+    /// Enters or leaves fullscreen (M214). The default does nothing.
+    fn set_fullscreen(&self, _fullscreen: bool) {}
+
+    /// The window's outer position in physical pixels, when the platform
+    /// knows it (M214): the state's logical position is this divided by
+    /// the scale factor at the one conversion point.
+    fn outer_position(&self) -> Option<(i32, i32)> {
+        None
+    }
 }
 
 /// The app's side of the seam for N windows (M213, ADR-0258): the platform
@@ -216,6 +335,13 @@ pub trait MultiWindowDriver {
     /// view state. Answers `true` when it was the last window, so the loop
     /// knows to exit.
     fn window_closed(&mut self, index: usize) -> bool;
+
+    /// The OS asked to close window `index` (M214): the app's close hook
+    /// answers, the default being the window driver's own answer (which is
+    /// [`CloseRequest::Close`] unless an app installed a veto).
+    fn close_requested(&mut self, index: usize) -> CloseRequest {
+        self.window_driver(index).close_requested()
+    }
 }
 
 /// A platform that can run more than one window in one event loop (M213,
@@ -293,4 +419,33 @@ pub trait PlatformDriver {
 
     /// The accessibility updates produced since the last frame.
     fn a11y_updates(&mut self) -> Vec<accesskit::TreeUpdate>;
+
+    /// This window's lifecycle state word (M214): the flags the platform
+    /// has reported so far, `word()` naming the most specific one.
+    fn window_state(&self) -> WindowState {
+        WindowState::default()
+    }
+
+    /// The app asks the platform for a lifecycle change (M214): minimize,
+    /// maximize, restore, or fullscreen. The driver applies it to `window`
+    /// and records the new state.
+    fn set_window_state(&mut self, _window: &mut dyn PlatformWindow, _command: WindowCommand) {}
+
+    /// The OS asked to close this window (M214). The default accepts; a
+    /// driver that answers [`CloseRequest::KeepOpen`] vetoes.
+    fn close_requested(&mut self) -> CloseRequest {
+        CloseRequest::Close
+    }
+
+    /// The window was occluded or became visible again (M214). An
+    /// occluded window stops requesting frames (A7) until this is called
+    /// with `false`.
+    fn occluded(&mut self, _occluded: bool) {}
+
+    /// The window gained or lost keyboard focus (M214).
+    fn focused(&mut self, _focused: bool) {}
+
+    /// The window moved to `position` (logical pixels, M214): the state's
+    /// position follows, so a persistence hook saves where the user left it.
+    fn moved(&mut self, _position: Point) {}
 }

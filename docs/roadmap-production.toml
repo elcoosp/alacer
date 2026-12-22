@@ -594,10 +594,10 @@ crates = ["CI"]
 deps = ["M166"]
 agent_days = 4
 kind = "agent"
-status = "pending"
-evidence = []
+status = "done"
+evidence = ["supply-chain/config.toml", "docs/production/supply-chain.md", "crates/alacer-testing/tests/m198_exit_criteria.rs"]
 corpus_added = 0
-adr = ""
+adr = "ADR-0263"
 block = ""
 
 [[milestone]]

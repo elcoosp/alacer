@@ -240,7 +240,7 @@ Questions and bugs: [GitHub Issues](https://github.com/elcoosp/alacer/issues).
 ## Learn more
 
 - [Architecture](docs/architecture.md) — design axioms, the ten-pass contract, roadmap and kill criteria
-- [ADRs](docs/adr/) — two hundred and sixty-six decision records, from workspace discipline to the action tier
+- [ADRs](docs/adr/) — two hundred and sixty-seven decision records, from workspace discipline to the action tier
 - [Examples catalog](docs/examples.md) — all 144 examples with the contracts they exercise
 - [Migrating from Iced](docs/migration/from-iced.md) · [from egui](docs/migration/from-egui.md) — mental-model mappings, interop limits stated plainly
 - [Inspector protocol](docs/inspector-protocol.md) — the versioned WebSocket contract behind `alacer-inspect`

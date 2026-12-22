@@ -1056,10 +1056,10 @@ crates = ["platform/widgets"]
 deps = ["M220"]
 agent_days = 3
 kind = "agent"
-status = "pending"
-evidence = []
+status = "done"
+evidence = ["docs/production/windows-menus.md", "crates/alacer-testing/tests/m231_exit_criteria.rs"]
 corpus_added = 0
-adr = ""
+adr = "ADR-0252"
 block = ""
 
 [[milestone]]
@@ -1070,10 +1070,10 @@ crates = ["platform"]
 deps = ["M221"]
 agent_days = 3
 kind = "agent"
-status = "pending"
-evidence = []
+status = "done"
+evidence = ["docs/production/windows-dialogs-tray.md", "crates/alacer-testing/tests/m232_exit_criteria.rs"]
 corpus_added = 0
-adr = ""
+adr = "ADR-0253"
 block = ""
 
 [[milestone]]
@@ -1994,10 +1994,10 @@ crates = ["examples"]
 deps = ["M264", "M221"]
 agent_days = 5
 kind = "agent"
-status = "pending"
-evidence = []
+status = "done"
+evidence = ["crates/alacer/examples/sysmon/app.rs", "crates/alacer-testing/tests/m298_exit_criteria.rs"]
 corpus_added = 0
-adr = ""
+adr = "ADR-0251"
 block = ""
 
 [[milestone]]

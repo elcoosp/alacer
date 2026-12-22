@@ -92,3 +92,6 @@ M258 done 1c455d6 corpus=218 adr=ADR-0247 note="idle RSS 40.63MB -> 17.17MB (the
 M265 done 9458ede corpus=218 adr=ADR-0248 note="context menus by right-click or Menu/Shift+F10, clamped popup positioning, focus moved in and restored; native muda popup is documented as unsafe and app-owned"
 M278 done 8f7622e corpus=218 adr=ADR-0249 note="ShortcutSheet grouped by category or modifier with platform-correct chord spelling, prefix filter, and a Help-menu action shared with the sheet"
 M294 done 6ec9db0 corpus=218 adr=ADR-0250 note="20-recipe cookbook (19 compiled, 2 compile-only, context menu documented-ignore until M265 landed); book link check over 47 chapters"
+M231 done 570a845 corpus=218 adr=ADR-0252 note="the muda adapter now covers Windows (HMENU) with the same shared action-id mapping; the unsafe attach stays with the platform loop; the Win32 live leg is an exact ask"
+M232 done 2764b6e corpus=218 adr=ADR-0253 note="dialog owner threading (DialogOwner over a real window handle, filled at resumed, parents rfd panels) and the Windows tray tooltip char-boundary rule; the live Windows leg is an exact ask"
+M298 done 70c76a5 corpus=218 adr=ADR-0251 note="sysmon: seeded 10k-process source (+ optional macOS ps), Canvas step-line charts over 64-sample rings, windowed virtual table, tray model, pause settles idle; headless beat verified"

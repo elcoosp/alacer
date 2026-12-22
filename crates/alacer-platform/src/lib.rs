@@ -22,6 +22,9 @@ pub mod menu;
 ))]
 pub mod native_menu;
 pub mod platform;
+// The recovery taxonomy and decision machine (M210, ADR-0257): pure words
+// and budgets, shared by the wgpu backend and the headless exit suite.
+pub mod recovery;
 // The tray seam (M221, ADR-0242): the status item's model is this crate's,
 // the `tray-icon` engine rides the `tray` feature.
 pub mod tray;
@@ -49,6 +52,10 @@ pub use dialogs::{
 pub use keys::{ime_cursor_utf16, map_ime_event, map_key, map_logical_key};
 pub use menu::{MenuAction, MenuDispatcher, MenuEntry, MenuItemModel, MenuModel, SubmenuModel};
 pub use platform::{Platform, PlatformDriver, PlatformWindow};
+pub use recovery::{
+    DeviceAction, DeviceLoss, LossSignal, PendingFrame, PresentOutcome, RecoveryState,
+    SurfaceAction, SurfaceFault,
+};
 #[cfg(feature = "backend-softbuffer")]
 pub use softbuffer::{SoftbufferPresenter, pixmap_to_argb};
 pub use tray::{
@@ -1741,6 +1748,8 @@ impl ApplicationHandler<PlatformEvent> for WinitHandler<'_> {
             backend: None,
             #[cfg(feature = "backend-softbuffer")]
             framebuffer: None,
+            pending: PendingFrame::new(),
+            recovery: RecoveryState::new(),
         };
         if let Err(error) =
             winit_window.ensure_backend(self.platform.backend_preference, (width, height))
@@ -1925,6 +1934,11 @@ struct WinitWindow {
     /// damage regions onto this instead of re-rasterizing everything (§9.3).
     #[cfg(feature = "backend-softbuffer")]
     framebuffer: Option<tiny_skia::Pixmap>,
+    /// The damage-retention rule (M210): a frame the present path skipped
+    /// stays owed and the next attempt repaints in full.
+    pending: PendingFrame,
+    /// The device-loss recovery budgets (M210).
+    recovery: RecoveryState,
 }
 
 impl WinitWindow {
@@ -2007,7 +2021,9 @@ impl WinitWindow {
     }
 
     /// The wgpu ladder: a NONE frame skips, a FULL frame re-renders, a
-    /// partial frame re-renders the damage regions on the GPU path.
+    /// partial frame re-renders the damage regions on the GPU path. A
+    /// skipped or failed frame stays owed (M210); a device loss
+    /// re-establishes the present path and repaints the same frame in full.
     #[cfg(feature = "backend-wgpu")]
     fn present_wgpu(
         &mut self,
@@ -2018,8 +2034,8 @@ impl WinitWindow {
         let Some(Backend::Wgpu(backend)) = &mut self.backend else {
             return;
         };
-        let result = if damage.is_empty() {
-            Ok(()) // nothing changed; the last presented frame stands
+        let outcome = if damage.is_empty() {
+            Ok(PresentOutcome::Presented) // nothing changed; the last presented frame stands
         } else if damage.is_full() {
             backend
                 .renderer
@@ -2029,25 +2045,143 @@ impl WinitWindow {
                 .renderer
                 .render_partial(scene, damage, glyph_source, &backend.surface)
         };
-        if let Err(error) = result {
-            tracing::error!("wgpu render failed: {error}");
-            // The frame tier's fact (ADR-0077): the stage that refused
-            // names itself — the full path's draw or the partial repaint.
-            let species = if damage.is_full() {
-                FrameRefusalSpecies::RenderFailed
+        match outcome {
+            Ok(PresentOutcome::Presented) => {
+                self.pending.presented();
+                self.recovery.on_presented();
+            }
+            Ok(PresentOutcome::Skipped) => {
+                // The surface was unavailable: keep the damage owed and
+                // ask for the frame that will repaint it in full.
+                self.pending.defer();
+                self.window.request_redraw();
+            }
+            Err(BackendError::DeviceLost(loss)) => {
+                self.pending.defer();
+                self.recover_device(loss, scene, glyph_source);
+            }
+            Err(BackendError::SurfaceLost) => {
+                self.pending.defer();
+                self.rebuild_present_path(scene, glyph_source);
+            }
+            Err(BackendError::OutOfMemory) => {
+                self.pending.defer();
+                self.window.request_redraw();
+                tracing::error!("wgpu out of memory; the frame stays owed");
+                note_frame_refusal(FrameRefusalRecord {
+                    species: FrameRefusalSpecies::RenderFailed,
+                    node: None,
+                });
+            }
+            Err(error) => {
+                self.pending.defer();
+                self.window.request_redraw();
+                tracing::error!("wgpu render failed: {error}");
+                // The frame tier's fact (ADR-0077): the stage that refused
+                // names itself — the full path's draw or the partial repaint.
+                let species = if damage.is_full() {
+                    FrameRefusalSpecies::RenderFailed
+                } else {
+                    FrameRefusalSpecies::PartialRepaintFailed
+                };
+                note_frame_refusal(FrameRefusalRecord {
+                    species,
+                    node: None,
+                });
+            }
+        }
+    }
+
+    /// The window's physical extent, at least 1×1.
+    #[cfg(feature = "backend-wgpu")]
+    fn physical_extent(&self) -> (u32, u32) {
+        let size = self.window.inner_size();
+        (size.width.max(1), size.height.max(1))
+    }
+
+    /// Re-establishes the present path after a device loss (M210): the
+    /// documented choice is the software presenter when this build has one
+    /// (no device to lose, the same scene through the same pixel contract),
+    /// else one fresh wgpu device. The app state is upstream in the pipeline;
+    /// only the present target is rebuilt, and the owed frame repaints in
+    /// full through the new path.
+    #[cfg(feature = "backend-wgpu")]
+    fn recover_device(
+        &mut self,
+        loss: DeviceLoss,
+        scene: &SceneSnapshot,
+        glyph_source: &mut ThreadLocalGlyphSource,
+    ) {
+        let action = self
+            .recovery
+            .on_device_lost(loss, cfg!(feature = "backend-softbuffer"));
+        tracing::warn!(?loss, ?action, "recovering from device loss");
+        match action {
+            DeviceAction::Ignore => {}
+            DeviceAction::FallBackToSoftware => {
+                self.backend = None;
+                #[cfg(feature = "backend-softbuffer")]
+                {
+                    self.framebuffer = None;
+                    let (width, height) = self.physical_extent();
+                    if let Err(error) = self.build_softbuffer_backend((width, height)) {
+                        tracing::error!("software fallback after device loss failed: {error}");
+                    } else {
+                        self.present_softbuffer(scene, &Damage::FULL, width, height, glyph_source);
+                    }
+                }
+            }
+            DeviceAction::Recreate => {
+                self.backend = None;
+                let (width, height) = self.physical_extent();
+                if let Err(error) = self.build_wgpu_backend((width, height)) {
+                    tracing::error!("wgpu device recreate failed: {error}");
+                } else {
+                    self.present_wgpu(scene, &Damage::FULL, glyph_source);
+                }
+            }
+            DeviceAction::Degraded => {
+                self.backend = None;
+                tracing::error!(
+                    "device lost and no recovery path is left; keeping the app alive without a present target"
+                );
+            }
+        }
+    }
+
+    /// Rebuilds the present path after the surface stayed lost through the
+    /// reconfigure budget (M210): software when available, else wgpu.
+    #[cfg(feature = "backend-wgpu")]
+    fn rebuild_present_path(
+        &mut self,
+        scene: &SceneSnapshot,
+        glyph_source: &mut ThreadLocalGlyphSource,
+    ) {
+        self.backend = None;
+        let (width, height) = self.physical_extent();
+        #[cfg(feature = "backend-softbuffer")]
+        {
+            self.framebuffer = None;
+            if let Err(error) = self.build_softbuffer_backend((width, height)) {
+                tracing::error!("software fallback after surface loss failed: {error}");
             } else {
-                FrameRefusalSpecies::PartialRepaintFailed
-            };
-            note_frame_refusal(FrameRefusalRecord {
-                species,
-                node: None,
-            });
+                self.present_softbuffer(scene, &Damage::FULL, width, height, glyph_source);
+            }
+        }
+        #[cfg(not(feature = "backend-softbuffer"))]
+        {
+            if let Err(error) = self.build_wgpu_backend((width, height)) {
+                tracing::error!("wgpu surface rebuild failed: {error}");
+            } else {
+                self.present_wgpu(scene, &Damage::FULL, glyph_source);
+            }
         }
     }
 
     /// The softbuffer ladder: a NONE frame skips, a FULL frame
     /// re-rasterizes, a partial frame repaints only the damage regions
-    /// onto the persistent framebuffer (§9.3).
+    /// onto the persistent framebuffer (§9.3). A failed or skipped frame
+    /// stays owed (M210).
     #[cfg(feature = "backend-softbuffer")]
     fn present_softbuffer(
         &mut self,
@@ -2060,9 +2194,6 @@ impl WinitWindow {
         let Some(Backend::Softbuffer(presenter)) = &mut self.backend else {
             return;
         };
-        // The persistent framebuffer (§9.3): partial frames repaint
-        // damage regions onto the previous frame instead of
-        // re-rasterizing the whole scene.
         if damage.is_empty() {
             return;
         }
@@ -2073,81 +2204,78 @@ impl WinitWindow {
         if size_changed {
             self.framebuffer = None;
         }
-        let Some(frame) = self.framebuffer.as_mut() else {
-            let mut renderer = alacer_render::SoftwareRenderer::new();
-            let Some(pixmap) = renderer.render(
-                scene,
-                width,
-                height,
-                alacer_core::theme::Palette::CANON.surface,
-                glyph_source,
-            ) else {
-                tracing::error!("framebuffer allocation failed");
-                // The frame tier's fact (ADR-0077): no backing store,
-                // no frame — the ladder's own stage names the loss.
-                note_frame_refusal(FrameRefusalRecord {
-                    species: FrameRefusalSpecies::FramebufferLost,
-                    node: None,
-                });
-                return;
-            };
-            self.framebuffer = Some(pixmap);
-            let Some(frame) = self.framebuffer.as_mut() else {
-                return;
-            };
-            if let Err(error) = presenter.present(frame) {
-                tracing::error!("present failed: {error}");
-                note_frame_refusal(FrameRefusalRecord {
-                    species: FrameRefusalSpecies::PresentFailed,
-                    node: None,
-                });
-            }
-            return;
-        };
+        let surface_color = alacer_core::theme::Palette::CANON.surface;
         let mut renderer = alacer_render::SoftwareRenderer::new();
-        if damage.is_full() {
-            let fresh = renderer.render(
-                scene,
-                width,
-                height,
-                alacer_core::theme::Palette::CANON.surface,
-                glyph_source,
-            );
-            if let Some(pixmap) = fresh {
-                *frame = pixmap;
+        // The frame to show, and whether the presenter accepted it. The
+        // framebuffer borrow ends before the bookkeeping below.
+        let shown = if let Some(frame) = self.framebuffer.as_mut() {
+            let failed = if damage.is_full() {
+                match renderer.render(scene, width, height, surface_color, glyph_source) {
+                    Some(fresh) => {
+                        *frame = fresh;
+                        None
+                    }
+                    None => Some(FrameRefusalSpecies::RenderFailed),
+                }
+            } else if renderer
+                .render_partial(scene, frame, damage, surface_color, glyph_source)
+                .is_none()
+            {
+                Some(FrameRefusalSpecies::PartialRepaintFailed)
             } else {
-                // The frame tier's fact (ADR-0077): the full
-                // re-rasterization refused — the stale framebuffer
-                // stands, the refused draw named, never swallowed
-                // silently.
-                tracing::error!("full re-rasterization failed");
+                None
+            };
+            if let Some(species) = failed {
+                // The frame tier's fact (ADR-0077): the stale
+                // framebuffer stands, the refused draw named.
+                tracing::error!(?species, "software repaint failed");
                 note_frame_refusal(FrameRefusalRecord {
-                    species: FrameRefusalSpecies::RenderFailed,
+                    species,
                     node: None,
                 });
+                false
+            } else {
+                present_or_note(presenter, frame)
             }
-        } else if renderer
-            .render_partial(
-                scene,
-                frame,
-                damage,
-                alacer_core::theme::Palette::CANON.surface,
-                glyph_source,
-            )
-            .is_none()
+        } else if let Some(pixmap) =
+            renderer.render(scene, width, height, surface_color, glyph_source)
         {
-            tracing::error!("partial repaint failed");
+            let ok = present_or_note(presenter, &pixmap);
+            self.framebuffer = Some(pixmap);
+            ok
+        } else {
+            tracing::error!("framebuffer allocation failed");
+            // The frame tier's fact (ADR-0077): no backing store,
+            // no frame — the ladder's own stage names the loss.
             note_frame_refusal(FrameRefusalRecord {
-                species: FrameRefusalSpecies::PartialRepaintFailed,
+                species: FrameRefusalSpecies::FramebufferLost,
                 node: None,
             });
+            false
+        };
+        if shown {
+            self.pending.presented();
+            self.recovery.on_presented();
+        } else {
+            self.pending.defer();
+            self.window.request_redraw();
         }
-        if let Err(error) = presenter.present(frame) {
+    }
+}
+
+/// Presents one software frame, naming a refusal instead of swallowing it.
+/// Returns whether the frame reached the surface.
+#[cfg(feature = "backend-softbuffer")]
+fn present_or_note(presenter: &mut SoftbufferPresenter, pixmap: &tiny_skia::Pixmap) -> bool {
+    match presenter.present(pixmap) {
+        Ok(()) => true,
+        Err(error) => {
             tracing::error!("present failed: {error}");
             note_frame_refusal(FrameRefusalRecord {
                 species: FrameRefusalSpecies::PresentFailed,
                 node: None,
             });
+            false
         }
     }
 }
@@ -2232,6 +2360,14 @@ impl PlatformWindow for WinitWindow {
                 alacer_core::num::u32_to_f32(height),
             ));
             std::borrow::Cow::Owned(report.damage.scaled(self.scale, logical))
+        };
+        // A frame an earlier attempt could not show is owed: repaint in
+        // full now, because the pipeline has already forgotten its damage
+        // (M210, ADR-0257).
+        let damage = if self.pending.is_owed() {
+            std::borrow::Cow::Owned(Damage::FULL)
+        } else {
+            damage
         };
         #[cfg(feature = "backend-wgpu")]
         self.present_wgpu(scene.as_ref(), damage.as_ref(), glyph_source);

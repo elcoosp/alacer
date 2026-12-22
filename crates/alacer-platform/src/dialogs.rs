@@ -35,7 +35,14 @@
 //! off-main-thread panels on macOS (untrue) or need a runtime the platform
 //! does not own. The synchronous call is the one both stories reduce to.
 
+use raw_window_handle::{
+    DisplayHandle, HandleError, HasDisplayHandle, HasWindowHandle, WindowHandle,
+};
+use std::cell::RefCell;
+use std::fmt;
 use std::path::{Path, PathBuf};
+use std::rc::Rc;
+use std::sync::Arc;
 
 /// One extension filter a file panel offers: a display name and the
 /// extensions (without the dot) it matches.
@@ -567,12 +574,84 @@ impl DialogError {
     }
 }
 
+/// The native window a dialog belongs to: the owner handle the OS attaches
+/// the panel to (M232).
+///
+/// On Windows this is the `HWND` `IFileDialog::Show` takes and the
+/// `hwndParent` the message box (`MessageBoxW`, or `TaskDialogIndirect` with
+/// `common-controls-v6`) takes; on macOS it is the `NSWindow` the
+/// panel runs as a sheet for; on the XDG portal it is the window identifier.
+/// The type wraps any [`HasWindowHandle`] + [`HasDisplayHandle`] value (a
+/// `winit::Window`, or the `Arc<Window>` the platform owns), so an app never
+/// passes a bare pointer here.
+///
+/// A bare [`RawWindowHandle`](raw_window_handle::RawWindowHandle) is *not*
+/// accepted: turning one back into a [`WindowHandle`] is `unsafe`
+/// (`WindowHandle::borrow_raw`) and this workspace forbids unsafe code. The
+/// M186 escape hatch exposes raw handles ([`crate::platform::PlatformWindow::
+/// window_handle`]); an app that has only those wraps the real window it got
+/// them from, not the numbers.
+#[derive(Clone)]
+pub struct DialogOwner {
+    owner: Arc<dyn WindowOwner>,
+}
+
+/// The combined trait: one `Arc` that is both a window handle and a display
+/// handle source.
+///
+/// A `dyn WindowOwner` implements its supertraits, so `owner.window_handle()`
+/// dispatches through the concrete window's implementation.
+trait WindowOwner: HasWindowHandle + HasDisplayHandle {}
+
+impl<T: HasWindowHandle + HasDisplayHandle> WindowOwner for T {}
+
+impl DialogOwner {
+    /// Wraps `window` as a dialog owner.
+    pub fn new<W: HasWindowHandle + HasDisplayHandle + 'static>(window: W) -> Self {
+        Self {
+            owner: Arc::new(window),
+        }
+    }
+}
+
+impl HasWindowHandle for DialogOwner {
+    fn window_handle(&self) -> Result<WindowHandle<'_>, HandleError> {
+        self.owner.window_handle()
+    }
+}
+
+impl HasDisplayHandle for DialogOwner {
+    fn display_handle(&self) -> Result<DisplayHandle<'_>, HandleError> {
+        self.owner.display_handle()
+    }
+}
+
+impl fmt::Debug for DialogOwner {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("DialogOwner").finish_non_exhaustive()
+    }
+}
+
+/// The shared owner slot: the [`NativeDialogs`] handle holds one, the
+/// platform loop fills it once the window exists, and every request reads the
+/// current value (M232).
+///
+/// It is `Rc<RefCell<_>>` because the dialog seam is main-thread-only (the
+/// panels are, on every platform) and the app and the loop both hold it.
+pub type DialogOwnerSlot = Rc<RefCell<Option<DialogOwner>>>;
+
 /// The engine that shows a request and answers it.
 ///
 /// Implementations own the native call; the model ([`DialogRequest`],
 /// [`DialogOutcome`], [`DialogError`]) is this crate's, so a fake backend
 /// answers exactly what a native one would.
 pub trait DialogBackend {
+    /// Records the owner window the next request attaches to (M232).
+    ///
+    /// The default ignores it: a fake, or a backend with no notion of a
+    /// parent window, answers the model alone.
+    fn set_owner(&mut self, _owner: Option<&DialogOwner>) {}
+
     /// Shows `request` and waits for the answer.
     ///
     /// # Errors
@@ -594,6 +673,7 @@ pub trait DialogBackend {
 /// headless hosts install their own with [`with_backend`](Self::with_backend).
 pub struct NativeDialogs {
     backend: Box<dyn DialogBackend>,
+    owner: DialogOwnerSlot,
 }
 
 impl NativeDialogs {
@@ -603,6 +683,7 @@ impl NativeDialogs {
     pub fn new() -> Self {
         Self {
             backend: default_backend(),
+            owner: DialogOwnerSlot::default(),
         }
     }
 
@@ -612,7 +693,21 @@ impl NativeDialogs {
     pub fn with_backend(backend: impl DialogBackend + 'static) -> Self {
         Self {
             backend: Box::new(backend),
+            owner: DialogOwnerSlot::default(),
         }
+    }
+
+    /// The owner slot, cloneable and shared with the platform loop (M232):
+    /// the loop writes the live window handle into it when the window
+    /// exists, and the next request attaches to it.
+    #[must_use]
+    pub fn owner_slot(&self) -> DialogOwnerSlot {
+        Rc::clone(&self.owner)
+    }
+
+    /// Sets the owner window directly (an app that already holds one).
+    pub fn set_owner(&mut self, owner: DialogOwner) {
+        *self.owner.borrow_mut() = Some(owner);
     }
 
     /// Shows `request` and returns its typed answer.
@@ -622,6 +717,8 @@ impl NativeDialogs {
     /// [`DialogError`] when the backend is unavailable, the request is
     /// invalid, or the OS failed.
     pub fn request(&mut self, request: &DialogRequest) -> Result<DialogOutcome, DialogError> {
+        let owner = self.owner.borrow().clone();
+        self.backend.set_owner(owner.as_ref());
         self.backend.request(request)
     }
 
@@ -642,6 +739,7 @@ impl std::fmt::Debug for NativeDialogs {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.debug_struct("NativeDialogs")
             .field("backend", &self.backend.name())
+            .field("owner", &self.owner.borrow().is_some())
             .finish()
     }
 }
@@ -664,7 +762,7 @@ impl DialogBackend for UnavailableDialogs {
 
 #[cfg(feature = "dialogs")]
 fn default_backend() -> Box<dyn DialogBackend> {
-    Box::new(rfd_backend::RfdDialogs)
+    Box::new(rfd_backend::RfdDialogs::default())
 }
 
 #[cfg(not(feature = "dialogs"))]
@@ -673,22 +771,29 @@ fn default_backend() -> Box<dyn DialogBackend> {
 }
 
 /// The adopted core's adapter: `rfd` 0.18 (the `NSOpenPanel`/`NSSavePanel`/
-/// `NSAlert` family on macOS).
+/// `NSAlert` family on macOS, `IFileDialog`/`TaskDialog` on Windows).
 #[cfg(feature = "dialogs")]
 mod rfd_backend {
     use super::{
-        Confirm, DialogAnswer, DialogBackend, DialogError, DialogOutcome, DialogRequest, Message,
-        MessageButtons, MessageLevel, OpenFile, PickFolder, SaveFile,
+        Confirm, DialogAnswer, DialogBackend, DialogError, DialogOutcome, DialogOwner,
+        DialogRequest, Message, MessageButtons, MessageLevel, OpenFile, PickFolder, SaveFile,
     };
 
     /// The `rfd`-backed backend.
-    pub(super) struct RfdDialogs;
+    #[derive(Default)]
+    pub(super) struct RfdDialogs {
+        /// The owner window the next request attaches to (M232): rfd turns
+        /// its `HasWindowHandle` into the platform's parent handle.
+        owner: Option<DialogOwner>,
+    }
 
-    /// The filters and initial directory every file panel shares.
+    /// The filters and initial directory every file panel shares, parented
+    /// to `owner` when the app supplied one.
     fn file_dialog(
         title: &str,
         filters: &[super::FileFilter],
         directory: Option<&std::path::Path>,
+        owner: Option<&DialogOwner>,
     ) -> rfd::FileDialog {
         let mut dialog = rfd::FileDialog::new().set_title(title);
         for filter in filters {
@@ -697,14 +802,18 @@ mod rfd_backend {
         if let Some(directory) = directory {
             dialog = dialog.set_directory(directory);
         }
+        if let Some(owner) = owner {
+            dialog = dialog.set_parent(owner);
+        }
         dialog
     }
 
-    fn open_file(request: &OpenFile) -> DialogOutcome {
+    fn open_file(request: &OpenFile, owner: Option<&DialogOwner>) -> DialogOutcome {
         let dialog = file_dialog(
             request.title(),
             request.filters(),
             request.initial_directory(),
+            owner,
         );
         if request.is_multiple() {
             match dialog.pick_files() {
@@ -720,11 +829,12 @@ mod rfd_backend {
         }
     }
 
-    fn save_file(request: &SaveFile) -> DialogOutcome {
+    fn save_file(request: &SaveFile, owner: Option<&DialogOwner>) -> DialogOutcome {
         let mut dialog = file_dialog(
             request.title(),
             request.filters(),
             request.initial_directory(),
+            owner,
         );
         if let Some(name) = request.suggested() {
             dialog = dialog.set_file_name(name);
@@ -735,10 +845,13 @@ mod rfd_backend {
         }
     }
 
-    fn pick_folder(request: &PickFolder) -> DialogOutcome {
+    fn pick_folder(request: &PickFolder, owner: Option<&DialogOwner>) -> DialogOutcome {
         let mut dialog = rfd::FileDialog::new().set_title(request.title());
         if let Some(directory) = request.initial_directory() {
             dialog = dialog.set_directory(directory);
+        }
+        if let Some(owner) = owner {
+            dialog = dialog.set_parent(owner);
         }
         match dialog.pick_folder() {
             Some(path) => DialogOutcome::Picked(path),
@@ -775,31 +888,33 @@ mod rfd_backend {
         }
     }
 
-    fn message(request: &Message) -> DialogOutcome {
-        alert(
-            rfd::MessageDialog::new()
-                .set_level(level(request.level()))
-                .set_title(request.title())
-                .set_description(request.description())
-                .set_buttons(buttons(request.button_set()))
-                .show(),
-        )
+    fn message(request: &Message, owner: Option<&DialogOwner>) -> DialogOutcome {
+        let mut dialog = rfd::MessageDialog::new()
+            .set_level(level(request.level()))
+            .set_title(request.title())
+            .set_description(request.description())
+            .set_buttons(buttons(request.button_set()));
+        if let Some(owner) = owner {
+            dialog = dialog.set_parent(owner);
+        }
+        alert(dialog.show())
     }
 
-    fn confirm(request: &Confirm) -> DialogOutcome {
+    fn confirm(request: &Confirm, owner: Option<&DialogOwner>) -> DialogOutcome {
         let buttons = if request.is_cancellable() {
             rfd::MessageButtons::YesNoCancel
         } else {
             rfd::MessageButtons::YesNo
         };
-        alert(
-            rfd::MessageDialog::new()
-                .set_level(rfd::MessageLevel::Warning)
-                .set_title(request.title())
-                .set_description(request.description())
-                .set_buttons(buttons)
-                .show(),
-        )
+        let mut dialog = rfd::MessageDialog::new()
+            .set_level(rfd::MessageLevel::Warning)
+            .set_title(request.title())
+            .set_description(request.description())
+            .set_buttons(buttons);
+        if let Some(owner) = owner {
+            dialog = dialog.set_parent(owner);
+        }
+        alert(dialog.show())
     }
 
     /// Keeps the response typed: a path outcome only where a path was asked,
@@ -833,14 +948,19 @@ mod rfd_backend {
 
     impl DialogBackend for RfdDialogs {
         fn request(&mut self, request: &DialogRequest) -> Result<DialogOutcome, DialogError> {
+            let owner = self.owner.as_ref();
             let outcome = match request {
-                DialogRequest::OpenFile(open) => open_file(open),
-                DialogRequest::SaveFile(save) => save_file(save),
-                DialogRequest::PickFolder(folder) => pick_folder(folder),
-                DialogRequest::Message(alert_request) => message(alert_request),
-                DialogRequest::Confirm(confirm_request) => confirm(confirm_request),
+                DialogRequest::OpenFile(open) => open_file(open, owner),
+                DialogRequest::SaveFile(save) => save_file(save, owner),
+                DialogRequest::PickFolder(folder) => pick_folder(folder, owner),
+                DialogRequest::Message(alert_request) => message(alert_request, owner),
+                DialogRequest::Confirm(confirm_request) => confirm(confirm_request, owner),
             };
             check(request, outcome)
+        }
+
+        fn set_owner(&mut self, owner: Option<&DialogOwner>) {
+            self.owner = owner.cloned();
         }
 
         fn name(&self) -> &'static str {
@@ -974,5 +1094,67 @@ mod tests {
             "dialog.answered.yes"
         );
         assert_eq!(MessageButtons::YesNoCancel, MessageButtons::YesNoCancel);
+    }
+
+    /// A stand-in native window: it has no real handle, so the delegation
+    /// path answers the honest error (the same shape a mock platform gives).
+    struct FakeWindow;
+
+    impl raw_window_handle::HasWindowHandle for FakeWindow {
+        fn window_handle(
+            &self,
+        ) -> Result<raw_window_handle::WindowHandle<'_>, raw_window_handle::HandleError> {
+            Err(raw_window_handle::HandleError::Unavailable)
+        }
+    }
+
+    impl raw_window_handle::HasDisplayHandle for FakeWindow {
+        fn display_handle(
+            &self,
+        ) -> Result<raw_window_handle::DisplayHandle<'_>, raw_window_handle::HandleError> {
+            Err(raw_window_handle::HandleError::Unavailable)
+        }
+    }
+
+    #[test]
+    fn the_owner_slot_reaches_the_backend_at_request_time() {
+        use super::DialogOwner;
+        use raw_window_handle::{HandleError, HasWindowHandle};
+        use std::cell::RefCell;
+        use std::rc::Rc;
+
+        /// Records whether each request had an owner.
+        struct OwnerFake {
+            seen: Rc<RefCell<Vec<bool>>>,
+        }
+
+        impl DialogBackend for OwnerFake {
+            fn set_owner(&mut self, owner: Option<&DialogOwner>) {
+                self.seen.borrow_mut().push(owner.is_some());
+            }
+
+            fn request(&mut self, _request: &DialogRequest) -> Result<DialogOutcome, DialogError> {
+                Ok(DialogOutcome::Cancelled)
+            }
+        }
+
+        let seen = Rc::new(RefCell::new(Vec::new()));
+        let mut dialogs = NativeDialogs::with_backend(OwnerFake {
+            seen: Rc::clone(&seen),
+        });
+        let slot = dialogs.owner_slot();
+        let request = DialogRequest::from(OpenFile::new("Open"));
+
+        dialogs.request(&request).unwrap();
+        // The platform fills the slot after the handle exists (M232).
+        let owner = DialogOwner::new(FakeWindow);
+        assert!(matches!(
+            owner.window_handle(),
+            Err(HandleError::Unavailable)
+        ));
+        *slot.borrow_mut() = Some(owner);
+        dialogs.request(&request).unwrap();
+
+        assert_eq!(*seen.borrow(), vec![false, true]);
     }
 }

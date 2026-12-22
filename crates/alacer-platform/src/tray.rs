@@ -348,7 +348,37 @@ impl TrayConfig {
     pub const fn opens_menu_on_left_click(&self) -> bool {
         self.menu_on_left_click
     }
+
+    /// The tooltip as Windows shows it (M232): at most
+    /// [`WINDOWS_TOOLTIP_UTF16_LIMIT`] UTF-16 code units, cut at a `char`
+    /// boundary.
+    ///
+    /// `tray-icon`'s Windows path copies the encoded tip into
+    /// `NOTIFYICONDATAW::szTip` (128 units) and truncates there, which can
+    /// split a surrogate pair; this helper cuts earlier, never inside a
+    /// character, so a non-BMP tooltip stays valid text. Other platforms
+    /// show the tooltip whole, so only the Windows path applies it.
+    #[must_use]
+    pub fn windows_tooltip(&self) -> Option<String> {
+        let tooltip = self.tooltip.as_deref()?;
+        let mut units = 0;
+        let mut end = 0;
+        for (index, character) in tooltip.char_indices() {
+            let width = character.len_utf16();
+            if units + width > WINDOWS_TOOLTIP_UTF16_LIMIT {
+                break;
+            }
+            units += width;
+            end = index + character.len_utf8();
+        }
+        Some(tooltip[..end].to_owned())
+    }
 }
+
+/// The Windows notification-area tooltip limit, in UTF-16 code units
+/// (M232): `NOTIFYICONDATAW::szTip` is 128 units, and `tray-icon` copies at
+/// most that many into it.
+pub const WINDOWS_TOOLTIP_UTF16_LIMIT: usize = 128;
 
 /// What the tray routed back: a menu choice or a click on the icon.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -731,9 +761,15 @@ mod native {
                 return Ok(());
             }
             let events = install_handlers()?;
+            // Windows copies the tip into a 128-unit field; cut at a char
+            // boundary first so a surrogate pair is never split (M232).
+            #[cfg(target_os = "windows")]
+            let tooltip = config.windows_tooltip().unwrap_or_default();
+            #[cfg(not(target_os = "windows"))]
+            let tooltip = config.tooltip_text().unwrap_or_default();
             let tray = TrayIconBuilder::new()
                 .with_menu(Box::new(menu.clone()))
-                .with_tooltip(config.tooltip_text().unwrap_or_default())
+                .with_tooltip(tooltip)
                 .with_title(config.title_text().unwrap_or_default())
                 .with_icon(icon)
                 .with_menu_on_left_click(config.opens_menu_on_left_click())
@@ -934,5 +970,28 @@ mod tests {
         assert_eq!(TrayEvent::Menu(TrayItemId::new(1)).species(), "tray.menu");
         assert_eq!(TrayEvent::Click.species(), "tray.click");
         assert_eq!(TrayEvent::DoubleClick.species(), "tray.double_click");
+    }
+
+    #[test]
+    fn the_windows_tooltip_is_cut_at_a_char_boundary() {
+        use super::WINDOWS_TOOLTIP_UTF16_LIMIT;
+
+        let long = TrayConfig::new(icon(), TrayMenu::new()).tooltip("a".repeat(200));
+        let tip = long.windows_tooltip().unwrap();
+        assert_eq!(tip.len(), WINDOWS_TOOLTIP_UTF16_LIMIT);
+
+        // A non-BMP character needs two UTF-16 units: 127 ASCII plus one
+        // emoji is 129, so the emoji is dropped whole (never a lone
+        // surrogate, which tray-icon's own cut could produce).
+        let mut text = "a".repeat(127);
+        text.push('😀');
+        let config = TrayConfig::new(icon(), TrayMenu::new()).tooltip(text);
+        assert_eq!(config.windows_tooltip().unwrap(), "a".repeat(127));
+
+        // No tooltip: nothing to show, nothing to cut.
+        assert_eq!(
+            TrayConfig::new(icon(), TrayMenu::new()).windows_tooltip(),
+            None
+        );
     }
 }

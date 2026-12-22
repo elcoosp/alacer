@@ -42,8 +42,9 @@ pub mod wgpu_backend;
 pub mod wgpu_headless;
 
 pub use dialogs::{
-    Confirm, DialogAnswer, DialogBackend, DialogError, DialogOutcome, DialogRequest, FileFilter,
-    Message, MessageButtons, MessageLevel, NativeDialogs, OpenFile, PickFolder, SaveFile,
+    Confirm, DialogAnswer, DialogBackend, DialogError, DialogOutcome, DialogOwner, DialogOwnerSlot,
+    DialogRequest, FileFilter, Message, MessageButtons, MessageLevel, NativeDialogs, OpenFile,
+    PickFolder, SaveFile,
 };
 pub use keys::{ime_cursor_utf16, map_ime_event, map_key, map_logical_key};
 pub use menu::{MenuAction, MenuDispatcher, MenuEntry, MenuItemModel, MenuModel, SubmenuModel};
@@ -52,7 +53,7 @@ pub use platform::{Platform, PlatformDriver, PlatformWindow};
 pub use softbuffer::{SoftbufferPresenter, pixmap_to_argb};
 pub use tray::{
     TrayBackend, TrayConfig, TrayEntry, TrayError, TrayEvent, TrayHost, TrayIcon, TrayItemId,
-    TrayMenu,
+    TrayMenu, WINDOWS_TOOLTIP_UTF16_LIMIT,
 };
 #[cfg(feature = "backend-wgpu")]
 pub use wgpu_backend::{BackendError, WgpuRenderer};
@@ -489,6 +490,7 @@ pub struct AppBuilder {
     backend: BackendPreference,
     patch_channel: Option<PatchChannel>,
     menu: Option<(MenuModel, MenuDispatcher)>,
+    dialog_owner: Option<crate::dialogs::DialogOwnerSlot>,
 }
 
 impl AppBuilder {
@@ -504,6 +506,7 @@ impl AppBuilder {
             backend: BackendPreference::default(),
             patch_channel: None,
             menu: None,
+            dialog_owner: None,
         }
     }
 
@@ -560,6 +563,21 @@ impl AppBuilder {
     #[must_use]
     pub fn menu(mut self, model: MenuModel, dispatcher: MenuDispatcher) -> Self {
         self.menu = Some((model, dispatcher));
+        self
+    }
+
+    /// Shares the dialog owner slot with the app (M232): once the window
+    /// exists, the loop writes the live window handle into `slot`, so the
+    /// [`NativeDialogs`](crate::NativeDialogs) handle that owns it attaches
+    /// its panels to the window on the next request.
+    ///
+    /// The slot is [`NativeDialogs::owner_slot`]'s clone. On Windows it
+    /// becomes the `HWND` `IFileDialog::Show` and the message box take;
+    /// on macOS the sheet's parent window; on the XDG portal the window
+    /// identifier.
+    #[must_use]
+    pub fn dialog_owner(mut self, slot: crate::dialogs::DialogOwnerSlot) -> Self {
+        self.dialog_owner = Some(slot);
         self
     }
 
@@ -623,6 +641,7 @@ impl AppBuilder {
             app.menu_model = Some(model);
             app.menu_dispatcher = Some(dispatcher);
         }
+        app.dialog_owner = self.dialog_owner;
         app.run()
     }
 
@@ -814,6 +833,9 @@ pub struct AlacerApp<P: Platform = WinitPlatform> {
     menu_model: Option<MenuModel>,
     /// The one menu handler both sources call (M220, ADR-0241).
     menu_dispatcher: Option<MenuDispatcher>,
+    /// The dialog owner slot (M232): filled with the live window handle when
+    /// the loop resumes, read by the app's `NativeDialogs` on each request.
+    dialog_owner: Option<crate::dialogs::DialogOwnerSlot>,
 }
 
 /// The patch hook type: one scoped re-render per patch event (§13.2).
@@ -921,6 +943,7 @@ impl<P: Platform> AlacerApp<P> {
             patch_hook: None,
             menu_model: None,
             menu_dispatcher: None,
+            dialog_owner: None,
         }
     }
 
@@ -1092,6 +1115,13 @@ impl<P: Platform> AlacerApp<P> {
 /// pipeline's work out. The winit path and the mock both drive this.
 impl<P: Platform> PlatformDriver for AlacerApp<P> {
     fn resumed(&mut self, window: &mut dyn PlatformWindow) {
+        // M232: the window exists now, so the dialogs' owner slot can hold
+        // it. The app fills the slot before any request reads it.
+        if let Some(slot) = &self.dialog_owner
+            && let Some(owner) = window.dialog_owner()
+        {
+            slot.replace(Some(owner));
+        }
         // ADR-0080: the OS's opening fact rides the setting seam. A
         // platform that reports no fact installs nothing: the canon light
         // resolves, the corpus's own.
@@ -2219,6 +2249,12 @@ impl PlatformWindow for WinitWindow {
 
     fn display_handle(&self) -> Result<RawDisplayHandle, HandleError> {
         self.window.display_handle().map(|handle| handle.as_raw())
+    }
+
+    fn dialog_owner(&self) -> Option<crate::dialogs::DialogOwner> {
+        // The Arc is cloneable and implements both handle traits, so the
+        // owner outlives this borrow (M232).
+        Some(crate::dialogs::DialogOwner::new(self.window.clone()))
     }
 }
 

@@ -43,19 +43,76 @@ use icu_plurals::PluralRulesPreferences;
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct IcuPluralRules;
 
+/// How many resolved locale rule sets the cache keeps (M261): one entry per
+/// distinct locale tag a message formats in, oldest evicted past the cap.
+const MAX_CACHED_RULES: usize = 8;
+
+thread_local! {
+    /// The resolved cardinal rules per ICU locale tag (M261, ADR-0260):
+    /// constructing the payload per query allocated; a warm frame reuses it.
+    /// Bounded to [`MAX_CACHED_RULES`] entries, oldest evicted.
+    static RULES_CACHE: std::cell::RefCell<Vec<(String, std::rc::Rc<IcuRules>)>> =
+        const { std::cell::RefCell::new(Vec::new()) };
+    /// The decimal text the plural operands parse from (M261): one reused
+    /// buffer instead of a fresh `String` per query.
+    static DECIMAL_TEXT: std::cell::RefCell<String> =
+        const { std::cell::RefCell::new(String::new()) };
+}
+
+/// The cached cardinal rules for `tag`, resolving and caching them on a miss.
+fn cached_rules(tag: &str) -> Option<std::rc::Rc<IcuRules>> {
+    let hit = RULES_CACHE.with_borrow(|cache| {
+        cache
+            .iter()
+            .find(|(key, _)| key == tag)
+            .map(|(_, rules)| rules.clone())
+    });
+    if hit.is_some() {
+        return hit;
+    }
+    let icu_locale = IcuLocale::try_from_str(tag).ok()?;
+    let rules = IcuRules::try_new_cardinal(PluralRulesPreferences::from(icu_locale)).ok()?;
+    RULES_CACHE.with_borrow_mut(|cache| {
+        if cache.len() >= MAX_CACHED_RULES {
+            cache.remove(0);
+        }
+        cache.push((tag.to_string(), std::rc::Rc::new(rules)));
+        cache.last().map(|(_, rules)| std::rc::Rc::clone(rules))
+    })
+}
+
+/// The plural operands for `count`, parsed from a reused decimal buffer.
+fn operands_for(count: f64) -> Option<icu_plurals::PluralOperands> {
+    DECIMAL_TEXT.with_borrow_mut(|text| {
+        use std::fmt::Write as _;
+        text.clear();
+        write!(text, "{count}").ok()?;
+        let decimal = text.parse::<fixed_decimal::Decimal>().ok()?;
+        Some(icu_plurals::PluralOperands::from(&decimal))
+    })
+}
+
 impl IcuPluralRules {
     /// The cardinal rules for the first locale on the chain ICU recognizes.
-    fn rules_for(locale: &Locale) -> Option<IcuRules> {
-        for candidate in locale.fallback_chain() {
-            let Ok(icu_locale) = IcuLocale::try_from_str(candidate.as_str()) else {
-                continue;
-            };
-            if let Ok(rules) = IcuRules::try_new_cardinal(PluralRulesPreferences::from(icu_locale))
-            {
+    ///
+    /// The chain is walked as borrowed tag slices (never
+    /// `Locale::fallback_chain`'s vector) and each resolved tag is cached.
+    fn rules_for(locale: &Locale) -> Option<std::rc::Rc<IcuRules>> {
+        let mut candidate = locale.as_str();
+        loop {
+            if let Some(rules) = cached_rules(candidate) {
                 return Some(rules);
             }
+            match candidate.rfind('-') {
+                Some(index) => candidate = &candidate[..index],
+                None => break,
+            }
         }
-        None
+        if candidate == alacer_core::l10n::DEFAULT_LOCALE {
+            None
+        } else {
+            cached_rules(alacer_core::l10n::DEFAULT_LOCALE)
+        }
     }
 }
 
@@ -67,10 +124,9 @@ impl PluralRules for IcuPluralRules {
         // The plural operands come from the decimal form: a non-finite or
         // unparsable count has no operands and falls to `other` (the
         // fail-safe the CLDR data names).
-        let Ok(decimal) = count.to_string().parse::<fixed_decimal::Decimal>() else {
+        let Some(operands) = operands_for(count) else {
             return PluralCategory::Other;
         };
-        let operands = icu_plurals::PluralOperands::from(&decimal);
         match rules.category_for(operands) {
             IcuPluralCategory::Zero => PluralCategory::Zero,
             IcuPluralCategory::One => PluralCategory::One,

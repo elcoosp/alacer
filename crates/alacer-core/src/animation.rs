@@ -522,6 +522,16 @@ impl TimelineFrame {
     pub fn is_idle(&self) -> bool {
         self.changed.is_empty()
     }
+
+    /// Empties the frame, keeping the report vector's capacity for reuse.
+    ///
+    /// This is what makes [`Timeline::tick_into`] allocation-free on a warm
+    /// frame: the caller owns one frame across ticks, each tick clears it and
+    /// refills it without growing.
+    pub fn clear(&mut self) {
+        self.reports.clear();
+        self.changed = Change::empty();
+    }
 }
 
 /// One running animation's state.
@@ -618,11 +628,24 @@ impl Timeline {
     /// difference. Under reduced motion the frame completes instead of
     /// advancing (see the module docs).
     pub fn tick(&mut self, clock: &dyn TimeSeam) -> TimelineFrame {
+        let mut frame = TimelineFrame::default();
+        self.tick_into(clock, &mut frame);
+        frame
+    }
+
+    /// Advances one frame into a caller-owned [`TimelineFrame`], clearing and
+    /// reusing its report vector instead of allocating a new one.
+    ///
+    /// This is [`Self::tick`] with the frame buffer hoisted out of the loop:
+    /// an app that ticks every animation frame keeps one frame and pays no
+    /// allocation for the reports after the buffer's first growth. The
+    /// answer is identical to `tick`'s.
+    pub fn tick_into(&mut self, clock: &dyn TimeSeam, frame: &mut TimelineFrame) {
+        frame.clear();
         let now = clock.now_nanos();
         let delta = self.last_nanos.map_or(0, |last| now.saturating_sub(last));
         self.last_nanos = Some(now);
 
-        let mut frame = TimelineFrame::default();
         for entry in &mut self.entries {
             if entry.done {
                 continue;
@@ -657,7 +680,6 @@ impl Timeline {
                 });
             }
         }
-        frame
     }
 
     /// Sets the OS's reduced-motion fact and advances one frame: exactly

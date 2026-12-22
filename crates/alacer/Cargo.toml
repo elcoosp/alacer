@@ -57,6 +57,10 @@ subsecond = { workspace = true, optional = true }
 # The observability idiom the examples demonstrate (ADR-0022): tracing at
 # the documented targets — a dev-dependency, so nothing published moves.
 tracing.workspace = true
+# The notes example persists its model as JSON (M297); the crate is already
+# in the workspace graph (alacer-testing depends on it), so this is a
+# dev-dependency edge, never a new lockfile entry.
+serde_json.workspace = true
 
 # The native dialog and tray example needs the OS panels and status item
 # (M221, ADR-0242), so it is built only when both features ride.

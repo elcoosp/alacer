@@ -888,11 +888,11 @@ crates = ["a11y/platform"]
 deps = ["M283"]
 agent_days = 4
 kind = "human"
-status = "pending"
+status = "blocked"
 evidence = []
 corpus_added = 0
 adr = ""
-block = ""
+block = "a human VoiceOver session on macOS following docs/production/at/macos-voiceover.md"
 
 [[milestone]]
 id = "M220"
@@ -1042,11 +1042,11 @@ crates = ["a11y/platform"]
 deps = ["M283"]
 agent_days = 4
 kind = "human"
-status = "pending"
+status = "blocked"
 evidence = []
 corpus_added = 0
 adr = ""
-block = ""
+block = "a Windows host plus a human NVDA session following docs/production/at/windows-nvda.md"
 
 [[milestone]]
 id = "M231"
@@ -1770,11 +1770,11 @@ crates = ["a11y/platform"]
 deps = ["M283"]
 agent_days = 4
 kind = "human"
-status = "pending"
+status = "blocked"
 evidence = []
 corpus_added = 0
 adr = ""
-block = ""
+block = "a Linux desktop session plus a human Orca session following docs/production/at/linux-orca.md"
 
 [[milestone]]
 id = "M283"

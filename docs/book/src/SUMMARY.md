@@ -77,3 +77,4 @@
 - [The architecture specification](reference/spec.md)
 - [Glossary](reference/glossary.md)
 - [Examples gallery](reference/examples.md)
+- [FAQ & troubleshooting](reference/faq.md)

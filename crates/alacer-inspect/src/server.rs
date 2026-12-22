@@ -23,6 +23,123 @@ use std::net::{TcpListener, TcpStream};
 /// The RFC 6455 magic GUID (fixed by the spec).
 const WS_GUID: &str = "258EAFA5-E914-47DA-95CA-C5AB0DC85B11";
 
+/// The query parameter a client presents its inspector token in: the
+/// WebSocket URL's `/ws?token=…` (M200). The environment variable
+/// `ALACER_INSPECT_TOKEN` (or [`InspectorServer::token`]) sets the expected
+/// value; the token never rides a wire event and is never logged.
+pub const TOKEN_QUERY_PARAM: &str = "token";
+
+/// The WebSocket close code a refused session carries (RFC 6455 §7.4.1:
+/// `1008`, a policy violation).
+pub const POLICY_VIOLATION_CLOSE: u16 = 1008;
+
+/// The named close reason a session without a token carries when one is
+/// required.
+pub const MISSING_TOKEN_REASON: &str = "missing token";
+
+/// The named close reason a session with a wrong token carries.
+pub const INVALID_TOKEN_REASON: &str = "invalid token";
+
+/// The named reason the handshake's origin refusal carries (the HTTP
+/// response's body).
+pub const ORIGIN_REFUSED_REASON: &str = "origin not allowed";
+
+/// The WS handshake's origin allowlist (M200).
+///
+/// Browsers attach an `Origin` header to every WebSocket handshake, and any
+/// page a user visits can therefore reach a loopback inspector; a
+/// non-browser client sends no `Origin` (or a native one), and is the
+/// shape the embedded/native clients ride. The rule:
+///
+/// - no `Origin`, or an origin that is not an `http(s)://` browser origin:
+///   allowed;
+/// - an `http(s)://` origin: allowed only when it is explicitly listed
+///   here ([`OriginAllowlist::allow`]), or when the wildcard is an explicit
+///   opt-in ([`OriginAllowlist::allow_any`]).
+///
+/// The default (empty, no wildcard) refuses every browser origin.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct OriginAllowlist {
+    origins: Vec<String>,
+    any: bool,
+}
+
+impl OriginAllowlist {
+    /// The default policy: no browser origin is allowed.
+    #[must_use]
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    /// Allows one browser origin (an exact, case-insensitive match against
+    /// the request's `Origin` header).
+    #[must_use]
+    pub fn allow(mut self, origin: impl Into<String>) -> Self {
+        let origin = origin.into();
+        let origin = origin.trim();
+        if !origin.is_empty()
+            && !self
+                .origins
+                .iter()
+                .any(|known| known.eq_ignore_ascii_case(origin))
+        {
+            self.origins.push(origin.to_string());
+        }
+        self
+    }
+
+    /// Allows every browser origin: the explicit wildcard opt-in, never a
+    /// default (a wildcard origin check is no origin check).
+    #[must_use]
+    pub fn allow_any(mut self) -> Self {
+        self.any = true;
+        self
+    }
+
+    /// The explicitly allowed origins, in the order they were added.
+    #[must_use]
+    pub fn origins(&self) -> &[String] {
+        &self.origins
+    }
+
+    /// Whether the wildcard was opted into.
+    #[must_use]
+    pub fn allows_any(&self) -> bool {
+        self.any
+    }
+
+    /// Whether a handshake carrying `origin` may connect.
+    #[must_use]
+    pub fn permits(&self, origin: Option<&str>) -> bool {
+        let Some(origin) = origin else {
+            // No Origin: a native client, never a browser page.
+            return true;
+        };
+        let origin = origin.trim();
+        if !is_browser_origin(origin) {
+            // A native origin (`null`, `file://`, an app scheme): not the
+            // cross-site browser shape the allowlist guards.
+            return true;
+        }
+        self.any
+            || self
+                .origins
+                .iter()
+                .any(|allowed| allowed.eq_ignore_ascii_case(origin))
+    }
+}
+
+/// Whether `origin` is the browser shape (`http://` or `https://`), the
+/// origins the allowlist guards.
+fn is_browser_origin(origin: &str) -> bool {
+    let origin = origin.trim();
+    ["http://", "https://"].iter().any(|scheme| {
+        origin
+            .get(..scheme.len())
+            .is_some_and(|prefix| prefix.eq_ignore_ascii_case(scheme))
+    })
+}
+
 /// The inspector server: bound listener + the recorder it streams from.
 pub struct InspectorServer {
     listener: TcpListener,
@@ -36,6 +153,13 @@ pub struct InspectorServer {
     /// instance's, one panel's worth: a fresh server greets the whole
     /// stream, the shape every pre-M142 session rode.
     gate: std::sync::Arc<std::sync::Mutex<TierFilter>>,
+    /// The browser origins the handshake may answer (M200); empty by
+    /// default, which refuses every browser origin.
+    origins: OriginAllowlist,
+    /// The token a client must present when one is set (M200): the
+    /// options' value or `ALACER_INSPECT_TOKEN`. Never logged, never on the
+    /// wire.
+    token: Option<String>,
 }
 
 impl InspectorServer {
@@ -50,12 +174,38 @@ impl InspectorServer {
         app: impl Into<String>,
     ) -> std::io::Result<Self> {
         let listener = TcpListener::bind(addr)?;
+        // The environment's token is the default; the options field
+        // overrides it through [`InspectorServer::token`]. An empty value
+        // is no token (the shell's `ALACER_INSPECT_TOKEN=` never locks a
+        // developer out).
+        let token = std::env::var("ALACER_INSPECT_TOKEN")
+            .ok()
+            .filter(|token| !token.is_empty());
         Ok(Self {
             listener,
             recorder,
             app: app.into(),
             gate: std::sync::Arc::new(std::sync::Mutex::new(TierFilter::all())),
+            origins: OriginAllowlist::default(),
+            token,
         })
+    }
+
+    /// Sets the handshake's origin allowlist (M200). The default refuses
+    /// every browser origin; see [`OriginAllowlist`].
+    #[must_use]
+    pub fn origin_allowlist(mut self, allowlist: OriginAllowlist) -> Self {
+        self.origins = allowlist;
+        self
+    }
+
+    /// Sets the token a client must present as `/ws?token=…` (M200),
+    /// overriding `ALACER_INSPECT_TOKEN`. The token is never logged and
+    /// never rides a wire event.
+    #[must_use]
+    pub fn token(mut self, token: impl Into<String>) -> Self {
+        self.token = Some(token.into());
+        self
     }
 
     /// The bound port (for tests and demos that print the URL).
@@ -117,8 +267,12 @@ impl InspectorServer {
             let recorder = self.recorder.clone();
             let app = self.app.clone();
             let gate = std::sync::Arc::clone(&self.gate);
+            let origins = self.origins.clone();
+            let token = self.token.clone();
             std::thread::spawn(move || {
-                if let Err(error) = serve_connection(stream, &recorder, &app, &gate) {
+                if let Err(error) =
+                    serve_connection(stream, &recorder, &app, &gate, &origins, token.as_deref())
+                {
                     // A session that dies reports why it died: the accept
                     // loop's old `let _ = …` swallowed every handshake and
                     // socket error silently, and the operator debugging a
@@ -143,7 +297,14 @@ impl InspectorServer {
     /// Propagates [`std::io::Error`] from the accept or the connection.
     pub fn serve_once(&self) -> std::io::Result<()> {
         let (stream, _peer) = self.listener.accept()?;
-        serve_connection(stream, &self.recorder, &self.app, &self.gate)
+        serve_connection(
+            stream,
+            &self.recorder,
+            &self.app,
+            &self.gate,
+            &self.origins,
+            self.token.as_deref(),
+        )
     }
 }
 
@@ -153,24 +314,91 @@ fn serve_connection(
     recorder: &CausalRecorder,
     app: &str,
     gate: &std::sync::Arc<std::sync::Mutex<TierFilter>>,
+    origins: &OriginAllowlist,
+    token: Option<&str>,
 ) -> std::io::Result<()> {
     let mut reader = BufReader::new(stream.try_clone()?);
     let request = read_request_head(&mut reader)?;
     let websocket = request.upgrade_key.as_deref();
 
     if let Some(key) = websocket {
+        if !origins.permits(request.origin.as_deref()) {
+            // The browser origin is the cross-site shape the allowlist
+            // guards: the handshake is refused before the upgrade, and the
+            // refusal names its reason (never a silent close).
+            tracing::warn!(
+                target: "alacer::inspect",
+                origin = request.origin.as_deref().unwrap_or(""),
+                "inspector handshake refused a browser origin"
+            );
+            return refuse_handshake(&stream, ORIGIN_REFUSED_REASON);
+        }
         let mut stream = stream;
         accept_websocket(&mut stream, key)?;
+        if let Some(expected) = token {
+            // The token is checked after the upgrade so the refusal is the
+            // protocol's own named close (the client reads the reason),
+            // never a bare HTTP error. The expected value never reaches the
+            // socket, a log line, or an event.
+            match request.token.as_deref() {
+                None => return close_with_reason(&mut stream, MISSING_TOKEN_REASON),
+                Some(presented) if !token_matches(expected, presented) => {
+                    return close_with_reason(&mut stream, INVALID_TOKEN_REASON);
+                }
+                Some(_) => {}
+            }
+        }
         run_session(&mut stream, &mut reader, recorder, app, gate)
     } else {
         serve_html(&stream, &request.path)
     }
 }
 
+/// Writes the handshake's HTTP refusal (no upgrade) naming `reason`.
+fn refuse_handshake(mut stream: &TcpStream, reason: &str) -> std::io::Result<()> {
+    let body = format!("inspector handshake refused: {reason}\n");
+    let response = format!(
+        "HTTP/1.1 403 Forbidden\r\nContent-Type: text/plain; charset=utf-8\r\n\
+         Content-Length: {}\r\nConnection: close\r\n\r\n{body}",
+        body.len()
+    );
+    stream.write_all(response.as_bytes())?;
+    stream.flush()
+}
+
+/// Sends the policy-violation close frame naming `reason`.
+fn close_with_reason(stream: &mut TcpStream, reason: &str) -> std::io::Result<()> {
+    let mut payload = POLICY_VIOLATION_CLOSE.to_be_bytes().to_vec();
+    payload.extend_from_slice(reason.as_bytes());
+    send_frame(stream, 0x8, &payload)
+}
+
+/// Whether a presented token matches the expected one, comparing the whole
+/// length's worth of bytes so a mismatch's position does not short-circuit
+/// the loop (the token is a local secret; the compare still avoids the
+/// obvious timing leak).
+fn token_matches(expected: &str, presented: &str) -> bool {
+    let expected = expected.as_bytes();
+    let presented = presented.as_bytes();
+    let mut difference = expected.len() ^ presented.len();
+    for index in 0..expected.len().max(presented.len()) {
+        let left = expected.get(index).copied().unwrap_or(0);
+        let right = presented.get(index).copied().unwrap_or(0);
+        difference |= usize::from(left ^ right);
+    }
+    difference == 0
+}
+
 /// One parsed HTTP request head.
 struct RequestHead {
+    /// The request target's path, with the query stripped (the token never
+    /// rides a field that could reach a log line).
     path: String,
     upgrade_key: Option<String>,
+    /// The `Origin` header, verbatim (the browser-shape check's input).
+    origin: Option<String>,
+    /// The token from the query (`/ws?token=…`), percent-decoded.
+    token: Option<String>,
 }
 
 /// Reads the request head (through the blank line), case-insensitive header
@@ -180,21 +408,76 @@ struct RequestHead {
 /// grow the session's memory without bound (`read_line` grows until `\n`).
 fn read_request_head(reader: &mut BufReader<TcpStream>) -> std::io::Result<RequestHead> {
     let line = read_capped_line(reader)?;
-    let path = line.split_whitespace().nth(1).unwrap_or("/").to_string();
+    let target = line.split_whitespace().nth(1).unwrap_or("/");
+    let (path, query) = target.split_once('?').unwrap_or((target, ""));
+    let token = query
+        .split('&')
+        .filter_map(|pair| pair.split_once('='))
+        .find(|(name, _)| name.eq_ignore_ascii_case(TOKEN_QUERY_PARAM))
+        .map(|(_, value)| percent_decode(value));
     let mut upgrade_key = None;
+    let mut origin = None;
     loop {
         let header = read_capped_line(reader)?;
         let trimmed = header.trim_end();
         if trimmed.is_empty() {
             break;
         }
-        if let Some((name, value)) = trimmed.split_once(':')
-            && name.eq_ignore_ascii_case("sec-websocket-key")
-        {
-            upgrade_key = Some(value.trim().to_string());
+        if let Some((name, value)) = trimmed.split_once(':') {
+            if name.eq_ignore_ascii_case("sec-websocket-key") {
+                upgrade_key = Some(value.trim().to_string());
+            } else if name.eq_ignore_ascii_case("origin") {
+                origin = Some(value.trim().to_string());
+            }
         }
     }
-    Ok(RequestHead { path, upgrade_key })
+    Ok(RequestHead {
+        path: path.to_string(),
+        upgrade_key,
+        origin,
+        token,
+    })
+}
+
+/// Decodes a query value's percent escapes (`%XX`) and `+` spaces.
+fn percent_decode(text: &str) -> String {
+    let bytes = text.as_bytes();
+    let mut decoded = Vec::with_capacity(bytes.len());
+    let mut index = 0;
+    while index < bytes.len() {
+        match bytes[index] {
+            b'%' if index + 2 < bytes.len() => {
+                let high = hex_value(bytes[index + 1]);
+                let low = hex_value(bytes[index + 2]);
+                if let (Some(high), Some(low)) = (high, low) {
+                    decoded.push((high << 4) | low);
+                    index += 3;
+                    continue;
+                }
+                decoded.push(b'%');
+                index += 1;
+            }
+            b'+' => {
+                decoded.push(b' ');
+                index += 1;
+            }
+            byte => {
+                decoded.push(byte);
+                index += 1;
+            }
+        }
+    }
+    String::from_utf8_lossy(&decoded).into_owned()
+}
+
+/// The hex digit's value, or `None` when `byte` is not one.
+fn hex_value(byte: u8) -> Option<u8> {
+    match byte {
+        b'0'..=b'9' => Some(byte - b'0'),
+        b'a'..=b'f' => Some(byte - b'a' + 10),
+        b'A'..=b'F' => Some(byte - b'A' + 10),
+        _ => None,
+    }
 }
 
 /// Reads one `\n`-terminated line, refusing a line that outruns

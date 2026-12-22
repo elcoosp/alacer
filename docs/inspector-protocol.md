@@ -1,6 +1,6 @@
 # The Alacer Inspector Protocol
 
-- **Version:** 2 (`alacer_inspect::wire::PROTOCOL_VERSION`)
+- **Version:** 3 (`alacer_inspect::wire::PROTOCOL_VERSION`)
 - **Status:** Implemented (ADR-0010, architecture §13.3)
 - **Transport:** WebSocket (RFC 6455) over TCP; server is
   `alacer_inspect::InspectorServer`
@@ -32,18 +32,52 @@ server sends no pings of its own, and an unsolicited client `pong` ends
 the session — the server treats it as the goodbye it echoes a close for
 (the same shape `bye` takes; a client that pongs re-connects cleanly).
 
+### Security policy (version 3, M200)
+
+The inspector is a local devtools server bound to a loopback address, and
+the handshake is where a connection earns its session. Two checks run
+before any event streams (`docs/production/inspector-security.md` is the
+threat model):
+
+- **Origin allowlist.** A browser attaches an `Origin` header to every
+  WebSocket handshake, so any page the user visits could otherwise reach
+  the loopback port. An `http://` or `https://` origin is refused with
+  `403 Forbidden` unless it is explicitly allowed. The allowlist is empty
+  by default; `InspectorServer::origin_allowlist` (or
+  `InspectorOptions::allow_origin`) lists an origin, and the wildcard is
+  the explicit `allow_any()` opt-in, never a default. A request with no
+  `Origin` header, or a native origin (`null`, `file://`, an app scheme),
+  is a non-browser client and is allowed. The refusal body names the
+  reason (`origin not allowed`).
+- **Optional token.** When `ALACER_INSPECT_TOKEN` is set (or
+  `InspectorServer::token` / `InspectorOptions::token` supplies one), the
+  client must present it as the `/ws?token=…` query parameter. The
+  handshake still upgrades, then the server closes with code `1008`
+  (policy violation) and the named reason `missing token` or
+  `invalid token`. The token never rides a wire event and is never logged;
+  the URL's query is stripped before anything reaches a log line. A token
+  that needs reserved characters is percent-encoded by the client (the
+  server decodes `%XX`).
+
+The embedded client reads a token from its own page URL
+(`/?token=…`) and appends it to the socket URL; opened without one, it
+connects as a non-browser-origin page only if its origin is allowlisted
+(or no `Origin` header is sent by the embedding shell).
+
 ## Server → client
 
 ### `hello` — the greeting, exactly once, first
 
 ```json
-{"kind":"hello","version":2,"app":"inspector-demo","facts":41,"gate":null}
+{"kind":"hello","version":3,"app":"inspector-demo","facts":41,"gate":null}
 ```
 
-- `version` — the protocol version; clients gate on it. Version 2
-  (M276, ADR-0205) adds the `provenance` ask and answer and the `frame`
-  event's `viewport` field; version 1 clients that ignore unknown kinds
-  and fields keep working.
+- `version` — the protocol version; clients gate on it. Version 3
+  (M200, ADR-0255) is the handshake's security policy (the origin
+  allowlist and the optional token) with the message vocabulary
+  unchanged from version 2. Version 2 (M276, ADR-0205) added the
+  `provenance` ask and answer and the `frame` event's `viewport` field.
+  Older clients that ignore unknown kinds and fields keep working.
 - `app` — the recording app's name (the `CausalRecorder::new` label).
 - `facts` — the recorder's total fact count at greeting time (since
   M140). Every fact the observer has streamed since the recorder's
@@ -1682,13 +1716,15 @@ malformed text frame is treated as `bye`.
 carries the same number (`const PROTOCOL_VERSION` in its script) and says so
 on the log when a server's greeting disagrees.
 
-Version 2 (M276, ADR-0205) is additive over version 1: it adds the
-`provenance` control and its `provenance` answer, and the `frame` event's
-`viewport` field. Version 1 clients that ignore unknown event kinds and
-unknown fields keep working unchanged. Additive changes may ride the
-current version; a coordinated release that makes the embedded client
-*depend* on them bumps the number, so a stale client warns instead of
-silently drawing an empty panel.
+Version 3 (M200, ADR-0255) is the handshake's security policy: the
+browser-origin allowlist and the optional token. The message vocabulary is
+unchanged from version 2. Version 2 (M276, ADR-0205) is additive over
+version 1: it adds the `provenance` control and its `provenance` answer,
+and the `frame` event's `viewport` field. Older clients that ignore
+unknown event kinds and unknown fields keep working unchanged. Additive
+changes may ride the current version; a coordinated release that makes
+the embedded client *depend* on them bumps the number, so a stale client
+warns instead of silently drawing an empty panel.
 
 Renaming or reshaping existing fields is a breaking change and bumps
 `version`. Clients must ignore unknown event kinds and unknown fields.

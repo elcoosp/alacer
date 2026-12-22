@@ -8,6 +8,9 @@
 //!
 //! Compile-verified on CI; headless machines exercise the software path (A4).
 
+use crate::recovery::{
+    DeviceLoss, LossSignal, PresentOutcome, RecoveryState, SurfaceAction, SurfaceFault,
+};
 use alacer_core::num::f32_to_i32;
 use alacer_core::scene::{
     Glyph, GlyphBitmap, GlyphKey, GlyphSource, Image, ImageSampling, Primitive, Quad, SceneSnapshot,
@@ -333,6 +336,18 @@ pub enum BackendError {
     /// Surface acquisition or other wgpu operation failed.
     #[error("wgpu surface error: {0}")]
     Surface(#[source] wgpu::Error),
+    /// The surface stayed lost after the reconfigure budget (M210): the
+    /// present path must be rebuilt from the window's handles.
+    #[error("wgpu surface lost after repeated reconfigures")]
+    SurfaceLost,
+    /// The GPU ran out of memory (M210): the named refusal. The frame is
+    /// dropped, the app survives.
+    #[error("wgpu out of memory")]
+    OutOfMemory,
+    /// The GPU device was lost (M210): the recoverable kind re-establishes
+    /// the present path, the destroyed kind is teardown.
+    #[error("wgpu device lost: {0}")]
+    DeviceLost(DeviceLoss),
     /// Headless readback failed (§9.3 Q8): the copy to the staging buffer,
     /// the map, or the poll did not deliver the frame's bytes. The failing
     /// stage rides the message — wgpu's poll/map failures are their own
@@ -350,7 +365,9 @@ impl BackendError {
             Self::NoAdapter => alacer_core::error::BackendRefusal::NoAdapter,
             Self::SurfaceCreation(_) => alacer_core::error::BackendRefusal::SurfaceCreation,
             Self::NoDevice(_) => alacer_core::error::BackendRefusal::NoDevice,
-            Self::Surface(_) => alacer_core::error::BackendRefusal::Surface,
+            Self::Surface(_) | Self::SurfaceLost | Self::OutOfMemory | Self::DeviceLost(_) => {
+                alacer_core::error::BackendRefusal::Surface
+            }
             Self::Readback(_) => alacer_core::error::BackendRefusal::Readback,
         }
     }
@@ -851,6 +868,11 @@ pub struct WgpuRenderer {
     /// Whether the frame texture's contents are defined. Resize resets it;
     /// the first partial frame after a resize falls back to a full render.
     frame_valid: bool,
+    /// The device-loss signal: wgpu's callback and the test hook write it,
+    /// the next render takes it (M210).
+    loss: LossSignal,
+    /// The reconfigure/recreate budgets (M210).
+    recovery: RecoveryState,
 }
 
 impl WgpuRenderer {
@@ -893,6 +915,20 @@ impl WgpuRenderer {
             trace: wgpu::Trace::Off,
         }))
         .map_err(BackendError::NoDevice)?;
+
+        // The device-loss seam (M210): wgpu reports a loss asynchronously on
+        // this callback; the renderer cannot observe it directly, so the
+        // callback records it in the shared signal and the next render
+        // refuses with the typed error. `Destroyed` is the app's own
+        // teardown and is recorded as such so recovery ignores it.
+        let loss = LossSignal::new();
+        let callback_signal = loss.clone();
+        device.set_device_lost_callback(move |reason, message| {
+            let loss =
+                DeviceLoss::from_destroyed(matches!(reason, wgpu::DeviceLostReason::Destroyed));
+            tracing::error!(?reason, %message, %loss, "wgpu device lost");
+            callback_signal.force(loss);
+        });
 
         let capabilities = surface.get_capabilities(&adapter);
         let format = capabilities
@@ -1138,6 +1174,8 @@ impl WgpuRenderer {
             frame_view: None,
             blitter,
             frame_valid: false,
+            loss,
+            recovery: RecoveryState::new(),
         };
         Ok((renderer, config))
     }
@@ -1186,15 +1224,17 @@ impl WgpuRenderer {
     ///
     /// # Errors
     ///
-    /// [`BackendError::Surface`] from acquisition or submission.
+    /// [`BackendError::Surface`] from acquisition or submission,
+    /// [`BackendError::DeviceLost`] when the device went away, and
+    /// [`BackendError::OutOfMemory`] when the GPU is out of memory.
     pub fn render(
         &mut self,
         scene: &SceneSnapshot,
         glyphs: &mut dyn GlyphSource,
         surface: &wgpu::Surface<'_>,
-    ) -> Result<(), BackendError> {
-        let Some(frame) = Self::acquire(surface) else {
-            return Ok(());
+    ) -> Result<PresentOutcome, BackendError> {
+        let Some(frame) = self.acquire(surface)? else {
+            return Ok(PresentOutcome::Skipped);
         };
         let view = frame
             .texture
@@ -1202,7 +1242,7 @@ impl WgpuRenderer {
         let packed = self.pack_instances(scene, glyphs);
         self.ensure_frame();
         let Some(frame_view) = self.frame_view.clone() else {
-            return Ok(());
+            return Ok(PresentOutcome::Skipped);
         };
         // The budget covers 32k primitives; the 10k-node churn workload
         // fits with room to spare. Skipping beats unbounded buffers.
@@ -1235,9 +1275,11 @@ impl WgpuRenderer {
                 .copy(&self.device, &mut encoder, &frame_view, &view);
             self.queue.submit([encoder.finish()]);
             self.frame_valid = true;
+        } else {
+            return Ok(PresentOutcome::Skipped);
         }
         drop(frame); // present happens on drop (wgpu 30 contract)
-        Ok(())
+        Ok(PresentOutcome::Presented)
     }
 
     /// Repaints only `damage`'s regions and presents (§9.3, M3): the
@@ -1248,7 +1290,9 @@ impl WgpuRenderer {
     ///
     /// # Errors
     ///
-    /// [`BackendError::Surface`] from acquisition or submission.
+    /// [`BackendError::Surface`] from acquisition or submission,
+    /// [`BackendError::DeviceLost`] when the device went away, and
+    /// [`BackendError::OutOfMemory`] when the GPU is out of memory.
     #[expect(
         clippy::too_many_lines,
         reason = "the partial path is one ordered repair narrative (region filter, background erase, scissored redraw); splitting it would scatter the damage contract"
@@ -1259,16 +1303,16 @@ impl WgpuRenderer {
         damage: &alacer_core::damage::Damage,
         glyphs: &mut dyn GlyphSource,
         surface: &wgpu::Surface<'_>,
-    ) -> Result<(), BackendError> {
-        let Some(frame) = Self::acquire(surface) else {
-            return Ok(());
+    ) -> Result<PresentOutcome, BackendError> {
+        let Some(frame) = self.acquire(surface)? else {
+            return Ok(PresentOutcome::Skipped);
         };
         let view = frame
             .texture
             .create_view(&wgpu::TextureViewDescriptor::default());
         self.ensure_frame();
         let Some(frame_view) = self.frame_view.clone() else {
-            return Ok(());
+            return Ok(PresentOutcome::Skipped);
         };
         if !self.frame_valid {
             // Contents undefined (first frame / after resize): the full path
@@ -1390,23 +1434,106 @@ impl WgpuRenderer {
             self.queue.submit([encoder.finish()]);
         }
         drop(frame); // present happens on drop (wgpu 30 contract)
-        Ok(())
+        if drew_any {
+            Ok(PresentOutcome::Presented)
+        } else {
+            Ok(PresentOutcome::Skipped)
+        }
     }
 
-    /// The swapchain texture, `None` when the surface is unavailable this
-    /// frame (the caller skips the present — the frame stands).
-    fn acquire(surface: &wgpu::Surface<'_>) -> Option<wgpu::SurfaceTexture> {
+    /// The swapchain texture, or `None` when the surface is unavailable this
+    /// frame (the caller skips the present and the damage stays owed).
+    ///
+    /// Surface faults are classified into [`SurfaceFault`] and answered by
+    /// the recovery machine (M210): `Outdated`/`Lost` reconfigure and retry
+    /// next frame, `Timeout`/`Occluded`/`Validation` skip, and an exhausted
+    /// reconfigure budget asks the caller to rebuild the present path.
+    fn acquire(
+        &mut self,
+        surface: &wgpu::Surface<'_>,
+    ) -> Result<Option<wgpu::SurfaceTexture>, BackendError> {
+        if let Some(loss) = self.loss.take() {
+            return Err(BackendError::DeviceLost(loss));
+        }
+        if self.loss.take_out_of_memory() {
+            return Err(BackendError::OutOfMemory);
+        }
         match surface.get_current_texture() {
-            wgpu::CurrentSurfaceTexture::Success(texture) => Some(texture),
+            wgpu::CurrentSurfaceTexture::Success(texture) => Ok(Some(texture)),
             wgpu::CurrentSurfaceTexture::Suboptimal(texture) => {
                 tracing::warn!("surface suboptimal; consider reconfiguring");
-                Some(texture)
+                Ok(Some(texture))
             }
-            other => {
-                tracing::debug!("surface unavailable this frame: {other:?}");
-                None
+            wgpu::CurrentSurfaceTexture::Timeout => {
+                self.note_fault(SurfaceFault::Timeout);
+                Ok(None)
             }
+            wgpu::CurrentSurfaceTexture::Occluded => {
+                self.note_fault(SurfaceFault::Occluded);
+                Ok(None)
+            }
+            wgpu::CurrentSurfaceTexture::Validation => {
+                self.note_fault(SurfaceFault::Validation);
+                Ok(None)
+            }
+            wgpu::CurrentSurfaceTexture::Outdated => self.repair(surface, SurfaceFault::Outdated),
+            wgpu::CurrentSurfaceTexture::Lost => self.repair(surface, SurfaceFault::Lost),
         }
+    }
+
+    /// Records a fault that needs no repair, naming the action it earned.
+    fn note_fault(&mut self, fault: SurfaceFault) {
+        let action = self.recovery.on_surface_fault(fault);
+        tracing::debug!(?fault, ?action, "surface acquisition fault");
+    }
+
+    /// Repairs an `Outdated`/`Lost` surface: reconfigure the same surface and
+    /// let the next frame retry, or refuse for a rebuild when the budget is
+    /// spent. The offscreen frame is invalidated because a reconfigured
+    /// swapchain's contents are undefined.
+    fn repair(
+        &mut self,
+        surface: &wgpu::Surface<'_>,
+        fault: SurfaceFault,
+    ) -> Result<Option<wgpu::SurfaceTexture>, BackendError> {
+        // A lost device looks like a lost surface; the device signal is the
+        // more specific fact and must win before any `configure` call on a
+        // dead device.
+        if let Some(loss) = self.loss.take() {
+            return Err(BackendError::DeviceLost(loss));
+        }
+        match self.recovery.on_surface_fault(fault) {
+            SurfaceAction::Reconfigure => {
+                tracing::warn!(?fault, "surface fault; reconfiguring");
+                surface.configure(&self.device, &self.config);
+                self.frame_texture = None;
+                self.frame_view = None;
+                self.frame_valid = false;
+                Ok(None)
+            }
+            SurfaceAction::Recreate => {
+                tracing::error!(
+                    ?fault,
+                    "surface stays lost; the present path must be rebuilt"
+                );
+                Err(BackendError::SurfaceLost)
+            }
+            SurfaceAction::OutOfMemory => Err(BackendError::OutOfMemory),
+            SurfaceAction::Retry | SurfaceAction::Skip => Ok(None),
+        }
+    }
+
+    /// The injected device-loss seam (M210): records a loss exactly as the
+    /// wgpu callback would, so the next render takes the recovery path.
+    /// A plain state write, never `unsafe` GPU teardown.
+    pub fn inject_device_loss(&self, loss: DeviceLoss) {
+        self.loss.force(loss);
+    }
+
+    /// The shared loss signal (a clone reads the same slot).
+    #[must_use]
+    pub fn loss_signal(&self) -> LossSignal {
+        self.loss.clone()
     }
 
     /// Packs the scene, re-running the once-through pack when the glyph

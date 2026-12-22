@@ -9,6 +9,15 @@ authors.workspace = true
 repository.workspace = true
 keywords.workspace = true
 categories.workspace = true
+readme.workspace = true
+
+
+# docs.rs (M193, ADR-0262): every feature is documented, and the crate's
+# own source marks its docs with `docsrs` so cfg-gated items render. The
+# target list is the platforms the crate documents (see the ADR's rule).
+[package.metadata.docs.rs]
+all-features = true
+rustdoc-args = ["--cfg", "docsrs"]
 
 [lints]
 workspace = true

@@ -276,7 +276,7 @@ jobs:
       - name: Check the claims register
         run: python3 scripts/check_claims.py
       - name: Claims register unit suite
-        run: python3 -m unittest scripts.test_check_claims
+        run: python3 scripts/test_check_claims.py
 
   ratchet:
     name: roadmap ratchet (G12, M158)
@@ -288,7 +288,7 @@ jobs:
       - name: Check the ratchet
         run: python3 scripts/check_ratchet.py
       - name: Ratchet tamper suite
-        run: python3 -m unittest scripts.test_check_ratchet
+        run: python3 scripts/test_check_ratchet.py
 
   audit:
     name: advisories (G19, M166)
@@ -361,7 +361,7 @@ jobs:
       - name: Enforce the per-crate floors (G13)
         run: python3 scripts/check_coverage_floor.py --coverage target/coverage/coverage.json
       - name: Unit-test the floor checker
-        run: python3 -m unittest scripts.test_check_coverage_floor
+        run: python3 scripts/test_check_coverage_floor.py
       - name: Upload coverage.json
         uses: actions/upload-artifact@v4
         with:
@@ -378,4 +378,4 @@ jobs:
       - name: Check the per-crate panic budget
         run: python3 scripts/check_panic_budget.py
       - name: Unit-test the checker
-        run: python3 -m unittest scripts.test_check_panic_budget
+        run: python3 scripts/test_check_panic_budget.py

@@ -524,10 +524,10 @@ crates = ["manifests"]
 deps = ["M190"]
 agent_days = 2
 kind = "agent"
-status = "pending"
-evidence = []
+status = "done"
+evidence = ["docs/production/publishing.md", "scripts/check_metadata.py", "crates/alacer-testing/tests/m193_exit_criteria.rs"]
 corpus_added = 0
-adr = ""
+adr = "ADR-0262"
 block = ""
 
 [[milestone]]

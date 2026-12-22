@@ -332,3 +332,27 @@ fn the_options_debug_redacts_the_token() {
         "the redaction is named: {printed}"
     );
 }
+
+#[test]
+fn the_servers_own_page_origin_is_allowed() {
+    // The embedded client is a browser page served by this server: its own
+    // origin is the one browser origin that is not a cross-site request,
+    // so the deny-by-default rule must not lock the product out of itself
+    // (M200, ADR-0255).
+    let port = bound_server("m200-own");
+    let origin = format!("http://127.0.0.1:{port}");
+    let mut reader = connect_ws(port, Some(&origin), None);
+    let status = read_status(&mut reader);
+    assert!(status.contains("101"), "the own origin upgrades: {status}");
+}
+
+#[test]
+fn a_cross_site_browser_origin_is_refused_at_the_socket() {
+    let port = bound_server("m200-cross");
+    let mut reader = connect_ws(port, Some("http://evil.example"), None);
+    let status = read_status(&mut reader);
+    assert!(
+        status.contains("403"),
+        "a cross-site origin is refused: {status}"
+    );
+}

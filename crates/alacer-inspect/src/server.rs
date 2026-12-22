@@ -269,10 +269,17 @@ impl InspectorServer {
             let gate = std::sync::Arc::clone(&self.gate);
             let origins = self.origins.clone();
             let token = self.token.clone();
+            let own_origin = format!("http://127.0.0.1:{}", self.port());
             std::thread::spawn(move || {
-                if let Err(error) =
-                    serve_connection(stream, &recorder, &app, &gate, &origins, token.as_deref())
-                {
+                if let Err(error) = serve_connection(
+                    stream,
+                    &recorder,
+                    &app,
+                    &gate,
+                    &origins,
+                    token.as_deref(),
+                    &own_origin,
+                ) {
                     // A session that dies reports why it died: the accept
                     // loop's old `let _ = …` swallowed every handshake and
                     // socket error silently, and the operator debugging a
@@ -304,7 +311,16 @@ impl InspectorServer {
             &self.gate,
             &self.origins,
             self.token.as_deref(),
+            &self.own_origin(),
         )
+    }
+
+    /// The origin of the page this server serves (`http://127.0.0.1:{port}`):
+    /// the embedded client is a browser page, and its own origin is the one
+    /// browser origin that is not a cross-site request (M200).
+    #[must_use]
+    pub fn own_origin(&self) -> String {
+        format!("http://127.0.0.1:{}", self.port())
     }
 }
 
@@ -316,13 +332,18 @@ fn serve_connection(
     gate: &std::sync::Arc<std::sync::Mutex<TierFilter>>,
     origins: &OriginAllowlist,
     token: Option<&str>,
+    own_origin: &str,
 ) -> std::io::Result<()> {
     let mut reader = BufReader::new(stream.try_clone()?);
     let request = read_request_head(&mut reader)?;
     let websocket = request.upgrade_key.as_deref();
 
     if let Some(key) = websocket {
-        if !origins.permits(request.origin.as_deref()) {
+        let is_own_origin = request
+            .origin
+            .as_deref()
+            .is_some_and(|origin| origin.trim().eq_ignore_ascii_case(own_origin));
+        if !is_own_origin && !origins.permits(request.origin.as_deref()) {
             // The browser origin is the cross-site shape the allowlist
             // guards: the handshake is refused before the upgrade, and the
             // refusal names its reason (never a silent close).

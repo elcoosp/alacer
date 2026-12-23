@@ -135,6 +135,36 @@ impl ClipboardSeam for ArboardClipboard {
             .flatten()
     }
 
+    /// The X11/Wayland PRIMARY selection (M208, ADR-0276): what the last
+    /// selection left for a middle-click paste. Linux-only by nature; the
+    /// cfg arm is not compiled on this macOS host, so the ADR labels the
+    /// live leg UNVERIFIED.
+    #[cfg(target_os = "linux")]
+    fn read_primary(&self) -> Option<String> {
+        use arboard::GetExtLinux as _;
+        self.with_open(|clipboard| {
+            clipboard
+                .get()
+                .clipboard(arboard::LinuxClipboardKind::Primary)
+                .text()
+                .ok()
+        })
+        .flatten()
+    }
+
+    #[cfg(target_os = "linux")]
+    fn write_primary(&self, text: &str) -> bool {
+        use arboard::SetExtLinux as _;
+        self.with_open(|clipboard| {
+            clipboard
+                .set()
+                .clipboard(arboard::LinuxClipboardKind::Primary)
+                .text(text.to_string())
+                .is_ok()
+        })
+        .unwrap_or(false)
+    }
+
     /// The engine's reported read (M42, ADR-0048, ADR-0047's third
     /// re-open rule): the real engine names its species — the arboard
     /// error kind the OS answered, mapped onto the seam's read

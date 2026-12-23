@@ -112,6 +112,20 @@ pub trait ClipboardSeam: 'static {
     /// survives a clipboard that failed it.
     fn write_text(&self, text: &str) -> bool;
 
+    /// The PRIMARY selection (M208, ADR-0276): the text last selected,
+    /// pasted by a middle click on X11/Wayland. The common clipboard API
+    /// has no such selection on macOS or Windows, so the provided door
+    /// answers `None` and refuses the write honestly.
+    fn read_primary(&self) -> Option<String> {
+        None
+    }
+
+    /// Writes the PRIMARY selection. `false` (the provided answer) means
+    /// this platform has no primary selection, never that a write failed.
+    fn write_primary(&self, _text: &str) -> bool {
+        false
+    }
+
     /// The engine's reported write (M41, ADR-0047, ADR-0045's own
     /// re-open rule): the platform-side fact the `bool` door cannot
     /// carry — the write accepted, or refused with the species the
@@ -421,6 +435,7 @@ pub(crate) fn take_clipboard_trail() -> Vec<crate::inspect::ClipboardRecord> {
 #[derive(Default)]
 pub struct MemoryClipboard {
     text: RefCell<Option<String>>,
+    primary: RefCell<Option<String>>,
 }
 
 impl MemoryClipboard {
@@ -444,6 +459,17 @@ impl MemoryClipboard {
 impl ClipboardSeam for MemoryClipboard {
     fn read_text(&self) -> Option<String> {
         self.text()
+    }
+
+    /// The primary selection is a second slot: a middle-click paste reads
+    /// it, an ordinary paste never does (M208, ADR-0276).
+    fn read_primary(&self) -> Option<String> {
+        self.primary.borrow().clone()
+    }
+
+    fn write_primary(&self, text: &str) -> bool {
+        *self.primary.borrow_mut() = Some(text.to_string());
+        true
     }
 
     fn write_text(&self, text: &str) -> bool {

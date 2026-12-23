@@ -506,6 +506,12 @@ pub struct AnimationReport {
     pub finished: bool,
 }
 
+/// The largest interval one frame advances animations by (M227,
+/// ADR-0271): 250 ms. A longer gap between ticks is a suspended process
+/// (App Nap, a lid, a debugger), not a slow frame - the animation resumes
+/// from where it was instead of jumping to its end.
+pub const MAX_FRAME_DELTA_NANOS: u64 = 250_000_000;
+
 /// The answer of one [`Timeline::tick`].
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct TimelineFrame {
@@ -643,7 +649,15 @@ impl Timeline {
     pub fn tick_into(&mut self, clock: &dyn TimeSeam, frame: &mut TimelineFrame) {
         frame.clear();
         let now = clock.now_nanos();
-        let delta = self.last_nanos.map_or(0, |last| now.saturating_sub(last));
+        // A suspended process (App Nap, a closed laptop lid, a debugger
+        // stop) resumes with a huge gap. Advancing an animation by it
+        // would jump it to its end and make a spring explode, so one frame
+        // is at most MAX_FRAME_DELTA_NANOS: a longer gap is a suspension,
+        // and the animation resumes from where it was (M227, ADR-0271).
+        let delta = self
+            .last_nanos
+            .map_or(0, |last| now.saturating_sub(last))
+            .min(MAX_FRAME_DELTA_NANOS);
         self.last_nanos = Some(now);
 
         for entry in &mut self.entries {

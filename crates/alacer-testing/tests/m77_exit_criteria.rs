@@ -376,7 +376,7 @@ fn m77_the_living_documents_re_agree() {
         "the architecture carries the motion fact's decision"
     );
     assert!(
-        architecture.contains("two hundred and seventy decision records"),
+        architecture.contains("two hundred and seventy-one decision records"),
         "the register grew the M77 row"
     );
     let baselines = serde_json::from_str::<serde_json::Value>(&read_workspace_file(

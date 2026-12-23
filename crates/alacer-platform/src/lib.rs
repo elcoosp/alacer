@@ -232,6 +232,7 @@ pub struct WindowConfig {
     fullscreen: bool,
     titlebar: TitlebarStyle,
     dark_titlebar: bool,
+    rounded_corners: bool,
 }
 
 /// How the macOS titlebar is drawn (M223, ADR-0273).
@@ -275,6 +276,7 @@ impl Default for WindowConfig {
             fullscreen: false,
             titlebar: TitlebarStyle::Visible,
             dark_titlebar: false,
+            rounded_corners: true,
         }
     }
 }
@@ -440,6 +442,19 @@ impl WindowConfig {
         self.dark_titlebar
     }
 
+    /// Sets the rounded-corner preference (Windows 11, M235).
+    #[must_use]
+    pub const fn with_rounded_corners(mut self, rounded: bool) -> Self {
+        self.rounded_corners = rounded;
+        self
+    }
+
+    /// Whether window corners are rounded (Windows 11 honors it).
+    #[must_use]
+    pub const fn rounded_corners(&self) -> bool {
+        self.rounded_corners
+    }
+
     /// Applies a persisted [`WindowState`] to this config (M214): the
     /// restore hook's landing. Position and size are taken when the state
     /// carries them; maximized and fullscreen always are. A minimized state
@@ -586,9 +601,22 @@ impl WindowConfig {
                     .with_titlebar_buttons_hidden(true)
                     .with_fullsize_content_view(true),
             };
-            if self.dark_titlebar {
-                attributes = attributes.with_theme(Some(winit::window::Theme::Dark));
-            }
+        }
+        if self.dark_titlebar {
+            attributes = attributes.with_theme(Some(winit::window::Theme::Dark));
+        }
+        // The Windows chrome (M235, ADR-0274): the rounded-corner preference
+        // is the one the toolkit states; the DWM material (backdrop) stays
+        // the OS's default, and the snap layouts are the caption buttons'
+        // own behavior - nothing to set.
+        #[cfg(target_os = "windows")]
+        {
+            use winit::platform::windows::{CornerPreference, WindowAttributesExtWindows as _};
+            attributes = attributes.with_corner_preference(if self.rounded_corners {
+                CornerPreference::Round
+            } else {
+                CornerPreference::DoNotRound
+            });
         }
         if self.fullscreen {
             attributes =

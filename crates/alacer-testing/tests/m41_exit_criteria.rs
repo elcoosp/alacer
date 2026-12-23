@@ -336,11 +336,11 @@ fn m41_the_living_documents_re_agree_at_m41() {
     // M43 landing in one cut).
     assert!(
         readme.contains("M0 through M156")
-            && readme.contains("two hundred and sixty-nine decision records"),
+            && readme.contains("two hundred and seventy decision records"),
         "the README's status block and count re-agree at M43"
     );
     assert!(
-        architecture.contains("two hundred and sixty-nine decision records"),
+        architecture.contains("two hundred and seventy decision records"),
         "the architecture register re-agrees at 64 decision records"
     );
     // The protocol document carries the engine fact (the wire's

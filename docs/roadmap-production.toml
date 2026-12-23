@@ -636,10 +636,10 @@ crates = ["CI/scripts"]
 deps = ["M194"]
 agent_days = 3
 kind = "agent"
-status = "pending"
-evidence = []
+status = "done"
+evidence = ["scripts/check_reproducible.sh", "docs/production/reproducible-builds.md", "crates/alacer-testing/tests/m201_exit_criteria.rs"]
 corpus_added = 0
-adr = ""
+adr = "ADR-0270"
 block = ""
 
 [[milestone]]

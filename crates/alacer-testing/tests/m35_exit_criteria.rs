@@ -346,13 +346,13 @@ fn m35_the_surface_rides_the_same_cut() {
     let readme = std::fs::read_to_string(root.join("README.md")).expect("README");
     assert!(
         readme.contains("M0 through M156")
-            && readme.contains("two hundred and sixty-seven decision records"),
+            && readme.contains("two hundred and sixty-eight decision records"),
         "the README's status block and ADR count re-agree at M35"
     );
     let architecture = std::fs::read_to_string(root.join("docs/architecture.md"))
         .expect("the architecture document");
     assert!(
-        architecture.contains("two hundred and sixty-seven decision records"),
+        architecture.contains("two hundred and sixty-eight decision records"),
         "the architecture register re-agrees at 45 decision records"
     );
 

@@ -571,6 +571,11 @@ def main() -> int:
     )
     parser.add_argument("--dry-run", action="store_true", help="print the order and plan only")
     parser.add_argument(
+        "--order",
+        action="store_true",
+        help="print the publish order, one crate per line (the release job's loop)",
+    )
+    parser.add_argument(
         "--keep-vendor",
         action="store_true",
         help="leave the transient vendor tree in place for inspection",
@@ -578,6 +583,9 @@ def main() -> int:
     args = parser.parse_args()
 
     order = topological_order(build_graph(args.root, set(parse_members(args.root))))
+    if args.order:
+        print("\n".join(order))
+        return 0
     if args.dry_run:
         whole = build_graph(args.root, set(parse_members(args.root)), include_dev=True)
         plan = plan_staging(order, {c: transitive_closure(whole, c) for c in order})

@@ -538,10 +538,10 @@ crates = ["CI"]
 deps = ["M193"]
 agent_days = 3
 kind = "agent"
-status = "pending"
-evidence = []
+status = "done"
+evidence = [".github/workflows/release.yml", "crates/alacer-testing/tests/m194_exit_criteria.rs"]
 corpus_added = 0
-adr = ""
+adr = "ADR-0268"
 block = ""
 
 [[milestone]]

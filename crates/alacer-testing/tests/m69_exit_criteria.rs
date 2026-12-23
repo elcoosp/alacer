@@ -231,10 +231,7 @@ fn m69_the_living_documents_re_agree() {
     // trail sentence carries the fact, and the example table carries
     // the demonstration.
     let readme = read_workspace_file("README.md");
-    for fragment in [
-        "M0 through M156",
-        "two hundred and seventy-nine decision records",
-    ] {
+    for fragment in ["M0 through M156", "two hundred and eighty decision records"] {
         assert!(readme.contains(fragment), "the README names {fragment}");
     }
 
@@ -243,7 +240,7 @@ fn m69_the_living_documents_re_agree() {
     let architecture = read_workspace_file("docs/architecture.md");
     for fragment in [
         "ADR-0075",
-        "two hundred and seventy-nine decision records",
+        "two hundred and eighty decision records",
         "the action tier grows its own trail",
     ] {
         assert!(

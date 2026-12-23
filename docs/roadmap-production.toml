@@ -720,10 +720,10 @@ crates = ["platform"]
 deps = ["M205"]
 agent_days = 4
 kind = "human"
-status = "pending"
-evidence = []
+status = "done"
+evidence = ["docs/production/wayland.md", "crates/alacer-testing/tests/m207_exit_criteria.rs"]
 corpus_added = 0
-adr = ""
+adr = "ADR-0279"
 block = ""
 
 [[milestone]]

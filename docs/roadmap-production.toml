@@ -1126,10 +1126,10 @@ crates = ["scripts/docs"]
 deps = ["M231"]
 agent_days = 3
 kind = "human"
-status = "pending"
-evidence = []
+status = "done"
+evidence = ["wix/main.wxs", "docs/production/windows-installer.md", "crates/alacer-testing/tests/m236_exit_criteria.rs"]
 corpus_added = 0
-adr = ""
+adr = "ADR-0275"
 block = ""
 
 [[milestone]]

@@ -700,7 +700,7 @@ fn m155_the_living_documents_re_agree() {
         "the architecture carries the text-scale fact's decision"
     );
     assert!(
-        architecture.contains("two hundred and seventy-four decision records"),
+        architecture.contains("two hundred and seventy-five decision records"),
         "the register grew the M155 row"
     );
     let baselines = serde_json::from_str::<serde_json::Value>(&read_workspace_file(

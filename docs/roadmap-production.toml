@@ -944,10 +944,10 @@ crates = ["platform"]
 deps = ["M214"]
 agent_days = 3
 kind = "agent"
-status = "pending"
-evidence = []
+status = "done"
+evidence = ["crates/alacer-platform/src/lib.rs", "crates/alacer-testing/tests/m223_exit_criteria.rs"]
 corpus_added = 0
-adr = ""
+adr = "ADR-0273"
 block = ""
 
 [[milestone]]

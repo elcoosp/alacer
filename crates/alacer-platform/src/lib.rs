@@ -230,6 +230,26 @@ pub struct WindowConfig {
     position: Option<(f32, f32)>,
     maximized: bool,
     fullscreen: bool,
+    titlebar: TitlebarStyle,
+    dark_titlebar: bool,
+}
+
+/// How the macOS titlebar is drawn (M223, ADR-0273).
+///
+/// On other platforms the style is carried but inert: the window manager
+/// owns the chrome there (the Windows chrome is M235).
+#[non_exhaustive]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum TitlebarStyle {
+    /// The standard titled window with its traffic lights.
+    #[default]
+    Visible,
+    /// A transparent titlebar over full-size content.
+    Transparent,
+    /// No titlebar; the traffic lights stay visible.
+    Hidden,
+    /// A transparent titlebar, hidden buttons and full-size content.
+    Overlay,
 }
 
 impl Default for WindowConfig {
@@ -253,6 +273,8 @@ impl Default for WindowConfig {
             position: None,
             maximized: false,
             fullscreen: false,
+            titlebar: TitlebarStyle::Visible,
+            dark_titlebar: false,
         }
     }
 }
@@ -390,6 +412,34 @@ impl WindowConfig {
         self
     }
 
+    /// Sets the titlebar style (M223, ADR-0273): macOS draws it; other
+    /// platforms carry the setting and the window manager owns the chrome.
+    #[must_use]
+    pub const fn with_titlebar(mut self, titlebar: TitlebarStyle) -> Self {
+        self.titlebar = titlebar;
+        self
+    }
+
+    /// The titlebar style.
+    #[must_use]
+    pub const fn titlebar(&self) -> TitlebarStyle {
+        self.titlebar
+    }
+
+    /// Paints the titlebar dark regardless of the system appearance
+    /// (macOS only, M223).
+    #[must_use]
+    pub const fn with_dark_titlebar(mut self, dark: bool) -> Self {
+        self.dark_titlebar = dark;
+        self
+    }
+
+    /// Whether the titlebar is forced dark.
+    #[must_use]
+    pub const fn dark_titlebar(&self) -> bool {
+        self.dark_titlebar
+    }
+
     /// Applies a persisted [`WindowState`] to this config (M214): the
     /// restore hook's landing. Position and size are taken when the state
     /// carries them; maximized and fullscreen always are. A minimized state
@@ -519,6 +569,27 @@ impl WindowConfig {
         // M214: the lifecycle's opening state. Fullscreen is borderless on
         // the current monitor; the window manager owns the maximized extent.
         attributes = attributes.with_maximized(self.maximized);
+        // M223 (ADR-0273): the macOS titlebar styles and the forced dark
+        // chrome. Other platforms carry the setting; their window manager
+        // owns the chrome (Windows: M235).
+        #[cfg(target_os = "macos")]
+        {
+            use winit::platform::macos::WindowAttributesExtMacOS as _;
+            attributes = match self.titlebar {
+                TitlebarStyle::Visible => attributes,
+                TitlebarStyle::Transparent => attributes
+                    .with_titlebar_transparent(true)
+                    .with_fullsize_content_view(true),
+                TitlebarStyle::Hidden => attributes.with_titlebar_hidden(true),
+                TitlebarStyle::Overlay => attributes
+                    .with_titlebar_transparent(true)
+                    .with_titlebar_buttons_hidden(true)
+                    .with_fullsize_content_view(true),
+            };
+            if self.dark_titlebar {
+                attributes = attributes.with_theme(Some(winit::window::Theme::Dark));
+            }
+        }
         if self.fullscreen {
             attributes =
                 attributes.with_fullscreen(Some(winit::window::Fullscreen::Borderless(None)));

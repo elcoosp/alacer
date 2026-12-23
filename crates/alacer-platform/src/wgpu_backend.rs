@@ -525,7 +525,9 @@ impl Atlas {
         // has no place here and paints nothing (the honest skip, like an
         // oversized raster). The software backend stamps the RGBA; a GPU
         // color atlas is its own decision (ADR-0281).
-        let coverage = bitmap.ink.coverage()?;
+        let alacer_core::scene::GlyphInk::Coverage(coverage) = &bitmap.ink else {
+            return None;
+        };
         let w = bitmap.width;
         let h = bitmap.height;
         if w == 0 || h == 0 || w > self.width || h > self.height {
@@ -564,7 +566,7 @@ impl Atlas {
                 uv,
                 width: w,
                 height: h,
-                coverage: std::sync::Arc::from(coverage),
+                coverage: std::sync::Arc::clone(coverage),
             },
         );
         self.book.admit(key);

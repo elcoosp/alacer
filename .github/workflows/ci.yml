@@ -85,7 +85,7 @@ jobs:
           test "$(wc -c < /tmp/alacer_launch.png)" -gt 10240
           file /tmp/alacer_launch.png | grep -q "PNG image data, 1024 x 768"
       - name: Upload the launch asset
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: alacer-launch-screenshot
           path: /tmp/alacer_launch.png
@@ -233,7 +233,7 @@ jobs:
       - name: Regenerate the published dashboard
         run: python3 scripts/perf_dashboard.py
       - name: Upload the dashboard artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: perf-dashboard
           path: benchmarks/dashboard/index.html
@@ -363,7 +363,7 @@ jobs:
       - name: Unit-test the floor checker
         run: python3 scripts/test_check_coverage_floor.py
       - name: Upload coverage.json
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: coverage-json
           path: target/coverage/coverage.json

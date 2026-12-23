@@ -218,7 +218,7 @@ impl SoftwareRenderer {
         let Some(bitmap) = source.glyph_bitmap(glyph.font_id, glyph.glyph_id, glyph.size) else {
             return;
         };
-        if bitmap.width == 0 || bitmap.height == 0 || bitmap.coverage.is_empty() {
+        if bitmap.width == 0 || bitmap.height == 0 || bitmap.ink.is_empty() {
             return;
         }
         let Some(mut stamp) = Pixmap::new(bitmap.width, bitmap.height) else {
@@ -623,11 +623,22 @@ fn push_contour(b: &mut PathBuilder, rect: Rect, radius: f32) {
     });
 }
 
-/// Converts coverage + color into a premultiplied RGBA stamp.
+/// Converts a glyph's ink into a premultiplied RGBA stamp.
+///
+/// Coverage is tinted by the text color; a color glyph stamps its own RGBA
+/// pixels untinted (the text color's RGB is ignored), with the text color's
+/// alpha kept as the run's opacity.
 fn stamp_glyph(stamp: &mut Pixmap, bitmap: &alacer_core::scene::GlyphBitmap, color: Color) {
+    if let alacer_core::scene::GlyphInk::Color(rgba) = &bitmap.ink {
+        stamp_color(stamp, rgba, color);
+        return;
+    }
     let pixels = stamp.pixels_mut();
+    let Some(coverage) = bitmap.ink.coverage() else {
+        return;
+    };
     let cov_scale = f32::from(color.a) / 255.0;
-    for (index, coverage) in bitmap.coverage.iter().enumerate() {
+    for (index, coverage) in coverage.iter().enumerate() {
         let Some(pixel) = pixels.get_mut(index) else {
             break;
         };
@@ -647,6 +658,35 @@ fn stamp_glyph(stamp: &mut Pixmap, bitmap: &alacer_core::scene::GlyphBitmap, col
         );
         if let Some(p) = premul {
             *pixel = p;
+        }
+    }
+}
+
+/// Stamps straight RGBA color pixels, premultiplying and folding the run's
+/// opacity. The text color's RGB never tints a color glyph.
+fn stamp_color(stamp: &mut Pixmap, rgba: &[u8], color: Color) {
+    let pixels = stamp.pixels_mut();
+    let opacity = u16::from(color.a);
+    let (pixels_rgba, _) = rgba.as_chunks::<4>();
+    for (index, pixel) in pixels_rgba.iter().enumerate() {
+        let Some(dst) = pixels.get_mut(index) else {
+            break;
+        };
+        let alpha = (u16::from(pixel[3]) * opacity) / 255;
+        if alpha == 0 {
+            continue;
+        }
+        let alpha = u8::try_from(alpha).unwrap_or(u8::MAX);
+        let premultiply = |channel: u8| {
+            u8::try_from((u16::from(channel) * u16::from(alpha)) / 255).unwrap_or(u8::MAX)
+        };
+        if let Some(premul) = PremultipliedColorU8::from_rgba(
+            premultiply(pixel[0]),
+            premultiply(pixel[1]),
+            premultiply(pixel[2]),
+            alpha,
+        ) {
+            *dst = premul;
         }
     }
 }
@@ -693,7 +733,9 @@ pub fn solid_bitmap(w: u32, h: u32, left: i32, top: i32) -> alacer_core::scene::
         top,
         width: w,
         height: h,
-        coverage: Arc::from(vec![255_u8; len].into_boxed_slice()),
+        ink: alacer_core::scene::GlyphInk::Coverage(Arc::from(
+            vec![255_u8; len].into_boxed_slice(),
+        )),
     }
 }
 
@@ -1187,7 +1229,9 @@ mod tests {
         };
         let mut source = |_f: u64, _g: u32, _s: f32| {
             let mut bitmap = solid_bitmap(2, 2, 0, 0);
-            bitmap.coverage = Arc::from(vec![128_u8; 4].into_boxed_slice());
+            bitmap.ink = alacer_core::scene::GlyphInk::Coverage(Arc::from(
+                vec![128_u8; 4].into_boxed_slice(),
+            ));
             Some(bitmap)
         };
         let pixmap = render_with(&scene, &mut source).expect("pixmap");

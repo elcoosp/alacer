@@ -68,6 +68,9 @@ alacer-inspect = { path = "crates/alacer-inspect", version = "0.17.0" }
 reactive_graph = { version = "0.2.16", features = ["effects"] }
 taffy = "0.15.1"
 parley = "0.12.0"
+# Default features include `scale` and `render`: the color-glyph machinery
+# (COLR layers, CBDT/sbix strikes) lives behind `render` (M243, ADR-0281).
+# Keep defaults on; `default-features = false` would drop color rasterization.
 swash = "0.2.10"
 accesskit = "0.25.2"
 accesskit_winit = "0.34.2"

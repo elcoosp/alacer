@@ -1,4 +1,4 @@
-# Color emoji and complex scripts (M243, ADR-0280)
+# Color emoji and complex scripts (M243, ADR-0280/ADR-0281)
 
 ## Complex scripts: done and tested
 
@@ -10,32 +10,37 @@
 - **Bidi**: M239 resolves levels and reorders; the mixed paragraph snapshot
   is green.
 
-## Color emoji: blocked on the RGBA glyph pipeline
+## Color emoji: the software leg landed
 
-What the stack does today: shaping resolves the emoji font (M241) and the
-runs carry real glyph ids, but the rasterizer draws **outlines only**
-(`Scaler::scale_outline` in `crates/alacer-text/src/raster.rs`). COLR
-(layered color outlines) and CBDT/sbix (embedded bitmaps) glyphs have no
-outline, so they paint no ink - the emoji is chosen, shaped and invisible.
+The glyph pipeline now carries color ink (ADR-0281):
 
-The exact migration this needs (recorded, not started):
+- `GlyphBitmap` carries `GlyphInk`: either 8-bit `Coverage` or straight
+  (non-premultiplied) `Color` RGBA8.
+- The rasterizer tries `Source::ColorOutline(0)` (COLR layered outlines) and
+  `Source::ColorBitmap(StrikeWith::BestFit)` (CBDT/sbix strikes) before the
+  ordinary outline, through swash's `Render` builder. swash's `render`
+  feature is part of its default feature set, which the workspace takes.
+- The software backend stamps a color glyph's own premultiplied pixels and
+  does not tint them with the text color; the text color's alpha remains the
+  run's opacity.
+- The cache stores the whole bitmap under the existing font/glyph/size key:
+  the font already decides whether a glyph is color.
 
-1. `GlyphBitmap` carries RGBA (or a `Color(Vec<u8>)` variant beside the
-   coverage mask) instead of a single-channel coverage buffer.
-2. `raster.rs` reads swash's `Scaler::scale` result: `Render::ColorOutline`
-   (composite each COLR layer's coverage in its own color) and
-   `Render::ColorBitmap` (blit the bitmap's pixels with its placement).
-3. The glyph cache keys the color variant (and its size in bytes).
-4. The scene's glyph primitive (or a new image primitive) carries the color
-   pixels to the paint path - the text stack hands the renderer a colored
-   bitmap, not a mask.
+A test emoji with a color font on the host proves the real path end to end
+(the suite skips only when no emoji font is installed, the same honest skip
+the script tests use).
 
-Status: **blocked**, `[H]`-free but capacity-bound - it is a cross-crate type
-migration (text -> render -> platform), not a missing external resource.
-**UNVERIFIED** until it lands.
+## The wgpu leg: labelled, not wired
+
+The GPU glyph atlas is a single-channel `R8Unorm` coverage plane. It refuses
+a color glyph by name, so a color emoji paints nothing there (the same
+honest skip as an oversized raster). An RGBA atlas, its packing, and its
+shader binding are a separate decision with hardware evidence - **UNVERIFIED**
+on the GPU leg until then.
 
 ## What is honest today
 
-An app that needs color emoji should treat it as a known limit: the emoji
-shapes, is announced by the AT with its name, and paints no ink. Monochrome
-symbols (arrows, checkmarks) render normally.
+- The software backend paints color emoji in color.
+- The wgpu backend paints no ink for them: they shape, are announced by the
+  AT with their name, and stay invisible on the GPU path.
+- Monochrome symbols (arrows, checkmarks) render normally on both backends.

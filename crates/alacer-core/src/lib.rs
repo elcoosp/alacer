@@ -188,8 +188,8 @@ pub use view_patch::VIEW_PATCH_TRAIL_CAP;
 // (call sites never need a direct reactive_graph dependency).
 pub use reactive_graph::traits::{Get, GetUntracked, Set};
 pub use scene::{
-    FnSink, Glyph, GlyphBitmap, GlyphSource, PaintCtx, PaintSink, Primitive, Quad, SceneSnapshot,
-    primitives_extent,
+    FnSink, Glyph, GlyphBitmap, GlyphInk, GlyphSource, PaintCtx, PaintSink, Primitive, Quad,
+    SceneSnapshot, primitives_extent,
 };
 pub use settings::SETTING_TRAIL_CAP;
 pub use settings::{

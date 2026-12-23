@@ -146,7 +146,7 @@ impl GlyphSource for FuzzGlyphs {
             top: f32_to_i32(top),
             width: usize_to_u32(width),
             height: usize_to_u32(height),
-            coverage: Arc::from(coverage),
+            ink: alacer_core::scene::GlyphInk::Coverage(Arc::from(coverage)),
         })
     }
 }

@@ -37,7 +37,9 @@ fn a_suspension_resumes_instead_of_jumping() {
         "the frame after a suspension still reports the advance"
     );
     // The clamped progress is at most the max delta on top of the 100 ms.
-    let max_progress = (100 + MAX_FRAME_DELTA_NANOS / 1_000_000) as f32 / 1000.0;
+    let max_delta_ms = u32::try_from(MAX_FRAME_DELTA_NANOS / 1_000_000)
+        .expect("the frame clamp fits u32 milliseconds");
+    let max_progress = (100.0_f64 + f64::from(max_delta_ms)) / 1000.0;
     let alacer_core::animation::AnimatedValue::Scalar(value) = after_suspend else {
         panic!("opacity is a scalar");
     };
@@ -46,7 +48,7 @@ fn a_suspension_resumes_instead_of_jumping() {
     };
     assert!(value > before, "the animation advanced");
     assert!(
-        value <= max_progress.min(1.0) + f32::EPSILON,
+        f64::from(value) <= max_progress.min(1.0) + f64::EPSILON,
         "the suspension advanced at most the clamp: {value} <= {max_progress}"
     );
     assert!(value < 1.0, "ten minutes did not jump the tween to its end");

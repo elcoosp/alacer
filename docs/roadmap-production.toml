@@ -1224,11 +1224,11 @@ crates = ["text/render"]
 deps = ["M241"]
 agent_days = 4
 kind = "agent"
-status = "blocked"
-evidence = ["docs/production/color-emoji.md", "crates/alacer-testing/tests/m243_exit_criteria.rs"]
+status = "done"
+evidence = ["crates/alacer-core/src/scene.rs", "crates/alacer-text/src/raster.rs", "crates/alacer-render/src/software.rs", "crates/alacer-platform/src/wgpu_backend.rs", "crates/alacer-testing/tests/m243_exit_criteria.rs", "docs/production/color-emoji.md"]
 corpus_added = 0
-adr = "ADR-0280"
-block = "the RGBA glyph pipeline (text->render->platform) for COLR/CBDT emoji; the migration steps are in ADR-0280"
+adr = "ADR-0281"
+block = ""
 
 [[milestone]]
 id = "M244"

@@ -688,11 +688,77 @@ pub fn primitives_extent(primitives: &[Primitive]) -> Option<Rect> {
     Some(iter.fold(first, |acc, r| acc.union(&r)))
 }
 
-/// A rasterized glyph: 8-bit coverage plus sub-pixel placement.
+/// The ink a rasterized glyph carries.
+///
+/// A monochrome glyph is an 8-bit coverage mask tinted by the text color; a
+/// color glyph (COLR layered outlines, CBDT/sbix bitmaps) carries its own
+/// pixels and must not be tinted. Stored via `Arc` so atlas builders and
+/// software blending share the same allocation.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum GlyphInk {
+    /// Row-major 8-bit alpha coverage, one byte per pixel.
+    Coverage(std::sync::Arc<[u8]>),
+    /// Row-major straight (non-premultiplied) RGBA8, four bytes per pixel.
+    ///
+    /// The software backend premultiplies when it stamps; keeping the source
+    /// straight matches what swash's color compositor and PNG strikes emit.
+    Color(std::sync::Arc<[u8]>),
+}
+
+impl GlyphInk {
+    /// The raw bytes: coverage (one per pixel) or RGBA (four per pixel).
+    #[must_use]
+    pub fn bytes(&self) -> &[u8] {
+        match self {
+            Self::Coverage(bytes) | Self::Color(bytes) => bytes,
+        }
+    }
+
+    /// `true` when the glyph carries its own RGBA color.
+    #[must_use]
+    pub const fn is_color(&self) -> bool {
+        matches!(self, Self::Color(_))
+    }
+
+    /// The 8-bit coverage slice, when the glyph is monochrome.
+    #[must_use]
+    pub fn coverage(&self) -> Option<&[u8]> {
+        match self {
+            Self::Coverage(bytes) => Some(bytes),
+            Self::Color(_) => None,
+        }
+    }
+
+    /// The straight RGBA8 slice, when the glyph is color.
+    #[must_use]
+    pub fn rgba(&self) -> Option<&[u8]> {
+        match self {
+            Self::Color(bytes) => Some(bytes),
+            Self::Coverage(_) => None,
+        }
+    }
+
+    /// Bytes per pixel: 1 for coverage, 4 for RGBA.
+    #[must_use]
+    pub const fn channels(&self) -> usize {
+        match self {
+            Self::Coverage(_) => 1,
+            Self::Color(_) => 4,
+        }
+    }
+
+    /// `true` when the payload is empty.
+    #[must_use]
+    pub fn is_empty(&self) -> bool {
+        self.bytes().is_empty()
+    }
+}
+
+/// A rasterized glyph: ink plus sub-pixel placement.
 ///
 /// Produced by `alacer-text` (swash/zeno), consumed by both backends — one
-/// rasterization path (A8). Stored via `Arc` so atlas builders and software
-/// blending share the same allocation.
+/// rasterization path (A8). The ink is either an 8-bit coverage mask or a
+/// color glyph's own RGBA pixels.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct GlyphBitmap {
     /// Horizontal offset from the glyph origin (can be negative).
@@ -703,8 +769,16 @@ pub struct GlyphBitmap {
     pub width: u32,
     /// Bitmap height in pixels.
     pub height: u32,
-    /// Row-major 8-bit coverage.
-    pub coverage: std::sync::Arc<[u8]>,
+    /// The glyph's ink: coverage, or its own RGBA color.
+    pub ink: GlyphInk,
+}
+
+impl GlyphBitmap {
+    /// `true` when the glyph carries its own RGBA color instead of coverage.
+    #[must_use]
+    pub const fn is_color(&self) -> bool {
+        self.ink.is_color()
+    }
 }
 
 /// The atlas identity of one glyph: font, glyph index, and the exact size bits.
@@ -720,8 +794,8 @@ pub struct GlyphKey {
 
 /// The glyph-rasterization seam: renderers query, `alacer-text` serves.
 pub trait GlyphSource {
-    /// The coverage bitmap for one glyph at `size`, or `None` for empty
-    /// outlines (spaces) and unknown fonts.
+    /// The ink bitmap for one glyph at `size`, or `None` for empty outlines
+    /// (spaces) and unknown fonts.
     fn glyph_bitmap(&mut self, font_id: u64, glyph_id: u32, size: f32) -> Option<GlyphBitmap>;
 }
 

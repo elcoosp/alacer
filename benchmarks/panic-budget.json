@@ -10,14 +10,14 @@
     "alacer-a11y": 0,
     "alacer-core": 28,
     "alacer-inspect": 1,
-    "alacer-layout": 17,
+    "alacer-layout": 19,
     "alacer-macro": 0,
     "alacer-platform": 5,
     "alacer-render": 1,
-    "alacer-testing": 27,
+    "alacer-testing": 39,
     "alacer-text": 2,
     "alacer-view": 1,
-    "alacer-widgets": 14
+    "alacer-widgets": 27
   },
-  "total": 96
+  "total": 123
 }

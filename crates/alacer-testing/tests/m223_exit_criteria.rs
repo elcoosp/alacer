@@ -4,7 +4,7 @@
 //!
 //! The titlebar style and the forced dark chrome are configuration that maps
 //! onto winit's macOS attributes at the one `attributes()` door. What the
-//! NSWindow then draws (traffic lights over content, the dark material) is a
+//! `NSWindow` then draws (traffic lights over content, the dark material) is a
 //! manual check on a real display - the suite pins the machine half: the
 //! config round-trip and the exact mapping, style by style.
 

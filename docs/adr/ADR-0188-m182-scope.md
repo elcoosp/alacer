@@ -160,6 +160,7 @@ three crates. `alacer-core` and `alacer-view` are the M181 seal targets;
 | `TextWriteOutcome` | enum | keep-exhaustive | E2 |
 | `TextWriteRefusal` | enum | non_exhaustive | E1 |
 | `TextWriteSource` | enum | keep-exhaustive | E2 |
+| `TitlebarStyle` | enum | non_exhaustive | E1 |
 | `ToggleState` | enum | keep-exhaustive | E3 |
 | `ValueAction` | enum | non_exhaustive | E1 |
 | `ValueOutcome` | enum | keep-exhaustive | E2 |
@@ -171,6 +172,7 @@ three crates. `alacer-core` and `alacer-view` are the M181 seal targets;
 | `AnnounceRecord` | struct | keep | S2 |
 | `Announcement` | struct | non_exhaustive | S1 |
 | `BringIntoViewAsk` | struct | non_exhaustive | S1 |
+| `ClipboardImage` | struct | keep | S2 |
 | `ClipboardRecord` | struct | keep | S2 |
 | `Color` | struct | non_exhaustive | S1 |
 | `Compose` | struct | non_exhaustive | S1 |
@@ -187,6 +189,7 @@ three crates. `alacer-core` and `alacer-view` are the M181 seal targets;
 | `GestureRecord` | struct | keep | S2 |
 | `Glyph` | struct | keep | S2 |
 | `GlyphBitmap` | struct | keep | S2 |
+| `GlyphInk` | enum | keep-exhaustive | E3 |
 | `GlyphKey` | struct | keep | S2 |
 | `GlyphRun` | struct | keep | S2 |
 | `HorizontalScrollFact` | struct | keep | S2 |

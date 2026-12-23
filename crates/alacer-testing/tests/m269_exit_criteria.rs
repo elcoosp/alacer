@@ -231,14 +231,18 @@ fn m269_auto_dismiss_removes_after_the_duration_and_not_before() {
     request(&mut harness, node, baseline);
     harness.settle();
 
-    clock.advance(Duration::from_millis(499));
-    let short = handle.advance(&clock);
-    assert!(
-        !short.contains(Change::A11Y),
-        "one millisecond short stays up"
-    );
-    request(&mut harness, node, short);
-    harness.settle();
+    // Steps stay under the suspension clamp (M227): a single 499 ms jump
+    // would be treated as a stall and capped at 250 ms.
+    for step in [200, 200, 99] {
+        clock.advance(Duration::from_millis(step));
+        let short = handle.advance(&clock);
+        assert!(
+            !short.contains(Change::A11Y),
+            "one millisecond short stays up"
+        );
+        request(&mut harness, node, short);
+        harness.settle();
+    }
     assert!(handle.contains(update.id), "not before the duration");
     assert!(tree_node(&harness, Role::Region, "Saved").is_some());
 

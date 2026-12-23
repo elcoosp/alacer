@@ -11,7 +11,7 @@ use alacer_core::clipboard::{ClipboardImage, ClipboardSeam, MemoryClipboard};
 
 fn pixel_image() -> ClipboardImage {
     // 2x2 red.
-    ClipboardImage::new(2, 2, vec![255, 0, 0, 255].repeat(4)).expect("4 pixels")
+    ClipboardImage::new(2, 2, [255, 0, 0, 255].repeat(4)).expect("4 pixels")
 }
 
 #[test]

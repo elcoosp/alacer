@@ -520,6 +520,12 @@ impl Atlas {
             self.book.touch(&key);
             return Some(uv);
         }
+        // The wgpu leg of the color-emoji pipeline is labelled, not wired:
+        // this atlas is one single-channel coverage plane, so a color glyph
+        // has no place here and paints nothing (the honest skip, like an
+        // oversized raster). The software backend stamps the RGBA; a GPU
+        // color atlas is its own decision (ADR-0281).
+        let coverage = bitmap.ink.coverage()?;
         let w = bitmap.width;
         let h = bitmap.height;
         if w == 0 || h == 0 || w > self.width || h > self.height {
@@ -549,7 +555,7 @@ impl Atlas {
         }
         self.advance_row_if_needed(w);
         let (x, y) = (self.cursor_x, self.cursor_y);
-        self.upload(queue, &bitmap.coverage, w, h, x, y);
+        self.upload(queue, coverage, w, h, x, y);
         let uv = self.stamp(w, h);
         self.used_area += needed;
         self.entries.insert(
@@ -558,7 +564,7 @@ impl Atlas {
                 uv,
                 width: w,
                 height: h,
-                coverage: std::sync::Arc::clone(&bitmap.coverage),
+                coverage: std::sync::Arc::from(coverage),
             },
         );
         self.book.admit(key);

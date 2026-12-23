@@ -24,6 +24,7 @@ fn read(rel: &str) -> String {
 
 #[test]
 fn the_bundle_script_builds_the_directory_contract() {
+    use std::os::unix::fs::PermissionsExt as _;
     let script = read("scripts/bundle_macos.sh");
     for fragment in [
         "Contents/MacOS",
@@ -41,7 +42,6 @@ fn the_bundle_script_builds_the_directory_contract() {
     let mode = std::fs::metadata(repo_root().join("scripts/bundle_macos.sh"))
         .expect("the script exists")
         .permissions();
-    use std::os::unix::fs::PermissionsExt as _;
     assert!(mode.mode() & 0o111 != 0, "the script is executable");
 }
 

@@ -3,7 +3,7 @@
 //! SBOM and provenance attestation.
 //!
 //! A release binary with no inventory is an unauditable artifact. The
-//! release job generates a CycloneDX SBOM per crate and attests the build
+//! release job generates a `CycloneDX` SBOM per crate and attests the build
 //! provenance; the generated files are artifacts (git-ignored), so this
 //! suite pins the wiring: the steps, the permissions they need, the
 //! artifact path, and the ignore rule.

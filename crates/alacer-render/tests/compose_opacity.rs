@@ -71,7 +71,7 @@ fn solid_bitmap() -> alacer_core::scene::GlyphBitmap {
         top: 0,
         width: 4,
         height: 4,
-        coverage: Arc::from(vec![255_u8; 16].into_boxed_slice()),
+        ink: alacer_core::scene::GlyphInk::Coverage(Arc::from(vec![255_u8; 16].into_boxed_slice())),
     }
 }
 

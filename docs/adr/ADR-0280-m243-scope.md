@@ -1,6 +1,6 @@
 # ADR-0280: M243 scope — complex scripts proven, color emoji blocked on the RGBA pipeline
 
-- **Status:** Accepted (2026-12-23) - the shaping half; the color half blocked
+- **Status:** Accepted (2026-12-23) - the shaping half; the color half landed in ADR-0281
 - **Implements:** `docs/roadmap-production.md` §5, row M243
 - **Companion record:** `docs/production/color-emoji.md`
 - **Companion suite:** `crates/alacer-testing/tests/m243_exit_criteria.rs`

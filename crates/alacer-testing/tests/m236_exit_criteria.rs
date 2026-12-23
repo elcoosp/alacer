@@ -2,8 +2,8 @@
 //! M236 exit-criteria integration tests (§11.5, ADR-0275): the Windows
 //! installer.
 //!
-//! The MSI is built on Windows with the WiX toolset; the signing is a human
-//! leg. The machine half is the WiX source and the runbook: a stable
+//! The MSI is built on Windows with the `WiX` toolset; the signing is a human
+//! leg. The machine half is the `WiX` source and the runbook: a stable
 //! upgrade code, a major-upgrade rule, a shortcut, and the real signing
 //! commands, none of them claimed to have run.
 
@@ -34,7 +34,10 @@ fn the_wix_source_is_a_complete_product() {
         "<Directory",
         "$(var.Version)",
     ] {
-        assert!(wxs.contains(fragment), "the WiX source declares {fragment}");
+        assert!(
+            wxs.contains(fragment),
+            "the `WiX` source declares {fragment}"
+        );
     }
     assert!(
         wxs.matches("<Product").count() == 1 && wxs.matches("</Product>").count() == 1,

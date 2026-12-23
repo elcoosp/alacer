@@ -885,7 +885,7 @@ mod tests {
         let bitmap = bitmap.expect("bitmap");
         assert!(bitmap.width > 0 && bitmap.height > 0);
         assert_eq!(
-            bitmap.coverage.len(),
+            bitmap.ink.bytes().len(),
             (bitmap.width * bitmap.height) as usize,
             "coverage is w×h"
         );
@@ -1086,8 +1086,9 @@ mod tests {
         // Orientation: the L's top row is the bare stem, its bottom row the
         // full-width foot — a vertically flipped buffer inverts the counts.
         let width = bitmap.width as usize;
+        let coverage = bitmap.ink.coverage().expect("L rasterizes as coverage");
         let ink = |row: usize| {
-            bitmap.coverage[row * width..(row + 1) * width]
+            coverage[row * width..(row + 1) * width]
                 .iter()
                 .filter(|coverage| **coverage > 128)
                 .count()

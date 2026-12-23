@@ -766,8 +766,12 @@ mod tests {
 
         // The first frame is the timeline's baseline.
         assert!(handle.advance(&clock).is_empty());
-        clock.advance(Duration::from_millis(499));
-        let _ = handle.advance(&clock);
+        // Steps stay under the suspension clamp (M227): a single 499 ms
+        // jump would be treated as a stall and capped at 250 ms.
+        for step in [200, 200, 99] {
+            clock.advance(Duration::from_millis(step));
+            let _ = handle.advance(&clock);
+        }
         assert_eq!(handle.len(), 1, "one millisecond short is still up");
         clock.advance(Duration::from_millis(2));
         let change = handle.advance(&clock);

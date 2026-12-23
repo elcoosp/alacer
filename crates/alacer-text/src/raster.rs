@@ -1,14 +1,17 @@
-//! Glyph rasterization: scaled outlines → coverage bitmaps, via zeno (swash's
-//! own rasterizer). One rasterization path serves both backends (A8).
+//! Glyph rasterization: scaled outlines → coverage bitmaps, and color glyphs
+//! (COLR layers, CBDT/sbix strikes) → RGBA bitmaps. One rasterization path
+//! serves both backends (A8).
 //!
-//! The GPU backend uploads the same coverage bitmaps into its atlas; the
-//! software backend blends them directly. There is no second rasterizer.
+//! The GPU backend uploads coverage bitmaps into its single-channel atlas; the
+//! software backend blends coverage or stamps a color glyph's own RGBA. There
+//! is no second rasterizer.
 
 use crate::cache::Lru;
-use alacer_core::scene::GlyphBitmap;
+use alacer_core::scene::{GlyphBitmap, GlyphInk};
 use parley::FontData;
 use std::sync::Arc;
-use swash::scale::{ScaleContext, Scaler};
+use swash::scale::image::Content;
+use swash::scale::{Render, ScaleContext, Scaler, Source, StrikeWith};
 use swash::{FontRef, GlyphId};
 
 /// Entries the coverage cache holds before its least-recently-used
@@ -17,8 +20,10 @@ use swash::{FontRef, GlyphId};
 /// is all hits while a session that churns sizes and fonts stays bounded.
 pub const RASTER_CACHE_CAP: usize = 4_096;
 
-/// Cached placement + coverage handle per raster key.
-type RasterCache = std::collections::HashMap<RasterKey, Option<(i32, i32, Arc<[u8]>, u32, u32)>>;
+/// Cached placement + ink handle per raster key. A color bitmap and a
+/// coverage bitmap for the same key can never both exist (the font decides),
+/// so the key needs no color bit.
+type RasterCache = std::collections::HashMap<RasterKey, Option<GlyphBitmap>>;
 
 /// The rasterizer: one `ScaleContext` reused across glyphs (the documented
 /// swash pattern — contexts are expensive, scalers are cheap).
@@ -101,25 +106,12 @@ impl GlyphRasterizer {
         if let Some(cached) = self.cache.get(&key) {
             self.hits += 1;
             self.book.touch(&key);
-            return cached
-                .as_ref()
-                .map(|(left, top, coverage, w, h)| GlyphBitmap {
-                    left: *left,
-                    top: *top,
-                    width: *w,
-                    height: *h,
-                    coverage: Arc::clone(coverage),
-                });
+            return cached.clone();
         }
         self.misses += 1;
 
         let outcome = render(self);
-        self.cache.insert(
-            key,
-            outcome
-                .as_ref()
-                .map(|b| (b.left, b.top, Arc::clone(&b.coverage), b.width, b.height)),
-        );
+        self.cache.insert(key, outcome.clone());
         self.book.admit(key);
         while self.cache.len() > RASTER_CACHE_CAP {
             let Some(victim) = self.book.evict_lru() else {
@@ -135,7 +127,16 @@ impl GlyphRasterizer {
         let mut scaler: Scaler<'_> = self.context.builder(font_ref).size(size).hint(true).build();
 
         let glyph_id = u16::try_from(glyph_id).ok()?;
-        let outline = scaler.scale_outline(GlyphId::from(glyph_id))?;
+        let glyph = GlyphId::from(glyph_id);
+        // Color first (COLR layered outlines, then CBDT/sbix strikes): a
+        // color glyph has no single outline, and the monochrome fallback
+        // below must not paint its `.notdef`-style shape instead. A font
+        // with color tables but a plain glyph for this id falls through.
+        if let Some(color) = render_color(&mut scaler, glyph) {
+            return Some(color);
+        }
+
+        let outline = scaler.scale_outline(glyph)?;
         if outline.is_empty() {
             return None;
         }
@@ -163,7 +164,7 @@ impl GlyphRasterizer {
             top,
             width: placement.width,
             height: placement.height,
-            coverage: Arc::from(coverage.into_boxed_slice()),
+            ink: GlyphInk::Coverage(Arc::from(coverage.into_boxed_slice())),
         };
         Some(bitmap)
     }
@@ -198,6 +199,50 @@ impl GlyphRasterizer {
     pub fn cache_evictions(&self) -> u64 {
         self.book.evictions()
     }
+}
+
+/// Renders a color glyph through swash's compositor: COLR layers in their
+/// palette colors first, then embedded color bitmaps (CBDT/sbix). Returns
+/// `None` when the font has no color tables, the glyph is not colored, or the
+/// composited image is empty.
+///
+/// `Render` lives behind swash's `render` feature, which the workspace's
+/// default features already enable (see the workspace `Cargo.toml`).
+fn render_color(scaler: &mut Scaler<'_>, glyph: GlyphId) -> Option<GlyphBitmap> {
+    if !scaler.has_color_outlines() && !scaler.has_color_bitmaps() {
+        return None;
+    }
+    let sources = [
+        Source::ColorOutline(0),
+        Source::ColorBitmap(StrikeWith::BestFit),
+    ];
+    let image = Render::new(&sources).render(scaler, glyph)?;
+    if image.content != Content::Color {
+        return None;
+    }
+    let (width, height) = (image.placement.width, image.placement.height);
+    if width == 0 || height == 0 {
+        return None;
+    }
+    let expected = (width as usize)
+        .checked_mul(height as usize)?
+        .checked_mul(4)?;
+    if image.data.len() != expected {
+        return None;
+    }
+    // The color image's row 0 is its visual top, and `placement.top` is the
+    // top edge measured upward from the baseline (swash normalizes both the
+    // COLR bounds and the bitmap strike bearings to that y-up edge). The
+    // `GlyphBitmap` contract is y-down, so only the sign changes: unlike the
+    // outline path there is no row flip, the compositor already wrote
+    // top-down.
+    Some(GlyphBitmap {
+        left: image.placement.left,
+        top: -image.placement.top,
+        width,
+        height,
+        ink: GlyphInk::Color(Arc::from(image.data.into_boxed_slice())),
+    })
 }
 
 #[cfg(test)]

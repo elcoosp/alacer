@@ -105,7 +105,7 @@ section without a row.
 | C064 | **Linux** (primary) | README.md | verified | .github/workflows/ci.yml |
 | C065 | headless smoke tests (core, layout, view, widgets, a11y) | README.md | verified | .github/workflows/ci.yml |
 | C066 | workspace check (all features) + headless smoke tests | README.md | verified | .github/workflows/ci.yml |
-| C067 | two hundred and sixty-eight decision records | README.md | verified | docs/adr |
+| C067 | two hundred and sixty-nine decision records | README.md | verified | docs/adr |
 | C068 | Migrating from Iced | README.md | verified | docs/migration/from-iced.md |
 | C069 | from egui | README.md | verified | docs/migration/from-egui.md |
 | C070 | Inspector protocol | README.md | verified | docs/inspector-protocol.md |

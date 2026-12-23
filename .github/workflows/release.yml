@@ -15,6 +15,9 @@ env:
 
 permissions:
   contents: write
+  # The SBOM attestation (M197, ADR-0269): the build proves what it built.
+  id-token: write
+  attestations: write
 
 jobs:
   verify:
@@ -100,6 +103,18 @@ jobs:
             done
           done
           ls -la dist
+      - name: Generate the SBOM (CycloneDX, one per crate)
+        run: |
+          cargo install cargo-cyclonedx --locked
+          cargo cyclonedx --format json --all-features
+          for sbom in crates/*/*.cdx.json; do
+            cp "$sbom" "dist/$(basename "${sbom%.cdx.json}")-$RUNNER_OS.cdx.json"
+          done
+          ls -la dist/*.cdx.json
+      - name: Attest the build provenance
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: dist/
       - name: Upload artifact
         uses: actions/upload-artifact@v7
         with:

@@ -25,3 +25,6 @@ core
 # The ship handoff manifest and the reviewer body (per-file history lives on the branch)
 ship.toml
 .github/pr-body.md
+
+# Generated SBOMs (M197): CI builds them, the release attaches them.
+*.cdx.json

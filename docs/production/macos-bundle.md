@@ -55,3 +55,14 @@ signs it.
 - The a11y permission (System Settings → Privacy & Security →
   Accessibility) is granted per signed identity: re-signing changes it and
   the user must re-approve.
+
+## Recorded run (2026-12-23, Apple M4, macOS 26)
+
+```
+$ scripts/bundle_macos.sh "$TMPDIR/Alacer Counter.app"
+bundled .../Alacer Counter.app (version 0.17.0)
+$ ls .../Alacer\ Counter.app/Contents/MacOS
+alacer-counter
+```
+
+The bundle builds and lays out correctly; it is unsigned (the `[H]` leg).

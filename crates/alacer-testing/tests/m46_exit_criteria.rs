@@ -357,11 +357,11 @@ fn m46_the_living_documents_re_agree_at_the_cut() {
     // one-milestone-per-minor rule counting the cut's entries).
     assert!(
         readme.contains("M0 through M156")
-            && readme.contains("two hundred and seventy-one decision records"),
+            && readme.contains("two hundred and seventy-two decision records"),
         "the README's status block and count re-agree at the cut"
     );
     assert!(
-        architecture.contains("two hundred and seventy-one decision records"),
+        architecture.contains("two hundred and seventy-two decision records"),
         "the architecture register re-agrees at 64 decision records"
     );
     // The protocol document carries the gesture event (the wire's

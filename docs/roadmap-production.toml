@@ -958,11 +958,11 @@ crates = ["scripts/docs"]
 deps = ["M220"]
 agent_days = 4
 kind = "human"
-status = "pending"
-evidence = []
+status = "blocked"
+evidence = ["scripts/bundle_macos.sh", "docs/production/macos-bundle.md", "crates/alacer-testing/tests/m224_exit_criteria.rs"]
 corpus_added = 0
-adr = ""
-block = ""
+adr = "ADR-0272"
+block = "an Apple Developer ID certificate to sign and notarize the bundled example (codesign + notarytool runbook committed)"
 
 [[milestone]]
 id = "M225"

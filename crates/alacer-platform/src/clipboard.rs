@@ -17,6 +17,15 @@
 use alacer_core::clipboard::ClipboardSeam;
 use std::cell::RefCell;
 
+/// The Windows clipboard's text is `CF_UNICODE`: UTF-16 with CRLF line
+/// endings (M233, ADR-0278). The editing canon speaks LF, so the read door
+/// normalizes CRLF (and a lone CR) to LF. A no-op on the other platforms,
+/// and a pure function so it is tested on every host.
+#[must_use]
+pub fn normalize_clipboard_text(text: &str) -> String {
+    text.replace("\r\n", "\n").replace('\r', "\n")
+}
+
 /// The arboard-backed clipboard seam — the windowed assembly's
 /// implementation ([`crate::AlacerApp::new`] installs it beside the text
 /// seam).
@@ -131,8 +140,19 @@ impl Default for ArboardClipboard {
 
 impl ClipboardSeam for ArboardClipboard {
     fn read_text(&self) -> Option<String> {
-        self.with_open(|clipboard| clipboard.get_text().ok())
-            .flatten()
+        let text = self
+            .with_open(|clipboard| clipboard.get_text().ok())
+            .flatten()?;
+        // CF_UNICODE carries CRLF; the canon speaks LF (M233, ADR-0278).
+        #[cfg(target_os = "windows")]
+        {
+            return Some(normalize_clipboard_text(&text));
+        }
+        #[cfg(not(target_os = "windows"))]
+        {
+            let _ = &text;
+            Some(text)
+        }
     }
 
     /// The image payload (M222, ADR-0277): arboard maps it onto the OS's

@@ -244,7 +244,7 @@ fn m144_the_living_documents_re_agree() {
         "the README status reflects the living cut — the chain cannot drift"
     );
     assert!(
-        readme.contains("two hundred and seventy-six decision records"),
+        readme.contains("two hundred and seventy-seven decision records"),
         "the register grew the M144 and M145 rows"
     );
     assert!(
@@ -252,7 +252,7 @@ fn m144_the_living_documents_re_agree() {
         "the shipped-vocabulary line carries the menu, image and landmark tiers"
     );
     assert!(
-        read("docs/architecture.md").contains("two hundred and seventy-six decision records"),
+        read("docs/architecture.md").contains("two hundred and seventy-seven decision records"),
         "the architecture carries the growth's decision"
     );
 

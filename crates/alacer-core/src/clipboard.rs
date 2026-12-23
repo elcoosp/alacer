@@ -112,6 +112,19 @@ pub trait ClipboardSeam: 'static {
     /// survives a clipboard that failed it.
     fn write_text(&self, text: &str) -> bool;
 
+    /// The clipboard's image payload (M222, ADR-0277), if it carries one.
+    /// The provided answer is `None`: an engine that only speaks text is
+    /// honest about it, and a paste of an image refuses instead of munging.
+    fn read_image(&self) -> Option<ClipboardImage> {
+        None
+    }
+
+    /// Writes `image` as the clipboard's image payload. `false` means this
+    /// engine has no image door, never that a write was silently dropped.
+    fn write_image(&self, _image: &ClipboardImage) -> bool {
+        false
+    }
+
     /// The PRIMARY selection (M208, ADR-0276): the text last selected,
     /// pasted by a middle click on X11/Wayland. The common clipboard API
     /// has no such selection on macOS or Windows, so the provided door
@@ -426,6 +439,32 @@ pub(crate) fn take_clipboard_trail() -> Vec<crate::inspect::ClipboardRecord> {
     TRAIL.with(|slot| slot.borrow_mut().drain(..).collect())
 }
 
+/// A clipboard image (M222, ADR-0277): RGBA8 pixels, row-major, tightly
+/// packed (`width * height * 4` bytes).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ClipboardImage {
+    /// Width in pixels.
+    pub width: usize,
+    /// Height in pixels.
+    pub height: usize,
+    /// The pixels, row-major RGBA.
+    pub rgba: Vec<u8>,
+}
+
+impl ClipboardImage {
+    /// An image, or `None` when the buffer is not exactly
+    /// `width * height * 4` bytes (never a silently truncated paste).
+    #[must_use]
+    pub fn new(width: usize, height: usize, rgba: Vec<u8>) -> Option<Self> {
+        (width > 0 && height > 0 && rgba.len() == width.checked_mul(height)?.checked_mul(4)?)
+            .then_some(Self {
+                width,
+                height,
+                rgba,
+            })
+    }
+}
+
 /// The in-memory clipboard: the tests' and headless harnesses' honest
 /// seam. It *is* a clipboard — a deterministic store that answers reads
 /// with exactly what the last write delivered — never a guess about the
@@ -436,6 +475,7 @@ pub(crate) fn take_clipboard_trail() -> Vec<crate::inspect::ClipboardRecord> {
 pub struct MemoryClipboard {
     text: RefCell<Option<String>>,
     primary: RefCell<Option<String>>,
+    image: RefCell<Option<ClipboardImage>>,
 }
 
 impl MemoryClipboard {
@@ -469,6 +509,15 @@ impl ClipboardSeam for MemoryClipboard {
 
     fn write_primary(&self, text: &str) -> bool {
         *self.primary.borrow_mut() = Some(text.to_string());
+        true
+    }
+
+    fn read_image(&self) -> Option<ClipboardImage> {
+        self.image.borrow().clone()
+    }
+
+    fn write_image(&self, image: &ClipboardImage) -> bool {
+        *self.image.borrow_mut() = Some(image.clone());
         true
     }
 

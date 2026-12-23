@@ -135,6 +135,34 @@ impl ClipboardSeam for ArboardClipboard {
             .flatten()
     }
 
+    /// The image payload (M222, ADR-0277): arboard maps it onto the OS's
+    /// native image types (`NSPasteboard` TIFF/PNG on macOS, `DIBV5` on Windows,
+    /// image/png on Linux). The conversion is the engine's; the seam only
+    /// names RGBA8.
+    fn read_image(&self) -> Option<alacer_core::clipboard::ClipboardImage> {
+        let image = self
+            .with_open(|clipboard| clipboard.get_image().ok())
+            .flatten()?;
+        alacer_core::clipboard::ClipboardImage::new(
+            image.width,
+            image.height,
+            image.bytes.into_owned(),
+        )
+    }
+
+    fn write_image(&self, image: &alacer_core::clipboard::ClipboardImage) -> bool {
+        self.with_open(|clipboard| {
+            clipboard
+                .set_image(arboard::ImageData {
+                    width: image.width,
+                    height: image.height,
+                    bytes: std::borrow::Cow::Borrowed(&image.rgba),
+                })
+                .is_ok()
+        })
+        .unwrap_or(false)
+    }
+
     /// The X11/Wayland PRIMARY selection (M208, ADR-0276): what the last
     /// selection left for a middle-click paste. Linux-only by nature; the
     /// cfg arm is not compiled on this macOS host, so the ADR labels the
